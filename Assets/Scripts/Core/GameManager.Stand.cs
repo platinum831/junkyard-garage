@@ -16,26 +16,51 @@ namespace JunkyardGarage {
     Quaternion shopLook;
     int CurrentStep=>onLift.motorDepth-(building?1:0);
     bool HasStep=>CurrentStep>=0&&CurrentStep<stages.Count;
+    Transform swivel,cart;
+    float standRoll;
+    void BuildMotorCart(){
+        standRoll=0;
+        cart=RigNode("Mobile engine stand",room.transform);
+        cart.localPosition=MotorDock;
+        for(int s=-1;s<=1;s+=2){
+            float x=s*.36f;
+            Strut(cart,new V(x,-1.24f,-.56f),new V(x,-1.24f,.55f),.075f,0xb74223);
+            foreach(float z in new[]{-.48f,.46f}){
+                var caster=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                caster.GetComponent<Collider>().enabled=false;
+                caster.transform.SetParent(cart,false);
+                caster.transform.localPosition=new V(x,-1.293f,z);
+                caster.transform.localRotation=Quaternion.Euler(0,0,90);
+                caster.transform.localScale=new V(.114f,.026f,.114f);
+                caster.GetComponent<Renderer>().sharedMaterial=Mat.Lit(YardFleet.Tint(0x23282b));
+            }
+            Strut(cart,new V(x,-1.2f,-.48f),new V(0,-.65f,-.48f),.048f,0xbf4023);
+        }
+        Strut(cart,new V(-.38f,-1.24f,-.48f),new V(.38f,-1.24f,-.48f),.09f,0xbf4023);
+        Strut(cart,new V(0,-1.24f,-.48f),new V(0,0,-.48f),.098f,0xbf4023);
+        Strut(cart,new V(0,0,-.65f),new V(0,0,-.27f),.14f,0x394249);
+        Strut(cart,new V(-.27f,0,-.64f),new V(.27f,0,-.64f),.034f,0xe2a426);
+    }
+    void RollMotor(){
+        standRoll=(standRoll+90)%360;
+        swivel.localRotation=Quaternion.Euler(0,0,standRoll);
+        PlayShopSound();
+    }
     void OpenStand(){
         if(!onLift.Off(17)){ShopNotice("Remove the engine from the vehicle first.");return;}
         if(onLift.toolJob>0&&onLift.toolJob<=31){ShopNotice("Press F to finish the open assembly first.");return;}
         Highlight(null);ghost=-1;RefreshParts();SetCursorLocked(false);
         shopEye=studio.transform.position;shopLook=studio.transform.rotation;
-        stand=new GameObject("Engine service stand");stand.transform.position=room.transform.position+new V(-4.8f,1.35f,3.3f);
+        stand=new GameObject("Engine service stand");stand.transform.position=cart.position;
+        swivel=RigNode("Locking spindle",stand.transform);
+        swivel.localRotation=Quaternion.Euler(0,0,standRoll);
         var builder=new Coachwork(onLift,VehicleCatalog.Get(YardFleet.Class(onLift)));
         stages=builder.Motor(out casting);
-        engineRoot=ToolObject(stand.transform,casting);
+        engineRoot=ToolObject(swivel,casting);
         foreach(var part in stages){
-            internals.Add(ToolObject(stand.transform,part.mesh).gameObject);
-            if(part.piston)pistons[part.slot]=ToolObject(stand.transform,part.piston).gameObject;
+            internals.Add(ToolObject(swivel,part.mesh).gameObject);
+            if(part.piston)pistons[part.slot]=ToolObject(swivel,part.piston).gameObject;
         }
-        for(int s=-1;s<=1;s+=2){
-            Piece(stand.transform,new V(s*.32f,-1.256f,0),new V(.068f,.076f,1),0xb74223);
-            Piece(stand.transform,new V(s*.32f,-1.315f,.412f),new V(.095f,.074f,.092f),0x17191c);
-        }
-        Piece(stand.transform,new V(0,-1.25f,-.42f),new V(.66f,.09f,.08f),0xbf4023);
-        Piece(stand.transform,new V(0,-.625f,-.47f),new V(.087f,1.27f,.088f),0xbf4023);
-        Piece(stand.transform,new V(0,0,-.398f),new V(.092f,.087f,.19f),0x393f42);
         building=onLift.toolJob>31?onLift.toolFit:onLift.motorDepth==stages.Count;
         PoseRig();RefreshStand();
     }
@@ -93,6 +118,7 @@ namespace JunkyardGarage {
             elevationMotor=Mathf.Clamp(elevationMotor-Input.GetAxisRaw("Mouse Y")*3,-76,76);
             PositionStand();return;
         }
+        if(Input.GetKeyDown(KeyCode.X))RollMotor();
         if(Input.GetKeyDown(KeyCode.Q)&&onLift.toolJob==0){building=!building;RefreshStand();}
         if(Input.GetKeyDown(KeyCode.E)||Input.GetKeyDown(KeyCode.F))StartMotorStep();
     }
@@ -103,7 +129,7 @@ namespace JunkyardGarage {
         Block(0,70,1440f*onLift.motorDepth/stages.Count,4,Sea);
         string current=HasStep?stages[CurrentStep].mesh.name:building?"Assembled   /   T to return and install":"Bare block and pistons   /   Q to rebuild";
         TextAt(28,819,866,current,21,Sea);
-        TextAt(28,858,1040,"E   Work on part    /    Q   Reverse order    /    Right mouse   Rotate    /    T   Vehicle",17,Fog);
+        TextAt(28,858,1040,"E   Work on part    /    Q   Reverse order    /    X   Roll 90 degrees    /    RMB   Orbit    /    T   Vehicle",17,Fog);
         if(HasStep&&Btn(1024,836,386,onLift.toolJob!=0?"Resume fasteners":building?"Fit next part":"Work on next part",true)){
             StartMotorStep();GUIUtility.ExitGUI();
         }

@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -200,12 +200,14 @@ namespace JunkyardGarage {
         float length=rigged?Max(.08f,2.86f-p.y-.19f):.62f;
         chain.localPosition=V.up*(2.86f-length*.5f);chain.localScale=new V(.032f,length,.032f);
         loadRoot.localPosition=p;
+        loadRoot.localRotation=rigged||RigMoving?Quaternion.identity:Quaternion.Euler(0,0,standRoll);
         loadRoot.gameObject.SetActive(onLift.Off(17)&&!stand&&ghost!=17);
     }
     void ToggleRig(){
         if(!crane){ShopNotice("No removable engine.");return;}
         if(onLift.toolJob!=0||onLift.motorDepth!=0){ShopNotice("Complete the engine or fasteners first.");return;}
         if(liftGoal>0||liftHeight>0){ShopNotice("Lower the vehicle first.");return;}
+        if(!rigged)standRoll=0;
         rigged=!rigged;
         if(!rigged&&onLift.Off(17)&&ghost==17){ghost=-1;RefreshParts();}
         PoseRig();
