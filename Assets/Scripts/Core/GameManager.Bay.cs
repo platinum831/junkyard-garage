@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();BuildJack();RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -227,6 +227,66 @@ namespace JunkyardGarage {
         }
         return false;
     }
+    Transform jack,jackHandle,jackArm,jackPad;
+    bool jacking;
+    float pumpTime;
+    void BuildJack(){
+        jacking=false;pumpTime=-1;
+        jack=RigNode("Hydraulic trolley jack",room.transform);
+        for(int s=-1;s<=1;s+=2){
+            float z=s*.145f;
+            Strut(jack,new V(-.09f,.091f,z),new V(1.06f,.091f,z),.072f,0x20689d);
+            foreach(float x in new[]{0f,.97f}){
+                var wheel=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.GetComponent<Collider>().enabled=false;
+                wheel.transform.SetParent(jack,false);
+                wheel.transform.localPosition=new V(x,.066f,z*1.27f);
+                wheel.transform.localRotation=Quaternion.Euler(90,0,0);
+                wheel.transform.localScale=new V(.13f,.028f,.13f);
+                wheel.GetComponent<Renderer>().sharedMaterial=Mat.Lit(YardFleet.Tint(0x20272b));
+            }
+        }
+        jackHandle=RigNode("Pump lever",jack);jackHandle.localPosition=new V(.98f,.14f,0);
+        Strut(jackHandle,V.zero,V.up*1.13f,.043f,0x909aa1);
+        Strut(jackHandle,V.up*.92f,V.up*1.19f,.056f,0x172129);
+        Piece(jack,new V(.89f,.11f,0),new V(.31f,.097f,.28f),0x104d89);
+        jackArm=Piece(jack,V.zero,V.one,0x2e86bb).transform;
+        jackPad=Piece(jack,V.zero,new V(.22f,.06f,.21f),0x20272b).transform;
+        UpdateJack();
+    }
+    void UpdateJack(){
+        jack.localPosition=jacking?new V(.12f,0,.18f):new V(3.65f,0,-3.15f);
+        float h=jacking?liftHeight:0;
+        V pivot=new V(.85f,.118f,0),tip=new V(0,.129f+h,0);
+        jackArm.localPosition=(pivot+tip)*.5f;
+        jackArm.localScale=new V(.14f,.075f,(tip-pivot).magnitude);
+        jackArm.localRotation=Quaternion.LookRotation(tip-pivot);
+        jackPad.localPosition=tip+V.up*.042f;
+        jackHandle.localRotation=Quaternion.Euler(0,0,-23-49*Max(0,1-Abs(Time.unscaledTime-pumpTime-.16f)/.16f));
+    }
+    void JackAction(bool lower){
+        if(rigged||onLift.toolJob!=0||Abs(liftHeight-liftGoal)>.01f){ShopNotice("Finish the current operation first.");return;}
+        if(!jacking){
+            if(lower)return;
+            if(liftHeight>.01f||onLift.Type.c||onLift.Type.m){ShopNotice("Use the shop lift for this vehicle or lower it first.");return;}
+            jacking=true;UpdateJack();ShopNotice("Jack positioned. Tap J to pump.");return;
+        }
+        if(lower){
+            if(assemblies.Any(a=>a.id<4&&onLift.Off(a.id))){ShopNotice("Fit all wheels before lowering.");return;}
+            liftGoal=0;
+            if(liftHeight<=.01f){jacking=false;UpdateJack();ShopNotice("Jack stowed.");}
+        }else{
+            liftGoal=Min(.8f,liftGoal+.16f);pumpTime=Time.unscaledTime;
+            if(hydraulic)shopAudio.PlayOneShot(hydraulic,.2f);
+        }
+    }
+    bool JackInput(){
+        if(Input.GetKeyDown(KeyCode.J)||Input.GetKeyDown(KeyCode.N)){JackAction(Input.GetKeyDown(KeyCode.N));return true;}
+        if(jacking&&(Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.L)||Input.GetKeyDown(KeyCode.F)&&onLift.toolJob==0)){
+            ShopNotice("N   Lower and stow the floor jack first.");return true;
+        }
+        return false;
+    }
     void ShopNotice(string s){instruction=s;notice=Time.unscaledTime+2.7f;}
     bool WheelPart(int i)=>i<16;
     string PartLabel(int i){
@@ -236,6 +296,7 @@ namespace JunkyardGarage {
     string Blocked(int id,bool fit){
         if(onLift.toolJob!=0)return "Press F to resume your unfinished part.";
         if(id==17&&fit&&onLift.motorDepth>0)return "Rebuild the engine on the stand first. Press T.";
+        if(jacking&&WheelPart(id))return "Use the shop lift for wheel work.";
         if(id==17&&(!rigged||RigMoving))return "Press L to attach the engine crane first.";
         if(WheelPart(id)&&liftHeight<.62f)return "Press H to raise the vehicle first.";
         foreach(var a in assemblies){
@@ -294,7 +355,7 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
-        if(RigInput())return;
+        if(RigInput()||JackInput())return;
         toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
         if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
         if(toolBelt){if(Input.GetKeyDown(KeyCode.Escape))toolBelt=false;return;}
@@ -324,7 +385,8 @@ namespace JunkyardGarage {
             else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
         }
         liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
-        carriage.localPosition=lifted.transform.localPosition=V.up*liftHeight;
+        lifted.transform.localPosition=V.up*liftHeight;
+        carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;UpdateEntrance(dt,p);
         var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
@@ -400,6 +462,7 @@ namespace JunkyardGarage {
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
         Block(990,89,425,46,Ink);TextAt(1002,92,405,RigMoving?"Engine transfer":rigged?"L   Release crane":"L   Attach engine crane",18,Orange);
+        Block(990,139,425,46,Ink);TextAt(1002,142,405,jacking?"J   Pump    /    N   Lower or stow":"J   Position floor jack",18,Sea);
         HandOverlay();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
