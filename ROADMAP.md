@@ -76,6 +76,37 @@ The middle column reflects current project code and controls. The right column d
 |---|---|---|
 | **Player controls** | Escape settings, fullscreen and separate sound sliders. | Add remappable controls, gamepad prompts, accessibility options and wheel support. |
 
+## 24 additional proposals
+
+These ideas are optional. Each entry includes a way to test the finished feature.
+
+| Area | Feature | What to build | Playtest |
+|---|---|---|---|
+| Workshop | **Magnetic parts trays** | Label hardware by assembly and carry trays between bays. | Reassemble a door using its original fasteners after a reload. |
+| Workshop | **Glass replacement** | Cut adhesive, lift cracked glass and lay a fresh seal. | Run a water test and find a missed corner. |
+| Workshop | **Paint matching** | Read a paint code and compare a test card in daylight. | Blend a replacement door into faded factory paint. |
+| Workshop | **Frame straightening** | Measure diagonals and pull a bent chassis on a frame rack. | Restore alignment before the new panels fit. |
+| Workshop | **Fabrication bench** | Measure, bend and notch tubing for custom bumpers. | Bolt a hand-built bumper onto two compatible models. |
+| Workshop | **Detailing** | Pressure wash, clay, polish and vacuum auction vehicles. | Photograph before and after condition for a listing. |
+| Vehicles | **Tire machine** | Break beads, mount tires and balance each wheel. | Eliminate a speed-dependent steering vibration. |
+| Vehicles | **Electrical harnesses** | Trace wiring diagrams with a meter and replace damaged connectors. | Restore a dead brake light without replacing the bulb. |
+| Vehicles | **Cooling pressure tests** | Pump up a cold cooling system and spot leaking hoses. | Confirm pressure holds after replacing a clamp. |
+| Vehicles | **Alignment rack** | Measure toe and camber on turn plates. | Correct uneven tire wear and road pull. |
+| Vehicles | **Custom exhaust** | Route pipes around the suspension and choose mufflers. | Compare sound and ground clearance on the same route. |
+| Vehicles | **Build notebook** | Save tune sheets, receipts, paint codes and photos per vehicle. | Revert a track setup to its previous street settings. |
+| County | **Parts delivery routes** | Choose between same-day pickup and scheduled shipping. | Collect an urgent order before a customer deadline. |
+| County | **Swap meets** | Trade rare trim and discontinued components at weekend markets. | Finish a restoration using a part found at a meet. |
+| County | **Inspection station** | Test brakes, lights, steering and emissions. | Pass a retest after addressing the failure report. |
+| County | **Night navigation** | Use working roadside signs, map pins and trip distance. | Complete a delivery after dark without the full map. |
+| Heavy equipment | **Forklift and pallets** | Unload crates, engines and tires from delivery trucks. | Stack labeled pallets and retrieve one for a job. |
+| Heavy equipment | **Hydraulic service** | Diagnose worn seals, leaking lines and weak cylinders. | Restore bucket lift capacity after rebuilding a ram. |
+| Heavy equipment | **Interchangeable attachments** | Fit buckets, forks and grapples to compatible quick couplers. | Complete two contract types with one loader. |
+| Heavy equipment | **Mobile service truck** | Stock a truck with a compressor, tools and spares. | Repair a stranded excavator without hauling it home. |
+| Career | **Warranty history** | Track prior work by vehicle and part serial number. | Identify whether a repeat fault qualifies for free service. |
+| Career | **Specialist reputation** | Earn referrals for restorations, race builds or fleet work. | Unlock a specialist order by completing related jobs. |
+| Career | **Parts supplier accounts** | Compare brands, lead times, core deposits and bulk discounts. | Return a used starter for credit on a replacement. |
+| Career | **Fleet maintenance** | Schedule recurring inspections for local businesses. | Keep a fleet operating while rotating vehicles through service. |
+
 ## Before each release
 
 - Load an existing career and start a fresh save. Check money, inventory and any unfinished work.
