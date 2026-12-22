@@ -3,7 +3,7 @@
 **Unity 2022.3 · Windows · December 22, 2026**  
 [Workshop controls](West-Works.txt) · [Interactive roadmap](Roadmap.html)
 
-Body Shop now includes panel selection, dent pulling, patch repair, filler, sanding and a spray booth. Next up are customer diagnostics and itemized bills.
+Body Shop now includes panel selection, dent pulling, patch repair, filler, sanding and a spray booth. Customer diagnostics, estimates, road tests and receipts are available. The next proposed phase covers drivetrain builds.
 
 ## Recommended release order
 
@@ -12,7 +12,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 | Phase | Proposed work | Ready when a player can… |
 |---|---|---|
 | **01 · Finish bodywork** | First release available. Test panel repairs and paint across the fleet. Extend coverage to fenders, bumpers and roofs. | Repair one door, save halfway, reload, finish the paint and see that same door change on the road. |
-| **02 · Diagnose and get paid** | Connect customer symptoms to pressure, electrical and compression tests. Add quotes and itemized bills. | Diagnose an overheating car, replace the failed part, road-test it and see the job profit. |
+| **02 · Diagnose and get paid** | Available. Try the F7 instruments, save an estimate, road-test the repaired vehicle and check its receipt. | Diagnose an overheating car, replace the failed part, road-test it and see the job profit. |
 | **03 · Build a drivetrain** | Add mount compatibility, transmissions, clutch limits, suspension geometry, boost and a dyno. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
 | **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
@@ -67,7 +67,7 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **Customers** | Repair requests, faults, inspections, deadlines and customer preferences. | Add intermittent faults, diagnostic tests, estimates, customer approval and warranty returns. |
+| **Customers** | Customer symptoms and saved findings, simulated F7 compression, charging and cooling tests, estimates, optional road tests and the ten most recent itemized receipts. | Add intermittent faults, customer approval of revised quotes and warranty returns. |
 | **Economy** | Rebuild parts, manage spares, repair and resell projects, expand covered bays and hire crew for bonuses. | Track parts, hours and net profit per job. Assign mechanics and delivery drivers. Rent or buy property. |
 
 ### Settings

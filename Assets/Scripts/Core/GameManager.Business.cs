@@ -58,6 +58,7 @@ namespace JunkyardGarage
         bool BusinessInput(){
             if(Y==null)return false;
             if(entrant!=null){RunStrip();return false;}
+            CustomerRoadTest();
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
             if(Input.GetKeyDown(KeyCode.B)){OpenBusiness();return true;}
@@ -72,7 +73,32 @@ namespace JunkyardGarage
             var state=new CarState{engineLevel=Math.Min(3,c.engine),condition=new[]{health,health,health,health}};
             Car.Build(Spec,state);Car.FitProject(c);
         }
+        ProjectCar roadJob;
+        Vector3 lastRoadPoint;
+        float roadMetres;
+        bool reachedSpeed,stopPrompt;
+        void CustomerRoadTest(){
+            var c=Y.Active;
+            if(!driving||c==null||!c.Job||c.roadVerified||!c.Full||c.Incomplete||trailerBody){
+                roadJob=null;return;
+            }
+            Vector3 p=Car.transform.position;
+            float step=GameBalance.FlatDistance(lastRoadPoint,p);
+            lastRoadPoint=p;
+            if(roadJob!=c||step>Mathf.Max(2,Car.Body.velocity.magnitude*Time.deltaTime*2+1)){
+                roadJob=c;roadMetres=0;reachedSpeed=stopPrompt=false;
+                UI.ShowToast("Road test   /   Drive 100 m, reach 30 km/h, then stop.",4);return;
+            }
+            if(Car.SpeedKmh>=30)reachedSpeed=true;
+            if(Car.SpeedKmh>3)roadMetres+=step;
+            if(roadMetres<100||!reachedSpeed)return;
+            if(!stopPrompt){stopPrompt=true;UI.ShowToast("Road test   /   Come to a full stop.",4);}
+            if(Car.Body.velocity.magnitude>.35f)return;
+            c.roadVerified=true;roadJob=null;SaveProgress(false);
+            UI.ShowToast("Road test passed. Return to My bays for handover.",4);
+        }
         public void Dispatch(ProjectCar c,bool drive){
+            roadJob=null;
             if(c!=null&&c.Incomplete){UI.ShowToast("Reassemble this vehicle in Bay 01 first.",3);return;}
             if(driving)ExitCar();
             Y.active=c==null?-1:c.uid;

@@ -61,6 +61,7 @@ namespace JunkyardGarage
         public float[] turns;
         public bool Incomplete=>coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
+        public bool roadVerified;
         public bool quoted;
         public int estimate;
         public int[] jobCosts;
@@ -275,6 +276,7 @@ namespace JunkyardGarage
             var receipt=new Receipt{heading="Day "+day+"    /    "+c.owner+"    /    "+c.Name+"    /    #"+c.uid};
             var lines=receipt.lines;
             lines.Add("Contract $"+c.fee+"     Tip $"+c.tip+"     Bonus $"+(c.Wish?c.bonus:0)+"     Paid $"+total);
+            lines.Add(c.roadVerified?"Road test    /    Passed":"Road test    /    Not recorded");
             int recorded=0;
             foreach(int i in c.issues){
                 int cost=RepairSpend(c,i);recorded+=cost;
