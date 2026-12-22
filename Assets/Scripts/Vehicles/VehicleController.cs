@@ -234,7 +234,7 @@ namespace JunkyardGarage
             {
                 float rearTorque = GameBalance.EngineTorque(Spec, state);
                 frontBrake = 0f;
-                rearBrake = 35f * brakeScale;
+                rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 
                 if (throttle > 0.01f)
                 {
