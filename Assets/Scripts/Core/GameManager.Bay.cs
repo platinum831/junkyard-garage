@@ -556,7 +556,10 @@ namespace JunkyardGarage {
         if(onLift.rust<=0&&onLift.panelStep==0){ShopNotice("No corrosion on this project.");return;}
         if(onLift.toolJob!=0||rigged||Suspended||liftHeight!=liftGoal){ShopNotice("Finish the active operation first.");return;}
         ReturnGear();Highlight(null);SetCursorLocked(false);
-        panelWork=true;metalPass=0;
+        ghost=-1;RefreshParts();
+        if(!FindPanel()){ShopNotice("Fit the left door or expose a larger body panel first.");return;}
+        BuildMetalTools();bodyTool.gameObject.SetActive(false);metalHint=null;
+        panelWork=true;metalPass=0;PaintSurface();
     }
     void TracePanel(Vector2 point,bool held,float dt){
         int phase=PanelPhase;
@@ -579,56 +582,138 @@ namespace JunkyardGarage {
         }
         if(!panelWork||phase!=PanelPhase)SaveProgress(false);
     }
+    MeshCollider skin;
+    MaterialPropertyBlock patina;
+    V patchOrigin;
+    float unitSize;
+    Transform aimRing,bodyTool,abrasive,torchTip,clampTool,spatter;
+    Transform[] clips=new Transform[4];
+    string metalHint;
+    V WorkCenter=>lifted.transform.TransformPoint(patchOrigin);
+    V WorkPoint(int index){
+        var uv=PanelPoint(index);
+        return WorkCenter+new V(0,448-uv.y,uv.x-720)*(unitSize/60);
+    }
+    bool SkinPoint(V target,out RaycastHit hit){
+        return skin.Raycast(new Ray(target+V.left*4,V.right),out hit,4.6f);
+    }
+    bool FindPanel(){
+        Physics.SyncTransforms();
+        var door=assemblies.Find(a=>a.id==22);
+        skin=door!=null?door.hit:frame;
+        if(!skin.gameObject.activeInHierarchy)return false;
+        var box=skin.bounds;
+        foreach(float size in new[]{.053f,.037f,.022f,.012f})
+        foreach(float level in new[]{.36f,.48f,.25f,.61f,.72f})
+        foreach(float along in new[]{.5f,.35f,.65f,.22f,.78f}){
+            var center=box.min+V.Scale(box.size,new V(.5f,level,along));
+            if(!SkinPoint(center,out var sample)||sample.normal.x>-.42f)continue;
+            patchOrigin=lifted.transform.InverseTransformPoint(sample.point);unitSize=size;
+            bool valid=true;
+            for(int i=0;i<48;i++){
+                if(!SkinPoint(WorkPoint(i),out var h)||Abs(h.point.x-sample.point.x)>.115f||h.normal.x>-.25f){valid=false;break;}
+            }
+            if(valid)return true;
+        }
+        return false;
+    }
+    void FinishSurface(){
+        if(!skin)return;
+        skin.GetComponent<Renderer>().SetPropertyBlock(null);
+        aimRing.gameObject.SetActive(false);bodyTool.gameObject.SetActive(false);
+        spatter.gameObject.SetActive(false);
+        foreach(var t in clips)t.gameObject.SetActive(false);
+        skin=null;SetCursorLocked(false);
+    }
+    void BuildMetalTools(){
+        if(aimRing)return;
+        var root=room.transform;
+        aimRing=RigNode("Seam guide",root);
+        for(int i=0;i<12;i++){
+            float a=i*PI/6;
+            var t=Piece(aimRing,new V(0,Cos(a),Sin(a)),new V(.1f,.14f,.43f),0xffaf25,true);
+            t.transform.localRotation=Quaternion.Euler(i*30,0,0);
+        }
+        bodyTool=RigNode("Sheet metal tools",root);
+        abrasive=RigNode("Pneumatic grinder",bodyTool);
+        AirShape(abrasive,PrimitiveType.Cylinder,new V(0,0,-.014f),new V(.104f,.007f,.104f),0x393b3c).localRotation=Quaternion.Euler(90,0,0);
+        Strut(abrasive,new V(0,0,-.02f),new V(0,0,-.098f),.043f,0xb5b9b9);
+        Strut(abrasive,new V(0,0,-.077f),new V(.18f,-.07f,-.19f),.061f,0xc84b19);
+        Strut(abrasive,new V(.16f,-.06f,-.18f),new V(.26f,-.12f,-.28f),.043f,0x212528);
+        torchTip=RigNode("MIG torch",bodyTool);
+        Strut(torchTip,V.zero,new V(0,0,-.054f),.017f,0xe6a86d);
+        Strut(torchTip,new V(0,0,-.054f),new V(.09f,-.02f,-.12f),.014f,0x91989a);
+        Strut(torchTip,new V(.09f,-.02f,-.12f),new V(.13f,-.15f,-.21f),.041f,0x16628c);
+        clampTool=RigNode("Panel clamp",bodyTool);
+        Strut(clampTool,V.zero,new V(.02f,0,-.1f),.026f,0xbac3ca);
+        Strut(clampTool,new V(.02f,0,-.1f),new V(.13f,-.03f,-.18f),.03f,0xb6301d);
+        spatter=RigNode("Metal sparks",root);
+        for(int i=0;i<14;i++)Piece(spatter,V.zero,new V(.002f,.002f,.018f),i%3==0?0xdafaff:0xffac36,true);
+        for(int i=0;i<4;i++)clips[i]=Piece(root,V.zero,new V(.024f,.022f,.039f),0xe47025).transform;
+        patina=new MaterialPropertyBlock();
+    }
+    void PaintSurface(){
+        patina.SetVector("_Panel",new Vector4(WorkCenter.x,WorkCenter.y,WorkCenter.z,unitSize));
+        patina.SetFloat("_Step",onLift.panelStep);
+        skin.GetComponent<Renderer>().SetPropertyBlock(patina);
+        for(int i=0;i<4;i++){
+            bool show=onLift.panelStep>44+i&&SkinPoint(WorkPoint(44+i),out _);
+            clips[i].gameObject.SetActive(show);
+            if(show&&SkinPoint(WorkPoint(44+i),out var pos))clips[i].position=pos.point+V.left*.012f;
+        }
+    }
+    void WorkRay(Ray ray,bool held,float dt){
+        int n=onLift.panelStep;
+        SkinPoint(WorkPoint(n),out var guide);
+        aimRing.gameObject.SetActive(true);aimRing.position=guide.point+V.left*.009f;
+        aimRing.localScale=V.one*unitSize*.55f;
+        float range=V.Distance(ray.origin,guide.point);
+        bool hit=skin.Raycast(ray,out var contact,2.25f)&&contact.normal.x<-.2f&&ray.origin.x<WorkCenter.x;
+        if(hit&&frame!=skin&&frame.Raycast(ray,out var obstacle,contact.distance-.006f))hit=false;
+        bool correct=hit&&V.Distance(contact.point,guide.point)<unitSize*.76f;
+        bodyTool.gameObject.SetActive(hit);
+        if(hit)bodyTool.SetPositionAndRotation(contact.point+contact.normal*.005f,Quaternion.LookRotation(-contact.normal,V.up));
+        abrasive.gameObject.SetActive(PanelPhase<2);torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
+        bool cutting=held&&correct&&!heatLock&&PanelPhase!=2&&(PanelPhase==3||psi>=45);
+        spatter.gameObject.SetActive(cutting);
+        if(cutting){
+            spatter.position=contact.point;
+            for(int i=0;i<spatter.childCount;i++){
+                var s=spatter.GetChild(i);
+                float u=Repeat(Time.unscaledTime*5+i*.367f,1);
+                var v=new V(-.18f,Cos(i*9)*.19f-u*.19f,Sin(i*7)*.28f);
+                s.localPosition=v*u;s.rotation=Quaternion.LookRotation(v);
+            }
+        }
+        metalHint=range>2.25f||ray.origin.x>=WorkCenter.x?"Move to the left side of the vehicle, within 2.25 m":heatLock?"Let the weld cool":PanelPhase<2&&psi<45?"Low pressure. M   Compressor":"Hold LMB on the amber ring and follow it along the panel";
+        TracePanel(PanelPoint(n),held&&correct,dt);
+        if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
+    }
     bool PanelControls(){
         if(panelWork){
             if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.B)){
-                panelWork=false;SaveProgress(false);return true;
+                panelWork=false;FinishSurface();SaveProgress(false);return true;
             }
-            TracePanel(BayMouse(),Input.GetMouseButton(0),Min(.06f,Time.unscaledDeltaTime));return true;
+            return false;
         }
         if(!Input.GetKeyDown(KeyCode.B))return false;
         OpenPanelWork();return true;
     }
     void DrawPatch(){
-        int phase=PanelPhase,n=onLift.panelStep;
-        Block(267,113,906,665,Ink);
-        string title=phase==0?"01   Air grinder":phase==1?"02   Cut out damaged metal":phase==2?"03   Clamp replacement steel":"04   Stitch weld";
-        TextAt(300,138,600,title,25,Orange);
-        TextAt(949,138,210,"Rust   "+RoundToInt(onLift.rust*100)+"%",20,Fog);
-        Block(300,192,840,6,Slate);Block(300,192,840*n/76f,6,Sea);
-        Block(335,222,770,452,new Color32(61,82,90,255));
-        for(int j=0;j<20;j++)Block(335,227+j*23,770,1,new Color32(81,100,109,255));
-        Block(476,264,488,368,Ink);
-        Block(482,270,476,356,phase<2?Slate:new Color32(135,149,155,255));
-        for(int i=0;i<16;i++){
-            var p=PanelPoint(i);
-            if(i>=n)for(int j=0;j<12;j++){
-                float d=15+(j*13+i*5)%25;
-                Block(p.x-16+Sin(i*8+j)*36,p.y-16+Cos(j*7+i)*21,d,d,j%2==0?new Color32(149,68,27,255):new Color32(190,92,44,255));
-            }
-        }
-        for(int i=0;i<28;i++){
-            var p=PanelPoint(i+16);
-            Color color=i+48<n?Sea:i+16<n?Ink:Fog;
-            Block(p.x-5,p.y-5,10,10,color);
-        }
-        for(int i=44;i<Min(n,48);i++){var a=PanelPoint(i);Block(a.x-15,a.y-9,30,18,Orange);}
-        var mark=PanelPoint(n);
-        Block(mark.x-19,mark.y-19,38,38,Orange);Block(mark.x-13,mark.y-13,26,26,Ink);
-        Block(mark.x-9,mark.y-2,18,4,Ivory);Block(mark.x-2,mark.y-9,4,18,Ivory);
-        if(metalPass>0)for(int i=0;i<10;i++){
-            float t=i*4+Time.unscaledTime*16;
-            Block(mark.x+Cos(t)*(14+4*i),mark.y+Sin(t)*(14+4*i),5,4,Orange);
-        }
-        TextAt(316,700,820,phase==3?(heatLock?"Cooling...":"Weld heat     /     Release to cool"):"M   Compressor     /     "+FloorToInt(psi)+" PSI",19,Sea);
-        Block(775,713,330,9,Slate);Block(775,713,330*Clamp01(phase==3?panelHeat:psi/125),9,phase==3?Orange:Sea);
-        TextAt(32,823,1360,phase<2&&psi<45?"Low air pressure. M powers the compressor.":"Hold left mouse on each orange target. Follow the path.    /    Esc   Save and leave",20,Sea);
+        string title=PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":"MIG WELDER";
+        TextAt(30,17,455,title,23,Orange);
+        TextAt(500,17,505,"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 76",19,Sea);
+        TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
+        Block(0,68,1440*onLift.panelStep/76f,4,Sea);
+        TextAt(30,815,1340,metalHint??"Find the amber ring on the left side.",20,Sea);
+        TextAt(30,853,1370,"WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    M   Compressor    /    B or Esc   Save and leave",18,Fog);
     }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
         if(!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&PanelControls())return;
+        if(!panelWork){
         if(!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&ExchangeInput())return;
         if(!rolling&&!RigMoving&&!toolBelt&&FluidInput())return;
         if(RigInput())return;
@@ -651,6 +736,7 @@ namespace JunkyardGarage {
             if(roadService)FinishDriveBay(false,false);else CloseShop();return;
         }
         }
+        }
         if(selected!=null)return;
         bool looking=Input.GetMouseButton(1);
         SetCursorLocked(looking);
@@ -659,7 +745,7 @@ namespace JunkyardGarage {
             yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
         }
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
-        if(Input.GetKeyDown(KeyCode.H)){
+        if(!panelWork&&Input.GetKeyDown(KeyCode.H)){
             if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
             else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
         }
@@ -667,7 +753,7 @@ namespace JunkyardGarage {
         lifted.transform.localPosition=V.up*liftHeight;
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
-        var priorPosition=p;UpdateEntrance(dt,p);
+        var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
         var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
         p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
         p=DoorMovement(priorPosition,p);
@@ -677,8 +763,14 @@ namespace JunkyardGarage {
         if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
             if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
         }
+        if(panelWork)p.z=Max(-9,p.z);
         if(rolling&&(p.z< -9||!RollBy(p-priorPosition)))p=priorPosition;
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        if(panelWork){
+            var cursor=looking?new Vector2(720,450):BayMouse();
+            WorkRay(studio.ViewportPointToRay(new V(cursor.x/1440,(855-cursor.y)/810,0)),Input.GetMouseButton(0)&&!looking,dt);
+            return;
+        }
         if(rolling)return;
         if(p.z<-10.8f){FinishDriveBay(false,true);return;}
         if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}

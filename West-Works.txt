@@ -48,4 +48,4 @@ Remove the engines from two owned projects in the same category (road vehicles, 
 
 Shop air: M toggles the compressor in service. Y switches to the impact wrench in a threaded fastener close-up. Hold each bolt to drive it. Below 45 PSI, recharge or switch back to manual.
 
-On rusty projects, B opens panel repair. Trace the orange marks to grind, cut, clamp and weld a patch. Air tools need 45 PSI. Pause between welds to keep heat down. Esc saves progress. Once cut, finish the panel before driving. Each patch removes up to ten percentage points of rust.
+On rusty projects, press B in the service bay. Walk to the left side of the vehicle, crouch with Ctrl and hold the left mouse button over the amber ring. Follow it across the metal to grind, cut, clamp and weld. M powers the compressor. Pause between welds. B or Esc saves your place. Finish the patch before driving. Each patch removes up to ten percentage points of rust.

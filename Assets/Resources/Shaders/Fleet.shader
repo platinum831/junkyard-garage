@@ -5,7 +5,7 @@ Shader "Junkyard/Fleet" {
  CGPROGRAM
  #pragma surface surf Standard fullforwardshadows
  #pragma target 3.0
- sampler2D _Studio; float _Focus;
+ sampler2D _Studio; float _Focus; float4 _Panel; float _Step;
  struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; };
  void surf(Input IN, inout SurfaceOutputStandard o) {
    half3 c=IN.color.rgb;
@@ -28,6 +28,35 @@ Shader "Junkyard/Fleet" {
    o.Smoothness=k<.2?.18:k>.56&&k<.7?.93:.65;
    o.Emission=k>.96?c*.72:k>.84?env*.21+float3(.009,.019,.028):k>.7?env*.46:k>.2?env*(k*.24+.36*f):0;
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
+   if(_Panel.w>0){
+     float3 rel=IN.worldPos-_Panel.xyz;
+     float2 q=float2(rel.z,-rel.y)/_Panel.w;
+     float2 dist=abs(q)-float2(4,3);
+     float edge=max(dist.x,dist.y);
+     if(abs(rel.x)<.17 && edge<.5){
+       float2 xy=q+float2(4,3);
+       float t=dist.x>dist.y?(q.x>0?8+xy.y:28-xy.y):(q.y>0?22-xy.x:xy.x);
+       float2 cell=floor(saturate(xy/float2(8,6)) * 3.999);
+       float order=cell.y*4+(fmod(cell.y,2)>.5?3-cell.x:cell.x);
+       float grit=frac(sin(dot(floor(q*39),float2(12.9898,78.233)))*43758.5453);
+       float patina=sin(q.x*4+sin(q.y*8))+cos(q.y*5+sin(q.x*4))+grit;
+       if(edge<0){
+         if(_Step==44)clip(-1);
+         o.Metallic=.68;o.Smoothness=.43;o.Emission=env*.12;
+         o.Albedo=float3(.25,.29,.32)*(.82+grit*.21);
+         if(_Step<16 && order>=_Step && edge<-.1+patina*.08){
+           o.Albedo=lerp(float3(.047,.009,.003),float3(.49,.14,.026),saturate(.38+patina*.22+grit*.25));
+           o.Metallic=.09;o.Smoothness=.13;o.Emission=0;
+         }
+       }
+       if(abs(edge)<.068 && (_Step>=44 || t<_Step-16)){
+         o.Albedo=.012;o.Emission=0;
+         if(t<_Step-48){
+           o.Albedo=float3(.34,.37,.41)*(.8+.2*cos(t*47));o.Metallic=.86;o.Emission=env*.3;
+         }
+       }
+     }
+   }
    o.Alpha=1;
  }
  ENDCG
