@@ -1,0 +1,381 @@
+using UnityEngine;
+
+namespace JunkyardGarage
+{
+    /// <summary>
+    /// Arcade vehicle physics. Cars and the tow truck use four WheelColliders (rear-wheel drive,
+    /// plus a little front pull when the spec says so). The motorcycle uses two wheels in a line
+    /// and stays upright, leaning its visual model into turns.
+    /// </summary>
+    public sealed class VehicleController : MonoBehaviour
+    {
+        public VehicleSpec Spec { get; private set; }
+        public Rigidbody Body { get; private set; }
+        public bool IsDriven { get; set; }
+        public bool ControlEnabled { get; set; }
+        public float ForwardSpeed { get; private set; }
+        public float CurrentSteer { get; private set; }
+
+        public float SpeedKmh
+        {
+            get { return Mathf.Abs(ForwardSpeed) * 3.6f; }
+        }
+
+        private CarState state;
+        private CarVisual visual;
+        private WheelCollider[] wheels;
+        private Light[] headlights;
+        private bool firstPersonVisuals;
+        private float lean;
+
+        public void Build(VehicleSpec spec, CarState carState)
+        {
+            Spec = spec;
+            state = carState;
+
+            Body = gameObject.GetComponent<Rigidbody>();
+            if (Body == null)
+            {
+                Body = gameObject.AddComponent<Rigidbody>();
+            }
+            Body.mass = spec.mass;
+            Body.drag = spec.twoWheeler ? 0.05f : 0.06f;
+            Body.angularDrag = spec.twoWheeler ? 2.5f : 1.4f;
+            Body.interpolation = RigidbodyInterpolation.Interpolate;
+            Body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            Body.centerOfMass = new Vector3(0f, spec.centerOfMassY, spec.twoWheeler ? 0f : 0.02f);
+            if (spec.twoWheeler)
+            {
+                // A bike with one WheelCollider per axle would fall over at once.
+                // Lock roll and pitch and lean the visual model instead.
+                Body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+            }
+
+            BoxCollider box = gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, spec.colliderCenterY, 0f);
+            box.size = new Vector3(spec.width, spec.colliderHeight, spec.length);
+
+            visual = VehicleVisualBuilder.Build(transform, spec);
+
+            int wheelCount = spec.twoWheeler ? 2 : 4;
+            wheels = new WheelCollider[wheelCount];
+            string[] names = spec.twoWheeler
+                ? new string[] { "WheelCollider_Front", "WheelCollider_Rear" }
+                : new string[] { "WheelCollider_FL", "WheelCollider_FR", "WheelCollider_RL", "WheelCollider_RR" };
+            for (int i = 0; i < wheelCount; i++)
+            {
+                GameObject wheelGo = new GameObject(names[i]);
+                wheelGo.transform.SetParent(transform, false);
+                wheelGo.transform.localPosition = WheelPosition(i, spec.wheelRadius);
+                WheelCollider wheel = wheelGo.AddComponent<WheelCollider>();
+                wheel.suspensionDistance = spec.suspensionDistance;
+                wheel.forceAppPointDistance = 0f;
+                wheel.mass = spec.mass * 0.023f;
+                wheel.wheelDampingRate = 0.7f;
+                wheel.center = Vector3.zero;
+                wheels[i] = wheel;
+            }
+
+            headlights = new Light[2];
+            float[] lightX = { -spec.width * 0.32f, spec.width * 0.32f };
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject lightGo = new GameObject(i == 0 ? "Headlight_L" : "Headlight_R");
+                lightGo.transform.SetParent(transform, false);
+                lightGo.transform.localPosition = new Vector3(lightX[i], spec.headlightY, spec.length * 0.5f + 0.22f);
+                lightGo.transform.localRotation = Quaternion.identity;
+                Light light = lightGo.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.range = 38f;
+                light.spotAngle = 58f;
+                light.innerSpotAngle = 32f;
+                light.intensity = 3.3f;
+                light.color = new Color(1f, 0.93f, 0.78f, 1f);
+                light.shadows = LightShadows.None;
+                light.enabled = false;
+                headlights[i] = light;
+            }
+
+            SetLayerRecursively(gameObject, GameBalance.CarLayer);
+            ApplyState(carState);
+            SetHeadlights(false);
+        }
+
+        /// <summary>Call after repairs, upgrades, paint, or loading a save.</summary>
+        public void ApplyState(CarState carState)
+        {
+            state = carState;
+            if (Spec == null || wheels == null)
+            {
+                return;
+            }
+
+            VehicleVisualBuilder.ApplyState(visual, carState, Spec);
+
+            float radius = GameBalance.WheelRadius(Spec, carState);
+            float grip = GameBalance.TireGrip(carState) * Spec.gripScale;
+            float spring = GameBalance.Spring(Spec, carState);
+            float damper = GameBalance.Damper(Spec, carState);
+
+            for (int i = 0; i < wheels.Length; i++)
+            {
+                WheelCollider wheel = wheels[i];
+                wheel.transform.localPosition = WheelPosition(i, radius);
+                wheel.radius = radius;
+                wheel.suspensionSpring = new JointSpring
+                {
+                    spring = spring,
+                    damper = damper,
+                    targetPosition = 0.5f
+                };
+                wheel.forwardFriction = MakeFriction(0.45f, 1.10f * grip, 0.85f, 0.80f * grip);
+                wheel.sidewaysFriction = MakeFriction(0.22f, 1.25f * grip, 0.65f, 0.95f * grip);
+            }
+        }
+
+        public void SetControlEnabled(bool enabled)
+        {
+            ControlEnabled = enabled;
+            if (!enabled)
+            {
+                CurrentSteer = 0f;
+            }
+        }
+
+        public void SetHeadlights(bool on)
+        {
+            if (headlights == null)
+            {
+                return;
+            }
+            for (int i = 0; i < headlights.Length; i++)
+            {
+                if (headlights[i] != null)
+                {
+                    headlights[i].enabled = on;
+                }
+            }
+        }
+
+        public void SetFirstPersonCamera(bool on)
+        {
+            firstPersonVisuals = on;
+            VehicleVisualBuilder.SetFirstPerson(visual, on);
+        }
+
+        /// <summary>Moves the car at once and stops all motion. Used on load, reset, enter/exit.</summary>
+        public void Teleport(Vector3 position, float yaw)
+        {
+            if (Body == null)
+            {
+                return;
+            }
+
+            Body.velocity = Vector3.zero;
+            Body.angularVelocity = Vector3.zero;
+            Body.isKinematic = true;
+            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+            transform.SetPositionAndRotation(position, rotation);
+            Body.position = position;
+            Body.rotation = rotation;
+            Body.isKinematic = false;
+            ForwardSpeed = 0f;
+            CurrentSteer = 0f;
+        }
+
+        private void FixedUpdate()
+        {
+            if (Body == null || wheels == null)
+            {
+                return;
+            }
+
+            float dt = Time.fixedDeltaTime;
+            bool bike = Spec.twoWheeler;
+            ForwardSpeed = Vector3.Dot(Body.velocity, transform.forward);
+
+            bool active = IsDriven && ControlEnabled;
+            float throttle = 0f;
+            float steerInput = 0f;
+            bool handbrake = false;
+
+            if (active)
+            {
+                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+                {
+                    throttle += 1f;
+                }
+                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
+                {
+                    throttle -= 1f;
+                }
+                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+                {
+                    steerInput += 1f;
+                }
+                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+                {
+                    steerInput -= 1f;
+                }
+                handbrake = Input.GetKey(KeyCode.Space);
+            }
+
+            float topSpeed = GameBalance.MaxSpeed(Spec, state);
+            float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
+            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit, (bike ? 190f : 150f) * dt);
+
+            float motorTorque = 0f;
+            float fullBrake = Spec.brakeTorque;
+            float brakeScale = fullBrake / 6500f;
+            float frontBrake = fullBrake;
+            float rearBrake = fullBrake;
+
+            if (active)
+            {
+                float rearTorque = GameBalance.EngineTorque(Spec, state);
+                frontBrake = 0f;
+                rearBrake = 35f * brakeScale;
+
+                if (throttle > 0.01f)
+                {
+                    if (ForwardSpeed < -1f)
+                    {
+                        frontBrake = 2600f * brakeScale;
+                        rearBrake = 2600f * brakeScale;
+                    }
+                    else if (ForwardSpeed < topSpeed)
+                    {
+                        motorTorque = rearTorque * throttle;
+                    }
+                }
+                else if (throttle < -0.01f)
+                {
+                    if (ForwardSpeed > 1.5f)
+                    {
+                        frontBrake = 3200f * brakeScale;
+                        rearBrake = 2400f * brakeScale;
+                    }
+                    else if (ForwardSpeed > -topSpeed * 0.45f)
+                    {
+                        motorTorque = rearTorque * 0.75f * throttle;
+                    }
+                }
+
+                if (handbrake)
+                {
+                    rearBrake = fullBrake * 0.65f;
+                    frontBrake = Mathf.Max(frontBrake, 300f * brakeScale);
+                }
+
+                float downforce = Mathf.Abs(ForwardSpeed) * Spec.mass * 0.018f;
+                Body.AddForce(-transform.up * downforce, ForceMode.Force);
+            }
+
+            if (bike)
+            {
+                // Index 0 is the front wheel, index 1 is the rear wheel.
+                wheels[0].steerAngle = CurrentSteer;
+                wheels[0].motorTorque = 0f;
+                wheels[1].motorTorque = motorTorque;
+                wheels[0].brakeTorque = frontBrake;
+                wheels[1].brakeTorque = rearBrake;
+            }
+            else
+            {
+                // Front wheels: index 0 (FL), 1 (FR). Rear wheels: index 2 (RL), 3 (RR).
+                wheels[0].steerAngle = CurrentSteer;
+                wheels[1].steerAngle = CurrentSteer;
+
+                wheels[0].motorTorque = motorTorque * Spec.frontDrive;
+                wheels[1].motorTorque = motorTorque * Spec.frontDrive;
+                wheels[2].motorTorque = motorTorque;
+                wheels[3].motorTorque = motorTorque;
+
+                wheels[0].brakeTorque = frontBrake;
+                wheels[1].brakeTorque = frontBrake;
+                wheels[2].brakeTorque = rearBrake;
+                wheels[3].brakeTorque = rearBrake;
+            }
+
+            // Lower rear lateral grip under handbrake so the back can step out.
+            float rearStiffness = (handbrake && active) ? (bike ? 0.8f : 0.62f) : 1f;
+            if (bike)
+            {
+                SetSidewaysStiffness(wheels[1], rearStiffness);
+            }
+            else
+            {
+                SetSidewaysStiffness(wheels[2], rearStiffness);
+                SetSidewaysStiffness(wheels[3], rearStiffness);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (wheels == null || visual == null)
+            {
+                return;
+            }
+
+            // The motorcycle leans into turns. The wheels keep their own world pose below.
+            if (Spec.twoWheeler && visual.Root != null)
+            {
+                float speedRatio = Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, Spec.topSpeed));
+                float targetLean = -CurrentSteer * Mathf.Lerp(0.15f, 0.75f, speedRatio);
+                lean = Mathf.Lerp(lean, targetLean, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                visual.Root.localRotation = Quaternion.Euler(0f, 0f, lean);
+            }
+
+            for (int i = 0; i < wheels.Length && i < visual.WheelRoots.Count; i++)
+            {
+                Vector3 position;
+                Quaternion rotation;
+                wheels[i].GetWorldPose(out position, out rotation);
+                visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
+            }
+        }
+
+        private Vector3 WheelPosition(int index, float radius)
+        {
+            if (Spec.twoWheeler)
+            {
+                float z = index == 0 ? Spec.wheelBase * 0.5f : -Spec.wheelBase * 0.5f;
+                return new Vector3(0f, radius, z);
+            }
+            float x = (index == 0 || index == 2) ? -Spec.track * 0.5f : Spec.track * 0.5f;
+            float wheelZ = (index == 0 || index == 1) ? Spec.wheelBase * 0.5f : -Spec.wheelBase * 0.5f;
+            return new Vector3(x, radius, wheelZ);
+        }
+
+        private static WheelFrictionCurve MakeFriction(float extremumSlip, float extremumValue, float asymptoteSlip, float asymptoteValue)
+        {
+            WheelFrictionCurve curve = new WheelFrictionCurve();
+            curve.extremumSlip = extremumSlip;
+            curve.extremumValue = extremumValue;
+            curve.asymptoteSlip = asymptoteSlip;
+            curve.asymptoteValue = asymptoteValue;
+            curve.stiffness = 1f;
+            return curve;
+        }
+
+        private static void SetSidewaysStiffness(WheelCollider wheel, float stiffness)
+        {
+            WheelFrictionCurve curve = wheel.sidewaysFriction;
+            if (Mathf.Abs(curve.stiffness - stiffness) > 0.01f)
+            {
+                curve.stiffness = stiffness;
+                wheel.sidewaysFriction = curve;
+            }
+        }
+
+        private static void SetLayerRecursively(GameObject go, int layer)
+        {
+            go.layer = layer;
+            Transform t = go.transform;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                SetLayerRecursively(t.GetChild(i).gameObject, layer);
+            }
+        }
+    }
+}
