@@ -31,6 +31,7 @@ namespace JunkyardGarage
             n.Normalize();int i=vertices.Count;
             vertices.Add(a);vertices.Add(b);vertices.Add(c);vertices.Add(d);
             var col=ColorOf(color);
+            if(color==body&&color!=Glass)col.a=158;
             for(int j=0;j<4;j++){colors.Add(col);normals.Add(n);}
             indices.Add(i);indices.Add(i+1);indices.Add(i+2);indices.Add(i);indices.Add(i+2);indices.Add(i+3);
         }

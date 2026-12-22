@@ -138,7 +138,7 @@ namespace JunkyardGarage
                 Tube(center+aim*.091f,center+aim*.108f,rad,Black,32);
                 Tube(center+aim*.108f,center+aim*.118f,rad*.854f,Lamp,32);
                 Tube(center+aim*.118f,center+aim*.123f,rad*.69f,0xaac3cc,32);
-                Tube(center+aim*.123f,center+aim*.128f,rad*.5f,Lamp,32);
+                Projector(center+aim*.124f,aim,rad*.68f);
                 Oval(P(x,nose-.303f,l-.042f),P(.082f,.027f,.082f),Amber);
             }
             if(!pickup){

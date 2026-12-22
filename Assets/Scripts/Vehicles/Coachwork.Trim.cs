@@ -31,6 +31,17 @@ namespace JunkyardGarage
                 V a=Rad(i*2*PI/22)*barrel*.62f;
                 Tube(a+x*h*.5f,a+x*h*.52f,.008f,Black,6);
             }
+            if(!bike){
+                V hub=x*h*.72f;
+                for(int ring=0;ring<2;ring++){
+                    float rr=barrel*(.59f+.094f*ring);
+                    for(int j=0;j<18;j++){
+                        V hole=hub+Rad(j*PI/9+ring*.095f)*rr;
+                        Tube(hole,hole+x*.002f,.0048f,Black,6);
+                    }
+                }
+                Tube(x*h*.717f,x*h*.724f,barrel*.77f,Chrome,48,barrel*.746f);
+            }
             int n=car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
             for(int i=0;i<n;i++){
                 float a=i*2*PI/n;

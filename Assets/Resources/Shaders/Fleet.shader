@@ -27,6 +27,16 @@ Shader "Junkyard/Fleet" {
    o.Metallic=k>.7&&k<.84?.65:.17;
    o.Smoothness=k<.2?.18:k>.56&&k<.7?.93:.65;
    o.Emission=k>.96?c*.72:k>.84?env*.21+float3(.009,.019,.028):k>.7?env*.46:k>.2?env*(k*.24+.36*f):0;
+   if(k>.60 && k<.64){
+     float facing=saturate(dot(N,V));
+     float coat=.045+.955*pow(1-facing,5);
+     float3 reflection=tex2Dbias(_Studio,float4(uv,0,.35)).rgb;
+     reflection=reflection/(reflection+.85);
+     o.Albedo=c*(.78+.22*facing);
+     o.Metallic=.36;
+     o.Smoothness=.89;
+     o.Emission=(.065+.36*coat)*reflection + c*env*.105;
+   }
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
    if(_Panel.w>0){
      float3 rel=IN.worldPos-_Panel.xyz;

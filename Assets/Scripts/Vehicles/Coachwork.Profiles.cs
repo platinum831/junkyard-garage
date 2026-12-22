@@ -119,6 +119,16 @@ namespace JunkyardGarage
             }
             if(car.cage>=3)Weld(Brow(-1),Brow(1));
         }
+        void Projector(V p,V axis,float size){
+            Tube(p,p+axis*.009f,size,Chrome,28);
+            Tube(p+axis*.01f,p+axis*.014f,size*.91f,Black,28);
+            Tube(p+axis*.014f,p+axis*.019f,size*.79f,Lamp,28,size*.69f);
+            Tube(p+axis*.015f,p+axis*.023f,size*.58f,Steel,24);
+            Tube(p+axis*.024f,p+axis*.029f,size*.46f,0x41617b,24);
+            Tube(p+axis*.03f,p+axis*.032f,size*.29f,0xbdddec,20);
+            var glint=p+axis*.033f+V.up*size*.16f;
+            Tube(glint,glint+axis*.002f,size*.095f,Lamp,12);
+        }
         void Signature(float nose,float sill){
             float y=nose-.163f;
             int face=Shape.face;
@@ -139,13 +149,13 @@ namespace JunkyardGarage
                         var a=p+V.right*(i-.5f*(count-1))*.18f;
                         float radius=count==2?.084f:.124f;
                         Tube(a,a+V.forward*.032f,radius,Chrome,24);
-                        Tube(a+V.forward*.033f,a+V.forward*.044f,radius*.81f,Lamp,24);
+                        Projector(a+V.forward*.033f,V.forward,radius*.89f);
                     }
                 }else{
                     var q=Quaternion.Euler(0,0,s*(face==2?12:0));
                     Oval(p,P(w*.19f,face==2?.061f:h*.81f,.038f),Steel,.38f);
                     for(int j=-1;j<=1;j++)
-                        Box(p+q*P(j*w*.097f,0,.038f),P(w*.087f,face==2?.039f:h*.79f,.016f),Lamp,q);
+                        Projector(p+q*P(j*w*.097f,0,.038f),V.forward,Min(w*.044f,face==2?.032f:h*.47f));
                     Box(p+q*P(0,h*.6f,.041f),P(w*.29f,.014f,.014f),White,q);
                 }
                 Box(p+P(0,-h-.035f,0),P(.114f,.032f,.026f),Amber);

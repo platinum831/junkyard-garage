@@ -162,11 +162,21 @@ namespace JunkyardGarage
                 }
                 for(int j=0;j<3;j++){
                     float t=.401f+j*.151f;
-                    Arc(u=>Tail(t+u*.125f,.063f),.048f,j==2?Amber:Red,5);
+                    if(sport){
+                        foreach(float y in new[]{-.025f,.025f})
+                            Arc(u=>Tail(t+u*.131f,.075f)+V.up*y,.016f,j==2&&y<0?Amber:Red,6);
+                    }else{
+                        for(int k=0;k<5;k++){
+                            V start=Tail(t+k*.026f,.076f);
+                            Line(start-V.up*.035f,start+V.up*.035f,.016f,j==2?Amber:Red);
+                        }
+                    }
                 }
                 if(a==1||sport){
                     var p=P(w*.61f*a,sill+.018f,-l);
-                    Tube(p,p+V.back*.17f,.061f,Chrome);Tube(p+V.back*.17f,p+V.back*.175f,.048f,Black);
+                    Tube(p,p+V.back*.14f,.054f,Steel,24);
+                    Tube(p+V.back*.14f,p+V.back*.175f,.061f,Chrome,32,.052f);
+                    Tube(p+V.back*.141f,p+V.back*.144f,.052f,Black,24);
                 }
             }
             Box(P(0,belt-.207f,-l-.027f),P(w*.715f,.128f,.043f),Trim);
