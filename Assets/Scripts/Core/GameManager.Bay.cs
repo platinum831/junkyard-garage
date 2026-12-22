@@ -539,7 +539,7 @@ namespace JunkyardGarage {
     }
     bool panelWork,heatLock,pulling;
     bool Dented=>onLift.issues.Contains(5)&&!onLift.done.Contains(5);
-    Transform slideHammer,slideWeight;
+    Transform slideHammer,slideWeight,spreader;
     float struck;
     void PullDent(bool correct,bool click){
         slideWeight.localPosition=V.back*(.115f+.19f*Sin(PI*Clamp01((Time.unscaledTime-struck)*4)));
@@ -553,8 +553,9 @@ namespace JunkyardGarage {
         SaveProgress(false);
     }
     float panelHeat,metalPass;
-    int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:3;
+    int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:onLift.panelStep<76?3:onLift.panelStep<92?4:5;
     Vector2 PanelPoint(int step){
+        if(step>=76)step=(step-76)%16;
         if(step<16){
             int row=step/4,col=step%4;
             return new Vector2(558+(row%2==0?col:3-col)*108,342+row*72);
@@ -582,14 +583,14 @@ namespace JunkyardGarage {
         if(!held||Vector2.Distance(point,PanelPoint(onLift.panelStep))>36||heatLock){
             panelHeat=Max(0,panelHeat-dt*.58f);metalPass=0;return;
         }
-        if(phase!=2&&phase!=3&&psi<45)return;
-        if(phase<2)psi=Max(0,psi-13*dt);
+        if((phase<2||phase==5)&&psi<45)return;
+        if(phase<2||phase==5)psi=Max(0,psi-13*dt);
         metalPass+=dt;
         if(metalPass<(phase==2?.24f:.115f))return;
         metalPass=0;onLift.panelStep++;
         if(phase==3)panelHeat+=.13f;
         ClickPawl(phase==3?1.4f:.77f);
-        if(onLift.panelStep>=76){
+        if(onLift.panelStep>=108){
             onLift.rust=Max(0,onLift.rust-.1f);
             if(onLift.rust<.0001f)onLift.rust=0;
             onLift.panelStep=0;panelWork=false;panelHeat=0;
@@ -679,6 +680,9 @@ namespace JunkyardGarage {
         spatter=RigNode("Metal sparks",root);
         for(int i=0;i<14;i++)Piece(spatter,V.zero,new V(.002f,.002f,.018f),i%3==0?0xdafaff:0xffac36,true);
         for(int i=0;i<4;i++)clips[i]=Piece(root,V.zero,new V(.024f,.022f,.039f),0xe47025).transform;
+        spreader=RigNode("Filler spreader",bodyTool);
+        Piece(spreader,new V(.02f,0,-.008f),new V(.098f,.059f,.006f),0xe9c280);
+        Strut(spreader,new V(.05f,0,-.015f),new V(.18f,-.07f,-.105f),.034f,0x363b3d);
         slideHammer=RigNode("Slide hammer",bodyTool);
         Strut(slideHammer,V.zero,V.back*.39f,.017f,0x9aa7af);
         Strut(slideHammer,V.back*.385f-V.right*.065f,V.back*.385f+V.right*.065f,.032f,0x1b232b);
@@ -693,7 +697,7 @@ namespace JunkyardGarage {
         patina.SetFloat("_Top",Zone==2?1:0);patina.SetFloat("_Step",onLift.panelStep);
         skin.GetComponent<Renderer>().SetPropertyBlock(patina);
         for(int i=0;i<4;i++){
-            bool show=onLift.panelStep>44+i&&SkinPoint(WorkPoint(44+i),out _);
+            bool show=onLift.panelStep<76&&onLift.panelStep>44+i&&SkinPoint(WorkPoint(44+i),out _);
             clips[i].gameObject.SetActive(show);
             if(show&&SkinPoint(WorkPoint(44+i),out var pos))clips[i].position=pos.point+Outside*.012f;
         }
@@ -709,7 +713,7 @@ namespace JunkyardGarage {
         bool correct=hit&&V.Distance(contact.point,guide.point)<unitSize*.76f;
         bodyTool.gameObject.SetActive(hit);
         if(hit)bodyTool.SetPositionAndRotation(contact.point+contact.normal*.005f,Quaternion.LookRotation(-contact.normal,V.up));
-        slideHammer.gameObject.SetActive(pulling);
+        slideHammer.gameObject.SetActive(pulling);spreader.gameObject.SetActive(!pulling&&PanelPhase==4);
         if(pulling){
             abrasive.gameObject.SetActive(false);torchTip.gameObject.SetActive(false);clampTool.gameObject.SetActive(false);
             spatter.gameObject.SetActive(false);
@@ -718,8 +722,8 @@ namespace JunkyardGarage {
             if(panelWork)PaintSurface();else FinishSurface();
             return;
         }
-        abrasive.gameObject.SetActive(PanelPhase<2);torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
-        bool cutting=held&&correct&&!heatLock&&PanelPhase!=2&&(PanelPhase==3||psi>=45);
+        abrasive.gameObject.SetActive(PanelPhase<2||PanelPhase==5);torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
+        bool cutting=held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3||psi>=45);
         spatter.gameObject.SetActive(cutting);
         if(cutting){
             spatter.position=contact.point;
@@ -730,7 +734,7 @@ namespace JunkyardGarage {
                 s.localPosition=v*u;s.rotation=Quaternion.LookRotation(v);
             }
         }
-        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":PanelPhase<2&&psi<45?"Low pressure. M   Compressor":"Hold LMB on the amber ring and follow it along the panel";
+        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. M   Compressor":"Hold LMB on the amber ring and follow it along the panel";
         TracePanel(PanelPoint(n),held&&correct,dt);
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
     }
@@ -750,11 +754,11 @@ namespace JunkyardGarage {
         OpenPanelWork();return true;
     }
     void DrawPatch(){
-        string title=pulling?"SLIDE HAMMER":PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":"MIG WELDER";
+        string title=pulling?"SLIDE HAMMER":PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":"AIR SANDER";
         TextAt(30,17,455,title+"  /  "+Zones[Zone],19,Orange);
-        TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 76",19,Sea);
+        TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 108",19,Sea);
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
-        Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/76f),4,Sea);
+        Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
         TextAt(30,815,1340,metalHint??"Find the amber ring on the left side.",20,Sea);
         TextAt(30,853,1370,"N   Next panel before starting    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    M   Compressor    /    B or Esc   Save and leave",18,Fog);
     }

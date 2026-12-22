@@ -74,7 +74,12 @@ Shader "Junkyard/Fleet" {
            o.Metallic=.09;o.Smoothness=.13;o.Emission=0;
          }
        }
-       if(abs(edge)<.068 && (_Step>=44 || t<_Step-16)){
+       if(_Step>=76 && edge<.08 && order<_Step-76){
+         bool sanded=order<_Step-92;
+         o.Albedo=sanded?float3(.47,.48,.46):float3(.63,.45,.25)*(.8+.2*grit);
+         o.Metallic=0;o.Smoothness=sanded?.29:.09;o.Emission=0;
+       }
+       if((_Step<76 || order>=_Step-76) && abs(edge)<.068 && (_Step>=44 || t<_Step-16)){
          o.Albedo=.012;o.Emission=0;
          if(t<_Step-48){
            o.Albedo=float3(.34,.37,.41)*(.8+.2*cos(t*47));o.Metallic=.86;o.Emission=env*.3;

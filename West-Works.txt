@@ -51,3 +51,5 @@ Shop air: M toggles the compressor in service. Y switches to the impact wrench i
 On rusty projects, press B in the service bay. Before the first stroke, N cycles available doors, hood and rear quarters. Walk to the selected panel, crouch with Ctrl and hold the left mouse button over the amber ring. Follow it across the metal to grind, cut, clamp and weld. M powers the compressor. Pause between welds. B or Esc saves your place. Finish the patch before driving. Each patch removes up to ten percentage points of rust.
 
 Body fault: press B, choose the panel with N, then click each amber mark for eight slide hammer pulls. Esc saves progress. If a rust patch is open, finish that first.
+
+After the final weld the clamps release. Spread filler over 16 areas, then sand the same areas with the air sander. The panel stays unfinished until sanding is complete.
