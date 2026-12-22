@@ -4,7 +4,7 @@ Press B and open Business. West Works costs $3,500 and adds two spots for heavy 
 
 Drive Bruno or a truck project. Stop on level ground with at least nine metres clear behind you. Press J to hitch the tandem flatbed. At West Works, stop and press L to load an assembled machine or unload it. Repeat to cycle the available machines. Space brakes the rig. J stows the trailer and returns the machine to the yard. Opening the business desk with cargo, switching vehicles, resetting and reloading also return the load. Purchases persist. Hitch and load are session only.
 
-Return vehicles to parking before servicing. Press G beside a project, or use B > My bays > Service > Work on vehicle.
+Drive onto the lift and press G for service. Press G beside a project, or use B > My bays > Service > Work on vehicle.
 WASD moves. Hold right mouse to look. Ctrl crouches, Shift reaches up, H raises the lift.
 Click a part, select a bolt and drag left to loosen. Release and repeat. Work each bolt, then confirm. For clips use the grip and drag down. Esc puts the tool away. F resumes your saved fastener progress.
 Q switches to the rack. Scroll to select and click the green preview. Drag right to tighten.
@@ -37,3 +37,7 @@ Drive-in garages
 Approach Bay 01 from the south. Heavy equipment uses the purchased West Works shop. Press O to raise or lower the door from either side. Wait for clearance, then drive slowly between the yellow lines. The door reverses if its path is blocked.
 Stop on the lift and press G for service. Stow trailers first with J. The starter vehicle opens its upgrade menu. Project vehicles enter first-person service.
 Finish assembly and lower the lift with H. Press F to take the wheel. Reverse out with S if you drove in nose first, or press W if you backed in. You can also walk out through the open door. Incomplete projects stay in My bays.
+
+Workshop equipment
+L positions the crane at a lowered vehicle. Remove obstructing parts and undo the engine mounts. The crane transfers the motor to the stand automatically. T opens engine work. X turns the spindle 90 degrees. T returns to the vehicle. Rebuild the motor fully before pressing L to return it. Tighten the mounts to finish.
+J positions the trolley jack under a road car. Tap J five more times to pump to full height. U places four stands. N lowers onto them for wheel work. Fit all wheels, then J lifts clear, U removes the stands and N lowers. Press N again to park the jack. Bikes and heavy equipment use H.
