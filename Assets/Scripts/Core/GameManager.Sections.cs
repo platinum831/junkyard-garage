@@ -191,7 +191,7 @@ namespace JunkyardGarage
             for(int i=1;i<Catalog.engines.Length;i++){
                 int j=i;var e=Catalog.engines[i];
                 Row(ref y,e.n,"Hoist"+(i>=3?" + dyno":"")+"   /   +"+Mathf.RoundToInt(e.bonus*100)+"% resale",c.engine==i?"Installed":"Swap   $"+e.cost,()=>{
-                    if(Y.Pay(Data,e.cost,c)){c.engine=j;Y.today[8]++;YardEconomy.Award(7);}
+                    if(Y.Pay(Data,e.cost,c)){c.engine=j;c.motorOrigin=0;Y.today[8]++;YardEconomy.Award(7);}
                 },!c.Incomplete&&c.engine<i&&Data.money>=e.cost&&Y.tools[4]>0&&(i<3||Y.tools[7]>0)&&(!c.issues.Contains(4)||c.done.Contains(4)));
             }
         }

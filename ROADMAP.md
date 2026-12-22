@@ -8,7 +8,7 @@ Each addition gets a separate tested commit. Existing systems such as crew, cust
 - [x] Trolley jack
 - [x] Four jack stands with wheel removal interlocks
 - [x] Separate fluid levels and drain and refill controls
-- [ ] Manual stand movement and engine transfer between compatible projects
+- [x] Manual stand movement and engine transfer between compatible projects
 - [ ] Grind rust, cut damaged metal, fit replacement steel and weld seams
 - [ ] Air tank, compressor and pneumatic tools
 - [ ] Walk-in spray booth, paint layers and custom liveries

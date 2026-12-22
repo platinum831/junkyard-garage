@@ -53,7 +53,7 @@ namespace JunkyardGarage
         public float rust;
         public string owner,kind,sign;
         public int[] fieldWork;
-        public int removed,motorDepth,toolJob,fluidDeficit;
+        public int removed,motorDepth,toolJob,fluidDeficit,motorOrigin;
         public bool toolFit,placed,onHook;
         public Vector3 craneSpot,cartSpot;
         public float[] turns;

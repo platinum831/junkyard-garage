@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();reservoir=-1;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -191,6 +191,66 @@ namespace JunkyardGarage {
         transfer=TargetHeight;
         rolling=null;
         PoseRig();
+    }
+    bool exchanging;
+    int donorIndex;
+    bool ExchangeReady(ProjectCar c)=>c!=null&&!c.Job&&c.Off(17)&&!c.onHook&&c.toolJob==0&&c.motorDepth==0;
+    bool CompatibleDonor(ProjectCar c)=>c!=onLift&&ExchangeReady(c)&&c.Type.c==onLift.Type.c&&c.Type.m==onLift.Type.m;
+    List<ProjectCar> Donors()=>Y.garage.FindAll(CompatibleDonor);
+    string MotorName(ProjectCar c)=>Catalog.engines[c.engine].n+"   #"+(c.motorOrigin==0?c.uid:c.motorOrigin);
+    string MotorState(ProjectCar c)=>!c.issues.Contains(4)?"No engine fault":c.done.Contains(4)?"Engine repaired":"Engine fault";
+    void ExchangeEngine(ProjectCar other){
+        var a=onLift;
+        if(!Y.garage.Contains(a)||!Y.garage.Contains(other)||!ExchangeReady(a)||!CompatibleDonor(other))return;
+        if(a.motorOrigin==0)a.motorOrigin=a.uid;
+        if(other.motorOrigin==0)other.motorOrigin=other.uid;
+        (a.engine,other.engine)=(other.engine,a.engine);
+        (a.motorOrigin,other.motorOrigin)=(other.motorOrigin,a.motorOrigin);
+        void TradeFlag(List<int> left,List<int> right){
+            bool l=left.Remove(4),r=right.Remove(4);
+            if(l)right.Add(4);if(r)left.Add(4);
+        }
+        TradeFlag(a.issues,other.issues);TradeFlag(a.done,other.done);
+        int change=(a.inspections^other.inspections)&(1<<4);
+        a.inspections^=change;other.inspections^=change;
+        System.Array.Resize(ref a.fieldWork,320);System.Array.Resize(ref other.fieldWork,320);
+        for(int part=0;part<32;part++)if(ServiceParts.Fault(part)==4)
+            for(int j=part*10;j<part*10+10;j++)
+                (a.fieldWork[j],other.fieldWork[j])=(other.fieldWork[j],a.fieldWork[j]);
+        standRoll=0;PoseRig();exchanging=false;
+        SaveProgress(false);PlayShopSound();ShopNotice(MotorName(a)+" now on stand. L to lift.");
+    }
+    bool ExchangeInput(){
+        if(exchanging){
+            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.P))exchanging=false;
+            return true;
+        }
+        if(!Input.GetKeyDown(KeyCode.P))return false;
+        if(!ExchangeReady(onLift)){ShopNotice("Put a complete engine on the stand in an owned project.");return true;}
+        if(Gap(studio.transform.position-room.transform.position,cart.localPosition)>3.6f){ShopNotice("Walk up to the loaded stand first.");return true;}
+        ReturnGear();Highlight(null);SetCursorLocked(false);donorIndex=0;exchanging=true;
+        return true;
+    }
+    void DrawExchange(){
+        var choices=Donors();
+        Block(260,206,920,470,Ink);
+        TextAt(296,226,805,"ENGINE EXCHANGE    /    P or Esc to close",24,Orange);
+        TextAt(296,286,844,onLift.Name+"   /   "+MotorName(onLift),22,Ivory);
+        TextAt(296,330,844,MotorState(onLift),18,Fog);
+        if(choices.Count==0){
+            TextAt(296,407,848,"No compatible engine on another stand.",22,Orange);
+            TextAt(296,462,848,"Leave this engine here. Open another owned project and pull its engine.",19,Ivory);
+            TextAt(296,506,848,"Match road vehicles, bikes or heavy equipment. Finish all engine work.",19,Fog);
+            return;
+        }
+        donorIndex=Clamp(donorIndex,0,choices.Count-1);
+        var donor=choices[donorIndex];
+        TextAt(296,395,844,donor.Name+"   /   "+MotorName(donor),22,Sea);
+        TextAt(296,440,844,MotorState(donor)+"     /     "+(donorIndex+1)+" of "+choices.Count,18,Fog);
+        TextAt(296,500,850,"Each stand receives the other engine, including its faults. Both require installation.",18,Ivory);
+        if(Btn(296,575,175,"Previous",false))donorIndex=(donorIndex+choices.Count-1)%choices.Count;
+        if(Btn(484,575,170,"Next",false))donorIndex=(donorIndex+1)%choices.Count;
+        if(Btn(697,575,438,"Exchange engines",true)){ExchangeEngine(donor);GUIUtility.ExitGUI();}
     }
     Transform rolling;
     V Flat(V p)=>new V(p.x,0,p.z);
@@ -480,6 +540,7 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&ExchangeInput())return;
         if(!rolling&&!RigMoving&&!toolBelt&&FluidInput())return;
         if(RigInput())return;
         if(!rolling&&JackInput())return;
@@ -582,6 +643,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(exchanging){DrawExchange();return;}
         if(toolBelt){ShowBelt();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
         TextAt(538,16,477,ghost<0?"DISASSEMBLY":"FIT    /    "+PartLabel(ghost),20,Sea);
@@ -595,6 +657,7 @@ namespace JunkyardGarage {
         Block(990,211,425,46,Ink);TextAt(1002,214,405,RigLabel(),18,Orange);
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
+        if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
         HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
