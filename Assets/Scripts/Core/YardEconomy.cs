@@ -61,6 +61,9 @@ namespace JunkyardGarage
         public float[] turns;
         public bool Incomplete=>coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
+        public bool quoted;
+        public int estimate;
+        public int[] jobCosts;
         public int diagnosed,meterChecks,meterFailed;
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;
@@ -243,17 +246,50 @@ namespace JunkyardGarage
         {
             if(c.Type.c&&!heavyYard)return;
             if(!c.issues.Contains(i)||c.done.Contains(i)||(!free&&tools[C.problems[i].tool]==0))return;
-            if(!free&&!Pay(s,FixCost(c,i),c))return;
+            int charge=free?0:FixCost(c,i);
+            if(!free&&!Pay(s,charge,c))return;
+            if(c.Job){
+                Array.Resize(ref c.jobCosts,C.problems.Length);
+                c.jobCosts[i]+=charge;
+            }
             if(!free&&i!=0&&i!=5&&i!=6&&i!=7&&!c.materials)cores[i]++;
             c.done.Add(i);today[0]++;today[1]++;today[2]++;repairs++;
             if(i==6){painted++;today[6]++;}
             if(c.Full)Award(22);
             message=C.problems[i].l+" repaired on "+c.Name+".";
         }
+        [Serializable] public class Receipt {
+            public string heading;
+            public List<string> lines=new List<string>();
+        }
+        public List<Receipt> receipts=new List<Receipt>();
+        public int JobEstimate(ProjectCar c)=>c.buy+c.spent+c.issues.Except(c.done).Sum(i=>FixCost(c,i));
+        public void QuoteJob(ProjectCar c){
+            if(!c.Job||!garage.Contains(c)||c.issues.Any(i=>!c.done.Contains(i)&&(c.diagnosed&(1<<i))==0))return;
+            c.quoted=true;c.estimate=JobEstimate(c);
+            message="Estimated shop cost $"+c.estimate+"   /   Expected net $"+(Price(c)-c.estimate);
+        }
+        public int RepairSpend(ProjectCar c,int id)=>c.jobCosts!=null&&id<c.jobCosts.Length?c.jobCosts[id]:0;
+        void FileReceipt(ProjectCar c,int total,int profit){
+            if(receipts==null)receipts=new List<Receipt>();
+            var receipt=new Receipt{heading="Day "+day+"    /    "+c.owner+"    /    "+c.Name+"    /    #"+c.uid};
+            var lines=receipt.lines;
+            lines.Add("Contract $"+c.fee+"     Tip $"+c.tip+"     Bonus $"+(c.Wish?c.bonus:0)+"     Paid $"+total);
+            int recorded=0;
+            foreach(int i in c.issues){
+                int cost=RepairSpend(c,i);recorded+=cost;
+                lines.Add(C.problems[i].l+"    /    Completed    /    Direct cost $"+cost);
+            }
+            lines.Add("Other costs including materials $"+(c.spent+c.buy-recorded));
+            if(c.quoted)lines.Add("Estimated cost $"+c.estimate+"    /    Actual minus estimate $"+(c.spent+c.buy-c.estimate));
+            lines.Add("Total shop cost $"+(c.spent+c.buy)+"    /    Net $"+profit);
+            receipts.Insert(0,receipt);if(receipts.Count>10)receipts.RemoveAt(10);
+        }
         public void Sell(SaveData s,ProjectCar c)
         {
             if(c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
+            if(c.Job)FileReceipt(c,price,profit);
             garage.Remove(c);s.money+=price;points+=gain;earned+=gain;today[5]+=Math.Max(0,profit);
             if(c.Job){if(c.tip>0)Award(43);contracts++;today[7]++;if(c.Wish)wishes++;}
             else{sold++;today[3]++;if(c.Type.m)bikesSold++;if(price>=10000)Award(12);if(profit>0)Award(3);}

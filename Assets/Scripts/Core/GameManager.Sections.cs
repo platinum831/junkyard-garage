@@ -38,7 +38,8 @@ namespace JunkyardGarage
             if(c.glow>=0)Row(ref y,"Remove underglow","Reinstallation costs apply","Remove",()=>c.glow=-1);
         }
 
-        int workshop;
+        int workshop,receiptIndex;
+        bool showReceipts;
         void DrawSection(ref float y,ProjectCar c)
         {
             if(page<=2&&c==null){
@@ -100,6 +101,21 @@ namespace JunkyardGarage
                     }
                     break;
                 case 5:
+                    if(Y.receipts!=null&&Y.receipts.Count>0){
+                        if(Btn(0,y,622,showReceipts?"Return to business":"Customer receipts    /    "+Y.receipts.Count+" on file",true)){
+                            showReceipts=!showReceipts;receiptIndex=0;scroll=0;GUIUtility.ExitGUI();
+                        }
+                        y+=55;
+                        if(showReceipts){
+                            receiptIndex=Mathf.Clamp(receiptIndex,0,Y.receipts.Count-1);
+                            var receipt=Y.receipts[receiptIndex];Note(ref y,receipt.heading);
+                            if(Btn(0,y,190,"Newer",false,receiptIndex>0))receiptIndex--;
+                            if(Btn(206,y,190,"Older",false,receiptIndex+1<Y.receipts.Count))receiptIndex++;
+                            y+=58;
+                            foreach(var line in receipt.lines)Note(ref y,line);
+                            break;
+                        }
+                    }
                     YardOffer(ref y);
                     if(Y.heavyYard)Note(ref y,FreightOpen?"Haul to "+FreightSite+"  /  $"+FreightPay+". Load at West Works with L. M for route.":"Delivery complete. Next haul tomorrow.");
                     Row(ref y,Y.covered?Y.slots+" covered bays":"Gravel driveway","Protect vehicles from rust. Up to four bays.","Expand   $1500",()=>{if(Y.Pay(Data,1500)){Y.covered=true;Y.slots++;YardEconomy.Award(9);RefreshTown();}},Y.slots<4&&Data.money>=1500);
@@ -194,6 +210,14 @@ namespace JunkyardGarage
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?"Finish all repairs. Due day "+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&(!c.Job||c.Full));
             if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");
+            if(c.Job){
+                bool identified=c.issues.All(i=>KnownFault(c,i));
+                int projected=Y.JobEstimate(c);
+                Row(ref y,c.quoted?"Saved estimate    /    $"+c.estimate:"Shop cost estimate",
+                    identified?"Projected $"+projected+"    /    Expected net $"+(Y.Price(c)-projected):"Identify all symptoms to estimate costs.",
+                    c.quoted?"Revise estimate":"Save estimate",()=>Y.QuoteJob(c),identified&&!c.Full);
+                Note(ref y,"Contract $"+c.fee+"    /    Tip $"+c.tip+"    /    Bonus $"+(c.Wish?c.bonus:0)+"    /    Spent $"+(c.spent+c.buy));
+            }
             if(c.Job&&!c.materials&&!c.Full){
                 int cost=Mathf.RoundToInt(.7f*c.issues.Except(c.done).Sum(i=>Y.FixCost(c,i)));
                 Row(ref y,"Buy materials","30% off all remaining repairs.","Buy   $"+cost,()=>{if(Y.Pay(Data,cost,c)){c.materials=true;YardEconomy.Award(42);}},Data.money>=cost);
@@ -203,7 +227,7 @@ namespace JunkyardGarage
                 if(!KnownFault(c,i)){
                     Row(ref y,Complaints[i],"Check the reported symptom before ordering parts.","Diagnose",()=>Diagnose(c,i));continue;
                 }
-                Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?"Repaired":Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
+                Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?(c.Job?"Done   $"+Y.RepairSpend(c,i):"Repaired"):Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
             }
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);
