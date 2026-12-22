@@ -119,8 +119,9 @@ namespace JunkyardGarage {
             bool partial=onLift.toolJob==a.id+1;
             float f=partial?onLift.turns[i]:0;
             bool off=onLift.Off(a.id);
-            a.hardware[i].gameObject.SetActive(off?f>0:f<1);
-            if(partial)a.hardware[i].localPosition=a.mount.pins[i]+a.mount.axis*((off?1-f:f)*a.mount.mm*.0015f);
+            a.hardware[i].gameObject.SetActive(off?f>0||ghost==a.id:f<1);
+            a.hardware[i].localRotation=Quaternion.AngleAxis((off?1-f:f)*310,a.mount.axis)*Quaternion.LookRotation(a.mount.axis);
+            a.hardware[i].localPosition=a.mount.pins[i]+a.mount.axis*((off?1-f:f)*a.mount.mm*.0015f);
         }
     }
     void StartTool(Mount m,int key,bool fit,bool engine){

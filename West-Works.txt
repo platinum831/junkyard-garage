@@ -19,3 +19,11 @@ Place licensed edited WAV clips in Assets/Resources/Sonniss using the names Catc
 Daily challenges
 Load equipment at West Works with L. Hold M to locate the delivery. Stop at the marked destination and press L for $425 or $625 once per day. The machine returns to West Works.
 For the pit stop, raise a complete four-wheel vehicle with H, then press K. Remove and refit the front wheel in 60 seconds for $175 once a day. Repeat for personal bests. Esc ends the challenge and leaves any work in progress for normal service.
+
+First-person hand tools
+In either service bay hold right mouse to look, release to aim, then click a tool on the wall or bench. Click another to swap. R returns the held tool. Empty hands open the close-up service view.
+1 ratchet   2 impact   3 torque wrench   4 glass lifter
+X cycles sockets including Auto. Y toggles the extension. V cycles torque limits. Values are game settings only.
+Raise the vehicle with H before working on wheels. Aim at a bolt from within reach. Hold left mouse with a socket driver or click repeatedly with a spanner. Q and the scroll wheel select a part to refit. F resumes partial work in close-up.
+For jobs on the wall opposite the roller door, pick up the indicated tool and click the workpiece repeatedly. Complete each station for $30 per in-game day.
+F11 toggles borderless fullscreen. Esc in town opens display and audio settings.

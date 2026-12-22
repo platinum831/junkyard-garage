@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();SetupHands();RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(VehicleSpec spec){
@@ -180,7 +180,7 @@ namespace JunkyardGarage {
         }
     }
     void CloseShop(){
-        compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
+        ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
         Y.message="Workshop saved.";Changed();
@@ -209,9 +209,12 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
-        if(Input.GetKeyDown(KeyCode.K)){StartPit();return;}
-        if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ResumeTools();return;}
-        if(Input.GetKeyDown(KeyCode.T)){OpenStand();return;}
+        toolHint=null;hoverGear=null;focusPin=null;
+        if(Input.GetKeyDown(KeyCode.R)){ReturnGear();return;}
+        DriverInput();
+        if(Input.GetKeyDown(KeyCode.K)){ReturnGear();StartPit();return;}
+        if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ReturnGear();ResumeTools();return;}
+        if(Input.GetKeyDown(KeyCode.T)){ReturnGear();OpenStand();return;}
         if(Input.GetKeyDown(KeyCode.Escape)){
             
             if(ghost>=0){ghost=-1;RefreshParts();return;}
@@ -244,13 +247,14 @@ namespace JunkyardGarage {
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
         if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
         if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
-        if(looking){Highlight(null);return;}
+        PoseHand();if(looking){Highlight(null);return;}
         Physics.SyncTransforms();
         var mouse=Input.mousePosition;
         float scale=Min(Screen.width/1440f,Screen.height/900f);
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(x<0||x>1440||y<72||y>813||(ghost>=0&&x>=994&&y<145)){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(new V(x/1440f,(855-y)/810f,0));
+        if(GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);
@@ -300,8 +304,9 @@ namespace JunkyardGarage {
             Block(24,90,535,53,Ink);
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
+        HandOverlay();
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
-        TextAt(29,817,1280,Time.unscaledTime<notice?instruction:hint,20,Sea);
+        TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
         TextAt(29,854,1390,"WASD   Walk    /    Right mouse   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);

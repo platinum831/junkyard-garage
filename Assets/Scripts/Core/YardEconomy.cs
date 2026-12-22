@@ -80,6 +80,8 @@ namespace JunkyardGarage
         public float repairDelta,saleDelta;
         public int lastFreightDay,lastPitDay;
         public float bestPitTime;
+        public int choreDay;
+        public int[] choreSteps;
         public bool heavyYard;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;

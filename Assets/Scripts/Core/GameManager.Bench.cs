@@ -38,7 +38,7 @@ namespace JunkyardGarage {
             tr.localScale*=span/Mathf.Max(size.x,size.y,size.z);
             var bounds=Size();
             tr.position+=root.TransformPoint(center)-bounds.center+V.up*bounds.extents.y;
-            return Size();
+            RegisterGear(tr,id);return Size();
         }
         var bench=Place("WoodenWorkbench",new V(7.66f,0,5.85f),2.8f);
         float top=bench.max.y-root.position.y;
