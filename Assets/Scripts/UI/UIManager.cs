@@ -1,0 +1,407 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace JunkyardGarage
+{
+    /// <summary>Builds and updates the HUD, the title screen, pause menu, and guide.</summary>
+    public sealed partial class UIManager : MonoBehaviour
+    {
+        private static readonly Color Ink = Mat.Hex("#101318");
+        private static readonly Color Panel = Mat.Hex("#1b2026");
+        private static readonly Color Card = Mat.Hex("#252b33");
+        private static readonly Color CardLight = Mat.Hex("#333c47");
+        private static readonly Color Accent = Mat.Hex("#f28c28");
+        private static readonly Color AccentText = Mat.Hex("#1a130b");
+        private static readonly Color Cream = Mat.Hex("#f3ead8");
+        private static readonly Color Muted = Mat.Hex("#9da8b6");
+        private static readonly Color Good = Mat.Hex("#4cc38a");
+        private static readonly Color Warn = Mat.Hex("#ffcc4d");
+        private static readonly Color Danger = Mat.Hex("#e35b4f");
+        private static readonly Color Divider = Mat.Hex("#323a44");
+        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.68f);
+
+        private const float ToastFade = 0.35f;
+
+        private GameManager game;
+        private Transform canvasTransform;
+
+        private GameObject mainMenuRoot;
+        private GameObject hudRoot;
+        private GameObject garageRoot;
+        private GameObject jobsRoot;
+        private GameObject pauseRoot;
+        private GameObject howToRoot;
+
+        private GameObject toastPanel;
+        private CanvasGroup toastGroup;
+        private Text toastText;
+        private float toastTimer;
+
+        private Text hudMoney;
+        private Text hudClock;
+        private Text hudObjectiveTitle;
+        private Text hudObjectiveText;
+        private Text hudCarName;
+        private Text hudCarCond;
+        private Image hudCarBar;
+        private Image hudPromptPanel;
+        private RectTransform hudPromptRect;
+        private Text hudPromptText;
+        private GameObject hudSpeedCard;
+        private Text hudSpeedText;
+        private Text hudCamText;
+
+        private const int GarageTabTune = 0;
+        private const int GarageTabVehicles = 1;
+        private int garageTab = GarageTabTune;
+
+        public void Initialize(GameManager manager)
+        {
+            game = manager;
+            if (UIFactory.Font == null || UIFactory.RoundedSprite == null)
+            {
+                UIFactory.Init();
+            }
+
+            GameObject canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(transform, false);
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasTransform = canvasGo.transform;
+
+            mainMenuRoot = UIFactory.StretchNode(canvasTransform, "MainMenu").gameObject;
+            hudRoot = UIFactory.StretchNode(canvasTransform, "HUD").gameObject;
+            garageRoot = UIFactory.StretchNode(canvasTransform, "GaragePanel").gameObject;
+            jobsRoot = UIFactory.StretchNode(canvasTransform, "JobsPanel").gameObject;
+            pauseRoot = UIFactory.StretchNode(canvasTransform, "PausePanel").gameObject;
+            howToRoot = UIFactory.StretchNode(canvasTransform, "HowToPanel").gameObject;
+
+            BuildHud();
+            BuildToast();
+
+            mainMenuRoot.SetActive(false);
+            hudRoot.SetActive(false);
+            garageRoot.SetActive(false);
+            jobsRoot.SetActive(false);
+            pauseRoot.SetActive(false);
+            howToRoot.SetActive(false);
+
+            EnsureEventSystem();
+        }
+
+        public void ShowMode(GameMode mode)
+        {
+            bool wasGarage = garageRoot.activeSelf;
+            mainMenuRoot.SetActive(mode == GameMode.MainMenu);
+            hudRoot.SetActive(mode == GameMode.Playing);
+            garageRoot.SetActive(mode == GameMode.Garage);
+            jobsRoot.SetActive(mode == GameMode.Jobs);
+            pauseRoot.SetActive(mode == GameMode.Paused);
+            howToRoot.SetActive(mode == GameMode.HowToPlay);
+
+            if (mode == GameMode.MainMenu)
+            {
+                BuildMainMenu();
+            }
+            else if (mode == GameMode.Garage)
+            {
+                if (!wasGarage)
+                {
+                    garageTab = GarageTabTune;
+                }
+                BuildGarage();
+            }
+            else if (mode == GameMode.Jobs)
+            {
+                BuildJobs();
+            }
+            else if (mode == GameMode.Paused)
+            {
+                BuildPause();
+            }
+            else if (mode == GameMode.HowToPlay)
+            {
+                BuildHowTo();
+            }
+            else if (mode == GameMode.Playing)
+            {
+                RefreshHud();
+            }
+        }
+
+        public void RefreshHud()
+        {
+            if (game == null || game.Data == null)
+            {
+                return;
+            }
+
+            hudMoney.text = GameBalance.FormatMoney(game.Data.money);
+            hudClock.text = GameBalance.FormatClock(game.Data.hour, game.Data.day);
+            hudObjectiveTitle.text = game.ObjectiveTitle;
+            hudObjectiveText.text = game.ObjectiveText;
+
+            hudCarName.text = game.Spec.displayName.ToUpperInvariant();
+            float condition = GameBalance.OverallCondition(game.Data.car);
+            hudCarCond.text = "Condition " + Mathf.RoundToInt(condition * 100f) + "%";
+            hudCarBar.fillAmount = condition;
+            hudCarBar.color = condition < 0.40f ? Danger : (condition < 0.75f ? Warn : Good);
+
+            bool driving = game.IsDriving;
+            hudSpeedCard.SetActive(driving);
+            if (driving)
+            {
+                hudSpeedText.text = Mathf.RoundToInt(game.Car.SpeedKmh).ToString();
+                hudCamText.text = game.Cam.Mode == CameraMode.CarFirst ? "FIRST PERSON  \u00B7  C to change" : "THIRD PERSON  \u00B7  C to change";
+            }
+
+            string prompt = game.PromptText;
+            bool hasPrompt = !string.IsNullOrEmpty(prompt);
+            hudPromptPanel.gameObject.SetActive(hasPrompt);
+            if (hasPrompt)
+            {
+                hudPromptText.text = prompt;
+                hudPromptRect.anchoredPosition = new Vector2(0f, driving ? 146f : 62f);
+            }
+        }
+
+        public void ShowToast(string message, float duration = 3.2f)
+        {
+            if (toastPanel == null)
+            {
+                return;
+            }
+            toastText.text = message;
+            toastTimer = duration + ToastFade;
+            toastGroup.alpha = 1f;
+            toastPanel.SetActive(true);
+        }
+
+        public void RefreshGarage()
+        {
+            if (game != null && game.Mode == GameMode.Garage)
+            {
+                BuildGarage();
+            }
+        }
+
+        public void RefreshJobs()
+        {
+            if (game != null && game.Mode == GameMode.Jobs)
+            {
+                BuildJobs();
+            }
+        }
+
+        private void Update()
+        {
+            if (toastPanel == null || !toastPanel.activeSelf)
+            {
+                return;
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            toastTimer -= dt;
+            if (toastTimer <= 0f)
+            {
+                toastPanel.SetActive(false);
+                return;
+            }
+            if (toastTimer < ToastFade)
+            {
+                toastGroup.alpha = Mathf.Clamp01(toastTimer / ToastFade);
+            }
+            else
+            {
+                toastGroup.alpha = 1f;
+            }
+        }
+
+        // ---------- HUD ----------
+
+        private void BuildHud()
+        {
+            Transform root = hudRoot.transform;
+
+            Image moneyCard = UIFactory.Image(root, "MoneyCard", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -24f), new Vector2(360f, 132f), Panel);
+            UIFactory.TopLeftText(moneyCard.transform, "CashLabel", 22f, 12f, 300f, 20f, "CASH", 15, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudMoney = UIFactory.TopLeftText(moneyCard.transform, "Money", 22f, 30f, 320f, 48f, "$0", 40, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudClock = UIFactory.TopLeftText(moneyCard.transform, "Clock", 22f, 86f, 320f, 28f, "Day 1", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+
+            Image jobCard = UIFactory.Image(root, "JobCard", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(480f, 140f), Panel);
+            UIFactory.TopLeftText(jobCard.transform, "JobLabel", 22f, 12f, 300f, 20f, "JOB", 15, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudObjectiveTitle = UIFactory.TopLeftText(jobCard.transform, "ObjectiveTitle", 22f, 31f, 436f, 28f, "NO JOB", 21, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudObjectiveText = UIFactory.TopLeftText(jobCard.transform, "ObjectiveText", 22f, 64f, 436f, 66f, "", 20, Muted, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            Image carCard = UIFactory.Image(root, "CarCard", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 24f), new Vector2(390f, 124f), Panel);
+            UIFactory.TopLeftText(carCard.transform, "CarLabel", 22f, 12f, 300f, 20f, "BAY 01", 15, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudCarName = UIFactory.TopLeftText(carCard.transform, "CarName", 22f, 27f, 300f, 36f, "DAISY", 26, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudCarCond = UIFactory.TopLeftText(carCard.transform, "CarCondition", 22f, 63f, 340f, 26f, "Condition 0%", 18, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            hudCarBar = UIFactory.TopLeftBar(carCard.transform, "CarBar", 22f, 96f, 346f, 12f, 0.5f, Card, Good);
+
+            hudPromptPanel = UIFactory.Image(root, "Prompt", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(680f, 52f), new Color(0.07f, 0.085f, 0.10f, 0.95f), true, false);
+            hudPromptRect = hudPromptPanel.rectTransform;
+            hudPromptText = UIFactory.StretchText(hudPromptPanel.transform, "PromptText", "", 22, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
+            hudPromptPanel.gameObject.SetActive(false);
+
+            Image speedCard = UIFactory.Image(root, "SpeedCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(330f, 112f), Panel);
+            hudSpeedCard = speedCard.gameObject;
+            hudSpeedText = UIFactory.TopLeftText(speedCard.transform, "Speed", 24f, 10f, 160f, 54f, "0", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(speedCard.transform, "SpeedUnit", 164f, 28f, 80f, 26f, "km/h", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            hudCamText = UIFactory.TopLeftText(speedCard.transform, "CameraMode", 24f, 76f, 290f, 24f, "THIRD PERSON  \u00B7  C to change", 16, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            hudSpeedCard.SetActive(false);
+
+            UIFactory.Text(root, "ControlsHint", "WASD move  |  F car  |  E use  |  C camera  |  Tab jobs  |  Esc menu",
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 26f), new Vector2(620f, 24f), 16, Muted, TextAnchor.LowerRight, FontStyle.Normal, false);
+        }
+
+        private void BuildToast()
+        {
+            Image panel = UIFactory.Image(canvasTransform, "Toast", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(820f, 58f), new Color(0.06f, 0.075f, 0.09f, 0.97f));
+            toastPanel = panel.gameObject;
+            toastGroup = toastPanel.AddComponent<CanvasGroup>();
+            toastGroup.alpha = 0f;
+            toastGroup.blocksRaycasts = false;
+            toastGroup.interactable = false;
+            toastText = UIFactory.StretchText(panel.transform, "ToastText", "", 22, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
+            toastPanel.SetActive(false);
+            toastPanel.transform.SetAsLastSibling();
+        }
+
+        // ---------- Title ----------
+
+        private void BuildMainMenu()
+        {
+            UIFactory.Clear(mainMenuRoot.transform);
+            Transform root = mainMenuRoot.transform;
+
+            Image dim = UIFactory.StretchImage(root, "Dim", new Color(0f, 0f, 0f, 0.22f), false, false);
+            dim.raycastTarget = false;
+            UIFactory.RegionImage(root, "Side", new Vector2(0f, 0f), new Vector2(0.44f, 1f), new Color(0.055f, 0.068f, 0.085f, 0.88f));
+            Image stripe = UIFactory.Image(root, "SideStripe", new Vector2(0.44f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 1080f), Accent, false, false);
+            stripe.rectTransform.anchorMin = new Vector2(0.44f, 0f);
+            stripe.rectTransform.anchorMax = new Vector2(0.44f, 1f);
+            stripe.rectTransform.sizeDelta = new Vector2(6f, 0f);
+            stripe.rectTransform.anchoredPosition = Vector2.zero;
+
+            UIFactory.TopLeftImage(root, "LogoBar", 84f, 104f, 72f, 8f, Accent);
+            UIFactory.TopLeftText(root, "TitleTop", 80f, 128f, 720f, 118f, "JUNKYARD", 104, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(root, "TitleBottom", 80f, 232f, 720f, 118f, "GARAGE", 104, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(root, "Tagline", 86f, 372f, 650f, 80f, "Repair it. Drive it. Make it pay.\nOne bay. One rough little car. A whole town to win over.", 24, Muted, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            float y = 506f;
+            float step = 82f;
+            if (SaveSystem.HasSave)
+            {
+                UIFactory.TopLeftButton(root, "ContinueButton", 84f, y, 480f, 66f, "Continue", Accent, AccentText, () => game.ContinueGame(), 28);
+                y += step;
+                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", CardLight, Cream, () => game.StartNewGame(), 28);
+                y += step;
+            }
+            else
+            {
+                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", Accent, AccentText, () => game.StartNewGame(), 28);
+                y += step;
+            }
+            UIFactory.TopLeftButton(root, "HowButton", 84f, y, 480f, 66f, "How to play", CardLight, Cream, () => game.OpenHowToPlay(), 28);
+            y += step;
+            UIFactory.TopLeftButton(root, "QuitButton", 84f, y, 480f, 66f, "Quit game", Card, Cream, () => game.QuitGame(), 28);
+
+            UIFactory.Text(root, "FinePrint", "Vertical slice 0.1  \u00B7  Unity rebuild  \u00B7  vehicles and town built in code",
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(84f, 40f), new Vector2(760f, 24f), 17, Muted, TextAnchor.LowerLeft, FontStyle.Normal, false);
+        }
+
+        // ---------- Pause ----------
+
+        private void BuildPause()
+        {
+            Image window = PrepareModal(pauseRoot, new Vector2(560f, 660f));
+            RectTransform w = window.rectTransform;
+
+            UIFactory.TopLeftText(w, "PauseLabel", 48f, 30f, 300f, 22f, "PAUSED", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "PauseTitle", 48f, 52f, 460f, 54f, "Take five.", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "The town waits. The clock does not run here.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+
+            float x = 48f;
+            float btnW = 464f;
+            float btnH = 56f;
+            float y = 164f;
+            float step = 70f;
+
+            UIFactory.TopLeftButton(w, "ResumeButton", x, y, btnW, btnH, "Resume", Accent, AccentText, () => game.Resume(), 26);
+            y += step;
+            UIFactory.TopLeftButton(w, "SaveButton", x, y, btnW, btnH, "Save game", CardLight, Cream, () => game.SaveProgress(true), 25);
+            y += step;
+            UIFactory.TopLeftButton(w, "ResetButton", x, y, btnW, btnH, "Reset car to Bay 01", Card, Cream, () => game.ResetCarToBay(), 25);
+            y += step;
+            UIFactory.TopLeftButton(w, "GuideButton", x, y, btnW, btnH, "How to play", Card, Cream, () => game.OpenHowToPlay(), 25);
+            y += step;
+            UIFactory.TopLeftButton(w, "TitleButton", x, y, btnW, btnH, "Save and return to title", Card, Cream, () => game.ReturnToTitle(), 25);
+            y += step;
+            UIFactory.TopLeftButton(w, "QuitButton", x, y, btnW, btnH, "Save and quit", Card, Danger, () => game.QuitGame(), 25);
+
+            UIFactory.TopLeftText(w, "PauseFoot", 48f, 612f, 464f, 24f, "Autosave is on. F5 quick-saves while you play.", 17, Muted, TextAnchor.MiddleCenter, FontStyle.Normal, false);
+        }
+
+        // ---------- How to play ----------
+
+        private void BuildHowTo()
+        {
+            Image window = PrepareModal(howToRoot, new Vector2(980f, 760f));
+            RectTransform w = window.rectTransform;
+
+            UIFactory.TopLeftText(w, "GuideLabel", 56f, 32f, 300f, 20f, "GUIDE", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "GuideTitle", 56f, 52f, 760f, 52f, "How to play", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftButton(w, "CloseX", 900f, 32f, 48f, 48f, "X", Card, Cream, () => game.CloseHowToPlay(), 22);
+
+            float x = 56f;
+            float wd = 868f;
+
+            UIFactory.TopLeftText(w, "H1", x, 126f, wd, 24f, "THE LOOP", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "B1", x, 152f, wd, 92f, "Repair and upgrade your ride in Bay 01. Use the Vehicles tab to buy a tow truck or a motorcycle. Take a job with Tab, drive to the pickup, then to the drop-off before time runs out. Get paid.", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            UIFactory.TopLeftText(w, "H2", x, 250f, wd, 24f, "ON FOOT", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, "WASD move  \u00B7  Mouse look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            UIFactory.TopLeftText(w, "H3", x, 356f, wd, 24f, "DRIVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "B3", x, 384f, wd, 80f, "W / S accelerate, brake, and reverse  \u00B7  A / D steer  \u00B7  Space handbrake\nC change camera (third person or first person)  \u00B7  F leave the car (slow down first)\nE open the garage or job board when the car is stopped", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            UIFactory.TopLeftText(w, "H4", x, 486f, wd, 24f, "CASH AND SAVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "B4", x, 514f, wd, 80f, "Repairs, upgrades, and paint cost cash and apply at once. If you crash or get stuck, press Esc and choose Reset car to Bay 01. The game saves after every job, repair, and upgrade, and every 20 seconds while you play. Press Esc and Save game at any time.", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+
+            UIFactory.TopLeftButton(w, "BackButton", 764f, 684f, 160f, 50f, "Back", Accent, AccentText, () => game.CloseHowToPlay(), 24);
+        }
+
+        // ---------- Shared modal helpers ----------
+
+        private Image PrepareModal(GameObject root, Vector2 windowSize)
+        {
+            UIFactory.Clear(root.transform);
+            Image dim = UIFactory.StretchImage(root.transform, "Dim", DimColor, true, false);
+            dim.raycastTarget = true;
+            Image window = UIFactory.Image(root.transform, "Window", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, windowSize, Panel, true, true);
+            window.raycastTarget = true;
+            return window;
+        }
+
+        private void EnsureEventSystem()
+        {
+            EventSystem existing = FindObjectOfType<EventSystem>();
+            if (existing != null)
+            {
+                return;
+            }
+            GameObject go = new GameObject("EventSystem");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<EventSystem>();
+            go.AddComponent<StandaloneInputModule>();
+        }
+    }
+}
