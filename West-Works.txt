@@ -47,3 +47,5 @@ Engine exchange
 Remove the engines from two owned projects in the same category (road vehicles, motorcycles or heavy equipment). Leave each fully assembled motor on its stand. Esc leaves service and My bays lets you open the other project. Walk near a loaded stand and press P. Compare the engine numbers, upgrades and faults, then click Exchange engines. Both projects remain disassembled. Use the crane and fasteners to reinstall each engine and reassemble the vehicles. Customer cars cannot donate engines.
 
 Shop air: M toggles the compressor in service. Y switches to the impact wrench in a threaded fastener close-up. Hold each bolt to drive it. Below 45 PSI, recharge or switch back to manual.
+
+On rusty projects, B opens panel repair. Trace the orange marks to grind, cut, clamp and weld a patch. Air tools need 45 PSI. Pause between welds to keep heat down. Esc saves progress. Once cut, finish the panel before driving. Each patch removes up to ten percentage points of rust.

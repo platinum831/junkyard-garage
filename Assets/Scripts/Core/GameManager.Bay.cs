@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=false;panelHeat=0;reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -537,10 +537,98 @@ namespace JunkyardGarage {
         ShopNotice("Pit stop "+time.ToString("F1")+"s   /   Best "+Y.bestPitTime.ToString("F1")+"s"+(paid?"   +$175":""));
         SaveProgress(false);
     }
+    bool panelWork,heatLock;
+    float panelHeat,metalPass;
+    int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:3;
+    Vector2 PanelPoint(int step){
+        if(step<16){
+            int row=step/4,col=step%4;
+            return new Vector2(558+(row%2==0?col:3-col)*108,342+row*72);
+        }
+        if(step>=44&&step<48)return new Vector2((step==44||step==46)?510:930,step==44||step==47?298:598);
+        int i=step>=48?step-48:step-16;
+        if(i<8)return new Vector2(480+i*60,268);
+        if(i<14)return new Vector2(960,268+(i-8)*60);
+        if(i<22)return new Vector2(960-(i-14)*60,628);
+        return new Vector2(480,628-(i-22)*60);
+    }
+    void OpenPanelWork(){
+        if(onLift.rust<=0&&onLift.panelStep==0){ShopNotice("No corrosion on this project.");return;}
+        if(onLift.toolJob!=0||rigged||Suspended||liftHeight!=liftGoal){ShopNotice("Finish the active operation first.");return;}
+        ReturnGear();Highlight(null);SetCursorLocked(false);
+        panelWork=true;metalPass=0;
+    }
+    void TracePanel(Vector2 point,bool held,float dt){
+        int phase=PanelPhase;
+        if(panelHeat>=1)heatLock=true;else if(panelHeat<.55f)heatLock=false;
+        if(!held||Vector2.Distance(point,PanelPoint(onLift.panelStep))>36||heatLock){
+            panelHeat=Max(0,panelHeat-dt*.58f);metalPass=0;return;
+        }
+        if(phase!=2&&phase!=3&&psi<45)return;
+        if(phase<2)psi=Max(0,psi-13*dt);
+        metalPass+=dt;
+        if(metalPass<(phase==2?.24f:.115f))return;
+        metalPass=0;onLift.panelStep++;
+        if(phase==3)panelHeat+=.13f;
+        ClickPawl(phase==3?1.4f:.77f);
+        if(onLift.panelStep>=76){
+            onLift.rust=Max(0,onLift.rust-.1f);
+            if(onLift.rust<.0001f)onLift.rust=0;
+            onLift.panelStep=0;panelWork=false;panelHeat=0;
+            ShopNotice("Panel sealed. Remaining rust "+RoundToInt(onLift.rust*100)+"%.");
+        }
+        if(!panelWork||phase!=PanelPhase)SaveProgress(false);
+    }
+    bool PanelControls(){
+        if(panelWork){
+            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.B)){
+                panelWork=false;SaveProgress(false);return true;
+            }
+            TracePanel(BayMouse(),Input.GetMouseButton(0),Min(.06f,Time.unscaledDeltaTime));return true;
+        }
+        if(!Input.GetKeyDown(KeyCode.B))return false;
+        OpenPanelWork();return true;
+    }
+    void DrawPatch(){
+        int phase=PanelPhase,n=onLift.panelStep;
+        Block(267,113,906,665,Ink);
+        string title=phase==0?"01   Air grinder":phase==1?"02   Cut out damaged metal":phase==2?"03   Clamp replacement steel":"04   Stitch weld";
+        TextAt(300,138,600,title,25,Orange);
+        TextAt(949,138,210,"Rust   "+RoundToInt(onLift.rust*100)+"%",20,Fog);
+        Block(300,192,840,6,Slate);Block(300,192,840*n/76f,6,Sea);
+        Block(335,222,770,452,new Color32(61,82,90,255));
+        for(int j=0;j<20;j++)Block(335,227+j*23,770,1,new Color32(81,100,109,255));
+        Block(476,264,488,368,Ink);
+        Block(482,270,476,356,phase<2?Slate:new Color32(135,149,155,255));
+        for(int i=0;i<16;i++){
+            var p=PanelPoint(i);
+            if(i>=n)for(int j=0;j<12;j++){
+                float d=15+(j*13+i*5)%25;
+                Block(p.x-16+Sin(i*8+j)*36,p.y-16+Cos(j*7+i)*21,d,d,j%2==0?new Color32(149,68,27,255):new Color32(190,92,44,255));
+            }
+        }
+        for(int i=0;i<28;i++){
+            var p=PanelPoint(i+16);
+            Color color=i+48<n?Sea:i+16<n?Ink:Fog;
+            Block(p.x-5,p.y-5,10,10,color);
+        }
+        for(int i=44;i<Min(n,48);i++){var a=PanelPoint(i);Block(a.x-15,a.y-9,30,18,Orange);}
+        var mark=PanelPoint(n);
+        Block(mark.x-19,mark.y-19,38,38,Orange);Block(mark.x-13,mark.y-13,26,26,Ink);
+        Block(mark.x-9,mark.y-2,18,4,Ivory);Block(mark.x-2,mark.y-9,4,18,Ivory);
+        if(metalPass>0)for(int i=0;i<10;i++){
+            float t=i*4+Time.unscaledTime*16;
+            Block(mark.x+Cos(t)*(14+4*i),mark.y+Sin(t)*(14+4*i),5,4,Orange);
+        }
+        TextAt(316,700,820,phase==3?(heatLock?"Cooling...":"Weld heat     /     Release to cool"):"M   Compressor     /     "+FloorToInt(psi)+" PSI",19,Sea);
+        Block(775,713,330,9,Slate);Block(775,713,330*Clamp01(phase==3?panelHeat:psi/125),9,phase==3?Orange:Sea);
+        TextAt(32,823,1360,phase<2&&psi<45?"Low air pressure. M powers the compressor.":"Hold left mouse on each orange target. Follow the path.    /    Esc   Save and leave",20,Sea);
+    }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&PanelControls())return;
         if(!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&ExchangeInput())return;
         if(!rolling&&!RigMoving&&!toolBelt&&FluidInput())return;
         if(RigInput())return;
@@ -644,6 +732,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(panelWork){DrawPatch();return;}
         if(exchanging){DrawExchange();return;}
         if(toolBelt){ShowBelt();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
@@ -659,6 +748,7 @@ namespace JunkyardGarage {
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
+        if(onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
