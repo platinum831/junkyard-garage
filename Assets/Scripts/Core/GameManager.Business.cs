@@ -226,7 +226,7 @@ namespace JunkyardGarage
                 TextAt(935,440,460,car.Name,25,Ivory,43);
                 TextAt(935,485,460,car.Job?car.owner+"   /   "+car.kind+"   /   Due day "+car.due:
                     "Resale $"+Y.Price(car)+"   /   Invested $"+(car.buy+car.spent),18,Sea);
-                TextAt(935,523,455,string.Join(", ",car.issues.Except(car.done).Select(i=>Catalog.problems[i].l)),16,Fog,60);
+                TextAt(935,523,455,string.Join(", ",car.issues.Except(car.done).Select(i=>KnownFault(car,i)?Catalog.problems[i].l:Complaints[i])),16,Fog,60);
             }else{
                 TextAt(935,177,440,"SHOP REPORT",20,Sea);
                 TextAt(935,222,450,Y.RoadCount+" / "+Y.slots+" road bays    /    "+Y.MachineCount+" machines");

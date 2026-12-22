@@ -63,6 +63,7 @@ namespace JunkyardGarage
                     if(c.bonus>0)Note(ref y,Wish(c));
                     foreach(int i in c.issues){
                         var p=Catalog.problems[i];
+                        if(c.Job){Note(ref y,Complaints[i]);continue;}
                         Note(ref y,p.l+"   /   "+Catalog.tools[p.tool].n+"   /   $"+Y.FixCost(c,i));
                     }
                     break;
@@ -160,6 +161,25 @@ namespace JunkyardGarage
         string Wish(ProjectCar c)=>"Bonus $"+c.bonus+"   /   "+(c.wishEngine>0?Catalog.engines[c.wishEngine].n:"Paint #"+c.wishPaint.ToString("X6"))+(c.Wish?"   /   Met":"");
         void Note(ref float y,string s){TextAt(0,y,632,s,17,Fog,54);y+=55;}
         void Accept(ProjectCar c,bool friendly){Y.Acquire(Data,c,friendly);Page(1);selection=Y.garage.Count-1;workshop=0;}
+        static readonly string[] Complaints={
+            "There is a puddle where I park.","It takes longer to stop.","The wheels shake at speed.",
+            "The lights dim at idle.","It shakes and has no power.","The bodywork is creased.",
+            "The finish is peeling.","It pulls to one side.","The boom sinks under load.",
+            "The tracks keep slipping.","It bounces after bumps.","It rattles under load.",
+            "The temperature keeps climbing.","The revs rise without picking up speed."
+        };
+        static readonly string[] Observations={
+            "Low reservoir level","Uneven pad wear","Uneven tread depth","Low charging voltage",
+            "Uneven cylinder pressure","Dented sheet metal","Clear coat lifting","Chassis out of square",
+            "Cylinder pressure drops","Excess track slack","Damper rebound failed","Leaking exhaust joint",
+            "Cooling system loses pressure","Clutch slips under load"
+        };
+        bool KnownFault(ProjectCar c,int i)=>!c.Job||c.done.Contains(i)||(c.diagnosed&(1<<i))!=0;
+        void Diagnose(ProjectCar c,int i){
+            if(!Y.garage.Contains(c)||!c.issues.Contains(i)||c.done.Contains(i))return;
+            c.diagnosed|=1<<i;c.inspections|=1<<i;
+            Y.message=Catalog.problems[i].l+"   /   "+Observations[i];
+        }
         void Service(ref float y,ProjectCar c){
             bool active=c.uid==Y.active;
             if(!active){
@@ -173,13 +193,17 @@ namespace JunkyardGarage
             if(c.bonus>0)Note(ref y,Wish(c));
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?"Finish all repairs. Due day "+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&(!c.Job||c.Full));
+            if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");
             if(c.Job&&!c.materials&&!c.Full){
                 int cost=Mathf.RoundToInt(.7f*c.issues.Except(c.done).Sum(i=>Y.FixCost(c,i)));
                 Row(ref y,"Buy materials","30% off all remaining repairs.","Buy   $"+cost,()=>{if(Y.Pay(Data,cost,c)){c.materials=true;YardEconomy.Award(42);}},Data.money>=cost);
             }
             foreach(int i in c.issues){
                 var p=Catalog.problems[i];bool fixedPart=c.done.Contains(i);int cost=Y.FixCost(c,i);
-                Row(ref y,p.l,Catalog.tools[p.tool].n,fixedPart?"Repaired":Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
+                if(!KnownFault(c,i)){
+                    Row(ref y,Complaints[i],"Check the reported symptom before ordering parts.","Diagnose",()=>Diagnose(c,i));continue;
+                }
+                Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?"Repaired":Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
             }
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

@@ -61,6 +61,7 @@ namespace JunkyardGarage
         public float[] turns;
         public bool Incomplete=>coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
+        public int diagnosed;
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;
         public float bestET;

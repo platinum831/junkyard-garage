@@ -55,3 +55,6 @@ Body fault: press B, choose the panel with N, then click each amber mark for eig
 After the final weld the clamps release. Spread filler over 16 areas, then sand the same areas with the air sander. The panel stays unfinished until sanding is complete.
 
 F6 deploys the spray booth around the lift. N selects the panel and R selects the color before the first pass. Trace 16 targets each for primer, color and clear. F6 or Esc saves. Finish open coats before driving. Panel colors override the base color.
+
+Customer diagnostics
+B > Customers lists symptoms. Accept a job, open My bays > Service and scroll to the work order. Diagnose each complaint to identify the fault and required tool. Inspections are free and saved with the project.
