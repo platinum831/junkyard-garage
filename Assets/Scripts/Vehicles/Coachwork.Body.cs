@@ -72,6 +72,13 @@ namespace JunkyardGarage
                         int begin=indices.Count;
                         int col=body;
                         Face(a[k],b[k],b[k+1],a[k+1],col,outDir+V.up);
+                        int zone=bonnet&&mid>=front&&k>=8?2:mid>=doorRear&&mid<=doorFront&&k>0?(side<0?0:1):mid<doorRear&&k>0&&k<=7?(side<0?3:4):-1;
+                        if(zone>=0&&indices.Count>begin){
+                            int mix=car.panelColors!=null&&zone<car.panelColors.Length?car.panelColors[zone]:0;
+                            Color32 coat=ColorOf(mix==0?body:mix-1);
+                            coat.a=(byte)(140+zone);
+                            for(int v=begin;v<indices.Count;v++)colors[indices[v]]=coat;
+                        }
                         if(bonnet&&mid>=front&&k>=8)Part(16,begin);
                         else if(mid>=doorRear&&mid<=doorFront&&k>0)Part(side<0?22:23,begin);
                     }

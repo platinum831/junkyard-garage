@@ -53,3 +53,5 @@ On rusty projects, press B in the service bay. Before the first stroke, N cycles
 Body fault: press B, choose the panel with N, then click each amber mark for eight slide hammer pulls. Esc saves progress. If a rust patch is open, finish that first.
 
 After the final weld the clamps release. Spread filler over 16 areas, then sand the same areas with the air sander. The panel stays unfinished until sanding is complete.
+
+F6 deploys the spray booth around the lift. N selects the panel and R selects the color before the first pass. Trace 16 targets each for primer, color and clear. F6 or Esc saves. Finish open coats before driving. Panel colors override the base color.

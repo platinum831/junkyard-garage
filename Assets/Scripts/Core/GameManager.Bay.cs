@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=false;panelHeat=0;reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -537,6 +537,77 @@ namespace JunkyardGarage {
         ShopNotice("Pit stop "+time.ToString("F1")+"s   /   Best "+Y.bestPitTime.ToString("F1")+"s"+(paid?"   +$175":""));
         SaveProgress(false);
     }
+    Transform paintBooth,sprayPistol,mist;
+    bool spraying;
+    static readonly int[] Mixes={0xd34226,0x146b73,0xf49425,0x274ca1,0x722748,0x18232c,0xe8e4d6,0x739143,0xaab6c4};
+    int BoothColor=>onLift.paintMix==Mixes.Length&&onLift.paint>=0?onLift.paint:Mixes[onLift.paintMix%Mixes.Length];
+    void DeployBooth(){
+        if(paintBooth){paintBooth.gameObject.SetActive(true);return;}
+        paintBooth=RigNode("Retractable spray curtains",room.transform);
+        for(int s=-1;s<=1;s+=2){
+            for(int i=-11;i<=11;i++){
+                float x=s*(4.24f+(i%2)*.046f);
+                Piece(paintBooth,new V(x,1.95f,i*.53f),new V(.064f,3.9f,.54f),i%2==0?0xb5c2c5:0x95a5aa);
+            }
+            Piece(paintBooth,new V(s*4,3.4f,0),new V(.13f,.25f,11.9f),0xe4f7ff,true);
+            Piece(paintBooth,new V(s*4,1.13f,0),new V(.13f,.07f,11.9f),0xff9023);
+            Piece(paintBooth,new V(s*1.5f,.013f,0),new V(.38f,.016f,9),0x27363b);
+            for(int j=-30;j<=30;j++)Piece(paintBooth,new V(s*1.5f,.024f,j*.145f),new V(.37f,.01f,.028f),0x89949a);
+        }
+        sprayPistol=RigNode("Gravity feed spray gun",bodyTool);
+        Strut(sprayPistol,V.back*.115f,V.back*.24f,.038f,0x486776);
+        Strut(sprayPistol,V.back*.21f,new V(.04f,-.115f,-.28f),.034f,0x252f35);
+        AirShape(sprayPistol,PrimitiveType.Cylinder,new V(0,.067f,-.195f),new V(.073f,.055f,.073f),0xe3e6df);
+        Piece(sprayPistol,new V(0,.129f,-.195f),new V(.079f,.011f,.079f),0x213039);
+        mist=RigNode("Paint fan",sprayPistol);
+        for(int i=0;i<20;i++)Piece(mist,V.zero,V.one*.004f,0xc5ebf0,true);
+    }
+    void StartSpray(){
+        if(onLift.toolJob!=0||onLift.panelStep!=0||onLift.dentPulls>0||rigged||Suspended||liftHeight!=liftGoal){
+            ShopNotice("Finish open work and release the crane first.");return;
+        }
+        if(Abs(studio.transform.position.x-room.transform.position.x)>3.85f){
+            ShopNotice("Stand beside the vehicle before deploying curtains.");return;
+        }
+        ReturnGear();Highlight(null);ghost=-1;RefreshParts();
+        if(!ChooseZone(0)){ShopNotice("Install the selected panel before painting.");return;}
+        BuildMetalTools();DeployBooth();pulling=false;panelWork=spraying=true;metalPass=0;
+        SetCursorLocked(false);metalHint=null;PaintSurface();
+    }
+    void SprayPass(bool correct,bool held,float dt){
+        bool active=correct&&held&&psi>=45;
+        mist.gameObject.SetActive(active);
+        if(!active){metalPass=0;return;}
+        for(int i=0;i<mist.childCount;i++){
+            float u=Repeat(Time.unscaledTime*5+i*.23f,1);
+            mist.GetChild(i).localPosition=new V(.053f*u*Sin(i*17),.046f*u*Cos(i*17),-.11f*(1-u));
+        }
+        psi=Max(0,psi-12*dt);metalPass+=dt;
+        if(metalPass<.14f)return;
+        metalPass=0;onLift.coatStep++;
+        if(onLift.coatStep>=48){
+            System.Array.Resize(ref onLift.panelColors,5);
+            onLift.panelColors[Zone]=BoothColor+1;
+            var mesh=skin.sharedMesh;
+            var cols=mesh.colors32;
+            Color32 paint=YardFleet.Tint(BoothColor);paint.a=(byte)(140+Zone);
+            for(int i=0;i<cols.Length;i++)if(cols[i].a==paint.a)cols[i]=paint;
+            mesh.colors32=cols;
+            onLift.coatStep=0;panelWork=false;FinishSurface();
+            if(onLift.issues.Contains(6)&&!onLift.done.Contains(6))Y.Fix(Data,onLift,6,true);
+            ShopNotice("Clear coat complete. "+Zones[Zone]+" saved.");
+        }else PaintSurface();
+        if(onLift.coatStep%16==0)SaveProgress(false);
+    }
+    void DrawSpray(){
+        TextAt(30,16,470,Zones[Zone]+"    /    "+(onLift.coatStep<16?"PRIMER":onLift.coatStep<32?"BASE COAT":"CLEAR COAT"),20,Orange);
+        Block(548,18,58,32,YardFleet.Tint(BoothColor));
+        TextAt(625,16,475,"#"+BoothColor.ToString("X6")+"    /    "+onLift.coatStep+" of 48",20,Sea);
+        TextAt(1120,16,290,"Air "+FloorToInt(psi)+" PSI",19,Fog);
+        Block(0,68,30*onLift.coatStep,4,Sea);
+        TextAt(30,818,1350,psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
+        TextAt(30,855,1390,"Before spraying   N   Panel    /    R   Color    /    Hold LMB on each mark    /    RMB   Look    /    WASD   Walk    /    F6 or Esc   Save",17,Fog);
+    }
     bool panelWork,heatLock,pulling;
     bool Dented=>onLift.issues.Contains(5)&&!onLift.done.Contains(5);
     Transform slideHammer,slideWeight,spreader;
@@ -568,6 +639,7 @@ namespace JunkyardGarage {
         return new Vector2(480,628-(i-22)*60);
     }
     void OpenPanelWork(){
+        if(onLift.coatStep>0){ShopNotice("F6   Finish the open paint job first.");return;}
         pulling=Dented&&onLift.panelStep==0;
         if(!pulling&&onLift.rust<=0&&onLift.panelStep==0){ShopNotice("No corrosion on this project.");return;}
         if(onLift.toolJob!=0||rigged||Suspended||liftHeight!=liftGoal){ShopNotice("Finish the active operation first.");return;}
@@ -621,7 +693,7 @@ namespace JunkyardGarage {
         for(int j=0;j<Zones.Length;j++){
             onLift.panelZone=(previous+direction+j)%Zones.Length;
             if(FindPanel())return true;
-            if(onLift.panelStep!=0)break;
+            if(onLift.panelStep!=0||onLift.coatStep!=0)break;
         }
         onLift.panelZone=previous;return false;
     }
@@ -648,6 +720,7 @@ namespace JunkyardGarage {
         return false;
     }
     void FinishSurface(){
+        if(paintBooth)paintBooth.gameObject.SetActive(false);spraying=false;
         if(!skin)return;
         skin.GetComponent<Renderer>().SetPropertyBlock(null);
         aimRing.gameObject.SetActive(false);bodyTool.gameObject.SetActive(false);
@@ -692,6 +765,8 @@ namespace JunkyardGarage {
         patina=new MaterialPropertyBlock();
     }
     void PaintSurface(){
+        patina.SetFloat("_PaintZone",spraying?140+Zone:0);
+        patina.SetFloat("_CoatStep",onLift.coatStep);patina.SetColor("_PaintMix",YardFleet.Tint(BoothColor));
         patina.SetVector("_Panel",new Vector4(WorkCenter.x,WorkCenter.y,WorkCenter.z,unitSize));
         patina.SetVector("_DentAxis",Outside);patina.SetFloat("_Dent",pulling?1-onLift.dentPulls/8f:0);
         patina.SetFloat("_Top",Zone==2?1:0);patina.SetFloat("_Step",onLift.panelStep);
@@ -703,7 +778,7 @@ namespace JunkyardGarage {
         }
     }
     void WorkRay(Ray ray,bool held,float dt){
-        int n=pulling?new[]{5,6,10,9,4,7,11,8}[onLift.dentPulls]:onLift.panelStep;
+        int n=spraying?onLift.coatStep%16:pulling?new[]{5,6,10,9,4,7,11,8}[onLift.dentPulls]:onLift.panelStep;
         SkinPoint(WorkPoint(n),out var guide);
         aimRing.gameObject.SetActive(true);aimRing.rotation=Quaternion.FromToRotation(V.left,Outside);aimRing.position=guide.point+Outside*.009f;
         aimRing.localScale=V.one*unitSize*.55f;
@@ -714,6 +789,13 @@ namespace JunkyardGarage {
         bodyTool.gameObject.SetActive(hit);
         if(hit)bodyTool.SetPositionAndRotation(contact.point+contact.normal*.005f,Quaternion.LookRotation(-contact.normal,V.up));
         slideHammer.gameObject.SetActive(pulling);spreader.gameObject.SetActive(!pulling&&PanelPhase==4);
+        if(sprayPistol)sprayPistol.gameObject.SetActive(spraying);
+        if(spraying){
+            abrasive.gameObject.SetActive(false);torchTip.gameObject.SetActive(false);clampTool.gameObject.SetActive(false);
+            spatter.gameObject.SetActive(false);
+            metalHint=range>2.25f?"Walk closer to "+Zones[Zone]:"Hold left mouse on the amber ring. Follow each pass.";
+            SprayPass(correct,held,dt);return;
+        }
         if(pulling){
             abrasive.gameObject.SetActive(false);torchTip.gameObject.SetActive(false);clampTool.gameObject.SetActive(false);
             spatter.gameObject.SetActive(false);
@@ -740,16 +822,22 @@ namespace JunkyardGarage {
     }
     bool PanelControls(){
         if(panelWork){
-            if(Input.GetKeyDown(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0){
+            if(spraying&&onLift.coatStep==0&&Input.GetKeyDown(KeyCode.R)){
+                onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
+            }
+            if(Input.GetKeyDown(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0&&onLift.coatStep==0){
+                bool wasSpraying=spraying;
                 FinishSurface();
                 if(!ChooseZone(1)){panelWork=false;return true;}
+                if(wasSpraying){spraying=true;DeployBooth();}
                 metalPass=0;PaintSurface();return true;
             }
-            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.B)){
+            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.B)||Input.GetKeyDown(KeyCode.F6)){
                 panelWork=false;FinishSurface();SaveProgress(false);return true;
             }
             return false;
         }
+        if(Input.GetKeyDown(KeyCode.F6)){StartSpray();return true;}
         if(!Input.GetKeyDown(KeyCode.B))return false;
         OpenPanelWork();return true;
     }
@@ -818,6 +906,7 @@ namespace JunkyardGarage {
             if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
         }
         if(panelWork)p.z=Max(-9,p.z);
+        if(spraying&&Abs(p.z)<6)p.x=Clamp(p.x,-4,4);
         if(rolling&&(p.z< -9||!RollBy(p-priorPosition)))p=priorPosition;
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
         if(panelWork){
@@ -878,7 +967,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
-        if(panelWork){DrawPatch();return;}
+        if(panelWork){if(spraying)DrawSpray();else DrawPatch();return;}
         if(exchanging){DrawExchange();return;}
         if(toolBelt){ShowBelt();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
@@ -895,6 +984,7 @@ namespace JunkyardGarage {
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
         if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,Dented&&onLift.panelStep==0?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
+        Block(990,499,425,46,Ink);TextAt(1002,502,405,onLift.coatStep>0?"F6   Resume spray booth":"F6   Spray booth",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);

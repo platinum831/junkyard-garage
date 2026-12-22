@@ -51,14 +51,15 @@ namespace JunkyardGarage
         public int paint=-1,roof=-1,glow=-1,wishPaint=-1,graphics,graphicColor=0xffffff,rims=-1;
         public bool clean,materials,custom;
         public float rust;
-        public int panelStep,panelZone,dentPulls;
+        public int panelStep,panelZone,dentPulls,coatStep,paintMix;
+        public int[] panelColors;
         public string owner,kind,sign;
         public int[] fieldWork;
         public int removed,motorDepth,toolJob,fluidDeficit,motorOrigin;
         public bool toolFit,placed,onHook;
         public Vector3 craneSpot,cartSpot;
         public float[] turns;
-        public bool Incomplete=>panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
+        public bool Incomplete=>coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;

@@ -5,7 +5,7 @@ Shader "Junkyard/Fleet" {
  CGPROGRAM
  #pragma surface surf Standard fullforwardshadows vertex:panelVert addshadow
  #pragma target 3.0
- sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top;
+ sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top, _PaintZone, _CoatStep; float4 _PaintMix;
  float _Dent;float4 _DentAxis;
  void panelVert(inout appdata_full v){
    if(_Dent>0 && _Panel.w>0){
@@ -41,7 +41,7 @@ Shader "Junkyard/Fleet" {
    o.Metallic=k>.7&&k<.84?.65:.17;
    o.Smoothness=k<.2?.18:k>.56&&k<.7?.93:.65;
    o.Emission=k>.96?c*.72:k>.84?env*.21+float3(.009,.019,.028):k>.7?env*.46:k>.2?env*(k*.24+.36*f):0;
-   if(k>.60 && k<.64){
+   if((k>.60 && k<.64)||(k>.546 && k<.568)){
      float facing=saturate(dot(N,V));
      float coat=.045+.955*pow(1-facing,5);
      float3 reflection=tex2Dbias(_Studio,float4(uv,0,.35)).rgb;
@@ -52,7 +52,19 @@ Shader "Junkyard/Fleet" {
      o.Emission=(.065+.36*coat)*reflection + c*env*.105;
    }
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
-   if(_Panel.w>0 && _Dent<=0){
+   if(_PaintZone>0 && abs(k*255-_PaintZone)<.4){
+     float3 delta=IN.worldPos-_Panel.xyz;
+     float2 tile=saturate(float2(delta.z,-(_Top>.5?delta.x:delta.y))/(_Panel.w*float2(8,6))+.5);
+     float2 grid=floor(tile*3.999);
+     float coatIndex=grid.y*4+(fmod(grid.y,2)>.5?3-grid.x:grid.x);
+     if(coatIndex<_CoatStep){
+       o.Albedo=coatIndex<_CoatStep-16?_PaintMix.rgb:float3(.38,.39,.41);
+       o.Metallic=coatIndex<_CoatStep-16?.3:.02;
+       o.Smoothness=coatIndex<_CoatStep-32?.92:.22;
+       o.Emission=coatIndex<_CoatStep-32?env*.13:0;
+     }
+   }
+   if(_Panel.w>0 && _Dent<=0 && _PaintZone==0){
      float3 rel=IN.worldPos-_Panel.xyz;
      if(_Top>.5)rel=rel.yxz;
      float2 q=float2(rel.z,-rel.y)/_Panel.w;
