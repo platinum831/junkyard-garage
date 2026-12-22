@@ -37,7 +37,7 @@ namespace JunkyardGarage {
         Piece(stand.transform,new V(0,-.625f,-.47f),new V(.087f,1.27f,.088f),0xbf4023);
         Piece(stand.transform,new V(0,0,-.398f),new V(.092f,.087f,.19f),0x393f42);
         building=onLift.toolJob>31?onLift.toolFit:onLift.motorDepth==stages.Count;
-        RefreshStand();
+        PoseRig();RefreshStand();
     }
     void RefreshStand(){
         int step=CurrentStep;
@@ -72,7 +72,7 @@ namespace JunkyardGarage {
     }
     void LeaveStand(){
         studio.transform.SetPositionAndRotation(shopEye,shopLook);studio.fieldOfView=65;
-        stand.SetActive(false);Destroy(stand);stand=null;DisposeMotor();
+        stand.SetActive(false);Destroy(stand);stand=null;DisposeMotor();PoseRig();
         SetCursorLocked(false);ShopNotice("Engine stand saved. T returns to it.");
     }
     void StartMotorStep(){
