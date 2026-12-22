@@ -92,12 +92,12 @@ namespace JunkyardGarage {
         }
         Cube(0,6,0,17,.1f,20,grey);
         for(int s=-1;s<=1;s+=2){
-            Cube(0,3,10*s,17,6,.1f,0x899397);
+            if(s>0)Cube(0,3,10*s,17,6,.1f,0x899397);
             Cube(8.5f*s,3,0,.1f,6,20,0x899397);
             Cube(8.41f*s,1,0,.12f,2,20,blue);
             Cube(8.4f*s,2,0,.16f,.12f,20,yellow);
-            Cube(0,1,9.92f*s,17,2,.1f,blue);
-            Cube(0,2,9.91f*s,17,.1f,.1f,yellow);
+            if(s>0)Cube(0,1,9.92f*s,17,2,.1f,blue);
+            if(s>0)Cube(0,2,9.91f*s,17,.1f,.1f,yellow);
             Cube(1.8f*s,.009f,0,.045f,.01f,10,yellow);
             for(int j=-3;j<=3;j++){
                 Cube(s*8.38f,4.17f,j*2.52f,.09f,1.4f,2.29f,0xb2d1da,true);
@@ -134,7 +134,7 @@ namespace JunkyardGarage {
             }
         }
         Cube(0,4.08f,-1.05f,4.72f,.18f,.43f,blue);
-        for(int i=0;i<14;i++)Cube(0,.155f+i*.31f,-9.78f,6.2f,.298f,.12f,grey);
+        BuildEntrance(root,blue);
         for(int j=-1;j<=1;j+=2){
             Cube(j*4.1f,1.3f,-9.5f,.18f,2.6f,.22f,yellow);
             for(int k=0;k<6;k++)Cube(j*4.1f,.21f+k*.4f,-9.5f,.19f,.17f,.24f,black);
@@ -180,6 +180,7 @@ namespace JunkyardGarage {
         }
     }
     void CloseShop(){
+        studio.backgroundColor=studioBackdrop;
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
@@ -212,6 +213,8 @@ namespace JunkyardGarage {
         toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
         if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
         if(toolBelt){if(Input.GetKeyDown(KeyCode.Escape))toolBelt=false;return;}
+        doorHover=false;
+        if(Input.GetKeyDown(KeyCode.O))ToggleEntrance();
         if(Input.GetKeyDown(KeyCode.R)){ReturnGear();return;}
         DriverInput();
         if(Input.GetKeyDown(KeyCode.K)){ReturnGear();StartPit();return;}
@@ -237,9 +240,10 @@ namespace JunkyardGarage {
         liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
         carriage.localPosition=lifted.transform.localPosition=V.up*liftHeight;
         var p=studio.transform.position-room.transform.position;
+        var priorPosition=p;UpdateEntrance(dt,p);
         var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
         p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*3.15f;
-        p.x=Clamp(p.x,-6.8f,6.8f);p.z=Clamp(p.z,-8.6f,8.6f);
+        p=DoorMovement(priorPosition,p);
         eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
         p.y=eyeLevel;
         float left=spec.width*.5f+.16f,end=spec.length*.5f+.16f;
@@ -256,7 +260,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(x<0||x>1440||y<72||y>813||(ghost>=0&&x>=994&&y<145)){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(new V(x/1440f,(855-y)/810f,0));
-        if(GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(DoorControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);
@@ -308,9 +312,13 @@ namespace JunkyardGarage {
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
         HandOverlay();
+        if(doorHover||studio.transform.position.z < -5f){
+            Block(30,746,468,51,Ink);
+            TextAt(45,749,443,"O   "+(openBay?"Close":"Open")+" garage door    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
+        }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
-        TextAt(29,854,1390,"Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        TextAt(29,854,1390,"O   Door    /    Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    H   Lift    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);
             if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){
