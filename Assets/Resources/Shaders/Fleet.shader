@@ -5,7 +5,7 @@ Shader "Junkyard/Fleet" {
  CGPROGRAM
  #pragma surface surf Standard fullforwardshadows
  #pragma target 3.0
- sampler2D _Studio; float _Focus; float4 _Panel; float _Step;
+ sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top;
  struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; };
  void surf(Input IN, inout SurfaceOutputStandard o) {
    half3 c=IN.color.rgb;
@@ -40,6 +40,7 @@ Shader "Junkyard/Fleet" {
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
    if(_Panel.w>0){
      float3 rel=IN.worldPos-_Panel.xyz;
+     if(_Top>.5)rel=rel.yxz;
      float2 q=float2(rel.z,-rel.y)/_Panel.w;
      float2 dist=abs(q)-float2(4,3);
      float edge=max(dist.x,dist.y);
