@@ -78,6 +78,7 @@ namespace JunkyardGarage
         public int[] tools=new int[8],crew=new int[3],levels=new int[11],today=new int[9];
         public bool resolved;
         public float repairDelta,saleDelta;
+        public int lastFreightDay;
         public bool heavyYard;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;

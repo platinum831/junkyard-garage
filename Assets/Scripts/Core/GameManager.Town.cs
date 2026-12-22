@@ -44,7 +44,7 @@ namespace JunkyardGarage
                     for(int k=-1;k<=1;k+=2)Piece(root,pos+new Vector3(1.64f*k,2,3.4f),new Vector3(.1f,4,.1f),0xe39439);
                 }
                 }
-            BuildDepot(root);
+            BuildDepot(root);FreightMarker(root);
             for(int i=0;i<Y.garage.Count;i++){
                 if(Y.garage[i]==Y.Active||Y.garage[i]==payload)continue;
                 var pos=Stall(i);

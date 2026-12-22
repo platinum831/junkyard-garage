@@ -24,6 +24,7 @@ namespace JunkyardGarage {
             Block(X(x)-4,Z(z)-4,8,8,Orange);
             TextAt(X(x)+9,Z(z)-18,236,caption,17);
         }
+        if(payload!=null&&FreightOpen)Place(FreightGate.x,FreightGate.z+17,"L  +$"+FreightPay+" delivery");
         Place(-149,32,Y.heavyYard?"Heavy yard":"Heavy yard  $3,500");Place(-187,116,"Freight depot");Place(-164,-107,"Race shop");Place(-178,-54,"Slalom");
         Place(52,135,"River Inn");Place(194,53,"Marina");Place(205,-99,"Sawmill");
         Place(-8,-12,"Garage");Place(48,-52,"Parts");Place(48,-16,"Diner");

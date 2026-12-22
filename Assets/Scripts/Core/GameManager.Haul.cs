@@ -100,16 +100,41 @@ public sealed partial class GameManager {
         joint.projectionMode=JointProjectionMode.PositionAndRotation;joint.projectionDistance=.08f;
         SnapHook();UI.ShowToast("Trailer connected. L at West Works loads equipment. J stows.",4);
     }
+    // Shared contract for the day. Payment and day marker persist together.
+    bool FreightOpen=>Y.lastFreightDay!=Y.day+1;
+    V FreightGate=>Y.day%2==0?new V(-187,0,87):new V(-127,0,-107);
+    string FreightSite=>Y.day%2==0?"Freight depot":"Race shop";
+    int FreightPay=>Y.day%2==0?425:625;
+    void FreightMarker(Transform root){
+        if(payload==null||!FreightOpen)return;
+        Sign(FreightGate,"L   /   DELIVER   +$"+FreightPay);
+        foreach(int side in new[]{-1,1}){
+            Piece(root,FreightGate+V.right*side*6+V.up*.052f,new V(.14f,.03f,15),0x35fca1,true);
+            Piece(root,FreightGate+V.forward*side*7.5f+V.up*.052f,new V(12,.03f,.14f),0x35fca1,true);
+        }
+    }
+    bool DeliverFreight(){
+        if(payload==null||!trailerBody||!FreightOpen||GameBalance.FlatDistance(Car.transform.position,FreightGate)>8)return false;
+        if(Car.Body.velocity.magnitude>.55f||trailerBody.velocity.magnitude>.65f){UI.ShowToast("Stop the rig before unloading.",2);return true;}
+        Y.lastFreightDay=Y.day+1;Data.money+=FreightPay;
+        ReleaseCargo();RefreshTown();SnapHook();SaveProgress(false);
+        UI.ShowToast(FreightSite+" delivery +$"+FreightPay+". Equipment returned to West Works.",5);return true;
+    }
+    void ReleaseCargo(){
+        Destroy(cargo.gameObject);cargo=null;payload=null;trailerBody.mass=680;
+        trailerBody.centerOfMass=new V(0,-.14f,-.23f);
+    }
     void LoadMachine(){
+        if(DeliverFreight())return;
         if(!trailerBody||!Y.heavyYard||GameBalance.FlatDistance(Car.transform.position,Depot)>16||Car.Body.velocity.magnitude>.55f){
             UI.ShowToast("Stop with a trailer inside West Works to load or unload.",3);return;}
         if(payload!=null){
-            Destroy(cargo.gameObject);payload=null;trailerBody.mass=680;UI.ShowToast("Unloaded at West Works.",2);
+            ReleaseCargo();UI.ShowToast("Unloaded at West Works.",2);
         }else{
             var list=Y.garage.FindAll(c=>c.Type.c&&!c.Incomplete&&c!=Y.Active);
             if(list.Count==0){UI.ShowToast("No assembled equipment available.",2);return;}
             payload=list[loadIndex++%list.Count];cargo=YardFleet.Create(payload,trailerBody.transform).transform;
-            cargo.localPosition=V.up*.16f;trailerBody.mass=1780;UI.ShowToast(payload.Name+" secured. L to unload.",3);
+            cargo.localPosition=V.up*.16f;trailerBody.mass=1780;UI.ShowToast(FreightOpen?"Deliver to "+FreightSite+" for $"+FreightPay+". M map / L unload.":payload.Name+" secured. L to unload.",5);
         }
         trailerBody.centerOfMass=new V(0,payload==null?-.14f:.28f,-.23f);
         SnapHook();RefreshTown();
