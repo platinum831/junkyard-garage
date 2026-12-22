@@ -165,6 +165,7 @@ namespace JunkyardGarage {
             h.localScale=V.one*radius;sockets.Add(new Seat{head=h,start=m.pins[i],travel=onLift.turns[i]});
             PositionBolt(i);
         }
+        BuildImpact();
         handle=ToolObject(detail.transform,m.mm>0?handMesh:gripMesh);
         handle.localScale=V.one*radius;handle.gameObject.SetActive(false);
         SetCursorLocked(false);notice=0;
@@ -207,7 +208,67 @@ namespace JunkyardGarage {
     }
 
     Vector2 prevTool;
+    float psi=85;
+    bool airPower=true,charging,impact;
+    Transform impactGun,gaugeNeedle;
+    Transform AirShape(Transform parent,PrimitiveType kind,V pos,V dims,int color){
+        var obj=GameObject.CreatePrimitive(kind);
+        obj.GetComponent<Collider>().enabled=false;
+        obj.transform.SetParent(parent,false);obj.transform.localPosition=pos;obj.transform.localScale=dims;
+        obj.GetComponent<Renderer>().sharedMaterial=Mat.Lit(YardFleet.Tint(color));
+        return obj.transform;
+    }
+    void BuildAir(){
+        var tank=RigNode("Shop air receiver",room.transform);
+        tank.localPosition=new V(-5.9f,0,5.8f);
+        AirShape(tank,PrimitiveType.Capsule,new V(0,.43f,0),new V(.62f,.84f,.62f),0x146c85).localRotation=Quaternion.Euler(0,0,90);
+        foreach(int s in new[]{-1,1}){
+            Piece(tank,new V(.52f*s,.108f,0),new V(.12f,.21f,.49f),0x25313b);
+            for(int i=0;i<6;i++)Piece(tank,new V(s*.27f,.82f+i*.046f,0),new V(.32f,.026f,.36f),0x43515b);
+        }
+        Piece(tank,new V(0,.75f,0),new V(1,.075f,.48f),0x202a35);
+        AirShape(tank,PrimitiveType.Cylinder,new V(0,1,-.21f),new V(.22f,.035f,.22f),0xf3f1de).localRotation=Quaternion.Euler(90,0,0);
+        gaugeNeedle=RigNode("PSI",tank);gaugeNeedle.localPosition=new V(0,1,-.25f);
+        Piece(gaugeNeedle,new V(0,.04f,0),new V(.011f,.085f,.01f),0xd03322);
+        UpdateAir(0);
+    }
+    void UpdateAir(float dt){
+        if(Input.GetKeyDown(KeyCode.M))airPower=!airPower;
+        charging=airPower&&(psi<90||charging&&psi<125);
+        if(charging)psi=Min(125,psi+dt*10);
+        if(compressor.clip&&charging!=compressor.isPlaying){if(charging)compressor.Play();else compressor.Stop();}
+        gaugeNeedle.localRotation=Quaternion.Euler(0,0,120-psi*1.92f);
+    }
+    void AirPanel(){
+        Block(990,159,425,46,Ink);
+        TextAt(1002,162,405,"M   Air "+(!airPower?"off":charging?"charging":"ready")+"    /    "+FloorToInt(psi)+" PSI",18,psi<45?Orange:Sea);
+    }
+    void BuildImpact(){
+        impact=false;
+        impactGun=RigNode("Pneumatic impact wrench",detail.transform);
+        for(int i=0;i<3;i++){
+            float w=i==0?1.32f:i==1?2.1f:3.5f;
+            AirShape(impactGun,PrimitiveType.Cylinder,V.forward*(1+i*1.6f),new V(w,.85f,w),i==2?0xe69c24:0x465159).localRotation=Quaternion.Euler(90,0,0);
+        }
+        Piece(impactGun,new V(0,-2.6f,4),new V(1.25f,3.5f,1.3f),0x273440);
+        Piece(impactGun,new V(0,-2,3.17f),new V(.85f,.79f,.46f),0xd95b25);
+        Strut(impactGun,new V(0,-4,4),new V(1,-7,4),.37f,0x2993ac);
+        impactGun.localScale=V.one*radius;impactGun.gameObject.SetActive(false);
+    }
+    void AirStroke(float dt){
+        var b=sockets[latched];
+        impactGun.position=b.head.position;impactGun.rotation=Quaternion.LookRotation(targetMount.axis,studio.transform.up);
+        impactGun.gameObject.SetActive(true);
+        if(psi<45)return;
+        float prior=b.travel;
+        b.travel=Min(1,prior+dt*1.85f);
+        psi=Max(0,psi-(b.travel-prior)*14);
+        onLift.turns[latched]=b.travel;PositionBolt(latched);
+        if((int)(prior*7)!=(int)(b.travel*7))ClickPawl(.8f+b.travel*.28f);
+        if(b.travel>=1){latched=-1;impactGun.gameObject.SetActive(false);SaveProgress(false);}
+    }
     void ToolInput(){
+        if(targetMount.mm>0&&Input.GetKeyDown(KeyCode.Y)){impact=!impact;latched=-1;swinging=false;handle.gameObject.SetActive(false);impactGun.gameObject.SetActive(false);}
         if(Input.GetKeyDown(KeyCode.Escape)){CancelTool();return;}
         DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
     }
@@ -223,6 +284,11 @@ namespace JunkyardGarage {
             swinging=latched>=0;prevTool=mouse;
         }
         if(latched<0)return;
+        if(impact){
+            if(held)AirStroke(Time.unscaledDeltaTime);
+            else {latched=-1;impactGun.gameObject.SetActive(false);SaveProgress(false);}
+            return;
+        }
         if(swinging){
             bool up=!held;
             Stroke(latched,targetMount.mm==0?mouse.y-prevTool.y:mouse.x-prevTool.x,up);
@@ -242,7 +308,7 @@ namespace JunkyardGarage {
     void DrawTools(){
         int left=Remaining();bool threaded=targetMount.mm>0;
         TextAt(32,16,510,targetMount.name,22,Orange);
-        TextAt(570,16,500,targetMount.tool+(threaded?"   /   "+targetMount.mm+" mm":"")+"   /   "+(installing?"INSTALL":"REMOVE"),19,Sea);
+        TextAt(570,16,500,(impact?"Impact wrench":targetMount.tool)+(threaded?"   /   "+targetMount.mm+" mm":"")+"   /   "+(installing?"INSTALL":"REMOVE"),19,Sea);
         TextAt(1155,16,274,left+" of "+sockets.Count+" remaining",18);
         for(int i=0;i<sockets.Count;i++){
             var seat=sockets[i];if(seat.travel>=1)continue;
@@ -254,6 +320,8 @@ namespace JunkyardGarage {
             Block(p.x-d,p.y+d,2*d*seat.travel,3,Sea);
         }
         string help=threaded?"Click a bolt, then drag "+(installing?"RIGHT":"LEFT")+". Release and repeat.":"Click a grip and drag down to pull.";
+        AirPanel();
+        if(threaded)help=impact?(psi<45?"Low pressure. M powers compressor. Y selects hand tool.":"Hold each bolt to run the impact wrench. Y selects hand tool."):"Y   Impact    /    "+help;
         TextAt(30,819,1000,left==0?"All fasteners complete":help,20,Sea);
         TextAt(30,857,967,"Esc   Put tool away    /    F   Resume saved work    /    Return strokes do not reverse the fastener",16,Fog);
         if(left==0&&Btn(1020,834,382,installing?"Install part":"Remove to rack",true)){

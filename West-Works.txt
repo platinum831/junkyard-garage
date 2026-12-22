@@ -45,3 +45,5 @@ I cycles through engine oil, coolant, brake fluid and transmission oil. Z drains
 
 Engine exchange
 Remove the engines from two owned projects in the same category (road vehicles, motorcycles or heavy equipment). Leave each fully assembled motor on its stand. Esc leaves service and My bays lets you open the other project. Walk near a loaded stand and press P. Compare the engine numbers, upgrades and faults, then click Exchange engines. Both projects remain disassembled. Use the crane and fasteners to reinstall each engine and reassemble the vehicles. Customer cars cannot donate engines.
+
+Shop air: M toggles the compressor in service. Y switches to the impact wrench in a threaded fastener close-up. Hold each bolt to drive it. Below 45 PSI, recharge or switch back to manual.

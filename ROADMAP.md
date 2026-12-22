@@ -10,7 +10,7 @@ Each addition gets a separate tested commit. Existing systems such as crew, cust
 - [x] Separate fluid levels and drain and refill controls
 - [x] Manual stand movement and engine transfer between compatible projects
 - [ ] Grind rust, cut damaged metal, fit replacement steel and weld seams
-- [ ] Air tank, compressor and pneumatic tools
+- [x] Air tank, compressor and pneumatic impact wrench
 - [ ] Walk-in spray booth, paint layers and custom liveries
 
 ## Vehicles

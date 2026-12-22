@@ -43,7 +43,7 @@ namespace JunkyardGarage {
     }
     void EnterShop(ProjectCar c){
         if(c.Type.c&&!Y.heavyYard){Y.message="Purchase the heavy yard in Business.";return;}
-        AudioSetup();if(compressor.clip)compressor.Play();
+        AudioSetup();
         ClearPreview();
         onLift=c;assemblies.Clear();ghost=-1;selected=pointed=null;
         room=new GameObject("Bay 01 service floor");
@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -538,6 +538,7 @@ namespace JunkyardGarage {
         SaveProgress(false);
     }
     void ShopInput(){
+        UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
         if(!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&ExchangeInput())return;
@@ -658,7 +659,7 @@ namespace JunkyardGarage {
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
-        HandOverlay();DrawFluids();
+        AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
             TextAt(45,749,443,"O   "+(openBay?"Close":"Open")+" garage door    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
