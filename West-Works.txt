@@ -27,3 +27,8 @@ X cycles sockets including Auto. Y toggles the extension. V cycles torque limits
 Raise the vehicle with H before working on wheels. Aim at a bolt from within reach. Hold left mouse with a socket driver or click repeatedly with a spanner. Q and the scroll wheel select a part to refit. F resumes partial work in close-up.
 For jobs on the wall opposite the roller door, pick up the indicated tool and click the workpiece repeatedly. Complete each station for $30 per in-game day.
 F11 toggles borderless fullscreen. Esc in town opens display and audio settings.
+
+Direct vehicle work
+Tab opens the tool belt. Choose a tool, point at an installed part and follow the service prompt. Hold left mouse to work, or click repeatedly for hammer and axe strikes. Each part saves its own checklist. Finish a matching repair sequence to clear the fault without a cash charge. Q exits rack mode.
+Wheels use shovel, axe and pliers. Doors and hood use hammer, scissors and screwdriver. Electrical work uses cutters, pliers and screwdriver. For the exhaust use saw and pipe wrench. Radiator and engine service use extinguisher, pipe wrench and screwdriver. Calipers use extinguisher, pliers and screwdriver. Work on exposed parts after removing anything in the way.
+With 4 selected, click the windshield or rear glass twice to lift it. Q selects removed parts. Click the glass preview twice to install. F opens close-up for unfinished fasteners. The original stations are still available.

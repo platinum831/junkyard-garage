@@ -127,7 +127,7 @@ namespace JunkyardGarage {
     }
     void ReturnGear(){
         if(equipped==null)return;
-        workingBolt=false;spray.gameObject.SetActive(false);
+        serviceSwing=false;strokePart=-1;HideFieldProp();workingBolt=false;spray.gameObject.SetActive(false);
         var tr=equipped.item;tr.SetParent(room.transform,false);
         tr.localPosition=equipped.origin;tr.localRotation=equipped.pose;tr.localScale=equipped.scale;
         extensionModel.gameObject.SetActive(false);arm.gameObject.SetActive(false);equipped=null;toolHint=null;
@@ -175,7 +175,9 @@ namespace JunkyardGarage {
             var aligned=Quaternion.AngleAxis(travel,driverAxis)*Quaternion.LookRotation(gun?-driverAxis:driverAxis,cam.up);
             V tip=driverTip+(Driver&&extension?V.forward*(gun?.14f:-.14f):V.zero);
             palm.SetPositionAndRotation(V.Lerp(palm.position,swingPoint+driverAxis*.008f-aligned*tip,contact),Quaternion.Slerp(palm.rotation,aligned,contact));
-        }else if(a>0){
+        }else if(serviceSwing&&a>0&&equipped.id!="FireExtinguisher"){
+            ServicePose(elapsed);
+        }else if(a>0&&equipped.id!="FireExtinguisher"){
             var to=swingPoint-palm.position;
             palm.position+=V.ClampMagnitude(to,Max(.01f,to.magnitude-.21f))*a;
             palm.rotation=Quaternion.Slerp(palm.rotation,Quaternion.FromToRotation(palm.up,to.normalized)*palm.rotation,a*.85f);
@@ -207,7 +209,7 @@ namespace JunkyardGarage {
         if(g.Spanner)return "Click a vehicle bolt to turn it.";
         if(g.id=="GlassGrip")return "Select a windshield or rear glass.";
         int j=System.Array.IndexOf(jobs,g.id);
-        return j>=0?tasks[j]+" at the back wall.":"";
+        return j>=0?ToolPlaces[j]+". Tab for tools.":"";
     }
     void MakeTasks(Transform root){
         if(Y.choreDay!=Y.day+1||Y.choreSteps==null||Y.choreSteps.Length!=jobs.Length){
@@ -333,22 +335,12 @@ namespace JunkyardGarage {
             toolHint=j.title+"  /  "+(done?"Complete":j.tool+"   "+Y.choreSteps[i]+" of "+j.steps);
             if(click&&!done){
                 if(equipped==null||equipped.id!=j.tool)ShopNotice("Pick up "+j.tool+" from the bench or wall.");
-                else {workingBolt=false;swingPoint=j.subject.position;WorkJob(i);}
+                else {serviceSwing=false;workingBolt=false;swingPoint=j.subject.position;WorkJob(i);}
             }
             return true;
         }
         if(equipped==null)return false;
-        if(equipped.id=="GlassGrip"){
-            var glass=PickAssembly(ray);
-            if(glass!=null&&glass.mount.mm==0){
-                toolHint="Use glass lifter";
-                if(click){
-                    var e=Blocked(glass.id,ghost>=0);
-                    if(e!=null)ShopNotice(e);else {ReturnGear();SelectAssembly(glass);}
-                }
-                return true;
-            }
-        }
+        if(!equipped.Spanner&&TryFieldAction(ray,click,Input.GetMouseButton(0)))return true;
         if(equipped.Spanner){
             Assembly best=null;int index=-1;float score=10;
             foreach(var a in assemblies){
@@ -387,9 +379,10 @@ namespace JunkyardGarage {
     }
     Transform focusPin;
     void HandOverlay(){
+        DrawFieldWork();
         if(equipped!=null&&!equipped.Spanner&&equipped.id!="GlassGrip"){
             int job=System.Array.IndexOf(jobs,equipped.id);
-            if(job>=0){
+            if(job>=0&&aimPart<0){
                 var pos=studio.WorldToViewportPoint(chores[job].zone.center);
                 if(pos.z>0&&pos.x>.07f&&pos.x<.93f&&pos.y>.14f&&pos.y<.89f){
                     float xx=pos.x*1440,yy=855-pos.y*810;
@@ -412,7 +405,7 @@ namespace JunkyardGarage {
             Block(933,92,475,53,Ink);
             TextAt(947,97,452,equipped==null?"Click to take "+hoverGear.Label:equipped.Label+"   /   R  Return   /   Click to use",18,Sea);
         }else if(!onLift.Incomplete&&ghost<0){
-            Block(935,92,480,53,Ink);TextAt(949,97,450,"1 Ratchet   2 Impact   3 Torque   4 Glass grip",17,Fog);
+            Block(935,92,480,53,Ink);TextAt(949,97,450,"Tab   Tool belt    /    1–4   Quick tools",17,Fog);
         }
     }
  }

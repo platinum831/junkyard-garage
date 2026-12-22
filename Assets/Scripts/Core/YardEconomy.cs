@@ -52,6 +52,7 @@ namespace JunkyardGarage
         public bool clean,materials,custom;
         public float rust;
         public string owner,kind,sign;
+        public int[] fieldWork;
         public int removed,motorDepth,toolJob;
         public bool toolFit;
         public float[] turns;

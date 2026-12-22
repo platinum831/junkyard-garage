@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();SetupHands();RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(VehicleSpec spec){
@@ -209,7 +209,9 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
-        toolHint=null;hoverGear=null;focusPin=null;
+        toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
+        if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
+        if(toolBelt){if(Input.GetKeyDown(KeyCode.Escape))toolBelt=false;return;}
         if(Input.GetKeyDown(KeyCode.R)){ReturnGear();return;}
         DriverInput();
         if(Input.GetKeyDown(KeyCode.K)){ReturnGear();StartPit();return;}
@@ -295,6 +297,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(toolBelt){ShowBelt();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
         TextAt(538,16,477,ghost<0?"DISASSEMBLY":"FIT    /    "+PartLabel(ghost),20,Sea);
         TextAt(1055,16,360,"Parts rack   "+assemblies.Count(a=>onLift.Off(a.id))+"     /     $"+(int)Data.money,18);
@@ -307,7 +310,7 @@ namespace JunkyardGarage {
         HandOverlay();
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
-        TextAt(29,854,1390,"WASD   Walk    /    Right mouse   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        TextAt(29,854,1390,"Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);
             if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){
