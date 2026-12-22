@@ -39,6 +39,9 @@ namespace JunkyardGarage
         private void Awake()
         {
             Instance = this;
+            for(int i=0;i<Mix.Length;i++)Mix[i]=Mathf.Clamp01(PlayerPrefs.GetFloat(MixKeys[i],1));
+            AudioListener.volume=Mix[0];
+            if(PlayerPrefs.HasKey("JG.fullscreen"))SetDisplay(PlayerPrefs.GetInt("JG.fullscreen")==1);
 
             QualitySettings.vSyncCount = 1;
             QualitySettings.pixelLightCount = 8;
@@ -125,8 +128,30 @@ namespace JunkyardGarage
             UI.ShowMode(GameMode.MainMenu);
         }
 
+        internal static readonly string[] MixNames={"Master","Engine","Tools & effects","Workshop","Welding"};
+        static readonly string[] MixKeys={"JG.volume","JG.engineGain","JG.toolGain","JG.roomGain","JG.weldGain"};
+        internal readonly float[] Mix={1,1,1,1,1};
+        internal void AdjustMix(int i,float value){
+            Mix[i]=Mathf.Clamp01(value);
+            if(i==0)AudioListener.volume=Mix[i];
+            if(shopAudio)shopAudio.volume=Mix[2];
+            if(compressor)compressor.volume=.085f*Mix[3];
+            PlayerPrefs.SetFloat(MixKeys[i],Mix[i]);
+        }
+        internal bool FullWindow=>PlayerPrefs.GetInt("JG.fullscreen",Screen.fullScreen?1:0)==1;
+        void SetDisplay(bool full){
+            if(Application.isEditor)return;
+            int w=Display.main.systemWidth,h=Display.main.systemHeight;
+            Screen.SetResolution(full?w:Mathf.Min(1440,w*9/10),full?h:Mathf.Min(900,h*9/10),full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+        }
+        internal void ToggleDisplay(){
+            bool next=!FullWindow;
+            PlayerPrefs.SetInt("JG.fullscreen",next?1:0);PlayerPrefs.Save();SetDisplay(next);
+        }
         private void Update()
         {
+            if(Input.GetKeyDown(KeyCode.F11))ToggleDisplay();
+            if(Input.GetMouseButtonUp(0)&&(Mode==GameMode.Paused||Mode==GameMode.Business))PlayerPrefs.Save();
             if (Mode == GameMode.Playing)
             {
                 if (BusinessInput()) return;

@@ -101,7 +101,7 @@ namespace JunkyardGarage {
         if(heat>=1)hot=true;else if(heat<.26f)hot=false;
         bool arc=contact&&!hot;
         flash.intensity=arc?.19f+.035f*Sin(Time.unscaledTime*67):0;
-        arcAudio.volume=arc?.24f:0;
+        arcAudio.volume=arc?.24f*Mix[4]:0;
         gun.transform.position=distance<15?V.Lerp(seam[nearest],seam[nearest+1],.5f):ray.GetPoint(.21f/Max(.2f,V.Dot(ray.direction,studio.transform.forward)));
         prompt=look?"Release right mouse to weld":hot?"Overheated  /  Release to cool":distance>=15?"Aim at the dotted seam":!trigger?"Hold left mouse and trace":speed>235?"Too fast  /  Fill the gaps":speed<9?"Keep moving":"Good travel speed";
         if(arc&&wasPressed&&speed>=9&&speed<=235){

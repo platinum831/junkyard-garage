@@ -203,6 +203,7 @@ namespace JunkyardGarage
 
         private void Update()
         {
+            RefreshMixer();
             if (toastPanel == null || !toastPanel.activeSelf)
             {
                 return;
@@ -323,14 +324,25 @@ namespace JunkyardGarage
 
         // ---------- Pause ----------
 
+        readonly Slider[] levels=new Slider[5];
+        readonly Text[] values=new Text[5];
+        Text displayText;
+        void RefreshMixer(){
+            if(!pauseRoot||!pauseRoot.activeSelf||!displayText)return;
+            displayText.text=game.FullWindow?"Windowed":"Fullscreen";
+            for(int i=0;i<levels.Length;i++){
+                levels[i].SetValueWithoutNotify(game.Mix[i]);
+                values[i].text=Mathf.RoundToInt(game.Mix[i]*100)+"%";
+            }
+        }
         private void BuildPause()
         {
-            Image window = PrepareModal(pauseRoot, new Vector2(560f, 660f));
+            Image window = PrepareModal(pauseRoot, new Vector2(560f, 864f));
             RectTransform w = window.rectTransform;
 
             UIFactory.TopLeftText(w, "PauseLabel", 48f, 30f, 300f, 22f, "PAUSED", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(w, "PauseTitle", 48f, 52f, 460f, 54f, "Settings", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "Click to adjust sound and camera sensitivity.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "Drag to mix audio. F11 toggles fullscreen.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
 
             float x = 48f;
             float btnW = 464f;
@@ -338,15 +350,29 @@ namespace JunkyardGarage
             float y = 151f;
             float step = 64f;
 
-            string VolumeLabel()=>AudioListener.volume==0?"Sound off":"Sound "+Mathf.RoundToInt(AudioListener.volume*100)+"%";
+            for(int i=0;i<levels.Length;i++){
+                int n=i;
+                UIFactory.TopLeftText(w,"Channel",x,y,160,34,GameManager.MixNames[i],19,Cream,TextAnchor.MiddleLeft);
+                var bar=UIFactory.TopLeftImage(w,"Mix "+i,x+161,y,232,34,Color.clear,false,true);
+                UIFactory.TopLeftImage(bar.transform,"Rail",0,13,232,8,CardLight);
+                var fill=UIFactory.TopLeftImage(bar.transform,"Level",0,13,0,8,Accent);
+                var knob=UIFactory.TopLeftImage(bar.transform,"Grip",0,5,15,24,Cream);
+                fill.rectTransform.pivot=new Vector2(0,.5f);
+                fill.rectTransform.sizeDelta=new Vector2(0,-26);
+                fill.rectTransform.anchoredPosition=Vector2.zero;
+                knob.rectTransform.pivot=new Vector2(.5f,.5f);
+                knob.rectTransform.sizeDelta=new Vector2(15,-10);
+                knob.rectTransform.anchoredPosition=Vector2.zero;
+                var slider=levels[i]=bar.gameObject.AddComponent<Slider>();
+                slider.fillRect=fill.rectTransform;slider.handleRect=knob.rectTransform;slider.targetGraphic=knob;
+                slider.SetValueWithoutNotify(game.Mix[i]);
+                slider.onValueChanged.AddListener(v=>game.AdjustMix(n,v));
+                values[i]=UIFactory.TopLeftText(w,"Value",x+396,y,68,34,"",18,Cream,TextAnchor.MiddleRight);
+                y+=40;
+            }
             string LookLabel()=>"Look "+PlayerPrefs.GetFloat("JG.look",1f).ToString("0.##")+"x";
-            Button sound=null,look=null;
-            sound=UIFactory.TopLeftButton(w,"Sound",x,y,224f,btnH,VolumeLabel(),CardLight,Cream,()=>{
-                AudioListener.volume=AudioListener.volume>=.99f?0:AudioListener.volume+.25f;
-                PlayerPrefs.SetFloat("JG.volume",AudioListener.volume);
-                PlayerPrefs.Save();
-                sound.GetComponentInChildren<UnityEngine.UI.Text>().text=VolumeLabel();
-            },22);
+            Button look=null;
+            displayText=UIFactory.TopLeftButton(w,"Display",x,y,224f,btnH,"Fullscreen",CardLight,Cream,game.ToggleDisplay,22).GetComponentInChildren<Text>();
             look=UIFactory.TopLeftButton(w,"Look",x+240f,y,224f,btnH,LookLabel(),CardLight,Cream,()=>{
                 float v=PlayerPrefs.GetFloat("JG.look",1);
                 PlayerPrefs.SetFloat("JG.look",v>=2?.5f:v+.25f);
@@ -366,7 +392,7 @@ namespace JunkyardGarage
             y += step;
             UIFactory.TopLeftButton(w, "QuitButton", x, y, btnW, btnH, "Save and quit", Card, Danger, () => game.QuitGame(), 25);
 
-            UIFactory.TopLeftText(w, "PauseFoot", 48f, 612f, 464f, 24f, "Autosave is on. F5 quick-saves while you play.", 17, Muted, TextAnchor.MiddleCenter, FontStyle.Normal, false);
+            UIFactory.TopLeftText(w, "PauseFoot", 48f, 813f, 464f, 24f, "Autosave is on. F5 quick-saves while you play.", 17, Muted, TextAnchor.MiddleCenter, FontStyle.Normal, false);
         }
 
         // ---------- How to play ----------

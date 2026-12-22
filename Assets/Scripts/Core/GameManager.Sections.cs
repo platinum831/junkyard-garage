@@ -144,7 +144,13 @@ namespace JunkyardGarage
                     }
                     break;
                 case 9:
-                    Row(ref y,"Sound","Engine and workshop effects",AudioListener.volume>0?"Mute":"Enable",()=>{AudioListener.volume=AudioListener.volume>0?0:1;PlayerPrefs.SetFloat("JG.volume",AudioListener.volume);});
+                    Row(ref y,"Display","F11 toggles fullscreen",FullWindow?"Windowed":"Fullscreen",ToggleDisplay);
+                    for(int channel=0;channel<Mix.Length;channel++){
+                        TextAt(0,y,266,MixNames[channel]+"   "+Mathf.RoundToInt(Mix[channel]*100)+"%",18);
+                        float volume=GUI.HorizontalSlider(new Rect(270,y+14,340,24),Mix[channel],0,1);
+                        if(volume!=Mix[channel])AdjustMix(channel,volume);
+                        y+=46;
+                    }
                     Row(ref y,"Camera sensitivity",PlayerPrefs.GetFloat("JG.look",1).ToString("0.0")+"x","Cycle",()=>{var v=PlayerPrefs.GetFloat("JG.look",1);PlayerPrefs.SetFloat("JG.look",v>=2?.5f:v+.25f);});
                     Row(ref y,"Share results","Copies your stats to the clipboard.","Copy",()=>{GUIUtility.systemCopyBuffer="Junkyard Garage | "+Catalog.stages[Y.rank].n+" | Day "+Y.day+" | $"+Data.money+" | "+Y.sold+" sold, "+Y.contracts+" jobs";Y.message="Results copied.";});
                     Row(ref y,"Save game","F5 also saves in town.","Save",()=>Y.message="Saving your workshop.");

@@ -108,12 +108,12 @@ namespace JunkyardGarage
             float[] data=new float[22050];
             for(int i=0;i<data.Length;i++){float x=2*Mathf.PI*52*i/data.Length;data[i]=.45f*Mathf.Sin(x)+.27f*Mathf.Sin(2*x)+.15f*Mathf.Sin(4*x);}
             tone.SetData(data,0);engineAudio=gameObject.AddComponent<AudioSource>();engineAudio.loop=true;engineAudio.clip=tone;engineAudio.volume=0;engineAudio.Play();
-            shopAudio=gameObject.AddComponent<AudioSource>();
+            shopAudio=gameObject.AddComponent<AudioSource>();shopAudio.volume=Mix[2];
             truckIdle=Resources.Load<AudioClip>("Sonniss/Diesel");
             gearTick=Resources.Load<AudioClip>("Sonniss/Pawl");
             hydraulic=Resources.Load<AudioClip>("Sonniss/Hydraulics");
             hitchSnap=Resources.Load<AudioClip>("Sonniss/Catch");
-            compressor=gameObject.AddComponent<AudioSource>();compressor.loop=true;compressor.volume=.085f;
+            compressor=gameObject.AddComponent<AudioSource>();compressor.loop=true;compressor.volume=.085f*Mix[3];
             compressor.clip=Resources.Load<AudioClip>("Sonniss/Workshop");
         }
         void PlayShopSound(){AudioSetup();shopAudio.pitch=3;shopAudio.PlayOneShot(tone,.035f);}
@@ -121,7 +121,7 @@ namespace JunkyardGarage
             if(!engineAudio)return;
             var clip=truckIdle&&Car&&Spec.mass>2000?truckIdle:tone;
             if(engineAudio.clip!=clip){engineAudio.clip=clip;engineAudio.Play();}
-            engineAudio.volume=Mode==GameMode.Playing&&driving?.19f:0;
+            engineAudio.volume=Mode==GameMode.Playing&&driving?.19f*Mix[1]:0;
             if(Car)engineAudio.pitch=(Spec.mass>2000&&truckIdle?1f:Spec.mass>2000?.62f:1)+Mathf.Min(2,Car.SpeedKmh/40);
         }
         int Place(){
