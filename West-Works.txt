@@ -41,3 +41,4 @@ Finish assembly and lower the lift with H. Press F to take the wheel. Reverse ou
 Workshop equipment
 Remove the hood first on vehicles fitted with one. L positions the crane at a lowered vehicle. Remove obstructing parts and undo the engine mounts. The crane transfers the motor to the stand automatically. T opens engine work. X turns the spindle 90 degrees. T returns to the vehicle. Rebuild the motor fully before pressing L to return it. Tighten the mounts to finish.
 J positions the trolley jack under a road car. Tap J five more times to pump to full height. U places four stands. N lowers onto them for wheel work. Fit all wheels, then J lifts clear, U removes the stands and N lowers. Press N again to park the jack. Bikes and heavy equipment use H.
+I cycles through engine oil, coolant, brake fluid and transmission oil. Z drains and C fills in 10% steps. Esc closes fluid service. Top up all reservoirs before driving.

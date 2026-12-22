@@ -53,10 +53,10 @@ namespace JunkyardGarage
         public float rust;
         public string owner,kind,sign;
         public int[] fieldWork;
-        public int removed,motorDepth,toolJob;
+        public int removed,motorDepth,toolJob,fluidDeficit;
         public bool toolFit;
         public float[] turns;
-        public bool Incomplete=>removed!=0||toolJob!=0||motorDepth!=0;
+        public bool Incomplete=>fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;

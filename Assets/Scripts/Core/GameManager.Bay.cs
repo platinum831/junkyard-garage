@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();BuildJack();BuildSupports();RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();BuildJack();BuildSupports();reservoir=-1;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -324,6 +324,48 @@ namespace JunkyardGarage {
         standsSet=!standsSet;supports.gameObject.SetActive(standsSet);
         PlayShopSound();ShopNotice(standsSet?"Stands locked. N to settle onto them.":"Stands removed. N to lower.");
     }
+    int reservoir=-1;
+    static readonly string[] FluidNames={"Engine oil","Coolant","Brake fluid","Transmission oil"};
+    int FluidLevel(int i)=>100-((onLift.fluidDeficit>>(i*7))&127);
+    void ServiceFluid(int amount){
+        int i=reservoir;
+        if(i<0)return;
+        if(amount>0&&((i==0&&onLift.Off(17))||(i==1&&onLift.Off(21)))){
+            ShopNotice(i==0?"Fit the engine before filling.":"Fit the radiator before filling.");return;
+        }
+        int next=Clamp(FluidLevel(i)+amount,0,100);
+        onLift.fluidDeficit=(onLift.fluidDeficit&~(127<<(7*i)))|((100-next)<<(7*i));
+        SaveProgress(false);
+    }
+    bool FluidInput(){
+        if(Input.GetKeyDown(KeyCode.I)){
+            reservoir=(reservoir+2)%5-1;
+            if(reservoir>=0){ReturnGear();Highlight(null);}
+            notice=0;return true;
+        }
+        if(reservoir<0)return false;
+        if(Input.GetKeyDown(KeyCode.Escape)){reservoir=-1;return true;}
+        if(Input.GetKeyDown(KeyCode.Z))ServiceFluid(-10);
+        if(Input.GetKeyDown(KeyCode.C))ServiceFluid(10);
+        return true;
+    }
+    void DrawFluids(){
+        if(reservoir<0){
+            Block(990,307,425,46,Ink);
+            TextAt(1002,310,405,onLift.fluidDeficit==0?"I   Fluid service":"I   Refill before driving",18,onLift.fluidDeficit==0?Fog:Orange);
+            return;
+        }
+        Block(380,240,680,372,Ink);
+        TextAt(405,252,640,"FLUID SERVICE    /    I   Next     Esc   Close",21,Orange);
+        for(int i=0;i<4;i++){
+            int y=320+i*54;
+            TextAt(405,y,225,FluidNames[i],20,i==reservoir?Orange:Ivory);
+            Block(635,y+14,295,13,Slate);
+            Block(635,y+14,2.95f*FluidLevel(i),13,i==reservoir?Orange:Sea);
+            TextAt(947,y,98,FluidLevel(i)+"%",18);
+        }
+        TextAt(405,552,630,"Z   Drain 10%      /      C   Fill 10%      /      Shop supplies",18,Sea);
+    }
     void ShopNotice(string s){instruction=s;notice=Time.unscaledTime+2.7f;}
     bool WheelPart(int i)=>i<16;
     string PartLabel(int i){
@@ -394,6 +436,7 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(!RigMoving&&!toolBelt&&FluidInput())return;
         if(RigInput()||JackInput())return;
         toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
         if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
@@ -502,7 +545,7 @@ namespace JunkyardGarage {
         }
         Block(990,211,425,46,Ink);TextAt(1002,214,405,RigMoving?"Engine transfer":rigged?"L   Release crane":HoodInPlace?"Remove hood before crane":"L   Attach engine crane",18,Orange);
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
-        HandOverlay();
+        HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
             TextAt(45,749,443,"O   "+(openBay?"Close":"Open")+" garage door    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
