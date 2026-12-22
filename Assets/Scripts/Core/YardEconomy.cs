@@ -70,6 +70,7 @@ namespace JunkyardGarage
         public bool challengeWon;
         public float bestET;
         public int cage,cageFinish,brakes,gear,widthKit;
+        public int transmission,ownedBoxes;
         public int[] kit=new int[20],bike=new int[3];
         public List<int> issues=new List<int>(),done=new List<int>();
         public bool Job => fee>0;

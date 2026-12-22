@@ -21,6 +21,46 @@ namespace JunkyardGarage
             get { return Mathf.Abs(ForwardSpeed) * 3.6f; }
         }
 
+        public sealed class Gearbox {
+            public readonly string name,description;
+            public readonly int cost;
+            public readonly float shiftTime;
+            public readonly float[] ratios;
+            public Gearbox(string title,string summary,int price,float delay,params float[] gears){
+                name=title;description=summary;cost=price;shiftTime=delay;ratios=gears;
+            }
+        }
+        public static readonly Gearbox[] Boxes={
+            new Gearbox("Factory drive","Original acceleration and speed limit",0,0,1f),
+            new Gearbox("Street 5-speed","Balanced ratios   /   240 ms shifts",450,.24f,3.2f,2.1f,1.47f,1.1f,.91f),
+            new Gearbox("Close-ratio 6-speed","Quick shifts   /   110 ms   /   Short top gear",1150,.11f,3.7f,2.7f,2.04f,1.59f,1.28f,1.04f),
+            new Gearbox("Overdrive 4-speed","Long cruising gear   /   340 ms shifts",650,.34f,2.92f,1.84f,1.22f,.79f)
+        };
+        int cog;
+        float shiftLeft;
+        public int DriveGear=>cog+1;
+        public float EngineRpm{get;private set;}
+        public bool ChangingGear=>shiftLeft>0;
+        public int BoxIndex=>tuning==null?0:Mathf.Clamp(tuning.transmission,0,Boxes.Length-1);
+        float TransmissionTorque(float dt,float limit){
+            var box=Boxes[BoxIndex];
+            var ratios=box.ratios;
+            if(BoxIndex==0)return 1;
+            float speed=Mathf.Max(0,ForwardSpeed)/Mathf.Max(1,limit);
+            shiftLeft=Mathf.Max(0,shiftLeft-dt);
+            if(ForwardSpeed<.5f){cog=0;shiftLeft=0;}
+            if(shiftLeft<=0){
+                int before=cog;
+                if(cog+1<ratios.Length&&speed*ratios[cog]>=.93f)cog++;
+                else if(cog>0&&speed*ratios[cog-1]<.76f)cog--;
+                if(before!=cog)shiftLeft=box.shiftTime;
+            }
+            float revs=Mathf.Clamp01(speed*ratios[cog]);
+            EngineRpm=Mathf.Max(850,6500*revs);
+            // Wheel torque is already scaled by GameBalance. Limit extra launch torque for traction.
+            float factor=Mathf.Sqrt(ratios[cog])*Mathf.Lerp(.87f,1.03f,revs);
+            return ChangingGear?0f:Mathf.Clamp(factor,.77f,1.48f);
+        }
         private CarState state;
         private CarVisual visual;
         private YardFleet project;
@@ -29,7 +69,7 @@ namespace JunkyardGarage
         {
             if(project){project.gameObject.SetActive(false);Destroy(project.gameObject);}
             visual.Root.gameObject.SetActive(false);
-            tuning=car;
+            tuning=car;cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
         }
@@ -196,7 +236,7 @@ namespace JunkyardGarage
             Body.position = position;
             Body.rotation = rotation;
             Body.isKinematic = false;
-            ForwardSpeed = 0f;
+            ForwardSpeed = 0f;cog=0;shiftLeft=0;EngineRpm=850;
             CurrentSteer = 0f;
         }
 
@@ -238,6 +278,10 @@ namespace JunkyardGarage
             }
 
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
+            float driveFactor=TransmissionTorque(dt,topSpeed);
+            float reverseLimit=topSpeed*.45f;
+            var ratios=Boxes[BoxIndex].ratios;
+            topSpeed/=ratios[ratios.Length-1];
             float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
             CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit, (bike ? 190f : 150f) * dt);
 
@@ -262,7 +306,7 @@ namespace JunkyardGarage
                     }
                     else if (ForwardSpeed < topSpeed)
                     {
-                        motorTorque = rearTorque * throttle;
+                        motorTorque = rearTorque * throttle * driveFactor;
                     }
                 }
                 else if (throttle < -0.01f)
@@ -272,7 +316,7 @@ namespace JunkyardGarage
                         frontBrake = 3200f * brakeScale;
                         rearBrake = 2400f * brakeScale;
                     }
-                    else if (ForwardSpeed > -topSpeed * 0.45f)
+                    else if (ForwardSpeed > -reverseLimit)
                     {
                         motorTorque = rearTorque * 0.75f * throttle;
                     }

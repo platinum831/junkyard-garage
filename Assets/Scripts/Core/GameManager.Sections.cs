@@ -230,6 +230,7 @@ namespace JunkyardGarage
                 }
                 Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?(c.Job?"Done   $"+Y.RepairSpend(c,i):"Repaired"):Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
             }
+            TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);
                 int cost=Mathf.RoundToInt(.4f*Y.FixCost(c,issue));

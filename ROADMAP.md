@@ -3,7 +3,7 @@
 **Unity 2022.3 · Windows · December 22, 2026**  
 [Workshop controls](West-Works.txt) · [Interactive roadmap](Roadmap.html)
 
-Body Shop now includes panel selection, dent pulling, patch repair, filler, sanding and a spray booth. Customer diagnostics, estimates, road tests and receipts are available. The next proposed phase covers drivetrain builds.
+Body Shop now includes panel selection, dent pulling, patch repair, filler, sanding and a spray booth. Customer diagnostics, estimates, road tests and receipts are available. Drivetrain work has started with transmission swaps. Next up is comparing quarter-mile results by setup.
 
 ## Recommended release order
 
@@ -13,7 +13,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 |---|---|---|
 | **01 · Finish bodywork** | First release available. Test panel repairs and paint across the fleet. Extend coverage to fenders, bumpers and roofs. | Repair one door, save halfway, reload, finish the paint and see that same door change on the road. |
 | **02 · Diagnose and get paid** | Available. Try the F7 instruments, save an estimate, road-test the repaired vehicle and check its receipt. | Diagnose an overheating car, replace the failed part, road-test it and see the job profit. |
-| **03 · Build a drivetrain** | Add mount compatibility, transmissions, clutch limits, suspension geometry, boost and a dyno. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
+| **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
 | **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
 | **06 · Put West Works to work** | Add digging and dumping, grading, logging contracts, machine wear and haul weights. | Excavate a measured volume, load a truck, deliver it and receive the correct payout. |
@@ -43,7 +43,7 @@ The middle column reflects current project code and controls. The right column d
 | **Fleet and interiors** | 71 vehicle catalog entries with procedural models, cabin details and individual body profiles. | Prioritize unique silhouettes and model-specific dashboards. Track licensed assets per vehicle. |
 | **Exterior finish** | Revised paint reflections, projector lamps, rear lights, brake rotor and exhaust details. | Add panel-specific grime and age-dependent fading. Check each model in sunlight and at night. |
 | **Paint and trim** | Body kits, wheels and trim colors. F6 deploys the spray booth for individual panels. N selects a panel and R cycles colors before primer, base and clear. | Add masking tape, custom stencils, paint mixing, editable liveries and overspray correction. |
-| **Performance** | Engine upgrade tiers, brake upgrades and short, standard or tall final drives. | Add gearbox swaps, clutch capacity, gear ratios, adjustable suspension, alignment, turbo and supercharger kits, ECU tuning and dyno graphs. |
+| **Performance** | Owned road cars and trucks can swap a street 5-speed, close-ratio 6-speed or overdrive 4-speed. Automatic shifts, gear and RPM display, free refits, engine and brake upgrades, and separate final-drive tuning for eligible cars. | Add saved comparisons, clutch capacity, editable gear ratios, adjustable suspension, alignment, turbo and supercharger kits, ECU tuning and dyno graphs. |
 | **Vehicle access** | Doors, hood and glass can be taken off in service. | Add hinged doors, hood and trunk, winding windows, ignition, functional gauges and adjustable mirrors. |
 | **Protection** | Roll cage fabrication and welding are available. | Use impacts to bend panels, damage cooling and suspension, and trigger mechanical breakdowns. |
 

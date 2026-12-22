@@ -44,6 +44,25 @@ namespace JunkyardGarage {
     static bool CompetitionCar(ProjectCar c)=>!c.Job&&!c.Type.m&&!c.Type.c&&YardFleet.Class(c)==0;
     bool BuildReady(ProjectCar c)=>c.Full&&c.cage==4&&c.brakes>0&&c.kit[2]>0&&c.paint>=0;
     bool InBudget(ProjectCar c)=>c.deadline>=Y.day&&c.spent-c.startCost<=Allowance;
+    int SwapPrice(ProjectCar c,int id)=>(c.ownedBoxes&(1<<id))!=0?0:VehicleController.Boxes[id].cost;
+    bool CanSwap(ProjectCar c)=>Y.garage.Contains(c)&&!c.Job&&!c.Type.c&&!c.Type.m&&Y.Active!=c&&!c.Incomplete&&(!c.issues.Contains(13)||c.done.Contains(13));
+    bool InstallBox(ProjectCar c,int id){
+        if(id<0||id>=VehicleController.Boxes.Length||!CanSwap(c)||id==c.transmission)return false;
+        int price=SwapPrice(c,id);
+        if(price>0&&!Y.Pay(Data,price,c))return false;
+        c.ownedBoxes|=1<<id;c.transmission=id;
+        Y.message=VehicleController.Boxes[id].name+" installed in "+c.Name+"   /   Removed unit stored";
+        return true;
+    }
+    void TransmissionShop(ref float y,ProjectCar c){
+        if(c.Job||c.Type.c||c.Type.m)return;
+        Note(ref y,CanSwap(c)?"TRANSMISSION    /    Automatic shifting. Refit owned units free.":"TRANSMISSION    /    Park, reassemble and repair the clutch first.");
+        for(int j=0;j<VehicleController.Boxes.Length;j++){
+            int id=j,price=SwapPrice(c,id);var b=VehicleController.Boxes[id];
+            Row(ref y,b.name,b.description,id==c.transmission?"Installed":price==0?"Refit":"Install   $"+price,
+                ()=>InstallBox(c,id),CanSwap(c)&&id!=c.transmission&&Data.money>=price);
+        }
+    }
     void Motorsports(ref float y,ProjectCar c){
         if(!CompetitionCar(c)){Note(ref y,"Choose a privately owned passenger car for the quarter mile.");return;}
         Note(ref y,"SOUTH STRIP    /    402 m    /    Stay in the right lane until the finish.");
@@ -100,11 +119,20 @@ namespace JunkyardGarage {
         Y.message=raceReport;SaveProgress(false);
     }
     void TimingBoard(){
-        if(entrant==null&&Time.time>=toastUntil)return;
+        bool gauge=driving&&Car&&Car.BoxIndex!=0;
+        if(!gauge&&entrant==null&&Time.time>=toastUntil)return;
         if(label==null)label=new GUIStyle(GUI.skin.label);
         var before=GUI.matrix;
         float k=Mathf.Min(Screen.width/1440f,Screen.height/900f);
         GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1440*k)/2,0),Quaternion.identity,Vector3.one*k);
+        if(gauge){
+            var transmission=VehicleController.Boxes[Car.BoxIndex];
+            string indicator=Car.ForwardSpeed<-.5f?"R":Car.ChangingGear?"SHIFT":"D"+Car.DriveGear;
+            Block(514,8,412,49,Ink);
+            TextAt(528,13,395,transmission.name+"    /    "+indicator+"    /    "+Mathf.RoundToInt(Car.EngineRpm)+" rpm",17,Sea);
+            Block(514,53,412*Mathf.Clamp01(Car.EngineRpm/6500),4,Orange);
+            if(entrant==null&&Time.time>=toastUntil){GUI.matrix=before;return;}
+        }
         Block(409,65,622,64,Ink);
         float t=Time.time-greenAt;
         string line=entrant==null?raceReport:t<0?"STAGED    /    "+Mathf.CeilToInt(-t)+"    /    Hold W for green":
