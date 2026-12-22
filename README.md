@@ -18,6 +18,16 @@ This is **step 1 (playable vertical slice) plus step 2 (three vehicles)** of the
 
 If a step fails, tell me: the exact Console text (red entries with file and line), what you clicked, and what you expected. A screenshot of a broken panel helps too.
 
+## Preview screenshots (no build needed)
+
+1. Open the project in Unity 2022.3 and set the Game view to **16:9** (for example 1920x1080) so the images are wide.
+2. Choose **Junkyard Garage > Take preview screenshots (starts Play mode)** from the top menu. Or press **Play** yourself, then press **F11** in the Game view.
+3. The tour visits 14 screens and saves one PNG for each in `Screenshots/` at the project root: title, town on foot, garage Tune tab, garage Vehicles tab, job board, pause menu, how to play, and Daisy, Wasp and Bruno in third person and first person, plus the Vehicles tab with all three owned.
+4. When the tour ends, Play mode stops by itself. The tour starts a new game and adds tour cash, but it backs up your save file first and puts it back at the end.
+5. Press **F12** at any time (for example while driving) to save one screenshot of the current view as `shot-YYYYMMDD-HHMMSS.png`. **Junkyard Garage > Open screenshots folder** opens the folder.
+
+Send me the images and I will check the layout and fix what is wrong. If a screen looks broken, also send the Console text.
+
 ## Included so far
 
 - Title screen with an orbiting town view, Continue, New Game, How to Play, and Quit.
@@ -36,6 +46,7 @@ If a step fails, tell me: the exact Console text (red entries with file and line
 - Day and night: about 10 minutes per full day, moving sun and moon, changing sky, ambient light, fog, glowing windows, streetlights, and headlights.
 - Save and load: JSON file with money, day, time, every vehicle's ownership, condition, upgrades, and paint, the selected vehicle, active job, job counts, and car and player positions. Autosave every 20 seconds and after changes, plus F5 and a Save Game button. Version 1 saves (Daisy only) load into Daisy's slot.
 - Pause menu with Resume, Save, Reset Car to Bay 01, How to Play, Return to Title, and Quit.
+- Preview screenshots: **F12** saves one PNG, **F11** runs a 14-screen tour, and a **Junkyard Garage** menu starts the tour and opens the `Screenshots/` folder. The tour keeps your save file safe.
 
 ## Not added yet
 
@@ -125,7 +136,7 @@ Deeper customization (two-tone, graphics, underglow, extra mods) fits naturally 
 
 **What was checked**
 
-- The runtime C# scripts (including the vehicle specs, Bruno and Wasp models, two-wheel physics path, save slot migration, and Vehicles tab) compile with 0 errors and 0 warnings in a .NET 8 build against Unity reference assemblies (`UnityEngine.Modules` 2021.3.33 and `UnityEngine.UI` 2018.3.5.1). These are older than the 2022.3 target, so this is a strong type check, not a guarantee for every 2022.3 API.
+- The runtime C# scripts (including the vehicle specs, Bruno and Wasp models, two-wheel physics path, save slot migration, the Vehicles tab, and the screenshot helper) compile with 0 errors and 0 warnings in a .NET 8 build against Unity reference assemblies (`UnityEngine.Modules` 2021.3.33 and `UnityEngine.UI` 2018.3.5.1). These are older than the 2022.3 target, so this is a strong type check, not a guarantee for every 2022.3 API. The editor scripts (`Assets/Editor`) also compile with 0 errors in a second build with `UNITY_EDITOR` set and small UnityEditor stubs.
 - The project manifest is valid JSON, and the scene, scene meta, and build settings files are present and linked by the same GUID.
 - Headless logic checks pass: `dotnet run --project Tools/HeadlessTests` runs 122 checks on the real save, catalog, economy and job code (with a small stand-in for Unity types). It needs .NET SDK 8. It covers save round trips, version 1 save migration, broken saves, new game state, repair and upgrade costs, and job offers. It does not cover Unity, physics, UI or visuals.
 
@@ -136,5 +147,6 @@ Deeper customization (two-tone, graphics, underglow, extra mods) fits naturally 
 - Bruno and Wasp are new and untested in Unity: their model proportions, first-person eye positions, bike stability and lean, truck braking and turning, the garage Vehicles tab layout, and save migration from a version 1 save all need a Play-mode check.
 - The shaders, the scene file, and the editor setup script were not compiled or loaded by Unity. The editor setup script only received a separate syntax check against stubs.
 - No Windows build or Mac build was made.
+- The screenshot helper and preview tour (F11, F12, and the Junkyard Garage menu) were not run in Unity. They type-check only. The first real run will show if the tour timing, the `Screenshots/` folder location, or the save backup and restore need changes.
 
 Please run it and tell me what breaks or feels wrong. The first things to check are console errors on Play, the title screen layout, opening Bay 01, entering Daisy, one complete job with a save and Continue, then the Vehicles tab (buy Wasp and Bruno, drive both, save and Continue).

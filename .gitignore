@@ -30,6 +30,9 @@
 .DS_Store
 Thumbs.db
 
+# Preview screenshots taken from Unity
+/Screenshots/
+
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties

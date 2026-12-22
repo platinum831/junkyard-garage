@@ -51,6 +51,16 @@ namespace JunkyardGarage
             UIFactory.TopLeftButton(w, "GarageBack", 1056f, 782f, 268f, 54f, "Back to the yard", Accent, AccentText, () => game.ClosePanel(), 24);
         }
 
+        /// <summary>Switches the open garage between the Tune and Vehicles tabs.</summary>
+        public void ShowGarageTab(bool vehicles)
+        {
+            garageTab = vehicles ? GarageTabVehicles : GarageTabTune;
+            if (game != null && game.Mode == GameMode.Garage)
+            {
+                BuildGarage();
+            }
+        }
+
         private void SetGarageTab(int tab)
         {
             garageTab = tab;

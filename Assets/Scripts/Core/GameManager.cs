@@ -96,6 +96,9 @@ namespace JunkyardGarage
             UI = uiGo.AddComponent<UIManager>();
             UI.Initialize(this);
 
+            ScreenshotHelper shots = gameObject.AddComponent<ScreenshotHelper>();
+            shots.Initialize(this);
+
             SetUpTitleScene();
         }
 
@@ -754,7 +757,8 @@ namespace JunkyardGarage
             }
         }
 
-        private void EnterCar()
+        /// <summary>Puts the player in the active vehicle. Used by the drive key and the preview tour.</summary>
+        public void EnterCar()
         {
             driving = true;
             Data.wasDriving = true;
