@@ -3,9 +3,23 @@ Shader "Junkyard/Fleet" {
  SubShader {
  Tags { "RenderType"="Opaque" }
  CGPROGRAM
- #pragma surface surf Standard fullforwardshadows
+ #pragma surface surf Standard fullforwardshadows vertex:panelVert addshadow
  #pragma target 3.0
  sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top;
+ float _Dent;float4 _DentAxis;
+ void panelVert(inout appdata_full v){
+   if(_Dent>0 && _Panel.w>0){
+     float3 rel=mul(unity_ObjectToWorld,v.vertex).xyz-_Panel.xyz;
+     float3 axis=_DentAxis.xyz;
+     float3 lateral=rel-axis*dot(axis,rel);
+     float radius=max(.08,_Panel.w*4.2);
+     float falloff=saturate(1-dot(lateral,lateral)/(radius*radius));
+     if(abs(dot(rel,axis))<.13){
+       v.vertex.xyz-=mul((float3x3)unity_WorldToObject,axis)*(.045*falloff*falloff*_Dent);
+       v.normal=normalize(v.normal-mul((float3x3)unity_WorldToObject,lateral)*(.18*falloff*_Dent/(radius*radius)));
+     }
+   }
+ }
  struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; };
  void surf(Input IN, inout SurfaceOutputStandard o) {
    half3 c=IN.color.rgb;
@@ -38,7 +52,7 @@ Shader "Junkyard/Fleet" {
      o.Emission=(.065+.36*coat)*reflection + c*env*.105;
    }
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
-   if(_Panel.w>0){
+   if(_Panel.w>0 && _Dent<=0){
      float3 rel=IN.worldPos-_Panel.xyz;
      if(_Top>.5)rel=rel.yxz;
      float2 q=float2(rel.z,-rel.y)/_Panel.w;

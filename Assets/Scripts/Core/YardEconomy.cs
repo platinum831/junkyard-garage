@@ -51,7 +51,7 @@ namespace JunkyardGarage
         public int paint=-1,roof=-1,glow=-1,wishPaint=-1,graphics,graphicColor=0xffffff,rims=-1;
         public bool clean,materials,custom;
         public float rust;
-        public int panelStep,panelZone;
+        public int panelStep,panelZone,dentPulls;
         public string owner,kind,sign;
         public int[] fieldWork;
         public int removed,motorDepth,toolJob,fluidDeficit,motorOrigin;
