@@ -15,3 +15,7 @@ Audio in the compiled game comes from Sonniss GameAudioGDC 2017. Gear by Mindful
 Optional local assets for Unity 2022.3
 With your own copy of Nebula Forms Workshop Tools (Unity Asset Store 326488), place the FBX models and BaseColor texture PNGs directly in Assets/Resources/WorkshopTools. The workshop uses BaseColorColormap with the built-in pipeline WorkshopAtlas shader.
 Place licensed edited WAV clips in Assets/Resources/Sonniss using the names Catch, Diesel, Hydraulics, Pawl and Workshop. Both directories are ignored by Git. Without them the game uses procedural props and fallback audio.
+
+Daily challenges
+Load equipment at West Works with L. Hold M to locate the delivery. Stop at the marked destination and press L for $425 or $625 once per day. The machine returns to West Works.
+For the pit stop, raise a complete four-wheel vehicle with H, then press K. Remove and refit the front wheel in 60 seconds for $175 once a day. Repeat for personal bests. Esc ends the challenge and leaves any work in progress for normal service.

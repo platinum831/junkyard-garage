@@ -183,6 +183,7 @@ namespace JunkyardGarage {
         detail.SetActive(false);Destroy(detail);detail=null;latched=-1;targetMount=null;sockets.Clear();
     }
     void CancelTool(){
+        pitRun=false;
         bool progress=System.Array.Exists(onLift.turns,v=>v>0);
         if(!progress)onLift.toolJob=0;
         EndTool();selected=null;Highlight(null);RefreshParts();SaveProgress(false);
@@ -261,7 +262,7 @@ namespace JunkyardGarage {
     void CompleteTool(){
         if(Remaining()!=0)return;
         onLift.toolJob=0;onLift.turns=null;EndTool();
-        if(fromMotor)FinishMotorStep();else CommitAssembly();
+        if(fromMotor)FinishMotorStep();else {CommitAssembly();if(pitRun)PitNext();}
     }
  }
 }

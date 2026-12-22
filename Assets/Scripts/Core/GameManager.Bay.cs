@@ -185,9 +185,31 @@ namespace JunkyardGarage {
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
         Y.message="Workshop saved.";Changed();
     }
+    bool pitRun;
+    float pitStart;
+    void StartPit(){
+        if(onLift.Incomplete||onLift.Type.m||ghost>=0){ShopNotice("Use a fully assembled four-wheel vehicle in removal mode.");return;}
+        if(liftHeight<1.25f||liftGoal<1.25f){ShopNotice("Press H and wait for full lift height.");return;}
+        var wheel=assemblies.FirstOrDefault(a=>a.id==0);
+        if(wheel==null||Blocked(0,false)!=null){ShopNotice("Front wheel unavailable.");return;}
+        pitStart=Time.unscaledTime;pitRun=true;SelectAssembly(wheel);
+    }
+    void PitNext(){
+        if(onLift.Off(0)){
+            ghost=0;RefreshParts();SelectAssembly(assemblies.First(a=>a.id==0));return;
+        }
+        pitRun=false;
+        float time=Time.unscaledTime-pitStart;
+        if(Y.bestPitTime<=0||time<Y.bestPitTime)Y.bestPitTime=time;
+        bool paid=time<=60&&Y.lastPitDay!=Y.day+1;
+        if(paid){Y.lastPitDay=Y.day+1;Data.money+=175;}
+        ShopNotice("Pit stop "+time.ToString("F1")+"s   /   Best "+Y.bestPitTime.ToString("F1")+"s"+(paid?"   +$175":""));
+        SaveProgress(false);
+    }
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(Input.GetKeyDown(KeyCode.K)){StartPit();return;}
         if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ResumeTools();return;}
         if(Input.GetKeyDown(KeyCode.T)){OpenStand();return;}
         if(Input.GetKeyDown(KeyCode.Escape)){
@@ -260,13 +282,24 @@ namespace JunkyardGarage {
     void DrawShop(){
         GUI.DrawTexture(new Rect(0,45,1440,810),image);
         Block(0,0,1440,72,Ink);Block(0,813,1440,87,Ink);
-        if(detail){DrawTools();return;}
+        if(detail){
+            DrawTools();
+            if(pitRun){
+                Block(24,91,351,49,Ink);
+                TextAt(36,94,335,"PIT STOP   "+(Time.unscaledTime-pitStart).ToString("F1")+"s   /   60s",20,Orange);
+            }
+            return;
+        }
         if(stand){DrawStand();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
         TextAt(538,16,477,ghost<0?"DISASSEMBLY":"FIT    /    "+PartLabel(ghost),20,Sea);
         TextAt(1055,16,360,"Parts rack   "+assemblies.Count(a=>onLift.Off(a.id))+"     /     $"+(int)Data.money,18);
         if(onLift.toolJob>0)TextAt(32,95,565,"F   Resume unfinished part",21,Orange);
         else if(onLift.Off(17))TextAt(32,95,575,"T   Open engine stand",21,Orange);
+        if(!onLift.Incomplete&&!onLift.Type.m&&ghost<0){
+            Block(24,90,535,53,Ink);
+            TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
+        }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:hint,20,Sea);
         TextAt(29,854,1390,"WASD   Walk    /    Right mouse   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
