@@ -83,6 +83,7 @@ namespace JunkyardGarage
         public float bestPitTime;
         public int choreDay;
         public int[] choreSteps;
+        public bool bayOpen,worksOpen;
         public bool heavyYard;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;

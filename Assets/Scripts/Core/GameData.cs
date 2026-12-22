@@ -126,12 +126,12 @@ namespace JunkyardGarage
         public static readonly int[] UpgradeStepCosts = { 160, 130, 110 };
 
         // World layout (must match WorldBuilder).
-        public static readonly Vector3 BayPosition = new Vector3(-11f, 0f, 4.4f);
+        public static readonly Vector3 BayPosition = new Vector3(-11f, 0f, -1.5f);
         public const float BayYaw = 180f;
-        public static readonly Vector3 PlayerStart = new Vector3(-8.9f, 0f, 0.2f);
+        public static readonly Vector3 PlayerStart = new Vector3(-8.9f, 0f, -1.5f);
         public static readonly Vector3 BayZoneCenter = new Vector3(-11f, 0f, 2.2f);
         public const float BayZoneRadius = 4.7f;
-        public static readonly Vector3 BoardPosition = new Vector3(-2.8f, 0f, 4.8f);
+        public static readonly Vector3 BoardPosition = new Vector3(-4f, 0f, 1.7f);
         public const float BoardRadius = 2.9f;
         public const float JobRadius = 4.4f;
         public const float EnterCarRadius = 4.2f;

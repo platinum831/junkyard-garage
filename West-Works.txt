@@ -33,5 +33,7 @@ Tab opens the tool belt. Choose a tool, point at an installed part and follow th
 Wheels use shovel, axe and pliers. Doors and hood use hammer, scissors and screwdriver. Electrical work uses cutters, pliers and screwdriver. For the exhaust use saw and pipe wrench. Radiator and engine service use extinguisher, pipe wrench and screwdriver. Calipers use extinguisher, pliers and screwdriver. Work on exposed parts after removing anything in the way.
 With 4 selected, click the windshield or rear glass twice to lift it. Q selects removed parts. Click the glass preview twice to install. F opens close-up for unfinished fasteners. The original stations are still available.
 
-Garage door
-Press O in a service bay to open or close the overhead door. You can also click the yellow control on either side. Walk outside after the door has cleared head height. The door reverses if you stand in its path. This service courtyard is separate from the driving map.
+Drive-in garages
+Approach Bay 01 from the south. Heavy equipment uses the purchased West Works shop. Press O to raise or lower the door from either side. Wait for clearance, then drive slowly between the yellow lines. The door reverses if its path is blocked.
+Stop on the lift and press G for service. Stow trailers first with J. The starter vehicle opens its upgrade menu. Project vehicles enter first-person service.
+Finish assembly and lower the lift with H. Press F to take the wheel. Reverse out with S if you drove in nose first, or press W if you backed in. You can also walk out through the open door. Incomplete projects stay in My bays.

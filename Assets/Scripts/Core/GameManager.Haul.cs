@@ -11,7 +11,7 @@ public sealed partial class GameManager {
     readonly float[] wheelTravel=new float[4],spinAngle=new float[4];
     int contactCount;
     readonly Transform[] trailerTires=new Transform[4];
-    static V MachineStall(int i)=>new V(-154+i*6,.04f,29);
+    static V MachineStall(int i)=>new V(-155+i*6,.04f,23);
     static V Depot=>new V(-144,0,22);
     void YardOffer(ref float y){
         Row(ref y,"West Works   /   Heavy yard",Y.heavyYard?Y.MachineCount+" parked  /  2 spaces. J hitch, L load here.":"Separate shop and two bays west of town.",Y.heavyYard?"Owned":"Buy $3500",BuyYard,!Y.heavyYard&&Data.money>=3500);
@@ -23,6 +23,7 @@ public sealed partial class GameManager {
     void BuildDepot(Transform root){
         Piece(root,new V(-144,.012f,25),new V(34,.025f,39),0x655e54);
         Sign(new V(-144,1,7),Y.heavyYard?"WEST WORKS    /    L   LOAD":"HEAVY YARD    /    $3500    /    B");
+        if(!Y.heavyYard){
         var shed=Piece(root,new V(-144,3.6f,39),new V(31,7.2f,11),0x363e43);
         shed.AddComponent<BoxCollider>();
         Piece(root,new V(-144,7.25f,39),new V(32,.24f,12),0xc3511c);
@@ -32,6 +33,7 @@ public sealed partial class GameManager {
             for(int k=0;k<14;k++)Piece(root,new V(x,.2f+k*.4f,33.24f),new V(7,.382f,.2f),k==9?0x749da9:0x898780);
             Piece(root,new V(x,5.95f,33.05f),new V(7.3f,.35f,.36f),0xf48b29);
             Piece(root,new V(x,6.46f,32.98f),new V(3,.13f,.26f),0xfff5dc,true);
+        }
         }
         for(int i=0;i<4;i++)Piece(root,new V(-157+6*i,.03f,28),new V(.1f,.02f,9),0xf9b533);
         foreach(int s in new[]{-1,1}){

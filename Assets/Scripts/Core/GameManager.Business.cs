@@ -58,6 +58,7 @@ namespace JunkyardGarage
         bool BusinessInput(){
             if(Y==null)return false;
             if(entrant!=null){RunStrip();return false;}
+            if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
             if(Input.GetKeyDown(KeyCode.B)){OpenBusiness();return true;}
             if(driving&&Input.GetKeyDown(KeyCode.J)){Hitch();return true;}
@@ -99,6 +100,10 @@ namespace JunkyardGarage
         }
         void Preview(ProjectCar c){
             if(c==null){ClearPreview();return;}
+            EnsureStudio();
+            DrawPreview(c);
+        }
+        void EnsureStudio(){
             if(studio==null){
                 studio=new GameObject("Workshop preview").AddComponent<Camera>();
                 studio.transform.SetParent(transform,false);
@@ -114,6 +119,8 @@ namespace JunkyardGarage
                 var lamp=new GameObject("Studio lamp").AddComponent<Light>();
                 lamp.transform.SetParent(studio.transform,false);lamp.range=16;lamp.intensity=1.28f;lamp.transform.localPosition=new Vector3(-3,4,0);
             }
+        }
+        void DrawPreview(ProjectCar c){
             if(c!=previewCar||!preview){
                 ClearPreview();previewCar=c;
                 preview=YardFleet.Create(c,transform);

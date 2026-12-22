@@ -33,7 +33,7 @@ namespace JunkyardGarage
             if(yardObjects)Destroy(yardObjects);
             traffic.Clear();people.Clear();
             if(Y==null)return;
-            builtDay=Y.day;
+            EnsureDriveBays();builtDay=Y.day;
             yardObjects=new GameObject("Business district");yardObjects.transform.SetParent(transform,false);
             var root=yardObjects.transform;
             for(int i=0;i<Y.slots;i++){
@@ -77,22 +77,22 @@ namespace JunkyardGarage
         }
         void Decorate(Transform r){
             bool Has(int i)=>(Y.decor&(1<<i))!=0;
-            if(Has(0)){Piece(r,new Vector3(-11,6,6),new Vector3(.08f,5,.08f),0xaaaaaa);Piece(r,new Vector3(-10,8,6),new Vector3(2,.9f,.08f),0xe66232);}
+            if(Has(0)){Piece(r,new Vector3(-17,7.8f,6),new Vector3(.08f,5,.08f),0xaaaaaa);Piece(r,new Vector3(-16,10,6),new Vector3(2,.9f,.08f),0xe66232);}
             if(Has(1))for(int i=0;i<20;i++)Piece(r,new Vector3(-20+i,4-.35f*Mathf.Sin(i*.5f),0),Vector3.one*.15f,Catalog.paints[i%6].c,true);
             if(Has(2))for(int i=0;i<12;i++)Piece(r,new Vector3(-15+i*.7f,3.7f,.05f),new Vector3(.7f,.16f,2),i%2==0?0xde532e:0xece2bd);
             if(Has(3))for(int i=0;i<24;i++)Piece(r,new Vector3(-21,.38f,-14+i*.9f),new Vector3(.48f,.76f,.58f),Catalog.paints[i%6].c);
             if(Has(4))Sign(new Vector3(-11,3,0),"JUNKYARD   /   GARAGE");
             if(Has(5))for(int i=0;i<8;i++)Piece(r,new Vector3(-21,1,4+i),new Vector3(.15f,2,1),Catalog.paints[i%6].c);
-            if(Has(6))for(int i=0;i<5;i++)Piece(r,new Vector3(-15+i*2,5.6f,6),new Vector3(1.9f,.12f,3),0x21375b);
+            if(Has(6))for(int i=0;i<5;i++)Piece(r,new Vector3(-15+i*2,6.16f,6),new Vector3(1.9f,.12f,3),0x21375b);
             if(Has(7)){Piece(r,new Vector3(-11,5,-21),new Vector3(10,.6f,.6f),0xe39128);foreach(int x in new[]{-16,-6})Piece(r,new Vector3(x,2.5f,-21),new Vector3(.4f,5,.4f),0x3e4954);}
             if(Y.levels[10]==0)return;
             float h=3+Y.houseStyle;
-            Piece(r,new Vector3(-10,h/2,14),new Vector3(8,h,5),Catalog.wallColors[Y.wall].c);
-            Piece(r,new Vector3(-10,h,14),new Vector3(9,.6f,6),Catalog.roofColors[Y.roof].c);
-            Piece(r,new Vector3(-10,1,16.53f),new Vector3(1,2,.1f),0x633e26);
-            if((Y.extras&1)>0)Piece(r,new Vector3(-10,.13f,17.3f),new Vector3(4,.26f,1.6f),0xad7754);
-            if((Y.extras&2)>0)Piece(r,new Vector3(-16,1.4f,14),new Vector3(4,2.8f,5),0x5a656b);
-            if((Y.extras&4)>0)Piece(r,new Vector3(-3,.12f,14),new Vector3(4,.24f,5),0x299cca);
+            Piece(r,new Vector3(-50,h/2,76),new Vector3(8,h,5),Catalog.wallColors[Y.wall].c);
+            Piece(r,new Vector3(-50,h,76),new Vector3(9,.6f,6),Catalog.roofColors[Y.roof].c);
+            Piece(r,new Vector3(-50,1,78.53f),new Vector3(1,2,.1f),0x633e26);
+            if((Y.extras&1)>0)Piece(r,new Vector3(-50,.13f,79.3f),new Vector3(4,.26f,1.6f),0xad7754);
+            if((Y.extras&2)>0)Piece(r,new Vector3(-56,1.4f,76),new Vector3(4,2.8f,5),0x5a656b);
+            if((Y.extras&4)>0)Piece(r,new Vector3(-43,.12f,76),new Vector3(4,.24f,5),0x299cca);
         }
         static void Loop(Transform a,float time,float radius){
             float segment=Mathf.Repeat(time,8*radius)/(radius*2);

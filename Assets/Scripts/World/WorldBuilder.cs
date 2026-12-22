@@ -29,7 +29,7 @@ namespace JunkyardGarage
             BuildRoads();
             BuildYard();
             BuildPark();
-            BuildGarage();
+            // GameManager creates the drive-through workshop and its lift.
             BuildJobBoard();
             BuildOuterBuildings();
             BuildStreetLights(streetLights);
@@ -96,7 +96,7 @@ namespace JunkyardGarage
             // Scrap piles on the west side of the yard.
             ScrapPile("ScrapPile_A", new Vector3(-18.6f, 0f, -11.5f));
             ScrapPile("ScrapPile_B", new Vector3(-18.8f, 0f, -1.5f));
-            ScrapPile("ScrapPile_C", new Vector3(-18.1f, 0f, 5.0f));
+
             TireStack("TireStack_A", new Vector3(-16.4f, 0f, -7.4f), 4);
             TireStack("TireStack_B", new Vector3(-17.9f, 0f, -7.8f), 3);
 
@@ -108,8 +108,8 @@ namespace JunkyardGarage
             Box(root, "Crate_C", new Vector3(-2.45f, 1.15f, 8.72f), new Vector3(0.72f, 0.5f, 0.72f), crateDark, true);
 
             // Fence around the west and back of the yard.
-            Fence(new Vector3(-21.8f, 0f, -21.5f), new Vector3(-21.8f, 0f, 18.6f), wood);
-            Fence(new Vector3(-21.8f, 0f, 18.6f), new Vector3(-0.8f, 0f, 18.6f), wood);
+            Fence(new Vector3(-21.8f, 0f, -21.5f), new Vector3(-21.8f, 0f, 24f), wood);
+            Fence(new Vector3(-21.8f, 0f, 24f), new Vector3(-0.8f, 0f, 24f), wood);
         }
 
         private static void BuildPark()
@@ -121,44 +121,6 @@ namespace JunkyardGarage
             Bench(new Vector3(13.6f, 0f, 1.15f), 0f);
             Bench(new Vector3(8.3f, 0f, -6.4f), 180f);
             Bench(new Vector3(12.5f, 0f, 15.5f), 0f);
-        }
-
-        private static void BuildGarage()
-        {
-            Transform g = new GameObject("Garage").transform;
-            g.SetParent(root, false);
-
-            Material wall = Lit("#59656f", 0.16f);
-            Material trim = Lit("#d07a2c", 0.25f, 0.15f);
-            Material roof = Lit("#2e3338", 0.15f);
-            Material door = Lit("#bd6428", 0.28f, 0.30f);
-            Material dark = Lit("#23272c", 0.20f);
-            Color cream = Mat.Hex("#f3ead8");
-
-            Box(g, "Walls", new Vector3(-11f, 2.4f, 14f), new Vector3(14f, 4.8f, 7f), wall, true);
-            Box(g, "Roof", new Vector3(-11f, 4.98f, 14f), new Vector3(15f, 0.36f, 7.9f), roof, false);
-            Box(g, "Cornice", new Vector3(-11f, 4.58f, 14f), new Vector3(14.45f, 0.30f, 7.45f), trim, false);
-
-            // Roll-up door on the south face.
-            Box(g, "BayDoor", new Vector3(-11f, 1.80f, 10.43f), new Vector3(5.8f, 3.6f, 0.14f), door, false);
-            for (int i = 0; i < 5; i++)
-            {
-                Box(g, "DoorSlat", new Vector3(-11f, 0.5f + i * 0.72f, 10.35f), new Vector3(5.8f, 0.055f, 0.035f), dark, false, false);
-            }
-            Box(g, "DoorFrameL", new Vector3(-14.05f, 1.95f, 10.42f), new Vector3(0.30f, 3.9f, 0.22f), dark, false);
-            Box(g, "DoorFrameR", new Vector3(-7.95f, 1.95f, 10.42f), new Vector3(0.30f, 3.9f, 0.22f), dark, false);
-            Box(g, "DoorFrameTop", new Vector3(-11f, 3.92f, 10.42f), new Vector3(6.4f, 0.28f, 0.22f), dark, false);
-
-            // Office window on the right of the door.
-            Box(g, "OfficeFrame", new Vector3(-6.05f, 2.15f, 10.46f), new Vector3(2.5f, 1.9f, 0.08f), dark, false);
-            Box(g, "OfficeWindow", new Vector3(-6.05f, 2.15f, 10.39f), new Vector3(2.2f, 1.6f, 0.05f), windowMat, false, false);
-
-            Box(g, "WallLampL", new Vector3(-15.6f, 3.35f, 10.40f), new Vector3(0.28f, 0.14f, 0.18f), lampMat, false, false);
-            Box(g, "WallLampR", new Vector3(-7.75f, 3.35f, 10.40f), new Vector3(0.28f, 0.14f, 0.18f), lampMat, false, false);
-            Box(g, "RoofUnit", new Vector3(-6f, 5.55f, 14.6f), new Vector3(2.2f, 1.0f, 1.6f), dark, false);
-
-            Sign(g, "BaySign", "BAY 01", new Vector3(-11f, 4.26f, 10.20f), Quaternion.identity, 2.5f, 0.48f, 0.08f, cream, door);
-            Sign(g, "MainSign", "JUNKYARD GARAGE", new Vector3(-11f, 5.62f, 10.4f), Quaternion.identity, 11.8f, 1.05f, 0.145f, cream, dark);
         }
 
         private static void BuildJobBoard()

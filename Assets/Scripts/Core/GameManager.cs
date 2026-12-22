@@ -295,7 +295,11 @@ namespace JunkyardGarage
             Sky.Apply(Data.hour);
             Car.Teleport(new Vector3(Data.carX, 0.06f, Data.carZ), Data.carYaw);
 
-            if (startInCar)
+            EnsureDriveBays();
+            Physics.SyncTransforms();
+            RestoreDoor(townBay,Y.bayOpen);
+            if(Y.heavyYard)RestoreDoor(worksBay,Y.worksOpen);
+            if (startInCar && Y.Active?.Incomplete != true)
             {
                 driving = true;
                 Data.wasDriving = true;
@@ -803,6 +807,7 @@ namespace JunkyardGarage
         /// <summary>Puts the player in the active vehicle. Used by the drive key and the preview tour.</summary>
         public void EnterCar()
         {
+            if(Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
             driving = true;
             Data.wasDriving = true;
             Player.gameObject.SetActive(false);
@@ -889,6 +894,7 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            if(Mode==GameMode.Playing&&Y!=null&&Car&&Player){var hint=DriveHint();if(hint!=null){PromptText=hint;return;}}
             int place=Place();
             if(place>=0){
                 PromptText=place>=20?"E   Fix leak   +$50":place>=10?"E   "+StopNames[place-10]:"G   Work   /   E   Service   /   F   Drive "+Y.garage[place].Name;

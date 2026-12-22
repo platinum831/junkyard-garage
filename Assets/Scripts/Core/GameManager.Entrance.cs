@@ -3,17 +3,13 @@ using V=UnityEngine.Vector3;
 using static UnityEngine.Mathf;
 namespace JunkyardGarage {
  public sealed partial class GameManager {
-    readonly Transform[] shutter=new Transform[14];
-    readonly Transform[] switchLights=new Transform[2];
-    Transform exteriorLight;
-    bool openBay,doorHover;
-    float shutterTravel;
+    bool openBay {get=>currentBay.open;set=>currentBay.open=value;}
+    float shutterTravel {get=>currentBay.travel;set=>currentBay.travel=value;}
+    bool doorHover;
     Color studioBackdrop;
     const float travelMax=5.36f;
     void BuildEntrance(Transform root,int stripe){
-        studioBackdrop=studio.backgroundColor;
-        studio.backgroundColor=new Color(.52f,.74f,.86f);
-        shutterTravel=0;openBay=doorHover=false;
+        var shutter=currentBay.panels;var switchLights=currentBay.lights;
         Transform Box(float x,float y,float z,float w,float h,float d,int c,bool glow=false)=>
             Piece(root,new V(x,y,z),new V(w,h,d),c,glow).transform;
         const int metal=0x303b42,amber=0xf4a224;
@@ -46,39 +42,20 @@ namespace JunkyardGarage {
             Box(3.56f,1.35f,z+.11f*s,.32f,.56f,.04f,amber);
             Box(3.56f,1.23f,z+.16f*s,.17f,.12f,.08f,0xc14430);
             switchLights[(s+1)/2]=Box(3.56f,1.45f,z+.16f*s,.17f,.12f,.08f,0x3ade8b,true);
-            Box(s*3.05f,.013f,-15.5f,.08f,.014f,10,amber);
-            Box(s*8.57f,1.1f,-16,.17f,2.2f,12,metal);
-            for(int k=0;k<7;k++)Box(s*8.41f,1.21f,-10.12f-1.94f*k,.16f,2.42f,.19f,0x738089);
-            for(int j=0;j<3;j++){
-                float x=s*(4.9f+j*.98f);
-                for(int k=0;k<=j;k++){
-                    var crate=Box(x,.45f+.91f*k,-19,.89f,.89f,1,0xa57447);
-                    for(int n=-1;n<=1;n+=2)Piece(crate,new V(.36f*n,0,.516f),new V(.07f,1,.04f),0x524639);
-                    Piece(crate,new V(0,0,.52f),new V(.38f,.19f,.03f),0xe9dfb7);
-                }
-            }
         }
-        Box(0,-.105f,-22,47,.2f,24,0x777876);
-        Box(0,1,-22.1f,17.2f,2,.2f,metal);
-        for(int j=-7;j<=7;j++){
-            Box(j*1.18f,1.08f,-21.96f,.08f,2.16f,.11f,0x74848d);
-            Box(j*1.18f,.18f,-21.7f,1.15f,.36f,.45f,j%2==0?amber:metal);
-        }
-        for(int i=-2;i<=2;i++){
-            float h=4+Abs(i)*1.26f;
-            Box(i*8,h*.5f,-30,7.9f,h,6,i%2==0?0x6b7378:0x894c3c);
-            Box(i*8,h,-30,8,.25f,6.4f,metal);
-            for(int j=-2;j<=2;j++)Box(i*8+j*1.43f,h-1,-26.9f,1.19f,1,.09f,0x9ebdca,true);
-        }
-        exteriorLight=new GameObject("Door daylight").transform;exteriorLight.SetParent(root,false);
+        var exteriorLight=new GameObject("Door daylight").transform;exteriorLight.SetParent(root,false);
         exteriorLight.localPosition=new V(0,3.65f,-10.45f);
-        var daylight=exteriorLight.gameObject.AddComponent<Light>();daylight.range=10;daylight.color=new Color(.86f,.94f,1);
-        UpdateEntrance(0,V.zero);
+        var daylight=currentBay.daylight=exteriorLight.gameObject.AddComponent<Light>();
+        daylight.range=10;daylight.color=new Color(.86f,.94f,1);
     }
     void ToggleEntrance(){
+        if(openBay&&Blocking(currentBay)){
+            if(onLift!=null)ShopNotice("Clear the doorway first.");else UI.ShowToast("Doorway occupied.",2);
+            return;
+        }
         openBay=!openBay;
         if(hydraulic){shopAudio.pitch=openBay?.84f:.72f;shopAudio.PlayOneShot(hydraulic,.18f);}
-        ShopNotice(openBay?"Door opening":"Door closing");
+        if(onLift!=null)ShopNotice(openBay?"Door opening":"Door closing");else UI.ShowToast(openBay?"Door opening":"Door closing",2);
     }
     void UpdateEntrance(float dt,V eye){
         if(!openBay&&shutterTravel>0&&Abs(eye.z+9.91f)<.78f&&Abs(eye.x)<3.3f){
@@ -87,14 +64,21 @@ namespace JunkyardGarage {
         float previous=shutterTravel;
         shutterTravel=MoveTowards(shutterTravel,openBay?travelMax:0,2.18f*dt);
         if(previous==shutterTravel&&dt>0)return;
+        PoseEntrance(currentBay);
+    }
+    void PoseEntrance(DriveBay b){
+        var shutter=b.panels;
+        b.gate.enabled=b.travel<4.34f;
+        b.gate.size=new V(6.17f,Max(.01f,4.34f-b.travel),.13f);
+        b.gate.center=V.up*(b.travel*.5f);
         for(int i=0;i<14;i++){
-            float path=shutterTravel+(i+.5f)*.31f;
+            float path=b.travel+(i+.5f)*.31f;
             float a=Clamp((path-4.4f)/.57f,0,PI*.5f);
             shutter[i].localPosition=new V(0,Min(4.4f,path)+Sin(a)*.57f,-9.78f+(1-Cos(a))*.57f+Max(0,path-4.4f-.57f*PI*.5f));
             shutter[i].localRotation=Quaternion.Euler(a*Rad2Deg,0,0);
         }
-        exteriorLight.GetComponent<Light>().intensity=shutterTravel*.48f;
-        foreach(var bulb in switchLights)bulb.gameObject.SetActive(shutterTravel>2.7f);
+        b.daylight.intensity=b.travel*.48f;
+        foreach(var bulb in b.lights)bulb.gameObject.SetActive(b.travel>2.7f);
     }
     V DoorMovement(V last,V p){
         p.x=Clamp(p.x,-6.8f,6.8f);p.z=Clamp(p.z,-21.05f,8.6f);
@@ -102,10 +86,6 @@ namespace JunkyardGarage {
         if(shutterTravel<2.7f||Abs(p.x)>2.85f){
             if(Abs(last.z+9.91f)<.5f&&shutterTravel>=2.7f)p.x=Clamp(p.x,-2.85f,2.85f);
             else p.z=inside?Max(-9.39f,p.z):Min(-10.43f,p.z);
-        }
-        if(p.z< -18.18f&&p.z> -19.84f&&Abs(p.x)>4.16f){
-            if(Abs(last.x)<=4.16f)p.x=Clamp(p.x,-4.16f,4.16f);
-            else p.z=last.z>-19?-18.18f:-19.84f;
         }
         return p;
     }

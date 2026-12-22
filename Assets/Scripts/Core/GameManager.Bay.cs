@@ -47,7 +47,7 @@ namespace JunkyardGarage {
         ClearPreview();
         onLift=c;assemblies.Clear();ghost=-1;selected=pointed=null;
         room=new GameObject("Bay 01 service floor");
-        room.transform.position=V.up*609;
+        BeginBayScene(c);
         var parts=new Dictionary<int,Mesh>();
         lifted=YardFleet.Create(c,room.transform,null,parts);
         frame=lifted.gameObject.AddComponent<MeshCollider>();
@@ -61,7 +61,7 @@ namespace JunkyardGarage {
         if(!outline)outline=new Material(Resources.Load<Shader>("Shaders/Fit"));
         liftHeight=liftGoal=0;eyeLevel=1.64f;
         var spec=VehicleCatalog.Get(YardFleet.Class(c));
-        WorkshopRoom(spec);EquipBench(room.transform);
+        InstallLift(spec);EquipBench(room.transform);
         studio.enabled=true;studio.nearClipPlane=.025f;studio.fieldOfView=65;
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
@@ -69,11 +69,10 @@ namespace JunkyardGarage {
         Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
-    void WorkshopRoom(VehicleSpec spec){
-        var root=room.transform;
+    void WorkshopRoom(Transform root,bool heavy){
         const int grey=0x525b63,yellow=0xe9a32c,black=0x172129;
-        int blue=onLift.Type.c?0xa64819:0x255880;
-        if(onLift.Type.c){
+        int blue=heavy?0xa64819:0x255880;
+        if(heavy){
             Cube(0,5.4f,0,16,.35f,.55f,yellow);
             Cube(0,5,0,1,.48f,.82f,black);
             for(int k=-1;k<=1;k+=2){
@@ -139,6 +138,10 @@ namespace JunkyardGarage {
             Cube(j*4.1f,1.3f,-9.5f,.18f,2.6f,.22f,yellow);
             for(int k=0;k<6;k++)Cube(j*4.1f,.21f+k*.4f,-9.5f,.19f,.17f,.24f,black);
         }
+    }
+    void InstallLift(VehicleSpec spec){
+        const int black=0x172129,yellow=0xe9a32c;
+        var root=room.transform;
         carriage=new GameObject("Lift arms").transform;carriage.SetParent(root,false);
         for(int s=-1;s<=1;s+=2){
             Piece(carriage,new V(1.57f*s,.101f,-1.05f),new V(1.33f,.105f,.29f),yellow);
@@ -180,7 +183,7 @@ namespace JunkyardGarage {
         }
     }
     void CloseShop(){
-        studio.backgroundColor=studioBackdrop;
+        studio.backgroundColor=studioBackdrop;RestoreBayScene();
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
@@ -219,11 +222,12 @@ namespace JunkyardGarage {
         DriverInput();
         if(Input.GetKeyDown(KeyCode.K)){ReturnGear();StartPit();return;}
         if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ReturnGear();ResumeTools();return;}
+        if(Input.GetKeyDown(KeyCode.F)){FinishDriveBay(true,false);return;}
         if(Input.GetKeyDown(KeyCode.T)){ReturnGear();OpenStand();return;}
         if(Input.GetKeyDown(KeyCode.Escape)){
             
             if(ghost>=0){ghost=-1;RefreshParts();return;}
-            CloseShop();return;
+            if(roadService)FinishDriveBay(false,false);else CloseShop();return;
         }
         if(selected!=null)return;
         bool looking=Input.GetMouseButton(1);
@@ -251,6 +255,7 @@ namespace JunkyardGarage {
             if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
         }
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        if(p.z<-10.8f){FinishDriveBay(false,true);return;}
         if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
         if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
         PoseHand();if(looking){Highlight(null);return;}
@@ -312,13 +317,13 @@ namespace JunkyardGarage {
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
         HandOverlay();
-        if(doorHover||studio.transform.position.z < -5f){
+        if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
             TextAt(45,749,443,"O   "+(openBay?"Close":"Open")+" garage door    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
         }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
-        TextAt(29,854,1390,"O   Door    /    Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    H   Lift    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        TextAt(29,854,1390,"F   Drive   /   O   Door   /   Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    H   Lift    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);
             if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){
