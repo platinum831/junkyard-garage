@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();SetupRig();BuildMotorCart();BuildJack();BuildSupports();reservoir=-1;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();reservoir=-1;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -187,48 +187,92 @@ namespace JunkyardGarage {
         body.localRotation=motor.hit.transform.rotation;body.localScale=motor.hit.transform.lossyScale;
         body.localPosition=-(body.localRotation*V.Scale(mesh.bounds.center,body.localScale));
         rigged=onLift.toolJob==18;
-        transfer=onLift.Off(17)&&!rigged?1:0;
+        crane.localPosition=rigged?Flat(engineSeat):onLift.placed?onLift.craneSpot:new V(4.9f,0,4);
+        transfer=TargetHeight;
+        rolling=null;
         PoseRig();
+    }
+    Transform rolling;
+    V Flat(V p)=>new V(p.x,0,p.z);
+    float Gap(V a,V b)=>V.Distance(Flat(a),Flat(b));
+    bool Suspended=>onLift.Off(17)&&onLift.onHook&&!rigged;
+    float TargetHeight=>rigged?engineSeat.y:Suspended?2.18f:MotorDock.y;
+    bool RigMoving=>crane&&Abs(transfer-TargetHeight)>.001f;
+    void SaveRig(){
+        onLift.placed=true;onLift.craneSpot=crane.localPosition;onLift.cartSpot=cart.localPosition;
+        SaveProgress(false);
     }
     void PoseRig(){
         if(!crane)return;
-        V high=V.up*2.18f;
-        V p=transfer<.27f?V.Lerp(engineSeat,engineSeat+high-V.up*engineSeat.y,transfer/.27f):
-            transfer<.76f?V.Lerp(new V(engineSeat.x,2.18f,engineSeat.z),new V(MotorDock.x,2.18f,MotorDock.z),(transfer-.27f)/.49f):
-            V.Lerp(new V(MotorDock.x,2.18f,MotorDock.z),MotorDock,(transfer-.76f)/.24f);
-        bool carrying=rigged||RigMoving;
-        crane.localPosition=carrying?new V(p.x,0,p.z):new V(4.9f,0,4);
-        float length=carrying?Max(.08f,2.86f-p.y-.19f):.62f;
+        bool carrying=rigged||Suspended||RigMoving;
+        float length=carrying?Max(.08f,2.86f-transfer-.19f):.62f;
         chain.localPosition=V.up*(2.86f-length*.5f);chain.localScale=new V(.032f,length,.032f);
-        loadRoot.localPosition=p;
-        loadRoot.localRotation=rigged||RigMoving?Quaternion.identity:Quaternion.Euler(0,0,standRoll);
+        loadRoot.localPosition=carrying?crane.localPosition+V.up*transfer:cart.localPosition;
+        loadRoot.localRotation=carrying?Quaternion.identity:Quaternion.Euler(0,0,standRoll);
         loadRoot.gameObject.SetActive(onLift.Off(17)&&!stand&&ghost!=17);
     }
     bool HoodInPlace=>!onLift.Off(16)&&assemblies.Any(a=>a.id==16);
     void ToggleRig(){
-        if(!rigged&&HoodInPlace){ShopNotice("Remove the hood before attaching the crane.");return;}
-        if(!crane){ShopNotice("No removable engine.");return;}
+        if(!crane||RigMoving)return;
         if(onLift.toolJob!=0||onLift.motorDepth!=0){ShopNotice("Complete the engine or fasteners first.");return;}
-        if(liftGoal>0||liftHeight>0){ShopNotice("Lower the vehicle first.");return;}
-        if(!rigged)standRoll=0;
-        rigged=!rigged;
-        if(!rigged&&onLift.Off(17)&&ghost==17){ghost=-1;RefreshParts();}
-        PoseRig();
-        ShopNotice(rigged?(onLift.Off(17)?"Returning engine. Q to fit when seated.":"Crane attached. Undo engine mounts."):"Crane parked.");
+        if(liftGoal>0||liftHeight>0||jacking){ShopNotice("Lower the vehicle and stow the jack first.");return;}
+        float carGap=Gap(crane.localPosition,engineSeat),standGap=Gap(crane.localPosition,cart.localPosition);
+        if(rigged){
+            rigged=false;ghost=-1;
+            if(!onLift.Off(17))transfer=TargetHeight;
+        }else if(onLift.Off(17)&&(!onLift.onHook||standGap<carGap)){
+            if(standGap>1.1f){ShopNotice("Roll the hook over the engine stand.");return;}
+            crane.localPosition=Flat(cart.localPosition);standRoll=0;onLift.onHook=!onLift.onHook;ghost=-1;
+        }else{
+            if(HoodInPlace){ShopNotice("Remove the hood before attaching the crane.");return;}
+            if(carGap>1.1f){ShopNotice("Roll the hook over the engine bay.");return;}
+            crane.localPosition=Flat(engineSeat);rigged=true;
+            if(!onLift.Off(17))transfer=TargetHeight;
+        }
+        RefreshParts();SaveRig();
+        ShopNotice(rigged?"Engine aligned. Work on the mounts.":Suspended?"G   Roll loaded crane":"Crane released.");
     }
-    bool RigMoving=>crane&&transfer!=(onLift.Off(17)&&!rigged?1:0);
+    void GrabRig(Transform gear,V eye){
+        if(!crane||!gear)return;
+        if(rolling){rolling=null;SaveRig();return;}
+        if(rigged||onLift.toolJob!=0||RigMoving){ShopNotice("Release the crane or finish the fasteners first.");return;}
+        if(Gap(eye,gear.localPosition)>3.6f){ShopNotice("Walk closer to the equipment.");return;}
+        ReturnGear();ghost=-1;Highlight(null);RefreshParts();rolling=gear;
+    }
+    bool RollBy(V delta){
+        V next=rolling.localPosition+Flat(delta);
+        if(Abs(next.x)>6.48f||next.z< -8.65f||next.z>7.3f)return false;
+        var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
+        if(rolling==cart&&Abs(next.x)<spec.width*.5f+.65f&&Abs(next.z)<spec.length*.5f+.74f)return false;
+        if(Abs(Abs(next.x)-2.15f)<.7f&&Abs(next.z+1.05f)<.81f)return false;
+        rolling.localPosition=next;PoseRig();return true;
+    }
     bool RigInput(){
         if(RigMoving){
-            transfer=MoveTowards(transfer,rigged?0:1,Time.unscaledDeltaTime*.31f);
+            transfer=MoveTowards(transfer,TargetHeight,Time.unscaledDeltaTime*1.1f);
             PoseRig();
-            if(!RigMoving&&rigged){ghost=17;RefreshParts();ShopNotice("Engine seated. Tighten mounts.");}
+            if(!RigMoving&&rigged&&onLift.Off(17)){ghost=17;RefreshParts();ShopNotice("Engine seated. Tighten mounts.");}
             return true;
         }
+        if(toolBelt)return false;
+        if(Input.GetKeyDown(KeyCode.G)||Input.GetKeyDown(KeyCode.V)||rolling&&Input.GetKeyDown(KeyCode.Escape)){
+            GrabRig(Input.GetKeyDown(KeyCode.V)?cart:crane,studio.transform.position-room.transform.position);return true;
+        }
+        if(rolling)return false;
         if(Input.GetKeyDown(KeyCode.L)){ToggleRig();return true;}
-        if(rigged&&(Input.GetKeyDown(KeyCode.T)||Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.F)&&onLift.toolJob==0)){
-            ShopNotice("L   Release crane first.");return true;
+        if((rigged||Suspended)&&(Input.GetKeyDown(KeyCode.T)||Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.F)&&onLift.toolJob==0)){
+            ShopNotice("Release the crane or set the engine on the stand first.");return true;
         }
         return false;
+    }
+    string RigLabel(){
+        if(RigMoving)return "Moving hook";
+        if(rolling==cart)return "WASD   Roll stand    /    V   Park";
+        if(rolling)return "WASD   Roll crane    /    G   Park";
+        if(rigged)return "L   Release crane";
+        if(!crane)return "No engine mounts";
+        if(onLift.Off(17)&&Gap(crane.localPosition,cart.localPosition)<=1.1f)return Suspended?"L   Lower onto stand":"L   Lift from stand";
+        return HoodInPlace?"Remove hood before crane":"L   Hook over bay    /    "+Gap(crane.localPosition,engineSeat).ToString("F1")+" m";
     }
     Transform jack,jackHandle,jackArm,jackPad;
     bool jacking;
@@ -400,7 +444,7 @@ namespace JunkyardGarage {
         int index=ghost;
         for(int k=0;k<ServiceParts.Name.Length;k++){
             index=(index+direction+ServiceParts.Name.Length)%ServiceParts.Name.Length;
-            if(onLift.Off(index)&&assemblies.Any(a=>a.id==index)){
+            if((index!=17||rigged)&&onLift.Off(index)&&assemblies.Any(a=>a.id==index)){
                 Highlight(null);ghost=index;RefreshParts();return;
             }
         }
@@ -436,9 +480,11 @@ namespace JunkyardGarage {
     void ShopInput(){
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
-        if(!RigMoving&&!toolBelt&&FluidInput())return;
-        if(RigInput()||JackInput())return;
+        if(!rolling&&!RigMoving&&!toolBelt&&FluidInput())return;
+        if(RigInput())return;
+        if(!rolling&&JackInput())return;
         toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
+        if(!rolling){
         if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
         if(toolBelt){if(Input.GetKeyDown(KeyCode.Escape))toolBelt=false;return;}
         doorHover=false;
@@ -453,6 +499,7 @@ namespace JunkyardGarage {
             
             if(ghost>=0){ghost=-1;RefreshParts();return;}
             if(roadService)FinishDriveBay(false,false);else CloseShop();return;
+        }
         }
         if(selected!=null)return;
         bool looking=Input.GetMouseButton(1);
@@ -472,7 +519,7 @@ namespace JunkyardGarage {
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;UpdateEntrance(dt,p);
         var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
-        p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*3.15f;
+        p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
         p=DoorMovement(priorPosition,p);
         eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
         p.y=eyeLevel;
@@ -480,7 +527,9 @@ namespace JunkyardGarage {
         if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
             if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
         }
+        if(rolling&&(p.z< -9||!RollBy(p-priorPosition)))p=priorPosition;
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        if(rolling)return;
         if(p.z<-10.8f){FinishDriveBay(false,true);return;}
         if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
         if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
@@ -516,7 +565,7 @@ namespace JunkyardGarage {
         int i=selected.id;
         if(ghost>=0)onLift.removed&=~(1<<i);
         else onLift.removed|=1<<i;
-        if(i==17)rigged=false;
+        if(i==17){rigged=false;onLift.onHook=ghost<0;if(ghost>=0)transfer=TargetHeight;}
         onLift.inspections|=1<<ServiceParts.Fault(i);
         ShopNotice(PartLabel(i)+(ghost>=0?" installed.":" stored. Q opens the parts rack."));
         Highlight(null);ghost=-1;selected=null;RefreshParts();SaveProgress(false);PlayShopSound();
@@ -543,8 +592,9 @@ namespace JunkyardGarage {
             Block(24,90,535,53,Ink);
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
-        Block(990,211,425,46,Ink);TextAt(1002,214,405,RigMoving?"Engine transfer":rigged?"L   Release crane":HoodInPlace?"Remove hood before crane":"L   Attach engine crane",18,Orange);
+        Block(990,211,425,46,Ink);TextAt(1002,214,405,RigLabel(),18,Orange);
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
+        Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);

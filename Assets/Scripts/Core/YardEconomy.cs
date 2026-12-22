@@ -54,7 +54,8 @@ namespace JunkyardGarage
         public string owner,kind,sign;
         public int[] fieldWork;
         public int removed,motorDepth,toolJob,fluidDeficit;
-        public bool toolFit;
+        public bool toolFit,placed,onHook;
+        public Vector3 craneSpot,cartSpot;
         public float[] turns;
         public bool Incomplete=>fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
