@@ -58,3 +58,4 @@ F6 deploys the spray booth around the lift. N selects the panel and R selects th
 
 Customer diagnostics
 B > Customers lists symptoms. Accept a job, open My bays > Service and scroll to the work order. Diagnose each complaint to identify the fault and required tool. Inspections are free and saved with the project.
+In first-person service press F7. Choose compression, charging or cooling. Hold Space through the test, then release. Readings simulate the fault state. A failed test identifies the fault on the work order. Repair and retest to replace the saved result. F7 closes the kit.

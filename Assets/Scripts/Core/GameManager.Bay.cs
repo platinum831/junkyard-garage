@@ -66,7 +66,7 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -850,10 +850,79 @@ namespace JunkyardGarage {
         TextAt(30,815,1340,metalHint??"Find the amber ring on the left side.",20,Sea);
         TextAt(30,853,1370,"N   Next panel before starting    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    M   Compressor    /    B or Esc   Save and leave",18,Fog);
     }
+    bool testKit;
+    int testMode;
+    float meterTime;
+    static readonly int[] Circuits={4,3,12};
+    static readonly string[] MeterNames={"Compression","Charging","Cooling"};
+    static readonly string[] MeterActions={"Crank engine","Load alternator","Pump and hold"};
+    bool FaultPresent(int id)=>onLift.issues.Contains(id)&&!onLift.done.Contains(id);
+    int Cylinders=>onLift.Type.m?2:onLift.engine>=2?8:4;
+    string TestBlock(){
+        if(onLift.toolJob!=0||onLift.Off(17)||onLift.Off(20))return "Fit engine and battery and finish fasteners.";
+        if(testMode==2&&onLift.Off(21))return "Install the radiator first.";
+        if(testMode==1&&onLift.Off(29))return "Install the alternator first.";
+        return null;
+    }
+    void MeterTick(bool held,float seconds){
+        if(!held||TestBlock()!=null){meterTime=0;return;}
+        if(meterTime>=1)return;
+        meterTime=Mathf.Min(1,meterTime+seconds/(testMode==0?Cylinders*.52f:2.2f));
+        if(meterTime<1)return;
+        int fault=Circuits[testMode],bit=1<<fault;
+        onLift.meterChecks|=bit;
+        if(FaultPresent(fault)){onLift.meterFailed|=bit;Diagnose(onLift,fault);}
+        else onLift.meterFailed&=~bit;
+        SaveProgress(false);PlayShopSound();
+    }
+    bool MeterControls(){
+        if(!testKit){
+            if(!Input.GetKeyDown(KeyCode.F7))return false;
+            ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;
+        }else if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.F7)){
+            testKit=false;return true;
+        }
+        MeterTick(Input.GetKey(KeyCode.Space),Time.unscaledDeltaTime);return true;
+    }
+    float Reading(int cylinder,bool bad){
+        int seed=onLift.uid&0x7fffffff;
+        if(testMode==0)return bad&&cylinder==seed%Cylinders?84+seed%8:168+(seed%9+cylinder*5)%11;
+        if(testMode==1)return bad?11.7f:14.2f;
+        return bad?6:15;
+    }
+    void DrawMeter(){
+        Block(266,144,908,575,Ink);
+        TextAt(304,171,820,"DIAGNOSTIC KIT    /    "+onLift.Name,23,Orange);
+        for(int i=0;i<3;i++)if(Btn(302+i*282,231,271,MeterNames[i],i==testMode)){
+            testMode=i;meterTime=0;GUIUtility.ExitGUI();
+        }
+        int bit=1<<Circuits[testMode];
+        bool saved=(onLift.meterChecks&bit)!=0,live=meterTime>0&&meterTime<1;
+        bool bad=live?FaultPresent(Circuits[testMode]):(onLift.meterFailed&bit)!=0;
+        int n=testMode==0?Cylinders:1;
+        for(int j=0;j<n;j++){
+            float w=832f/n,x=304+j*w;
+            float sample=Clamp01(meterTime*n-j);
+            float value=Reading(j,bad);
+            if(live)value=testMode==2?Lerp(15,value,sample):value*sample;
+            bool low=testMode==0?value<140:testMode==1?value<13:value<13;
+            Color hue=low?Orange:Sea;
+            float fraction=value/(testMode==0?200:18);
+            Block(x,310,w-9,115,Slate);
+            if(live||saved)Block(x,425-115*fraction,w-9,115*fraction,hue);
+            TextAt(x+7,432,w-9,(n>1?"#"+(j+1)+"   ":"")+(!saved&&!live?"--":value.ToString(testMode==0?"F0":"F1")),18,Ivory);
+        }
+        TextAt(304,484,845,testMode==0?"Compression    /    target 140+ PSI per cylinder":testMode==1?"Charging voltage    /    target 13+ V under load":"Pressure retention    /    target 13+ PSI after hold",19,Fog);
+        string result=live?"Measuring...":!saved?"Untested":bad?"Last test failed    /    "+Observations[Circuits[testMode]]:"Last test passed";
+        TextAt(304,536,840,TestBlock()??result,22,bad?Orange:Sea);
+        Block(304,602,823,7,Slate);Block(304,602,meterTime*823,7,Sea);
+        TextAt(304,639,845,"Hold Space   "+MeterActions[testMode]+"     /     Release to reset    /    F7   Close",18,Ivory);
+    }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&MeterControls())return;
         if(!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&PanelControls())return;
         if(!panelWork){
         if(!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&ExchangeInput())return;
@@ -967,6 +1036,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(testKit){DrawMeter();return;}
         if(panelWork){if(spraying)DrawSpray();else DrawPatch();return;}
         if(exchanging){DrawExchange();return;}
         if(toolBelt){ShowBelt();return;}
@@ -985,6 +1055,7 @@ namespace JunkyardGarage {
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
         if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,Dented&&onLift.panelStep==0?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
         Block(990,499,425,46,Ink);TextAt(1002,502,405,onLift.coatStep>0?"F6   Resume spray booth":"F6   Spray booth",18,Sea);
+        Block(990,547,425,46,Ink);TextAt(1002,550,405,"F7   Diagnostic kit",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
