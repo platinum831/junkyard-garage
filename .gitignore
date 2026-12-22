@@ -36,3 +36,9 @@ Thumbs.db
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties
+
+# Local licensed resources
+/Assets/Resources/WorkshopTools/
+/Assets/Resources/WorkshopTools.meta
+/Assets/Resources/Sonniss/
+/Assets/Resources/Sonniss.meta

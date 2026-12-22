@@ -146,10 +146,11 @@ namespace JunkyardGarage
             hudMoney.text = GameBalance.FormatMoney(game.Data.money);
             hudClock.text = GameBalance.FormatClock(game.Data.hour, game.Data.day);
             hudObjectiveTitle.text = game.ObjectiveTitle;
-            hudObjectiveText.text = game.ObjectiveText;
+            hudObjectiveText.text = game.Data.job.active ? game.ObjectiveText : "B   Garage business     /     Tab   Delivery jobs";
 
             hudCarName.text = game.Spec.displayName.ToUpperInvariant();
-            float condition = GameBalance.OverallCondition(game.Data.car);
+            var project=game.Data.yard?.Active;
+            float condition = project==null?GameBalance.OverallCondition(game.Data.car):(float)project.done.Count/Mathf.Max(1,project.issues.Count);
             hudCarCond.text = "Condition " + Mathf.RoundToInt(condition * 100f) + "%";
             hudCarBar.fillAmount = condition;
             hudCarBar.color = condition < 0.40f ? Danger : (condition < 0.75f ? Warn : Good);
@@ -294,7 +295,7 @@ namespace JunkyardGarage
             UIFactory.TopLeftImage(root, "LogoBar", 84f, 104f, 72f, 8f, Accent);
             UIFactory.TopLeftText(root, "TitleTop", 80f, 128f, 720f, 118f, "JUNKYARD", 104, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(root, "TitleBottom", 80f, 232f, 720f, 118f, "GARAGE", 104, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(root, "Tagline", 86f, 372f, 650f, 80f, "Repair it. Drive it. Make it pay.\nOne bay. One rough little car. A whole town to win over.", 24, Muted, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(root, "Tagline", 86f, 372f, 650f, 80f, "Repair it. Drive it. Make it pay.\nBuy wrecks, build your crew and grow a dealership.", 24, Muted, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             float y = 506f;
             float step = 82f;
@@ -302,19 +303,21 @@ namespace JunkyardGarage
             {
                 UIFactory.TopLeftButton(root, "ContinueButton", 84f, y, 480f, 66f, "Continue", Accent, AccentText, () => game.ContinueGame(), 28);
                 y += step;
-                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", CardLight, Cream, () => game.StartNewGame(), 28);
+                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", CardLight, Cream, () => game.OpenSetup(), 28);
                 y += step;
             }
             else
             {
-                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", Accent, AccentText, () => game.StartNewGame(), 28);
+                UIFactory.TopLeftButton(root, "NewButton", 84f, y, 480f, 66f, "New game", Accent, AccentText, () => game.OpenSetup(), 28);
                 y += step;
             }
+            UIFactory.TopLeftButton(root, "Showroom", 84f, y, 480f, 66f, "Vehicle showroom", CardLight, Cream, () => game.ShowFleet(), 28);
+            y += step;
             UIFactory.TopLeftButton(root, "HowButton", 84f, y, 480f, 66f, "How to play", CardLight, Cream, () => game.OpenHowToPlay(), 28);
             y += step;
             UIFactory.TopLeftButton(root, "QuitButton", 84f, y, 480f, 66f, "Quit game", Card, Cream, () => game.QuitGame(), 28);
 
-            UIFactory.Text(root, "FinePrint", "Vertical slice 0.1  \u00B7  Unity rebuild  \u00B7  vehicles and town built in code",
+            UIFactory.Text(root, "FinePrint", "B   Business      /      E   Interact      /      F   Drive      /      Tab   Deliveries",
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(84f, 40f), new Vector2(760f, 24f), 17, Muted, TextAnchor.LowerLeft, FontStyle.Normal, false);
         }
 
@@ -326,15 +329,31 @@ namespace JunkyardGarage
             RectTransform w = window.rectTransform;
 
             UIFactory.TopLeftText(w, "PauseLabel", 48f, 30f, 300f, 22f, "PAUSED", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "PauseTitle", 48f, 52f, 460f, 54f, "Take five.", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "The town waits. The clock does not run here.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            UIFactory.TopLeftText(w, "PauseTitle", 48f, 52f, 460f, 54f, "Settings", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "Click to adjust sound and camera sensitivity.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
 
             float x = 48f;
             float btnW = 464f;
-            float btnH = 56f;
-            float y = 164f;
-            float step = 70f;
+            float btnH = 51f;
+            float y = 151f;
+            float step = 64f;
 
+            string VolumeLabel()=>AudioListener.volume==0?"Sound off":"Sound "+Mathf.RoundToInt(AudioListener.volume*100)+"%";
+            string LookLabel()=>"Look "+PlayerPrefs.GetFloat("JG.look",1f).ToString("0.##")+"x";
+            Button sound=null,look=null;
+            sound=UIFactory.TopLeftButton(w,"Sound",x,y,224f,btnH,VolumeLabel(),CardLight,Cream,()=>{
+                AudioListener.volume=AudioListener.volume>=.99f?0:AudioListener.volume+.25f;
+                PlayerPrefs.SetFloat("JG.volume",AudioListener.volume);
+                PlayerPrefs.Save();
+                sound.GetComponentInChildren<UnityEngine.UI.Text>().text=VolumeLabel();
+            },22);
+            look=UIFactory.TopLeftButton(w,"Look",x+240f,y,224f,btnH,LookLabel(),CardLight,Cream,()=>{
+                float v=PlayerPrefs.GetFloat("JG.look",1);
+                PlayerPrefs.SetFloat("JG.look",v>=2?.5f:v+.25f);
+                PlayerPrefs.Save();
+                look.GetComponentInChildren<UnityEngine.UI.Text>().text=LookLabel();
+            },22);
+            y+=step;
             UIFactory.TopLeftButton(w, "ResumeButton", x, y, btnW, btnH, "Resume", Accent, AccentText, () => game.Resume(), 26);
             y += step;
             UIFactory.TopLeftButton(w, "SaveButton", x, y, btnW, btnH, "Save game", CardLight, Cream, () => game.SaveProgress(true), 25);
@@ -405,3 +424,4 @@ namespace JunkyardGarage
         }
     }
 }
+

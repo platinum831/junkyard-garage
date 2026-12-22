@@ -7,7 +7,7 @@ using UnityEditor;
 namespace JunkyardGarage
 {
     /// <summary>Owns the game loop and connects the town, car, jobs, saving, and UI.</summary>
-    public sealed class GameManager : MonoBehaviour
+    public sealed partial class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
@@ -111,7 +111,8 @@ namespace JunkyardGarage
 
             Car.ApplyState(Data.car);
             Sky.Apply(Data.hour);
-            Car.Teleport(BaySpawn(), GameBalance.BayYaw);
+            if(entrant!=null)FinishStrip("Run cancelled");
+            StoreTrailer();Car.Teleport(BaySpawn(), GameBalance.BayYaw);
             Player.Teleport(GroundPoint(GameBalance.PlayerStart.x, GameBalance.PlayerStart.z), 0f);
             Cam.SetFootYaw(0f);
             Cam.SetMode(CameraMode.Menu);
@@ -128,10 +129,12 @@ namespace JunkyardGarage
         {
             if (Mode == GameMode.Playing)
             {
+                if (BusinessInput()) return;
                 UpdatePlaying();
                 return;
             }
 
+            if(Mode==GameMode.Setup||Mode==GameMode.Business){PanelInput();return;}
             if (!Input.GetKeyDown(KeyCode.Escape))
             {
                 return;
@@ -158,7 +161,7 @@ namespace JunkyardGarage
                 OpenPause();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Tab))
+            if (entrant==null && Input.GetKeyDown(KeyCode.Tab))
             {
                 OpenJobs();
                 return;
@@ -167,11 +170,11 @@ namespace JunkyardGarage
             {
                 Cam.ToggleCarCamera();
             }
-            if (Input.GetKeyDown(KeyCode.F))
+            if (entrant==null && Input.GetKeyDown(KeyCode.F))
             {
                 ToggleVehicle();
             }
-            if (Input.GetKeyDown(KeyCode.E))
+            if (entrant==null && Input.GetKeyDown(KeyCode.E))
             {
                 TryInteract();
                 if (Mode != GameMode.Playing)
@@ -204,11 +207,15 @@ namespace JunkyardGarage
 
         // ---------- Game flow ----------
 
-        public void StartNewGame()
+        public void StartNewGame() => StartCareer(1,20000);
+
+        public void StartCareer(int difficulty,int target)
         {
             Data = SaveData.CreateNew();
             Spec = VehicleCatalog.Get(Data.vehicleIndex);
             SpawnCar();
+            builtDay=-1;
+            Data.yard=YardEconomy.Start(Data,difficulty,target);
             EnterGameplay(false);
             SaveProgress(false);
             UI.ShowToast("Welcome to Bay 01. Press E to open the garage.", 4.5f);
@@ -222,7 +229,12 @@ namespace JunkyardGarage
                 StartNewGame();
                 return;
             }
+            builtDay=-1;
             Data = loaded;
+            if(Data.yard==null || Data.yard.slots<1)Data.yard=new YardEconomy{day=Data.day,slots=1,covered=true,message="Welcome back. Press B to manage your garage."};
+            if(Data.yard.serial==0)Data.yard.Refresh();
+            if(Data.yard.cores==null||Data.yard.cores.Length!=14)System.Array.Resize(ref Data.yard.cores,14);
+            if(Data.yard.spares==null||Data.yard.spares.Length!=14)System.Array.Resize(ref Data.yard.spares,14);
             Spec = VehicleCatalog.Get(Data.vehicleIndex);
             SpawnCar();
             EnterGameplay(Data.wasDriving);
@@ -232,6 +244,7 @@ namespace JunkyardGarage
         /// <summary>Replaces the vehicle in the bay with the one in Spec.</summary>
         private void SpawnCar()
         {
+            StoreTrailer();
             if (Car != null)
             {
                 Destroy(Car.gameObject);
@@ -240,7 +253,8 @@ namespace JunkyardGarage
             GameObject carGo = new GameObject(Spec.displayName);
             carGo.transform.SetParent(transform, false);
             Car = carGo.AddComponent<VehicleController>();
-            Car.Build(Spec, Data.car);
+            if(Data.yard?.Active!=null) PrepareProject(Data.yard.Active);
+            else Car.Build(Spec, Data.car);
             if (Cam != null)
             {
                 Cam.SetVehicle(Car, Spec);
@@ -365,7 +379,8 @@ namespace JunkyardGarage
 
         public void ResetCarToBay()
         {
-            Car.Teleport(BaySpawn(), GameBalance.BayYaw);
+            if(entrant!=null)FinishStrip("Run cancelled");
+            StoreTrailer();Car.Teleport(BaySpawn(), GameBalance.BayYaw);
             if (!driving)
             {
                 Player.Teleport(GroundPoint(GameBalance.PlayerStart.x, GameBalance.PlayerStart.z), 0f);
@@ -409,6 +424,7 @@ namespace JunkyardGarage
 
         public void ReturnToTitle()
         {
+            if(entrant!=null)FinishStrip("Run cancelled");
             SaveProgress(false);
             Mode = GameMode.MainMenu;
             Time.timeScale = 0f;
@@ -490,7 +506,8 @@ namespace JunkyardGarage
 
             SpawnCar();
             Car.ApplyState(Data.car);
-            Car.Teleport(BaySpawn(), GameBalance.BayYaw);
+            if(entrant!=null)FinishStrip("Run cancelled");
+            StoreTrailer();Car.Teleport(BaySpawn(), GameBalance.BayYaw);
             Car.SetHeadlights(Sky.IsLightsOn);
             Player.Teleport(GroundPoint(GameBalance.PlayerStart.x, GameBalance.PlayerStart.z), 0f);
             Cam.SetFootYaw(0f);
@@ -678,6 +695,7 @@ namespace JunkyardGarage
                     int bonus = Mathf.Clamp(Mathf.RoundToInt(Data.job.timeLeft * 0.4f), 0, 45);
                     int total = template.pay + bonus;
                     Data.money += total;
+                    if(Data.yard!=null)Data.yard.Check(Data);
                     Data.jobsDone++;
                     Data.reputation++;
                     Data.job.active = false;
@@ -835,7 +853,7 @@ namespace JunkyardGarage
 
             if (nearBay && (!nearBoard || dBay <= dBoard))
             {
-                OpenGarage();
+                if(Data.yard!=null)OpenBusiness(1);else OpenGarage();
             }
             else
             {
@@ -846,6 +864,11 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            int place=Place();
+            if(place>=0){
+                PromptText=place>=20?"E   Fix leak   +$50":place>=10?"E   "+StopNames[place-10]:"G   Work   /   E   Service   /   F   Drive "+Y.garage[place].Name;
+                return;
+            }
             if (Mode != GameMode.Playing || Car == null || Player == null)
             {
                 return;
@@ -871,7 +894,7 @@ namespace JunkyardGarage
             }
             if (nearBay)
             {
-                PromptText = "E  \u2014  Open Bay 01";
+                PromptText = "E  \u2014  Open Bay 01    /    G   Work on vehicle";
                 return;
             }
             if (nearBoard)
@@ -888,7 +911,11 @@ namespace JunkyardGarage
             if (Data.hour >= 24f)
             {
                 Data.hour -= 24f;
-                Data.day++;
+                if(Data.yard!=null){
+                    bool hadProject=Data.yard.Active!=null;
+                    Data.yard.Next(Data);
+                    if(hadProject&&Data.yard.Active==null)Dispatch(null,false);
+                }else Data.day++;
             }
         }
 
@@ -942,3 +969,6 @@ namespace JunkyardGarage
         }
     }
 }
+
+
+

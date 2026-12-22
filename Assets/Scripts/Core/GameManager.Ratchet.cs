@@ -1,0 +1,269 @@
+using UnityEngine;
+using System.Collections.Generic;
+using V=UnityEngine.Vector3;
+using static UnityEngine.Mathf;
+namespace JunkyardGarage {
+ public sealed partial class GameManager {
+    sealed class Mount {
+        public V axis;
+        public V[] pins;
+        public int mm;
+        public string tool;
+        public Mesh mesh;
+        public string name;
+    }
+    sealed class Seat {
+        public Transform head;
+        public V start;
+        public float travel;
+    }
+    readonly List<Seat> sockets=new List<Seat>();
+    Mount targetMount;
+    GameObject detail;
+    Transform handle;
+    Mesh boltMesh,handMesh,padMesh,gripMesh;
+    AudioClip pawl;
+    int latched=-1;
+    float sweep,radius;
+    bool swinging,installing,fromMotor;
+    V returnEye;
+    Quaternion returnLook;
+    float returnFov;
+    Vector2 ScreenPoint(V p){
+        var uv=studio.WorldToViewportPoint(p);return new Vector2(1440*uv.x,855-810*uv.y);
+    }
+    Vector2 BayMouse(){
+        float k=Min(Screen.width/1440f,Screen.height/900f);
+        return new Vector2(720+(Input.mousePosition.x-Screen.width*.5f)/k,450-(Input.mousePosition.y-Screen.height*.5f)/k);
+    }
+    void ToolKit(){
+        if(boltMesh)return;
+        var b=new Coachwork(onLift,VehicleCatalog.Get(YardFleet.Class(onLift)));
+        boltMesh=b.Hardware(true);handMesh=b.SocketTool(true);
+        padMesh=b.Hardware(false);gripMesh=b.SocketTool(false);
+        var rng=new System.Random(138);var sound=new float[1080];
+        for(int i=0;i<sound.Length;i++)sound[i]=Exp(-i*.007f)*(.35f*Sin(i*1.31f)+(float)rng.NextDouble()-.5f);
+        pawl=AudioClip.Create("Ratchet pawl",sound.Length,1,24000,false);pawl.SetData(sound,0);
+    }
+    void ReleaseTools(){
+        if(detail)Destroy(detail);if(stand)Destroy(stand);
+        if(boltMesh){Destroy(boltMesh);Destroy(handMesh);Destroy(padMesh);Destroy(gripMesh);Destroy(pawl);}
+        DisposeMotor();
+    }
+    void ClickPawl(float pitch){
+        AudioSetup();shopAudio.pitch=pitch;shopAudio.PlayOneShot(gearTick?gearTick:pawl,.42f);
+    }
+    Transform ToolObject(Transform parent,Mesh mesh){
+        var o=new GameObject(mesh.name);o.transform.SetParent(parent,false);
+        YardFleet.WorkMesh(o,mesh);return o.transform;
+    }
+    static Quaternion FaceTool(V axis)=>Quaternion.LookRotation(-axis,Abs(axis.y)>.95f?V.back:V.up);
+    Mount Layout(Assembly a){
+        int id=a.id;
+        bool glass=id==26||id==27;
+        int n=glass?2:ServiceParts.Fasteners(id);
+        int size=glass?0:id<4?19:id<8?14:id==17?18:id==30?16:id==19||id==20?10:id<16?17:12;
+        V axis=id<16?V.right*(onLift.Type.m?-1:id%2==0?-1:1):
+            id==22?V.left:id==23?V.right:id==26?V.forward:id==27?V.back:V.up;
+        if(id==17&&onLift.Type.m)axis=V.left;
+        var t=a.hit.transform;var b=a.hit.sharedMesh.bounds;
+        var rot=FaceTool(axis);V right=rot*V.right,up=rot*V.up;
+        float w=Abs(V.Dot(right,b.extents)),h=Abs(V.Dot(up,b.extents));
+        float reach=b.size.magnitude+.1f;
+        var points=new V[n];
+        for(int j=0;j<n;j++){
+            float angle=j*PI*2/n;
+            float u=Cos(angle)*.67f,v=Sin(angle)*.67f;
+            if(id<4){u=Sin(angle)*.158f;v=Cos(angle)*.158f;}
+            else if(n==4||n==6){
+                u=j%2==0?-.65f:.65f;v=Lerp(-.69f,.69f,(float)(j/2)/(n/2-1));
+            }else if(n==2){u=j==0?-.59f:.59f;v=0;}
+            if(id==30){u=Lerp(-.72f,.72f,j/3f);v=0;if(h>w){v=u;u=-.62f;}}
+            if(id==22||id==23){u=id==22?.79f:-.79f;u+=j%2==0?-.09f:.09f;v=j<2?-.6f:-.12f;}
+            float best=float.MaxValue;
+            V chosen=b.center;
+            for(int k=0;k<90;k++){
+                float x=u+Cos(k*2.4f)*.068f*Sqrt(k),y=v+Sin(k*2.4f)*.068f*Sqrt(k);
+                V q=b.center+right*(x*w)+up*(y*h);
+                var ray=new Ray(t.TransformPoint(q+axis*reach),-t.TransformDirection(axis));
+                if(!a.hit.Raycast(ray,out var hit,reach*2))continue;
+                V local=t.InverseTransformPoint(hit.point);
+                float penalty=k;
+                for(int r=0;r<j;r++)if(V.ProjectOnPlane(local-points[r],axis).magnitude<Max(w,h)*.15f)penalty+=200;
+                if(penalty<best){chosen=local;best=penalty;}
+                if(best<100)break;
+            }
+            points[j]=chosen;
+        }
+        return new Mount{axis=axis,pins=points,mm=size,tool=glass?"Glass lifter":id==30?"Plug socket":"Ratchet",mesh=a.hit.sharedMesh,name=PartLabel(id)};
+    }
+    void PrepareMounts(){
+        ToolKit();
+        foreach(var a in assemblies){
+            bool disabled=!a.renderer.gameObject.activeSelf;
+            if(disabled)a.renderer.gameObject.SetActive(true);
+            a.mount=Layout(a);
+            if(a.mount.mm!=0){
+                foreach(var point in a.mount.pins){
+                    var head=ToolObject(a.renderer.transform,boltMesh);
+                    head.localPosition=point;head.localRotation=Quaternion.LookRotation(a.mount.axis);
+                    head.localScale=V.one*(a.mount.mm*.00067f);
+                    a.hardware.Add(head);
+                }
+            }
+            if(disabled)a.renderer.gameObject.SetActive(false);
+        }
+    }
+    void SyncHardware(Assembly a){
+        for(int i=0;i<a.hardware.Count;i++){
+            bool partial=onLift.toolJob==a.id+1;
+            float f=partial?onLift.turns[i]:0;
+            bool off=onLift.Off(a.id);
+            a.hardware[i].gameObject.SetActive(off?f>0:f<1);
+            if(partial)a.hardware[i].localPosition=a.mount.pins[i]+a.mount.axis*((off?1-f:f)*a.mount.mm*.0015f);
+        }
+    }
+    void StartTool(Mount m,int key,bool fit,bool engine){
+        ToolKit();targetMount=m;installing=fit;fromMotor=engine;
+        returnEye=studio.transform.position;returnLook=studio.transform.rotation;returnFov=studio.fieldOfView;
+        latched=-1;swinging=false;sweep=0;
+        if(onLift.toolJob!=key||onLift.turns==null||onLift.turns.Length!=m.pins.Length){
+            onLift.turns=new float[m.pins.Length];onLift.toolJob=key;onLift.toolFit=fit;
+        }
+        detail=new GameObject("Fastener close-up");
+        detail.transform.position=V.up*674;
+        Transform unit=ToolObject(detail.transform,m.mesh);
+        var bounds=m.mesh.bounds;
+        V center=detail.transform.position+bounds.center;
+        var rot=FaceTool(m.axis);
+        // Fit the projected mesh including angled cylinder banks. Favor a horizontal long axis.
+        var plane=new Bounds(V.zero,V.zero);
+        var inverse=Quaternion.Inverse(rot);
+        foreach(var p in m.mesh.vertices)plane.Encapsulate(inverse*(p-bounds.center));
+        foreach(var p in m.pins)plane.Encapsulate(inverse*(p-bounds.center));
+        center+=rot*plane.center;
+        float halfX=plane.extents.x,halfY=plane.extents.y;
+        if(halfY>halfX*1.25f){
+            rot*=Quaternion.Euler(0,0,90);
+            float temp=halfX;halfX=halfY;halfY=temp;
+        }
+        float zoom=Max(.085f,halfX*.87f,halfY*1.54f);
+        studio.orthographic=true;studio.orthographicSize=zoom;
+        studio.transform.SetPositionAndRotation(center+m.axis*(bounds.size.magnitude+1.1f),rot);
+        var pad=Piece(detail.transform,bounds.center-m.axis*(bounds.size.magnitude*.55f+.03f),new V(zoom*5,zoom*3,.02f),0x263039);
+        pad.transform.rotation=rot;
+        // Grooved, non-slip bench mat and a raised perimeter lip.
+        for(int i=-28;i<=28;i++){
+            var bar=Piece(detail.transform,V.zero,new V(zoom*3.75f,.004f*zoom,.004f*zoom),0x36444e);
+            bar.transform.position=pad.transform.position+rot*new V(0,i*.039f*zoom,.011f);
+            bar.transform.rotation=rot;
+        }
+        radius=Clamp(m.mm==0?.021f:m.mm*.00074f,.038f*zoom,.084f*zoom);
+        for(int i=0;i<m.pins.Length;i++){
+            var h=ToolObject(detail.transform,m.mm>0?boltMesh:padMesh);
+            h.localScale=V.one*radius;sockets.Add(new Seat{head=h,start=m.pins[i],travel=onLift.turns[i]});
+            PositionBolt(i);
+        }
+        handle=ToolObject(detail.transform,m.mm>0?handMesh:gripMesh);
+        handle.localScale=V.one*radius;handle.gameObject.SetActive(false);
+        SetCursorLocked(false);notice=0;
+    }
+    void PositionBolt(int i){
+        Seat b=sockets[i];
+        float phase=installing?1-b.travel:b.travel;
+        b.head.localPosition=b.start+targetMount.axis*(radius*(.025f+phase*2.44f));
+        b.head.localRotation=Quaternion.AngleAxis(phase*310,targetMount.axis)*Quaternion.LookRotation(targetMount.axis);
+        b.head.gameObject.SetActive(b.travel<1||(installing&&targetMount.mm>0));
+    }
+    int Remaining(){
+        int count=0;foreach(var b in sockets)if(b.travel<1)count++;return count;
+    }
+    void EndTool(){
+        studio.orthographic=false;studio.fieldOfView=returnFov;studio.transform.SetPositionAndRotation(returnEye,returnLook);
+        detail.SetActive(false);Destroy(detail);detail=null;latched=-1;targetMount=null;sockets.Clear();
+    }
+    void CancelTool(){
+        bool progress=System.Array.Exists(onLift.turns,v=>v>0);
+        if(!progress)onLift.toolJob=0;
+        EndTool();selected=null;Highlight(null);RefreshParts();SaveProgress(false);
+        ShopNotice(progress?"Progress saved. Press F to resume this part.":"Tool put away.");
+    }
+    void Stroke(int index,float delta,bool release){
+        var seat=sockets[index];
+        float prior=sweep;
+        float move=targetMount.mm==0?delta:installing?delta:-delta;
+        sweep=release?0:Clamp(sweep+move,0,105);
+        if(sweep>prior){
+            seat.travel=Min(1,seat.travel+(sweep-prior)/(targetMount.mm==0?100:310));
+            onLift.turns[index]=seat.travel;PositionBolt(index);
+        }
+        if((int)(sweep/22)!=(int)(prior/22))ClickPawl(sweep>prior?.84f:1.27f);
+        if(seat.travel>=1){
+            ClickPawl(.66f);latched=-1;handle.gameObject.SetActive(false);sweep=0;swinging=false;
+            SaveProgress(false);
+        }else if(release&&seat.travel>0)SaveProgress(false);
+    }
+
+    Vector2 prevTool;
+    void ToolInput(){
+        if(Input.GetKeyDown(KeyCode.Escape)){CancelTool();return;}
+        DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
+    }
+    void DriveTool(Vector2 mouse,bool down,bool held){
+        if(down&&mouse.y>72&&mouse.y<810){
+            float best=Max(20,1.4f*radius*405/studio.orthographicSize);
+            int nearest=-1;
+            for(int i=0;i<sockets.Count;i++){
+                float d=Vector2.Distance(ScreenPoint(sockets[i].head.position),mouse);
+                if(sockets[i].travel<1&&d<best){nearest=i;best=d;}
+            }
+            if(nearest>=0){latched=nearest;sweep=0;ClickPawl(1.07f);}
+            swinging=latched>=0;prevTool=mouse;
+        }
+        if(latched<0)return;
+        if(swinging){
+            bool up=!held;
+            Stroke(latched,targetMount.mm==0?mouse.y-prevTool.y:mouse.x-prevTool.x,up);
+            prevTool=mouse;if(up)swinging=false;
+        }
+        if(latched<0)return;
+        var axis=targetMount.axis;
+        handle.gameObject.SetActive(true);
+        handle.position=sockets[latched].head.position;
+        var pin=ScreenPoint(handle.position);
+        float inward=Atan2(pin.x-720,450-pin.y)*Mathf.Rad2Deg;
+        float angle=targetMount.mm==0?0:inward+(installing?-1:1)*(sweep-52);
+        handle.rotation=Quaternion.AngleAxis(angle,axis)*Quaternion.LookRotation(axis,studio.transform.up);
+        float length=Min(1,.062f*studio.orthographicSize/radius);
+        handle.localScale=new V(radius,radius*length,radius);
+    }
+    void DrawTools(){
+        int left=Remaining();bool threaded=targetMount.mm>0;
+        TextAt(32,16,510,targetMount.name,22,Orange);
+        TextAt(570,16,500,targetMount.tool+(threaded?"   /   "+targetMount.mm+" mm":"")+"   /   "+(installing?"INSTALL":"REMOVE"),19,Sea);
+        TextAt(1155,16,274,left+" of "+sockets.Count+" remaining",18);
+        for(int i=0;i<sockets.Count;i++){
+            var seat=sockets[i];if(seat.travel>=1)continue;
+            var p=ScreenPoint(seat.head.position);
+            float d=Max(16,radius*405/studio.orthographicSize*1.39f);
+            Color color=i==latched?Sea:Orange;
+            foreach(int s in new[]{-1,1})Block(p.x+d*s-1,p.y-5,2,10,color);
+            Block(p.x-d,p.y+d,2*d,3,Slate);
+            Block(p.x-d,p.y+d,2*d*seat.travel,3,Sea);
+        }
+        string help=threaded?"Click a bolt, then drag "+(installing?"RIGHT":"LEFT")+". Release and repeat.":"Click a grip and drag down to pull.";
+        TextAt(30,819,1000,left==0?"All fasteners complete":help,20,Sea);
+        TextAt(30,857,967,"Esc   Put tool away    /    F   Resume saved work    /    Return strokes do not reverse the fastener",16,Fog);
+        if(left==0&&Btn(1020,834,382,installing?"Install part":"Remove to rack",true)){
+            CompleteTool();GUIUtility.ExitGUI();
+        }
+    }
+    void CompleteTool(){
+        if(Remaining()!=0)return;
+        onLift.toolJob=0;onLift.turns=null;EndTool();
+        if(fromMotor)FinishMotorStep();else CommitAssembly();
+    }
+ }
+}
+
+

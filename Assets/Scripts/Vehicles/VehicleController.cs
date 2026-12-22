@@ -23,6 +23,16 @@ namespace JunkyardGarage
 
         private CarState state;
         private CarVisual visual;
+        private YardFleet project;
+        private ProjectCar tuning;
+        public void FitProject(ProjectCar car)
+        {
+            if(project){project.gameObject.SetActive(false);Destroy(project.gameObject);}
+            visual.Root.gameObject.SetActive(false);
+            tuning=car;
+            project=YardFleet.Create(car,transform,Spec);
+            project.View(firstPersonVisuals);
+        }
         private WheelCollider[] wheels;
         private Light[] headlights;
         private bool firstPersonVisuals;
@@ -111,6 +121,12 @@ namespace JunkyardGarage
             }
 
             VehicleVisualBuilder.ApplyState(visual, carState, Spec);
+            if(Spec==VehicleCatalog.Daisy||Spec==VehicleCatalog.Bruno||Spec==VehicleCatalog.Wasp){
+                var tint=(Color32)Spec.paints[carState.paintIndex];
+                var c=new ProjectCar{model=Spec.twoWheeler?57:Spec.dualRearWheels?43:0,paint=(tint.r<<16)|(tint.g<<8)|tint.b};
+                c.kit[1]=carState.engineLevel>0?1:0;c.kit[2]=carState.tireLevel;
+                FitProject(c);
+            }
 
             float radius = GameBalance.WheelRadius(Spec, carState);
             float grip = GameBalance.TireGrip(carState) * Spec.gripScale;
@@ -159,6 +175,7 @@ namespace JunkyardGarage
 
         public void SetFirstPersonCamera(bool on)
         {
+            if(project)project.View(on);
             firstPersonVisuals = on;
             VehicleVisualBuilder.SetFirstPerson(visual, on);
         }
@@ -220,19 +237,19 @@ namespace JunkyardGarage
                 handbrake = Input.GetKey(KeyCode.Space);
             }
 
-            float topSpeed = GameBalance.MaxSpeed(Spec, state);
+            float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
             CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit, (bike ? 190f : 150f) * dt);
 
             float motorTorque = 0f;
-            float fullBrake = Spec.brakeTorque;
+            float fullBrake = Spec.brakeTorque * (1f+.15f*(tuning?.brakes??0));
             float brakeScale = fullBrake / 6500f;
             float frontBrake = fullBrake;
             float rearBrake = fullBrake;
 
             if (active)
             {
-                float rearTorque = GameBalance.EngineTorque(Spec, state);
+                float rearTorque = GameBalance.EngineTorque(Spec, state)*(tuning?.gear==1?1.2f:tuning?.gear==2?.86f:1f);
                 frontBrake = 0f;
                 rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 
@@ -331,7 +348,10 @@ namespace JunkyardGarage
                 Vector3 position;
                 Quaternion rotation;
                 wheels[i].GetWorldPose(out position, out rotation);
-                visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
+                if(project){
+                    project.wheels[i].SetPositionAndRotation(position,rotation);
+                    project.wheels[i].localScale=Vector3.one*wheels[i].radius/Spec.wheelRadius;
+                }else visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
             }
         }
 
@@ -379,3 +399,5 @@ namespace JunkyardGarage
         }
     }
 }
+
+

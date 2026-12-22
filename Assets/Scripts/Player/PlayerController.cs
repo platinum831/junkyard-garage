@@ -11,6 +11,52 @@ namespace JunkyardGarage
         private CameraDirector cameraDirector;
         private float verticalVelocity;
 
+        readonly Transform[] hips=new Transform[2],knees=new Transform[2],ankles=new Transform[2],shoulders=new Transform[2],elbows=new Transform[2];
+        Transform model;
+        float stride,pace,air;
+        void Rig(Transform visual,Material denim,Material boot,Material skin){
+            model=visual;
+            Transform Bone(Transform parent,string n,float x,float y,float z=0){
+                Transform t=new GameObject(n).transform;t.SetParent(parent,false);
+                t.localPosition=new Vector3(x,y,z);return t;
+            }
+            for(int i=0;i<2;i++){
+                int s=i*2-1;
+                var h=hips[i]=Bone(visual,"Hip",s*.14f,.815f);
+                var k=knees[i]=Bone(h,"Knee",0,-.36f);
+                var a=ankles[i]=Bone(k,"Ankle",0,-.355f);
+                Part(h,PrimitiveType.Cylinder,"Thigh",new Vector3(0,-.178f,0),new Vector3(.209f,.185f,.209f),denim);
+                Part(k,PrimitiveType.Sphere,"Kneecap",Vector3.zero,Vector3.one*.203f,denim);
+                Part(k,PrimitiveType.Cylinder,"Shin",new Vector3(0,-.169f,0),new Vector3(.182f,.174f,.182f),denim);
+                Part(a,PrimitiveType.Cube,"Boot",new Vector3(0,-.025f,.05f),new Vector3(.218f,.15f,.338f),boot);
+                var u=shoulders[i]=Bone(visual,"Shoulder",.349f*s,1.302f);
+                var e=elbows[i]=Bone(u,"Elbow",0,-.309f);
+                Part(u,PrimitiveType.Sphere,"Sleeve",Vector3.zero,Vector3.one*.19f,denim);
+                Part(u,PrimitiveType.Cylinder,"Upper arm",new Vector3(0,-.15f,0),new Vector3(.178f,.157f,.178f),denim);
+                Part(e,PrimitiveType.Sphere,"Joint",Vector3.zero,Vector3.one*.173f,denim);
+                Part(e,PrimitiveType.Cylinder,"Forearm",new Vector3(0,-.116f,0),new Vector3(.159f,.124f,.159f),denim);
+                Part(e,PrimitiveType.Sphere,"Hand",new Vector3(0,-.27f,0),Vector3.one*.175f,skin);
+            }
+        }
+        void Animate(float speed,bool grounded,float dt){
+            pace=Mathf.MoveTowards(pace,Mathf.Clamp01(speed/6.6f),dt*6);
+            air=Mathf.MoveTowards(air,grounded?0:1,dt*9);
+            stride+=dt*speed*2.03f*(1-air);
+            float action=pace*(1-air);
+            model.localPosition=Vector3.up*(.043f*action*Mathf.Abs(Mathf.Cos(stride)));
+            model.localRotation=Quaternion.Euler(3*action,5*action*Mathf.Cos(stride),0);
+            for(int i=0;i<2;i++){
+                float p=stride+i*Mathf.PI,swing=Mathf.Sin(p),s=i*2-1;
+                float lift=Mathf.Max(0,Mathf.Cos(p));
+                float hip=-(swing*42+lift*21)*action-air*(s==1?43:8);
+                float knee=(6+lift*57)*action+air*48;
+                hips[i].localRotation=Quaternion.Euler(hip,0,0);
+                knees[i].localRotation=Quaternion.Euler(knee,0,0);
+                ankles[i].localRotation=Quaternion.Euler(-hip-knee+lift*21*action,0,0);
+                shoulders[i].localRotation=Quaternion.Euler(6+action*(43*swing+19)-air*32,0,s*(7+air*46));
+                elbows[i].localRotation=Quaternion.Euler(-12-action*(28+18*lift)-air*15,0,0);
+            }
+        }
         public void Build()
         {
             gameObject.layer = GameBalance.PlayerLayer;
@@ -33,19 +79,31 @@ namespace JunkyardGarage
             Material cap = Mat.Lit(Mat.Hex("#c26b2a"), 0.15f, 0f);
             Material boot = Mat.Lit(Mat.Hex("#2a241f"), 0.12f, 0f);
 
-            Part(visual, PrimitiveType.Cylinder, "LegL", new Vector3(-0.14f, 0.41f, 0f), new Vector3(0.20f, 0.39f, 0.20f), denim);
-            Part(visual, PrimitiveType.Cylinder, "LegR", new Vector3(0.14f, 0.41f, 0f), new Vector3(0.20f, 0.39f, 0.20f), denim);
-            Part(visual, PrimitiveType.Cube, "BootL", new Vector3(-0.14f, 0.075f, 0.06f), new Vector3(0.24f, 0.15f, 0.36f), boot);
-            Part(visual, PrimitiveType.Cube, "BootR", new Vector3(0.14f, 0.075f, 0.06f), new Vector3(0.24f, 0.15f, 0.36f), boot);
-            Part(visual, PrimitiveType.Cube, "Torso", new Vector3(0f, 1.07f, 0f), new Vector3(0.56f, 0.62f, 0.34f), denim);
+            Rig(visual,denim,boot,skin);
+            void Shape(string label,float x,float y,float z,float w,float h,float d,Material mat,PrimitiveType form=PrimitiveType.Sphere){
+                Part(visual,form,label,new Vector3(x,y,z),new Vector3(w,h,d),mat);
+            }
+            Shape("Shoulder yoke",0,1.345f,0,.599f,.215f,.365f,denim);
+            Shape("Neck",0,1.47f,0,.21f,.112f,.21f,skin,PrimitiveType.Cylinder);
+            Shape("Collar",0,1.423f,0,.281f,.032f,.274f,darkDenim,PrimitiveType.Cylinder);
+            Shape("Hair",0,1.682f,-.055f,.395f,.347f,.319f,boot);
+            Shape("Belt",0,.881f,0,.568f,.04f,.385f,boot,PrimitiveType.Cylinder);
+            Shape("Buckle",0,.881f,.202f,.106f,.066f,.024f,cap,PrimitiveType.Cube);
+            Shape("Pouch",.267f,.834f,-.044f,.103f,.172f,.155f,boot,PrimitiveType.Cube);
+            Shape("Hammer grip",.274f,.964f,-.045f,.033f,.085f,.033f,cap,PrimitiveType.Cylinder);
+            Shape("Hammer head",.274f,1.048f,-.045f,.057f,.052f,.158f,darkDenim,PrimitiveType.Cube);
+            foreach(int s in new[]{-1,1}){
+                Shape("Ear",s*.185f,1.651f,0,.058f,.098f,.063f,skin);
+                Shape("Eye",s*.071f,1.69f,.17f,.028f,.036f,.024f,boot);
+                Shape("Strap",s*.124f,1.287f,.16f,.054f,.256f,.025f,darkDenim,PrimitiveType.Cube);
+                Shape("Snap",s*.124f,1.174f,.196f,.025f,.025f,.012f,cap);
+                Shape("Rear pocket",s*.115f,.827f,-.16f,.138f,.142f,.026f,darkDenim,PrimitiveType.Cube);
+            }
+            Part(visual, PrimitiveType.Cylinder, "Torso", new Vector3(0f, 1.07f, 0f), new Vector3(0.54f, 0.30f, 0.36f), denim);
             Part(visual, PrimitiveType.Cube, "OverallBib", new Vector3(0f, 1.02f, 0.18f), new Vector3(0.36f, 0.34f, 0.03f), darkDenim);
-            Part(visual, PrimitiveType.Cylinder, "ArmL", new Vector3(-0.37f, 1.08f, 0f), new Vector3(0.17f, 0.29f, 0.17f), denim, new Vector3(0f, 0f, -9f));
-            Part(visual, PrimitiveType.Cylinder, "ArmR", new Vector3(0.37f, 1.08f, 0f), new Vector3(0.17f, 0.29f, 0.17f), denim, new Vector3(0f, 0f, 9f));
-            Part(visual, PrimitiveType.Sphere, "HandL", new Vector3(-0.43f, 0.78f, 0f), new Vector3(0.18f, 0.18f, 0.18f), skin);
-            Part(visual, PrimitiveType.Sphere, "HandR", new Vector3(0.43f, 0.78f, 0f), new Vector3(0.18f, 0.18f, 0.18f), skin);
             Part(visual, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.66f, 0f), new Vector3(0.38f, 0.42f, 0.38f), skin);
-            Part(visual, PrimitiveType.Cylinder, "Cap", new Vector3(0f, 1.86f, 0f), new Vector3(0.44f, 0.035f, 0.44f), cap);
-            Part(visual, PrimitiveType.Cube, "CapBrim", new Vector3(0f, 1.835f, 0.19f), new Vector3(0.36f, 0.04f, 0.24f), cap);
+            Part(visual, PrimitiveType.Sphere, "Cap", new Vector3(0f, 1.86f, 0f), new Vector3(0.416f, 0.18f, 0.414f), cap);
+            Part(visual, PrimitiveType.Sphere, "CapBrim", new Vector3(0f, 1.835f, 0.19f), new Vector3(0.36f, 0.04f, 0.24f), cap);
 
             SetLayerRecursively(gameObject, GameBalance.PlayerLayer);
         }
@@ -129,7 +187,10 @@ namespace JunkyardGarage
             }
 
             verticalVelocity += -22f * dt;
+            Vector3 prev=transform.position;
             Controller.Move((planar + Vector3.up * verticalVelocity) * dt);
+            Vector3 actual=transform.position-prev;actual.y=0;
+            if(dt>0)Animate(actual.magnitude/dt,Controller.isGrounded,dt);
 
             if (transform.position.y < -6f)
             {
@@ -176,3 +237,4 @@ namespace JunkyardGarage
         }
     }
 }
+

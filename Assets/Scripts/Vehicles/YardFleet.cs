@@ -1,0 +1,83 @@
+using UnityEngine;
+namespace JunkyardGarage
+{
+    public sealed class YardFleet : MonoBehaviour
+    {
+        static Material finish,glass;
+        public Transform[] wheels;
+        public GameObject interior;
+        public void View(bool inside){
+            GetComponent<Renderer>().enabled=!inside;
+            foreach(var wheel in wheels)wheel.gameObject.SetActive(!inside);
+            if(interior)interior.SetActive(inside);
+        }
+        public static Color Tint(int c)=>new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);
+        public static int Class(ProjectCar c)=>c.Type.m?2:c.Type.c||System.Text.RegularExpressions.Regex.IsMatch(c.Name,"Truck|Semi|Carrier|Hauler|Sweeper|Logger|Flatbed|Camper|Delivery Van")?1:0;
+        public static bool Supports(ProjectCar c,int category,int option){
+            return category<14||category>16||c.Name.Contains("Pickup")||c.Name.Contains("Flatbed");
+        }
+        public static void WorkMesh(GameObject obj,Mesh mesh){
+            
+            Attach(obj,mesh);
+        }
+        internal static void Attach(GameObject obj,Mesh mesh){
+            obj.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=obj.AddComponent<MeshRenderer>();
+            if(mesh.subMeshCount==2)renderer.sharedMaterials=new[]{finish,glass};
+            else renderer.sharedMaterial=finish;
+        }
+        public static YardFleet Create(ProjectCar c,Transform parent,VehicleSpec spec=null,System.Collections.Generic.Dictionary<int,Mesh> parts=null)
+        {
+            if(!finish){
+                finish=new Material(Resources.Load<Shader>("Shaders/Fleet"));
+                glass=new Material(Resources.Load<Shader>("Shaders/AutoGlass"));
+                var env=Resources.Load<Texture2D>("Workshop");
+                finish.SetTexture("_Studio",env);glass.SetTexture("_Studio",env);
+            }
+            bool playable=spec!=null;
+            if(spec==null)spec=VehicleCatalog.Get(Class(c));
+            var obj=new GameObject(c.Name);
+            obj.transform.SetParent(parent,false);
+            var fleet=obj.AddComponent<YardFleet>();
+            var builder=new Coachwork(c,spec){separated=parts};
+            Attach(obj,builder.Body());
+            if(playable){
+                fleet.interior=new GameObject("Cab view");
+                fleet.interior.transform.SetParent(obj.transform,false);
+                fleet.interior.transform.localPosition=new Vector3(spec.eyeSide,spec.eyeHeight,spec.eyeForward);
+                Attach(fleet.interior,builder.Cockpit());
+                fleet.interior.SetActive(false);
+            }
+            if(c.kit[13]>0){
+                var sign=new GameObject("Roof lettering").AddComponent<TextMesh>();
+                sign.transform.SetParent(obj.transform,false);
+                sign.transform.localPosition=new Vector3(0,spec.dualRearWheels?2.84f:1.83f,0);
+                sign.text=string.IsNullOrWhiteSpace(c.sign)?"GARAGE":c.sign;sign.anchor=TextAnchor.MiddleCenter;
+                sign.fontSize=56;sign.characterSize=.036f;sign.color=Color.white;
+                sign.transform.localRotation=Quaternion.Euler(0,180,0);
+            }
+            fleet.wheels=new Transform[spec.twoWheeler?2:4];
+            for(int i=0;i<fleet.wheels.Length;i++){
+                var t=new GameObject("Wheel "+i).transform;
+                t.SetParent(obj.transform,false);fleet.wheels[i]=t;
+                int side=i%2==0?-1:1;
+                t.localPosition=new Vector3(side*spec.track*.5f,spec.wheelRadius,(i<fleet.wheels.Length/2?1:-1)*spec.wheelBase*.5f);
+                Attach(t.gameObject,builder.Wheel(side));
+                if(c.Off(i))t.gameObject.SetActive(false);
+            }
+            if(c.glow>=0){
+                var light=new GameObject("Underglow").AddComponent<Light>();light.transform.SetParent(obj.transform,false);
+                light.transform.localPosition=new Vector3(0,.14f,0);light.color=Tint(YardCatalog.Get.glows[c.glow].c);light.range=3;light.intensity=4;
+            }
+            return fleet;
+        }
+        void OnDestroy(){
+            foreach(var f in GetComponentsInChildren<MeshFilter>(true))if(f.sharedMesh&&f.sharedMesh.name!="Thread and hex head"&&!f.GetComponent<TextMesh>()&&Application.isPlaying)Destroy(f.sharedMesh);
+        }
+    }
+}
+
+
+
+
+

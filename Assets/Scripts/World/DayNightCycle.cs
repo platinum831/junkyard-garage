@@ -65,7 +65,7 @@ namespace JunkyardGarage
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 70f;
-            RenderSettings.fogEndDistance = 175f;
+            RenderSettings.fogEndDistance = 385f;
             RenderSettings.ambientMode = AmbientMode.Flat;
         }
 
@@ -142,3 +142,4 @@ namespace JunkyardGarage
         }
     }
 }
+

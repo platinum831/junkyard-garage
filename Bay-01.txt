@@ -1,0 +1,19 @@
+BAY 01   /   FIRST-PERSON WORKSHOP
+Buy a project or accept a customer job. Return an active vehicle to its bay before servicing.
+Press G beside a parked project, or use B > My bays > Service > Work on vehicle.
+
+WASD walks around the lift. Hold right mouse to look and release it to point.
+Left Ctrl crouches. Left Shift reaches up. H raises and lowers the vehicle.
+Click a part and click its numbered fasteners, then confirm removal.
+Use Q to switch between disassembly and fitting. Scroll through stored parts.
+The green preview shows where to click. Repair a matching fault using the button
+at the top right when it appears. Install in reverse order and tighten the fasteners.
+Esc cancels the current step, leaves fitting mode or exits the workshop.
+Completed removals and refits save automatically. Finish reassembly before driving.
+
+Try these on a car
+* Raise lift > wheel > caliper > rotor > hub.
+* Door > front seat.
+* Hood > air cleaner > valve cover > plugs. Remove battery, radiator, alternator
+  and headers before lifting out the engine.
+Part availability varies by vehicle. Fasteners are interactive screen markers.

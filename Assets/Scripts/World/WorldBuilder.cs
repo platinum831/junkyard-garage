@@ -25,7 +25,7 @@ namespace JunkyardGarage
             lampMat = lamps;
             streetLights = new List<Light>();
 
-            BuildGround();
+            Valley();
             BuildRoads();
             BuildYard();
             BuildPark();
@@ -34,13 +34,7 @@ namespace JunkyardGarage
             BuildOuterBuildings();
             BuildStreetLights(streetLights);
             BuildTrees();
-            BuildBackdrop();
-        }
 
-        private static void BuildGround()
-        {
-            Material grass = Lit("#516b40", 0.05f);
-            Box(root, "Ground", new Vector3(0f, -0.5f, 0f), new Vector3(300f, 1f, 300f), grass, true, false);
         }
 
         private static void BuildRoads()
@@ -369,3 +363,5 @@ namespace JunkyardGarage
         }
     }
 }
+
+

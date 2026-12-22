@@ -11,7 +11,7 @@ namespace JunkyardGarage
         Garage,
         Jobs,
         Paused,
-        HowToPlay
+        Business, Setup, HowToPlay
     }
 
     [Serializable]
@@ -44,6 +44,7 @@ namespace JunkyardGarage
     [Serializable]
     public class SaveData
     {
+        public YardEconomy yard;
         public int version = GameBalance.Version;
         public float money = GameBalance.StartingMoney;
         public int day = 1;
@@ -90,7 +91,7 @@ namespace JunkyardGarage
     {
         public const int Version = 2;
         public const float StartingMoney = 300f;
-        public const float DayLengthSeconds = 600f;
+        public const float DayLengthSeconds = 480f;
         public const float PaintCost = 40f;
         public const int MaxUpgradeLevel = 3;
         public const int ConditionCount = 4;

@@ -177,7 +177,7 @@ namespace JunkyardGarage
             Vector3[] sideTrees =
             {
                 new Vector3(-12f, 0f, 39.5f), new Vector3(48f, 0f, 39.5f),
-                new Vector3(59.5f, 0f, 6f), new Vector3(-59.5f, 0f, 6f),
+                new Vector3(59.5f, 0f, 12f), new Vector3(-59.5f, 0f, 12f),
                 new Vector3(59.5f, 0f, -38f), new Vector3(-59.5f, 0f, -38f)
             };
             for (int i = 0; i < sideTrees.Length; i++)
@@ -189,6 +189,7 @@ namespace JunkyardGarage
             int index = 0;
             for (float p = -63f; p <= 63.01f; p += 10.5f)
             {
+                if(Mathf.Abs(p)<10||Mathf.Abs(p+28)<8)continue;
                 float scale = 0.95f + (index % 4) * 0.10f;
                 Tree("TreeLine", new Vector3(p, 0f, 63.5f), scale, true, trunk, leaves[index % leaves.Length]);
                 Tree("TreeLine", new Vector3(p, 0f, -63.5f), scale, true, trunk, leaves[(index + 1) % leaves.Length]);
@@ -196,6 +197,7 @@ namespace JunkyardGarage
             }
             for (float p = -63f; p <= 63.01f; p += 10.5f)
             {
+                if(Mathf.Abs(p)<10||Mathf.Abs(p+28)<8)continue;
                 float scale = 0.95f + (index % 4) * 0.10f;
                 Tree("TreeLine", new Vector3(63.5f, 0f, p), scale, true, trunk, leaves[(index + 2) % leaves.Length]);
                 Tree("TreeLine", new Vector3(-63.5f, 0f, p), scale, true, trunk, leaves[index % leaves.Length]);
@@ -211,33 +213,17 @@ namespace JunkyardGarage
 
             float trunkHeight = 2.6f * scale;
             Cyl(g, "Trunk", new Vector3(0f, trunkHeight * 0.5f, 0f), 0.22f * scale, trunkHeight, trunkMaterial, collider);
+            if(name.Contains("pine")||name.Contains("Riverside")){
+                for(int level=0;level<3;level++){
+                    float width=2.8f-.66f*level;
+                    Sphere(g,"Boughs",new Vector3(0,2.33f+level*.94f,0)*scale,new Vector3(width,2.25f,width)*scale,leafMaterial);
+                }
+                return;
+            }
+            float phase=pos.x+pos.z*2;
+            Sphere(g,"Branch canopy",new Vector3(Mathf.Cos(phase)*1.08f,3.76f,Mathf.Sin(phase)*1.08f)*scale,new Vector3(1.86f,1.83f,1.89f)*scale,leafMaterial);
             Sphere(g, "LeavesLow", new Vector3(0f, trunkHeight + 0.85f * scale, 0f), new Vector3(3.1f, 2.6f, 3.1f) * scale, leafMaterial);
             Sphere(g, "LeavesHigh", new Vector3(0.5f * scale, trunkHeight + 1.85f * scale, 0.1f * scale), new Vector3(2.2f, 1.9f, 2.2f) * scale, leafMaterial);
-        }
-
-        private static void BuildBackdrop()
-        {
-            Material hillA = Lit("#4d6b4a", 0.03f);
-            Material hillB = Lit("#56755c", 0.03f);
-            Material hillC = Lit("#617a6a", 0.03f);
-
-            Vector3[] positions =
-            {
-                new Vector3(0f, -5f, 118f), new Vector3(92f, -5f, 92f), new Vector3(124f, -5f, 0f), new Vector3(92f, -5f, -92f),
-                new Vector3(0f, -5f, -118f), new Vector3(-92f, -5f, -92f), new Vector3(-124f, -5f, 0f), new Vector3(-92f, -5f, 92f)
-            };
-            for (int i = 0; i < positions.Length; i++)
-            {
-                float width = (i % 2 == 0) ? 95f : 80f;
-                float height = 26f + (i % 3) * 6f;
-                Sphere(root, "Hill", positions[i], new Vector3(width, height, 70f), (i % 3 == 0) ? hillA : ((i % 3 == 1) ? hillB : hillC), false);
-            }
-
-            // Invisible town limits.
-            AddBoundary("Boundary_East", new Vector3(66f, 5f, 0f), new Vector3(2f, 12f, 136f));
-            AddBoundary("Boundary_West", new Vector3(-66f, 5f, 0f), new Vector3(2f, 12f, 136f));
-            AddBoundary("Boundary_North", new Vector3(0f, 5f, 66f), new Vector3(136f, 12f, 2f));
-            AddBoundary("Boundary_South", new Vector3(0f, 5f, -66f), new Vector3(136f, 12f, 2f));
         }
 
         private static void AddBoundary(string name, Vector3 center, Vector3 size)
@@ -250,3 +236,5 @@ namespace JunkyardGarage
         }
     }
 }
+
+

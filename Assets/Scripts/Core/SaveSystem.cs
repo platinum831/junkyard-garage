@@ -230,7 +230,7 @@ namespace JunkyardGarage
             {
                 return true;
             }
-            return Mathf.Abs(x) > 64f || Mathf.Abs(z) > 64f;
+            return Mathf.Abs(x)>298f || Mathf.Abs(z)>258f || (x>108 && x<144 && Mathf.Abs(z-2)>6.4f && Mathf.Abs(Mathf.Abs(z)-180)>6.4f);
         }
 
         private static float Safe(float value, float fallback, float min, float max)
@@ -243,3 +243,4 @@ namespace JunkyardGarage
         }
     }
 }
+

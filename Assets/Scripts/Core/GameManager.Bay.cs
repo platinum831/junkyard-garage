@@ -1,0 +1,292 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+using V=UnityEngine.Vector3;
+using static UnityEngine.Mathf;
+namespace JunkyardGarage {
+ public sealed partial class GameManager {
+    sealed class Assembly {
+        public int id;
+        public Mount mount;
+        public List<Transform> hardware=new List<Transform>();
+        public Renderer renderer;
+        public Material[] original;
+        public MeshCollider hit;
+    }
+    readonly List<Assembly> assemblies=new List<Assembly>();
+
+    ProjectCar onLift;
+    bool enterFromYard;
+    MaterialPropertyBlock highlighter;
+    void Highlight(Assembly part){
+        if(pointed==part)return;
+        if(pointed!=null)pointed.renderer.SetPropertyBlock(null);
+        pointed=part;
+        if(pointed==null||ghost>=0)return;
+        if(highlighter==null){highlighter=new MaterialPropertyBlock();highlighter.SetFloat("_Focus",1);}
+        pointed.renderer.SetPropertyBlock(highlighter);
+    }
+    GameObject room;
+    YardFleet lifted;
+    Material outline;
+    Assembly pointed,selected;
+    MeshCollider frame;
+    int ghost=-1;
+    float liftHeight,liftGoal,yaw,pitch,eyeLevel;
+    Transform carriage;
+    string instruction;
+    float notice;
+    void AddAssembly(int i,GameObject obj){
+        var r=obj.GetComponent<Renderer>();
+        var mc=obj.AddComponent<MeshCollider>();mc.sharedMesh=obj.GetComponent<MeshFilter>().sharedMesh;
+        assemblies.Add(new Assembly{id=i,renderer=r,original=r.sharedMaterials,hit=mc});
+    }
+    void EnterShop(ProjectCar c){
+        if(c.Type.c&&!Y.heavyYard){Y.message="Purchase the heavy yard in Business.";return;}
+        AudioSetup();if(compressor.clip)compressor.Play();
+        ClearPreview();
+        onLift=c;assemblies.Clear();ghost=-1;selected=pointed=null;
+        room=new GameObject("Bay 01 service floor");
+        room.transform.position=V.up*609;
+        var parts=new Dictionary<int,Mesh>();
+        lifted=YardFleet.Create(c,room.transform,null,parts);
+        frame=lifted.gameObject.AddComponent<MeshCollider>();
+        frame.sharedMesh=lifted.GetComponent<MeshFilter>().sharedMesh;
+        foreach(var pair in parts){
+            var obj=new GameObject(ServiceParts.Name[pair.Key]);
+            obj.transform.SetParent(lifted.transform,false);
+            YardFleet.Attach(obj,pair.Value);AddAssembly(pair.Key,obj);
+        }
+        for(int i=0;i<lifted.wheels.Length;i++)AddAssembly(i,lifted.wheels[i].gameObject);
+        if(!outline)outline=new Material(Resources.Load<Shader>("Shaders/Fit"));
+        liftHeight=liftGoal=0;eyeLevel=1.64f;
+        var spec=VehicleCatalog.Get(YardFleet.Class(c));
+        WorkshopRoom(spec);EquipBench(room.transform);
+        studio.enabled=true;studio.nearClipPlane=.025f;studio.fieldOfView=65;
+        yaw=144;pitch=18;
+        studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
+        instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
+        Physics.SyncTransforms();PrepareMounts();RefreshParts();Physics.SyncTransforms();
+        if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
+    }
+    void WorkshopRoom(VehicleSpec spec){
+        var root=room.transform;
+        const int grey=0x525b63,yellow=0xe9a32c,black=0x172129;
+        int blue=onLift.Type.c?0xa64819:0x255880;
+        if(onLift.Type.c){
+            Cube(0,5.4f,0,16,.35f,.55f,yellow);
+            Cube(0,5,0,1,.48f,.82f,black);
+            for(int k=-1;k<=1;k+=2){
+                Cube(k*6,5.5f,0,.28f,.49f,19,yellow);
+                Cube(k*1.16f,.033f,0,.92f,.055f,8,grey);
+                for(int j=-14;j<=14;j++)Cube(k*1.16f,.063f,j*.27f,.9f,.016f,.037f,black);
+            }
+        }
+        void Cube(float x,float y,float z,float a,float b,float c,int paint,bool glow=false){
+            Piece(root,new V(x,y,z),new V(a,b,c),paint,glow);
+        }
+        Cube(0,-.07f,0,17,.14f,20,0x70777a);
+        for(int i=-8;i<=8;i++){
+            Cube(i,.002f,0,.011f,.003f,20,grey);
+            Cube(0,.002f,i,17,.003f,.01f,grey);
+        }
+        Cube(0,6,0,17,.1f,20,grey);
+        for(int s=-1;s<=1;s+=2){
+            Cube(0,3,10*s,17,6,.1f,0x899397);
+            Cube(8.5f*s,3,0,.1f,6,20,0x899397);
+            Cube(8.41f*s,1,0,.12f,2,20,blue);
+            Cube(8.4f*s,2,0,.16f,.12f,20,yellow);
+            Cube(0,1,9.92f*s,17,2,.1f,blue);
+            Cube(0,2,9.91f*s,17,.1f,.1f,yellow);
+            Cube(1.8f*s,.009f,0,.045f,.01f,10,yellow);
+            for(int j=-3;j<=3;j++){
+                Cube(s*8.38f,4.17f,j*2.52f,.09f,1.4f,2.29f,0xb2d1da,true);
+                Cube(s*8.3f,4.17f,j*2.52f,.09f,1.4f,.063f,grey);
+                Cube(s*8.3f,4.17f,j*2.52f,.09f,.064f,2.29f,grey);
+                Cube(s*3.2f,5.77f,j*2.5f,3.2f,.09f,.23f,0xf7f2dd,true);
+            }
+            for(int j=-2;j<=2;j++){
+                Cube(s*7.75f,.52f,j*1.55f,1,1.04f,1.49f,j%2==0?0xa22d28:grey);
+                for(int i=0;i<5;i++)Cube(s*7.22f,.2f+i*.17f,j*1.55f,.052f,.041f,1.26f,black);
+            }
+            Cube(s*7.75f,1.1f,0,1.24f,.113f,7.89f,black);
+            for(int j=-2;j<=2;j++){
+                Cube(s*8.224f,1.64f,j*1.55f,.068f,.78f,1.43f,black);
+                if(!Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap"))for(int k=0;k<7;k++){
+                    float z=j*1.55f-.537f+k*.18f;
+                    Cube(s*8.159f,1.65f,z,.051f,.37f+.037f*k,.037f,0xb9c0c3);
+                    Cube(s*8.146f,1.484f-.018f*k,z,.065f,.143f,.064f,k%2==0?yellow:0xc33624);
+                    Cube(s*8.143f,1.84f+.018f*k,z,.067f,.064f,.086f,0x999ea3);
+                }
+            }
+            for(int h=0;h<8;h++)Cube(s*2.23f,.31f+h*.18f,-1.29f,.285f,.064f,.063f,h%2==0?yellow:black);
+            Cube(s*2.029f,2.18f,-.94f,.078f,3.56f,.088f,0xc6ced0);
+            Cube(s*2.029f,.9f,-.94f,.126f,1.51f,.14f,black);
+            Cube(s*2.23f,2.02f,-1.05f,.29f,4.04f,.43f,blue);
+            Cube(s*2.23f,.07f,-1.05f,.68f,.14f,.74f,black);
+            Cube(s*2.055f,2.01f,-1.05f,.063f,3.96f,.31f,grey);
+            Cube(s*2.23f,1.27f,-.79f,.31f,.48f,.135f,yellow);
+            Cube(s*2.23f,1.33f,-.711f,.115f,.1f,.031f,0x34ce88,true);
+            for(int k=-1;k<=1;k+=2){
+                var o=new GameObject("Bay lamp");o.transform.SetParent(root,false);
+                o.transform.localPosition=new V(s*2.8f,4.6f,k*3.3f);
+                var light=o.AddComponent<Light>();light.range=8;light.intensity=1.06f;
+            }
+        }
+        Cube(0,4.08f,-1.05f,4.72f,.18f,.43f,blue);
+        for(int i=0;i<14;i++)Cube(0,.155f+i*.31f,-9.78f,6.2f,.298f,.12f,grey);
+        for(int j=-1;j<=1;j+=2){
+            Cube(j*4.1f,1.3f,-9.5f,.18f,2.6f,.22f,yellow);
+            for(int k=0;k<6;k++)Cube(j*4.1f,.21f+k*.4f,-9.5f,.19f,.17f,.24f,black);
+        }
+        carriage=new GameObject("Lift arms").transform;carriage.SetParent(root,false);
+        for(int s=-1;s<=1;s+=2){
+            Piece(carriage,new V(1.57f*s,.101f,-1.05f),new V(1.33f,.105f,.29f),yellow);
+            Piece(carriage,new V(s*spec.width*.34f,.091f,-.14f),new V(.17f,.12f,spec.wheelBase*.73f),yellow);
+        }
+    }
+    void ShopNotice(string s){instruction=s;notice=Time.unscaledTime+2.7f;}
+    bool WheelPart(int i)=>i<16;
+    string PartLabel(int i){
+        if(onLift.Type.m&&i<16)return (i%4==0?"Front ":"Rear ")+ServiceParts.Name[i].Split(' ').Last();
+        return ServiceParts.Name[i];
+    }
+    string Blocked(int id,bool fit){
+        if(onLift.toolJob!=0)return "Press F to resume your unfinished part.";
+        if(id==17&&fit&&onLift.motorDepth>0)return "Rebuild the engine on the stand first. Press T.";
+        if(WheelPart(id)&&liftHeight<.62f)return "Press H to raise the vehicle first.";
+        foreach(var a in assemblies){
+            if(!fit&&!onLift.Off(a.id)&&(ServiceParts.NeedsOff(id)&(1<<a.id))!=0)return "Remove "+PartLabel(a.id)+" first.";
+            if(fit&&onLift.Off(a.id)&&(ServiceParts.NeedsOff(a.id)&(1<<id))!=0)return "Install "+PartLabel(a.id)+" first.";
+        }
+        return null;
+    }
+    void RefreshParts(){
+        foreach(var a in assemblies){
+            SyncHardware(a);
+            bool installed=!onLift.Off(a.id),show=a.id==ghost;
+            a.renderer.gameObject.SetActive(installed||show);
+            a.renderer.sharedMaterials=show?Enumerable.Repeat(outline,a.original.Length).ToArray():a.original;
+        }
+    }
+    void CycleShelf(int direction){
+        if(onLift.removed==0){ShopNotice("All parts are installed.");return;}
+        int index=ghost;
+        for(int k=0;k<ServiceParts.Name.Length;k++){
+            index=(index+direction+ServiceParts.Name.Length)%ServiceParts.Name.Length;
+            if(onLift.Off(index)&&assemblies.Any(a=>a.id==index)){
+                Highlight(null);ghost=index;RefreshParts();return;
+            }
+        }
+    }
+    void CloseShop(){
+        compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
+        SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
+        room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
+        Y.message="Workshop saved.";Changed();
+    }
+    void ShopInput(){
+        if(detail){ToolInput();return;}
+        if(stand){StandInput();return;}
+        if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ResumeTools();return;}
+        if(Input.GetKeyDown(KeyCode.T)){OpenStand();return;}
+        if(Input.GetKeyDown(KeyCode.Escape)){
+            
+            if(ghost>=0){ghost=-1;RefreshParts();return;}
+            CloseShop();return;
+        }
+        if(selected!=null)return;
+        bool looking=Input.GetMouseButton(1);
+        SetCursorLocked(looking);
+        float dt=Min(.065f,Time.unscaledDeltaTime);
+        if(looking){
+            yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
+        }
+        var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
+        if(Input.GetKeyDown(KeyCode.H)){
+            if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
+            else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
+        }
+        liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
+        carriage.localPosition=lifted.transform.localPosition=V.up*liftHeight;
+        var p=studio.transform.position-room.transform.position;
+        var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
+        p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*3.15f;
+        p.x=Clamp(p.x,-6.8f,6.8f);p.z=Clamp(p.z,-8.6f,8.6f);
+        eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
+        p.y=eyeLevel;
+        float left=spec.width*.5f+.16f,end=spec.length*.5f+.16f;
+        if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
+            if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
+        }
+        studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
+        if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
+        if(looking){Highlight(null);return;}
+        Physics.SyncTransforms();
+        var mouse=Input.mousePosition;
+        float scale=Min(Screen.width/1440f,Screen.height/900f);
+        float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
+        if(x<0||x>1440||y<72||y>813||(ghost>=0&&x>=994&&y<145)){Highlight(null);return;}
+        Ray ray=studio.ViewportPointToRay(new V(x/1440f,(855-y)/810f,0));
+        Highlight(PickAssembly(ray));
+        if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
+            var error=Blocked(pointed.id,ghost>=0);
+            if(error!=null){ShopNotice(error);return;}
+            SelectAssembly(pointed);
+        }
+    }
+    Assembly PickAssembly(Ray ray){
+        Assembly target=null;float limit=5.2f;
+        if(ghost<0&&frame.Raycast(ray,out var shell,limit))limit=shell.distance+.012f;
+        foreach(var a in assemblies){
+            if(!a.renderer.gameObject.activeSelf||ghost>=0&&ghost!=a.id)continue;
+            if(a.hit.Raycast(ray,out var hit,limit)){target=a;limit=hit.distance;}
+        }
+        return target;
+    }
+    void SelectAssembly(Assembly a){
+        selected=a;
+        StartTool(a.mount,a.id+1,ghost>=0,false);
+    }
+    void CommitAssembly(){
+        int i=selected.id;
+        if(ghost>=0)onLift.removed&=~(1<<i);
+        else onLift.removed|=1<<i;
+        onLift.inspections|=1<<ServiceParts.Fault(i);
+        ShopNotice(PartLabel(i)+(ghost>=0?" installed.":" stored. Q opens the parts rack."));
+        Highlight(null);ghost=-1;selected=null;RefreshParts();SaveProgress(false);PlayShopSound();
+    }
+    void DrawShop(){
+        GUI.DrawTexture(new Rect(0,45,1440,810),image);
+        Block(0,0,1440,72,Ink);Block(0,813,1440,87,Ink);
+        if(detail){DrawTools();return;}
+        if(stand){DrawStand();return;}
+        TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
+        TextAt(538,16,477,ghost<0?"DISASSEMBLY":"FIT    /    "+PartLabel(ghost),20,Sea);
+        TextAt(1055,16,360,"Parts rack   "+assemblies.Count(a=>onLift.Off(a.id))+"     /     $"+(int)Data.money,18);
+        if(onLift.toolJob>0)TextAt(32,95,565,"F   Resume unfinished part",21,Orange);
+        else if(onLift.Off(17))TextAt(32,95,575,"T   Open engine stand",21,Orange);
+        string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
+        TextAt(29,817,1280,Time.unscaledTime<notice?instruction:hint,20,Sea);
+        TextAt(29,854,1390,"WASD   Walk    /    Right mouse   Look    /    Ctrl   Crouch    /    Shift   Reach up    /    H   Lift    /    Q   Fit or remove    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        if(ghost>=0){
+            int fault=ServiceParts.Fault(ghost);
+            if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){
+                int cost=Y.FixCost(onLift,fault);
+                bool tool=Y.tools[Catalog.problems[fault].tool]>0;
+                if(Btn(1001,90,411,tool?"Repair "+Catalog.problems[fault].l+"   $"+cost:"Tool needed   /   "+Catalog.tools[Catalog.problems[fault].tool].n,true,tool&&Data.money>=cost)){
+                    Y.Fix(Data,onLift,fault);SaveProgress(false);ShopNotice(Y.message);GUIUtility.ExitGUI();
+                }
+            }
+        }
+    }
+ }
+}
+
+
+
+
+
+
+

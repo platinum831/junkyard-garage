@@ -48,7 +48,7 @@ namespace JunkyardGarage
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Mat.Hex("#7fb5df");
             cam.nearClipPlane = 0.06f;
-            cam.farClipPlane = 240f;
+            cam.farClipPlane = 510f;
             cam.fieldOfView = 52f;
             cam.allowHDR = true;
             cam.allowMSAA = true;
@@ -121,8 +121,8 @@ namespace JunkyardGarage
                 return;
             }
 
-            footYaw += Input.GetAxisRaw("Mouse X") * 2.4f;
-            footPitch = Mathf.Clamp(footPitch - Input.GetAxisRaw("Mouse Y") * 2.0f, -25f, 60f);
+            footYaw += Input.GetAxisRaw("Mouse X") * PlayerPrefs.GetFloat("JG.look",1) * 2.4f;
+            footPitch = Mathf.Clamp(footPitch - Input.GetAxisRaw("Mouse Y") * PlayerPrefs.GetFloat("JG.look",1) * 2.0f, -25f, 60f);
         }
 
         private void LateUpdate()
@@ -226,11 +226,11 @@ namespace JunkyardGarage
 
             Quaternion yawRotation = Quaternion.Euler(0f, followYaw, 0f);
             float back = Mathf.Max(4.8f, spec.cameraBack);
-            float height = Mathf.Max(2.0f, spec.cameraHeight);
+            float height = Mathf.Max(2.0f, spec.cameraHeight); bool towing=GameManager.Instance&&GameManager.Instance.Towing; if(towing){back=18.8f;height=9.4f;}
             float speedLift = Mathf.Clamp01(Mathf.Abs(car.ForwardSpeed) / 30f);
 
-            Vector3 lookTarget = car.transform.position + Vector3.up * 1.15f + yawRotation * Vector3.forward * 1.0f;
-            Vector3 desired = car.transform.position + yawRotation * new Vector3(0f, height + speedLift * 0.4f, -back);
+            Vector3 lookTarget = car.transform.position + Vector3.up * 1.15f + yawRotation * Vector3.forward * (towing?-4f:1f);
+            Vector3 desired = car.transform.position + yawRotation * new Vector3(towing?5f:0f, height + speedLift * 0.4f, -back);
 
             float distance = Vector3.Distance(lookTarget, desired);
             if (distance > 0.01f)
@@ -261,6 +261,7 @@ namespace JunkyardGarage
             cam.fieldOfView = Mathf.Lerp(62f, 67f, speedLift);
         }
 
+        private float glance, tilt;
         private void UpdateCarFirst()
         {
             if (car == null)
@@ -269,9 +270,18 @@ namespace JunkyardGarage
             }
 
             Vector3 desired = car.transform.TransformPoint(new Vector3(spec.eyeSide, spec.eyeHeight, spec.eyeForward));
-            Quaternion desiredRotation = car.transform.rotation * Quaternion.Euler(0f, car.CurrentSteer * 0.16f, 0f);
+            if(Time.timeScale>0){
+                if(Input.GetMouseButton(1)){
+                    glance=Mathf.Clamp(glance+Input.GetAxisRaw("Mouse X")*2.6f,-168,168);
+                    tilt=Mathf.Clamp(tilt-Input.GetAxisRaw("Mouse Y")*2.6f,-58,78);
+                }else{glance=Mathf.MoveTowards(glance,0,Time.deltaTime*300);tilt=Mathf.MoveTowards(tilt,0,Time.deltaTime*240);}
+            }
+            Quaternion desiredRotation=car.transform.rotation*Quaternion.Euler(tilt+7f,glance+car.CurrentSteer*.16f,0);
             transform.SetPositionAndRotation(desired, desiredRotation);
-            cam.fieldOfView = 72f;
+            cam.fieldOfView = 79f;
         }
     }
 }
+
+
+

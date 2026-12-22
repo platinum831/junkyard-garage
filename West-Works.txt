@@ -1,0 +1,17 @@
+JUNKYARD GARAGE    /    WEST WORKS
+
+Press B and open Business. West Works costs $3,500 and adds two spots for heavy equipment. The equipment trailer costs $800. You need the yard for heavy service and the trailer to buy your own machines. Follow the road west and look for the orange gate on the right. Hold M to see the map.
+
+Drive Bruno or a truck project. Stop on level ground with at least nine metres clear behind you. Press J to hitch the tandem flatbed. At West Works, stop and press L to load an assembled machine or unload it. Repeat to cycle the available machines. Space brakes the rig. J stows the trailer and returns the machine to the yard. Opening the business desk with cargo, switching vehicles, resetting and reloading also return the load. Purchases persist. Hitch and load are session only.
+
+Return vehicles to parking before servicing. Press G beside a project, or use B > My bays > Service > Work on vehicle.
+WASD moves. Hold right mouse to look. Ctrl crouches, Shift reaches up, H raises the lift.
+Click a part, select a bolt and drag left to loosen. Release and repeat. Work each bolt, then confirm. For clips use the grip and drag down. Esc puts the tool away. F resumes your saved fastener progress.
+Q switches to the rack. Scroll to select and click the green preview. Drag right to tighten.
+
+For a car engine, remove the hood, air cleaner, valve cover, battery, radiator, alternator, plugs, headers and engine. Press T to use the stand. Rotate with right mouse. E works the indicated component. Q changes between teardown and assembly. Reverse the steps to rebuild. T returns to the vehicle. Follow the part prompts if your vehicle has different bodywork.
+
+Audio in the compiled game comes from Sonniss GameAudioGDC 2017. Gear by Mindful Audio, latch by Eiravaein Sound, compressor by Double Trouble Audio, Volvo A30E by Pole Position. Source recordings and edited samples are excluded from the shareable source archive. The local project has the game clips. The source archive uses fallback sounds without them.
+Optional local assets for Unity 2022.3
+With your own copy of Nebula Forms Workshop Tools (Unity Asset Store 326488), place the FBX models and BaseColor texture PNGs directly in Assets/Resources/WorkshopTools. The workshop uses BaseColorColormap with the built-in pipeline WorkshopAtlas shader.
+Place licensed edited WAV clips in Assets/Resources/Sonniss using the names Catch, Diesel, Hydraulics, Pawl and Workshop. Both directories are ignored by Git. Without them the game uses procedural props and fallback audio.

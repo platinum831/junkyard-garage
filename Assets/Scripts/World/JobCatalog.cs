@@ -64,7 +64,10 @@ namespace JunkyardGarage
                 pickupName = "Auto Parts Lot", dropoffName = "Warehouse Dock",
                 pickup = new Vector3(36.2f, 0f, -52f), dropoff = new Vector3(-38.2f, 0f, 23f),
                 pay = 160, timeLimit = 120f
-            }
+            },
+            new JobTemplate{customer="Jo",customerPlace="Marina",title="Across Mill River",cargo="propeller",pickupName="Auto Parts Lot",dropoffName="Marina",pickup=new Vector3(36,0,-52),dropoff=new Vector3(171,0,53),pay=390,timeLimit=205},
+            new JobTemplate{customer="Eli",customerPlace="Freight",title="County freight",cargo="mill parts",pickupName="Sawmill",dropoffName="Freight Depot",pickup=new Vector3(230,0,-99),dropoff=new Vector3(-187,0,89),pay=690,timeLimit=310},
+            new JobTemplate{customer="May",customerPlace="River Inn",title="Slalom supplies",cargo="cones",pickupName="Race Shop",dropoffName="River Inn",pickup=new Vector3(-134,0,-107),dropoff=new Vector3(77,0,135),pay=470,timeLimit=250}
         };
 
         /// <summary>Offers are deterministic, so the same save always shows the same three jobs.</summary>
@@ -85,3 +88,4 @@ namespace JunkyardGarage
         }
     }
 }
+

@@ -1,0 +1,76 @@
+using UnityEngine;
+using V=UnityEngine.Vector3;
+namespace JunkyardGarage {
+ public sealed partial class GameManager {
+    Material workshopAtlas;
+    void EquipBench(Transform root){
+        var atlas=Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap");
+        if(!atlas)return;
+        atlas.filterMode=FilterMode.Point;
+        workshopAtlas=new Material(Resources.Load<Shader>("Shaders/WorkshopAtlas")){mainTexture=atlas};
+        Bounds Place(string id,V center,float span,bool flat=false,bool vertical=false,float angle=0){
+            var model=Resources.Load<GameObject>("WorkshopTools/"+id);
+            if(!model)return default;
+            var item=Instantiate(model,root,false);item.name=id;
+            var tr=item.transform;tr.localPosition=V.zero;
+            var renderers=item.GetComponentsInChildren<Renderer>();
+            Bounds Size(){
+                var b=renderers[0].bounds;
+                foreach(var r in renderers)b.Encapsulate(r.bounds);
+                return b;
+            }
+            foreach(var r in renderers){
+                var mats=r.sharedMaterials;
+                for(int i=0;i<mats.Length;i++)mats[i]=workshopAtlas;
+                r.sharedMaterials=mats;
+            }
+            var d=Size().size;
+            if(flat||vertical){
+                V longest=d.x>=d.y&&d.x>=d.z?V.right:d.y>=d.z?V.up:V.forward;
+                V normal=d.x<=d.y&&d.x<=d.z?V.right:d.y<=d.z?V.up:V.forward;
+                if(longest!=normal){
+                    var basis=Quaternion.LookRotation(normal,longest);
+                    tr.rotation=Quaternion.LookRotation(vertical?V.left:V.up,vertical?V.up:V.forward)*Quaternion.Inverse(basis)*tr.rotation;
+                }
+            }else if(d.x>d.z)tr.Rotate(V.up,90,Space.World);
+            tr.Rotate(V.up,angle,Space.World);
+            var size=Size().size;
+            tr.localScale*=span/Mathf.Max(size.x,size.y,size.z);
+            var bounds=Size();
+            tr.position+=root.TransformPoint(center)-bounds.center+V.up*bounds.extents.y;
+            return Size();
+        }
+        var bench=Place("WoodenWorkbench",new V(7.66f,0,5.85f),2.8f);
+        float top=bench.max.y-root.position.y;
+        var standTop=Place("DesktopToolStand",new V(7.85f,top,6.52f),.72f,false,false,180).max.y-root.position.y;
+        for(int k=0;k<5;k++)Place(k==1?"WireCutters":k==3?"Pliers":"Screwdriver",new V(7.85f,standTop-.12f,6.29f+k*.115f),.32f,false,true);
+        var lamp=new GameObject("Task light").AddComponent<Light>();
+        lamp.transform.SetParent(root,false);lamp.transform.localPosition=new V(6.95f,top+1.7f,5.85f);
+        lamp.range=4.1f;lamp.intensity=2.2f;lamp.color=new Color(1,.92f,.81f);
+        Piece(root,new V(8.14f,top+1.5f,5.85f),new V(.43f,.07f,2.84f),0x1f292e);
+        Piece(root,new V(8.04f,top+1.45f,5.85f),new V(.17f,.035f,2.62f),0xfff7da,true);
+        string[] hooks={"WrenchsOO","Pliers","WrenchsUU","PipeWrench","WrenchsUO","Hammer","Screwdriver"};
+        foreach(int side in new[]{-1,1})
+            for(int panel=-2;panel<=2;panel++)
+                for(int k=0;k<7;k++){
+                    float length=.39f+.042f*((k+panel+3)%4);
+                    Place(hooks[(k+panel+7)%7],new V(side*8.134f,1.94f-length,panel*1.55f-.54f+.18f*k),length,false,true,side==1?0:180);
+                }
+        Place("Hammer",new V(7.39f,top,5.24f),.54f,true,false,17);
+        Place("Pliers",new V(7.4f,top,5.82f),.32f,true,false,-28);
+        Place("PipeWrench",new V(7.4f,top,6.54f),.61f,true,false,8);
+        Place("FireExtinguisher",new V(7.55f,0,4.12f),.82f);
+        string[] row={"Saw","WrenchsUU","WrenchsUO","WrenchsOO","Wrench","WireCutters","Screwdriver","Scissors","PipeWrench","Hammer"};
+        Piece(root,new V(8.31f,top+.76f,5.85f),new V(.085f,1.29f,2.84f),0x263944);
+        for(int i=0;i<row.Length;i++){
+            float length=i==0?.68f:i<5?.59f-.052f*i:i<8?.34f:.52f;
+            Place(row[i],new V(8.212f,top+1.18f-length,4.68f+.26f*i),length,false,true);
+        }
+        Place("Shovel",new V(8.05f,0,7.72f),1.52f,false,true);
+        Place("Axe",new V(8.06f,0,8.22f),.95f,false,true);
+        Place("FireExtinguisher",new V(-7.55f,0,-4.28f),.82f);
+        Place("Wrench",new V(-7.49f,1.162f,.63f),.45f,true,false,20);
+        Place("WireCutters",new V(-7.47f,1.162f,0),.32f,true,false,-13);
+    }
+ }
+}

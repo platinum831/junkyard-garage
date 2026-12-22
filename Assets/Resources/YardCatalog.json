@@ -1,0 +1,2652 @@
+{
+  "cars": [
+    {
+      "n": "Scrap Compact",
+      "v": 300,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Rustbucket Roadster",
+      "v": 650,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Rusty Hatchback",
+      "v": 900,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Copper Cruiser",
+      "v": 1500,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Station Wagon",
+      "v": 1800,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Old Pickup",
+      "v": 2200,
+      "t": 100,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Pocket Rocket",
+      "v": 2800,
+      "t": 120,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Highway Hauler",
+      "v": 3400,
+      "t": 150,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Delivery Van",
+      "v": 3000,
+      "t": 200,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Desert Dune Buggy",
+      "v": 3800,
+      "t": 250,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Snow Plow",
+      "v": 4200,
+      "t": 300,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Mini Excavator",
+      "v": 4500,
+      "t": 300,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Rally Rocket",
+      "v": 5400,
+      "t": 350,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Sport Coupe",
+      "v": 4800,
+      "t": 400,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Gravel Gobbler",
+      "v": 5800,
+      "t": 450,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Midnight Interceptor",
+      "v": 7600,
+      "t": 600,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Skid Steer",
+      "v": 7000,
+      "t": 800,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Classic Muscle",
+      "v": 9000,
+      "t": 1000,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Cement Mixer",
+      "v": 9500,
+      "t": 1200,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Iron Mule",
+      "v": 10500,
+      "t": 1300,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Luxury Land Yacht",
+      "v": 11000,
+      "t": 1400,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Backhoe",
+      "v": 12000,
+      "t": 1500,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Vintage Convertible",
+      "v": 14000,
+      "t": 2000,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Thunderbolt GT",
+      "v": 16000,
+      "t": 3000,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "City Hatch",
+      "v": 1200,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Farm Truck",
+      "v": 1900,
+      "t": 0,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Box Truck",
+      "v": 2600,
+      "t": 80,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Panel Van",
+      "v": 3300,
+      "t": 180,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Muscle Wagon",
+      "v": 4600,
+      "t": 320,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Hot Rod Coupe",
+      "v": 6200,
+      "t": 500,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Utility Truck",
+      "v": 8200,
+      "t": 900,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Dump Truck",
+      "v": 10200,
+      "t": 1250,
+      "c": true,
+      "m": false
+    },
+    {
+      "n": "Super GT",
+      "v": 17500,
+      "t": 3200,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Family Sedan",
+      "v": 1600,
+      "t": 50,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Trail Jeep",
+      "v": 2400,
+      "t": 120,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Food Truck",
+      "v": 3600,
+      "t": 220,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Taxi Cab",
+      "v": 4300,
+      "t": 300,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Ice Cream Van",
+      "v": 5500,
+      "t": 420,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Camper Van",
+      "v": 6800,
+      "t": 560,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Crew Cab Pickup",
+      "v": 7600,
+      "t": 700,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Lowrider",
+      "v": 8800,
+      "t": 950,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Stock Car",
+      "v": 12800,
+      "t": 1600,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Limousine",
+      "v": 18500,
+      "t": 3000,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Tow Truck",
+      "v": 5200,
+      "t": 420,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Garbage Truck",
+      "v": 7800,
+      "t": 700,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Fire Truck",
+      "v": 11500,
+      "t": 1550,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Tanker Truck",
+      "v": 13200,
+      "t": 1900,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Mail Truck",
+      "v": 2100,
+      "t": 60,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Flatbed Truck",
+      "v": 6400,
+      "t": 520,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Street Sweeper",
+      "v": 7200,
+      "t": 620,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Logging Truck",
+      "v": 9400,
+      "t": 900,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Car Carrier",
+      "v": 11800,
+      "t": 1400,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Semi Tractor",
+      "v": 15200,
+      "t": 2400,
+      "m": false,
+      "c": false
+    },
+    {
+      "n": "Rusty Moped",
+      "v": 500,
+      "t": 0,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Dirt Bike",
+      "v": 1400,
+      "t": 0,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "City Scooter",
+      "v": 1900,
+      "t": 100,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Cruiser Motorcycle",
+      "v": 3600,
+      "t": 250,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Cafe Racer",
+      "v": 5600,
+      "t": 400,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Touring Bike",
+      "v": 7800,
+      "t": 650,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Superbike",
+      "v": 11500,
+      "t": 1400,
+      "m": true,
+      "c": false
+    },
+    {
+      "n": "Custom Chopper",
+      "v": 15500,
+      "t": 2600,
+      "m": true,
+      "c": false
+    },
+    {
+      "k": "roadster",
+      "n": "Custom Roadster",
+      "model": "Custom Roadster",
+      "cost": 1100,
+      "v": 7500,
+      "issues": [
+        "frame",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "hotrod",
+      "n": "Custom Hot Rod",
+      "model": "Custom Hot Rod",
+      "cost": 1700,
+      "v": 11500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "track",
+      "n": "Custom Track Car",
+      "model": "Custom Track Car",
+      "cost": 2400,
+      "v": 17000,
+      "issues": [
+        "frame",
+        "engine",
+        "brakes",
+        "tires",
+        "electrical",
+        "paint"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "monster",
+      "n": "Custom Monster Truck",
+      "model": "Custom Monster Truck",
+      "cost": 3600,
+      "v": 26000,
+      "issues": [
+        "frame",
+        "engine",
+        "hydraulics",
+        "tires",
+        "body",
+        "paint"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "mailtruck",
+      "n": "Custom Mail Truck",
+      "model": "Custom Mail Truck",
+      "cost": 1200,
+      "v": 7800,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "electrical"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "flatbed",
+      "n": "Custom Flatbed",
+      "model": "Custom Flatbed",
+      "cost": 2100,
+      "v": 13500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "logger",
+      "n": "Custom Logger",
+      "model": "Custom Logger",
+      "cost": 2500,
+      "v": 15500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "hydraulics"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "sweeper",
+      "n": "Custom Sweeper",
+      "model": "Custom Sweeper",
+      "cost": 2800,
+      "v": 17000,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "electrical"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "carrier",
+      "n": "Custom Carrier",
+      "model": "Custom Carrier",
+      "cost": 3200,
+      "v": 19500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "hydraulics"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    },
+    {
+      "k": "semi",
+      "n": "Custom Semi",
+      "model": "Custom Semi",
+      "cost": 3600,
+      "v": 22000,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "t": 99999999,
+      "m": false,
+      "c": false
+    }
+  ],
+  "tools": [
+    {
+      "k": "wrench",
+      "n": "Wrench set",
+      "p": 50
+    },
+    {
+      "k": "jack",
+      "n": "Floor jack",
+      "p": 100
+    },
+    {
+      "k": "tire",
+      "n": "Tire machine",
+      "p": 150
+    },
+    {
+      "k": "scanner",
+      "n": "Diagnostic scanner",
+      "p": 200
+    },
+    {
+      "k": "hoist",
+      "n": "Engine hoist",
+      "p": 300
+    },
+    {
+      "k": "welder",
+      "n": "Welder",
+      "p": 300
+    },
+    {
+      "k": "paint",
+      "n": "Paint booth",
+      "p": 400
+    },
+    {
+      "k": "dyno",
+      "n": "Dyno",
+      "p": 500
+    }
+  ],
+  "problems": [
+    {
+      "l": "Fluids",
+      "eq": "wrench",
+      "c": 0.02,
+      "k": "fluids",
+      "tool": 0
+    },
+    {
+      "l": "Brakes",
+      "eq": "jack",
+      "c": 0.04,
+      "k": "brakes",
+      "tool": 1
+    },
+    {
+      "l": "Tires",
+      "eq": "tire",
+      "c": 0.06,
+      "k": "tires",
+      "tool": 2
+    },
+    {
+      "l": "Electrical",
+      "eq": "scanner",
+      "c": 0.07,
+      "k": "electrical",
+      "tool": 3
+    },
+    {
+      "l": "Engine",
+      "eq": "hoist",
+      "c": 0.18,
+      "k": "engine",
+      "tool": 4
+    },
+    {
+      "l": "Body",
+      "eq": "welder",
+      "c": 0.1,
+      "k": "body",
+      "tool": 5
+    },
+    {
+      "l": "Paint",
+      "eq": "paint",
+      "c": 0.07,
+      "k": "paint",
+      "tool": 6
+    },
+    {
+      "l": "Frame",
+      "eq": "welder",
+      "c": 0.08,
+      "k": "frame",
+      "tool": 5
+    },
+    {
+      "l": "Hydraulics",
+      "eq": "hoist",
+      "c": 0.08,
+      "k": "hydraulics",
+      "tool": 4
+    },
+    {
+      "l": "Tracks",
+      "eq": "jack",
+      "c": 0.07,
+      "k": "tracks",
+      "tool": 1
+    },
+    {
+      "l": "Suspension",
+      "eq": "jack",
+      "c": 0.05,
+      "k": "suspension",
+      "tool": 1
+    },
+    {
+      "l": "Exhaust",
+      "eq": "welder",
+      "c": 0.05,
+      "k": "exhaust",
+      "tool": 5
+    },
+    {
+      "l": "Cooling",
+      "eq": "wrench",
+      "c": 0.03,
+      "k": "cooling",
+      "tool": 0
+    },
+    {
+      "l": "Clutch",
+      "eq": "hoist",
+      "c": 0.07,
+      "k": "clutch",
+      "tool": 4
+    }
+  ],
+  "engines": [
+    {
+      "n": "Stock engine",
+      "cost": 0,
+      "bonus": 0
+    },
+    {
+      "n": "Rebuilt 4-cylinder",
+      "cost": 300,
+      "bonus": 0.1
+    },
+    {
+      "n": "Crate V8",
+      "cost": 900,
+      "bonus": 0.25
+    },
+    {
+      "n": "Twin-turbo V8",
+      "cost": 2200,
+      "bonus": 0.45,
+      "dyno": true
+    },
+    {
+      "n": "Pro race engine",
+      "cost": 4200,
+      "bonus": 0.7,
+      "dyno": true
+    }
+  ],
+  "paints": [
+    {
+      "n": "Red",
+      "c": 12597547
+    },
+    {
+      "n": "Blue",
+      "c": 3043255
+    },
+    {
+      "n": "Green",
+      "c": 2853466
+    },
+    {
+      "n": "Yellow",
+      "c": 15909424
+    },
+    {
+      "n": "Orange",
+      "c": 15229212
+    },
+    {
+      "n": "Purple",
+      "c": 8015797
+    },
+    {
+      "n": "White",
+      "c": 15263970
+    },
+    {
+      "n": "Black",
+      "c": 2304044
+    },
+    {
+      "n": "Silver",
+      "c": 10134442
+    },
+    {
+      "n": "Teal",
+      "c": 2067087
+    }
+  ],
+  "graphics": [
+    {
+      "k": "stripe",
+      "n": "Racing stripes",
+      "d": "Two bold stripes over the hood, roof, and trunk.",
+      "rate": 0.05,
+      "bonus": 0.03
+    },
+    {
+      "k": "flames",
+      "n": "Flame graphics",
+      "d": "Hot flames on the front fenders and hood.",
+      "rate": 0.06,
+      "bonus": 0.03
+    },
+    {
+      "k": "checker",
+      "n": "Checker graphics",
+      "d": "A rally checker band along both sides.",
+      "rate": 0.05,
+      "bonus": 0.03
+    },
+    {
+      "k": "leopard",
+      "n": "Leopard print",
+      "d": "Animal print with dark spots on the hood, roof, and sides.",
+      "rate": 0.06,
+      "bonus": 0.03
+    },
+    {
+      "k": "retro",
+      "n": "Retro stripes",
+      "d": "A wide center band with thin pinstripes. Classic racing look.",
+      "rate": 0.05,
+      "bonus": 0.03
+    },
+    {
+      "k": "bolt",
+      "n": "Lightning bolts",
+      "d": "Zigzag bolts on the front and rear fenders.",
+      "rate": 0.06,
+      "bonus": 0.03
+    },
+    {
+      "k": "camo",
+      "n": "Camo wrap",
+      "d": "Blotches of camo across the hood, roof, and sides.",
+      "rate": 0.06,
+      "bonus": 0.03
+    },
+    {
+      "k": "tribal",
+      "n": "Tribal flames",
+      "d": "Sharp tribal flame spikes along the sides and hood.",
+      "rate": 0.06,
+      "bonus": 0.03
+    },
+    {
+      "k": "stars",
+      "n": "Star wrap",
+      "d": "Bold stars on the hood, roof, and sides.",
+      "rate": 0.05,
+      "bonus": 0.03
+    },
+    {
+      "k": "wave",
+      "n": "Wave stripes",
+      "d": "Rolling wave bands along both sides and the hood.",
+      "rate": 0.05,
+      "bonus": 0.03
+    }
+  ],
+  "glows": [
+    {
+      "n": "Pink",
+      "c": 16732120
+    },
+    {
+      "n": "Cyan",
+      "c": 2613503
+    },
+    {
+      "n": "Lime",
+      "c": 5832538
+    },
+    {
+      "n": "Purple",
+      "c": 10312959
+    },
+    {
+      "n": "Orange",
+      "c": 16747051
+    }
+  ],
+  "stages": [
+    {
+      "n": "Backyard",
+      "day": 1,
+      "earn": 0,
+      "r": 0
+    },
+    {
+      "n": "Corner Garage",
+      "day": 2,
+      "earn": 400,
+      "r": 300
+    },
+    {
+      "n": "Town Shop",
+      "day": 3,
+      "earn": 1000,
+      "r": 700
+    },
+    {
+      "n": "City Garage",
+      "day": 5,
+      "earn": 2000,
+      "r": 1500
+    },
+    {
+      "n": "Master Garage",
+      "day": 7,
+      "earn": 3500,
+      "r": 3000
+    }
+  ],
+  "awards": [
+    {
+      "k": "first_sale",
+      "n": "First Sale",
+      "d": "Sell your first car."
+    },
+    {
+      "k": "sales_10",
+      "n": "Lot Regular",
+      "d": "Sell 10 vehicles in one game."
+    },
+    {
+      "k": "sales_25",
+      "n": "Car Dealer",
+      "d": "Sell 25 vehicles in one game."
+    },
+    {
+      "k": "first_profit",
+      "n": "In the Black",
+      "d": "Sell a car for a profit."
+    },
+    {
+      "k": "first_repair",
+      "n": "Wrench Time",
+      "d": "Fix your first car problem."
+    },
+    {
+      "k": "full_garage",
+      "n": "Full Garage",
+      "d": "Fill every bay in your garage."
+    },
+    {
+      "k": "goal",
+      "n": "Goal Getter",
+      "d": "Reach your career goal."
+    },
+    {
+      "k": "first_swap",
+      "n": "Engine Swap",
+      "d": "Install your first engine swap."
+    },
+    {
+      "k": "custom_build",
+      "n": "Custom Builder",
+      "d": "Build a custom car from a frame."
+    },
+    {
+      "k": "garage_build",
+      "n": "Garage Builder",
+      "d": "Build a garage or add a bay."
+    },
+    {
+      "k": "full_crew",
+      "n": "Full Crew",
+      "d": "Hire a Mechanic, Scout, and Promoter."
+    },
+    {
+      "k": "all_tools",
+      "n": "Tooled Up",
+      "d": "Unlock all 8 tools."
+    },
+    {
+      "k": "big_sale",
+      "n": "Big Ticket",
+      "d": "Sell a car for $10,000 or more."
+    },
+    {
+      "k": "day_10",
+      "n": "Long Haul",
+      "d": "Reach day 10."
+    },
+    {
+      "k": "day_30",
+      "n": "Road Veteran",
+      "d": "Reach day 30."
+    },
+    {
+      "k": "day_50",
+      "n": "Old Timer",
+      "d": "Reach day 50."
+    },
+    {
+      "k": "high_roller",
+      "n": "High Roller",
+      "d": "Hold $50,000 in cash."
+    },
+    {
+      "k": "cash_100k",
+      "n": "Six Figures",
+      "d": "Hold $100,000 in cash."
+    },
+    {
+      "k": "points_5000",
+      "n": "Point Maker",
+      "d": "Earn 5,000 points in one game."
+    },
+    {
+      "k": "first_daily",
+      "n": "On Target",
+      "d": "Complete your first daily goal."
+    },
+    {
+      "k": "daily_5",
+      "n": "Goal Streak",
+      "d": "Complete 5 daily goals in one game."
+    },
+    {
+      "k": "busy_day",
+      "n": "Busy Day",
+      "d": "Fix 3 car problems in one day."
+    },
+    {
+      "k": "full_service",
+      "n": "Full Service",
+      "d": "Finish all repairs on a car."
+    },
+    {
+      "k": "repair_10",
+      "n": "Repair Pro",
+      "d": "Fix 10 car problems in one game."
+    },
+    {
+      "k": "fix_25",
+      "n": "Shop Hand",
+      "d": "Fix 25 problems in one game."
+    },
+    {
+      "k": "fix_50",
+      "n": "Master Mechanic",
+      "d": "Fix 50 problems in one game."
+    },
+    {
+      "k": "first_job",
+      "n": "Customer Service",
+      "d": "Complete your first customer job."
+    },
+    {
+      "k": "jobs_5",
+      "n": "Regular Help",
+      "d": "Complete 5 customer jobs in one game."
+    },
+    {
+      "k": "jobs_10",
+      "n": "Job Master",
+      "d": "Complete 10 customer jobs in one game."
+    },
+    {
+      "k": "jobs_25",
+      "n": "Fleet Fixer",
+      "d": "Complete 25 customer jobs in one game."
+    },
+    {
+      "k": "rank_corner",
+      "n": "Corner Garage",
+      "d": "Reach Corner Garage rank."
+    },
+    {
+      "k": "rank_town",
+      "n": "Town Shop",
+      "d": "Reach Town Shop rank."
+    },
+    {
+      "k": "rank_city",
+      "n": "City Garage",
+      "d": "Reach City Garage rank."
+    },
+    {
+      "k": "rank_master",
+      "n": "Master Garage",
+      "d": "Reach Master Garage rank."
+    },
+    {
+      "k": "first_bike",
+      "n": "Bike Builder",
+      "d": "Sell your first motorcycle."
+    },
+    {
+      "k": "first_paint",
+      "n": "Fresh Paint",
+      "d": "Fix a paint problem on a car."
+    },
+    {
+      "k": "paint_10",
+      "n": "Paint Pro",
+      "d": "Fix 10 paint problems in one game."
+    },
+    {
+      "k": "first_wish",
+      "n": "Special Order",
+      "d": "Complete a customer job with a special order bonus."
+    },
+    {
+      "k": "wishes_5",
+      "n": "Crowd Pleaser",
+      "d": "Complete 5 special orders in one game."
+    },
+    {
+      "k": "custom_shop",
+      "n": "Shop Owner",
+      "d": "Build the Custom shop."
+    },
+    {
+      "k": "custom_order",
+      "n": "Made to Order",
+      "d": "Build a car in the Custom shop."
+    },
+    {
+      "k": "custom_house",
+      "n": "Home Designer",
+      "d": "Build the Custom house."
+    },
+    {
+      "k": "first_materials",
+      "n": "Stocked Up",
+      "d": "Buy materials for a customer job."
+    },
+    {
+      "k": "first_tip",
+      "n": "Good Service",
+      "d": "Earn a tip from a friendly reply."
+    },
+    {
+      "k": "first_cmod",
+      "n": "Stylist",
+      "d": "Add your first car mod."
+    },
+    {
+      "k": "showcar",
+      "n": "Show Car",
+      "d": "Fit every car mod to one car."
+    }
+  ],
+  "daily": [
+    {
+      "k": "fix1",
+      "d": "Fix 1 car problem",
+      "n": 1,
+      "r": 100
+    },
+    {
+      "k": "fix2",
+      "d": "Fix 2 car problems",
+      "n": 2,
+      "r": 200
+    },
+    {
+      "k": "fix3",
+      "d": "Fix 3 car problems",
+      "n": 3,
+      "r": 320
+    },
+    {
+      "k": "sell1",
+      "d": "Sell 1 car",
+      "n": 1,
+      "r": 250
+    },
+    {
+      "k": "buy1",
+      "d": "Buy 1 wreck",
+      "n": 1,
+      "r": 110
+    },
+    {
+      "k": "profit200",
+      "d": "Make $200 profit",
+      "n": 200,
+      "r": 160,
+      "money": true
+    },
+    {
+      "k": "paint1",
+      "d": "Fix 1 paint problem",
+      "n": 1,
+      "r": 150
+    },
+    {
+      "k": "job1",
+      "d": "Deliver 1 customer job",
+      "n": 1,
+      "r": 300
+    },
+    {
+      "k": "engine1",
+      "d": "Install 1 engine swap",
+      "n": 1,
+      "r": 250
+    }
+  ],
+  "custom": [
+    {
+      "k": "coupe",
+      "n": "Coupe",
+      "model": "Sport Coupe",
+      "cost": 900,
+      "v": 6500,
+      "issues": [
+        "frame",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 13
+    },
+    {
+      "k": "muscle",
+      "n": "Muscle car",
+      "model": "Classic Muscle",
+      "cost": 1400,
+      "v": 9500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 17
+    },
+    {
+      "k": "pickup",
+      "n": "Pickup",
+      "model": "Old Pickup",
+      "cost": 1300,
+      "v": 8500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 5
+    },
+    {
+      "k": "van",
+      "n": "Van",
+      "model": "Delivery Van",
+      "cost": 1600,
+      "v": 10500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 8
+    },
+    {
+      "k": "roadster",
+      "n": "Roadster",
+      "model": "Custom Roadster",
+      "cost": 1100,
+      "v": 7500,
+      "issues": [
+        "frame",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 61
+    },
+    {
+      "k": "hotrod",
+      "n": "Hot rod",
+      "model": "Custom Hot Rod",
+      "cost": 1700,
+      "v": 11500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 62
+    },
+    {
+      "k": "track",
+      "n": "Track car",
+      "model": "Custom Track Car",
+      "cost": 2400,
+      "v": 17000,
+      "issues": [
+        "frame",
+        "engine",
+        "brakes",
+        "tires",
+        "electrical",
+        "paint"
+      ],
+      "index": 63
+    },
+    {
+      "k": "monster",
+      "n": "Monster truck",
+      "model": "Custom Monster Truck",
+      "cost": 3600,
+      "v": 26000,
+      "issues": [
+        "frame",
+        "engine",
+        "hydraulics",
+        "tires",
+        "body",
+        "paint"
+      ],
+      "index": 64
+    },
+    {
+      "k": "boxtruck",
+      "n": "Box truck",
+      "model": "Box Truck",
+      "cost": 2300,
+      "v": 14500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 26
+    },
+    {
+      "k": "crewpickup",
+      "n": "Crew cab pickup",
+      "model": "Crew Cab Pickup",
+      "cost": 2000,
+      "v": 12500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 39
+    },
+    {
+      "k": "mailtruck",
+      "n": "Mail truck",
+      "model": "Custom Mail Truck",
+      "cost": 1200,
+      "v": 7800,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "electrical"
+      ],
+      "index": 65
+    },
+    {
+      "k": "flatbed",
+      "n": "Flatbed truck",
+      "model": "Custom Flatbed",
+      "cost": 2100,
+      "v": 13500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 66
+    },
+    {
+      "k": "logger",
+      "n": "Logging truck",
+      "model": "Custom Logger",
+      "cost": 2500,
+      "v": 15500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "hydraulics"
+      ],
+      "index": 67
+    },
+    {
+      "k": "sweeper",
+      "n": "Street sweeper",
+      "model": "Custom Sweeper",
+      "cost": 2800,
+      "v": 17000,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "electrical"
+      ],
+      "index": 68
+    },
+    {
+      "k": "carrier",
+      "n": "Car carrier",
+      "model": "Custom Carrier",
+      "cost": 3200,
+      "v": 19500,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "hydraulics"
+      ],
+      "index": 69
+    },
+    {
+      "k": "semi",
+      "n": "Semi tractor",
+      "model": "Custom Semi",
+      "cost": 3600,
+      "v": 22000,
+      "issues": [
+        "frame",
+        "engine",
+        "body",
+        "paint",
+        "tires",
+        "brakes",
+        "exhaust"
+      ],
+      "index": 70
+    }
+  ],
+  "crew": [
+    {
+      "k": "mech",
+      "n": "Mechanic",
+      "lv": [
+        "No mechanic",
+        "Apprentice",
+        "Mechanic",
+        "Master tech",
+        "Shop foreman",
+        "Crew chief"
+      ],
+      "cost": [
+        400,
+        1100,
+        2200,
+        4500,
+        9000
+      ]
+    },
+    {
+      "k": "scout",
+      "n": "Scout",
+      "lv": [
+        "No scout",
+        "Runner",
+        "Scout",
+        "Tracker",
+        "Head hunter",
+        "Junkyard legend"
+      ],
+      "cost": [
+        450,
+        1200,
+        2600,
+        5200,
+        10000
+      ]
+    },
+    {
+      "k": "promo",
+      "n": "Promoter",
+      "lv": [
+        "No promoter",
+        "Promoter",
+        "Ad manager",
+        "PR director",
+        "Marketing legend",
+        "Hype master"
+      ],
+      "cost": [
+        500,
+        1400,
+        3000,
+        6500,
+        12000
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "items": [
+        {
+          "n": "Cabin",
+          "c": 1500
+        },
+        {
+          "n": "House",
+          "c": 4000
+        },
+        {
+          "n": "Estate",
+          "c": 8000
+        },
+        {
+          "n": "Mansion",
+          "c": 16000
+        },
+        {
+          "n": "Grand estate",
+          "c": 32000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Roadside stand",
+          "c": 2000
+        },
+        {
+          "n": "Showroom",
+          "c": 5000
+        },
+        {
+          "n": "Dealership",
+          "c": 9000
+        },
+        {
+          "n": "Luxury dealer",
+          "c": 18000
+        },
+        {
+          "n": "Auto mall",
+          "c": 36000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Paint shop",
+          "c": 3000
+        },
+        {
+          "n": "Pro paint shop",
+          "c": 7000
+        },
+        {
+          "n": "Custom paint studio",
+          "c": 14000
+        },
+        {
+          "n": "Master paint works",
+          "c": 26000
+        },
+        {
+          "n": "Design studio",
+          "c": 48000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Parts warehouse",
+          "c": 2500
+        },
+        {
+          "n": "Big parts warehouse",
+          "c": 6000
+        },
+        {
+          "n": "Parts depot",
+          "c": 13000
+        },
+        {
+          "n": "Parts megastore",
+          "c": 25000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Extra worker slot",
+          "c": 2000
+        },
+        {
+          "n": "Second worker slot",
+          "c": 5000
+        },
+        {
+          "n": "Third worker slot",
+          "c": 9500
+        },
+        {
+          "n": "Fourth worker slot",
+          "c": 18000
+        },
+        {
+          "n": "Fifth worker slot",
+          "c": 32000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Customer lounge",
+          "c": 2200
+        },
+        {
+          "n": "Customer café",
+          "c": 5200
+        },
+        {
+          "n": "Customer bistro",
+          "c": 11000
+        },
+        {
+          "n": "Customer club",
+          "c": 22000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Flyers",
+          "c": 1800
+        },
+        {
+          "n": "Radio ads",
+          "c": 4500
+        },
+        {
+          "n": "TV ads",
+          "c": 9000
+        },
+        {
+          "n": "Billboard campaign",
+          "c": 18000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Snack machine",
+          "c": 1200,
+          "inc": 80
+        },
+        {
+          "n": "Coffee stand",
+          "c": 2800,
+          "inc": 180
+        },
+        {
+          "n": "Café corner",
+          "c": 5500,
+          "inc": 350
+        },
+        {
+          "n": "Smoothie bar",
+          "c": 11000,
+          "inc": 600
+        },
+        {
+          "n": "Rooftop café",
+          "c": 20000,
+          "inc": 950
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Tow truck",
+          "c": 2500
+        },
+        {
+          "n": "Tow crew",
+          "c": 6000
+        },
+        {
+          "n": "Tow fleet",
+          "c": 12000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Custom shop",
+          "c": 4500
+        },
+        {
+          "n": "Custom design studio",
+          "c": 11000
+        },
+        {
+          "n": "Custom works",
+          "c": 24000
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Custom house",
+          "c": 6000
+        },
+        {
+          "n": "Custom villa",
+          "c": 14000
+        },
+        {
+          "n": "Custom estate",
+          "c": 28000
+        }
+      ]
+    }
+  ],
+  "decor": [
+    {
+      "k": "flag",
+      "n": "Roof flag",
+      "cost": 400,
+      "d": "A flag pole on your garage roof.",
+      "g": 1
+    },
+    {
+      "k": "lights",
+      "n": "String lights",
+      "cost": 600,
+      "d": "Colorful lights over your yard."
+    },
+    {
+      "k": "awning",
+      "n": "Striped awning",
+      "cost": 750,
+      "d": "A red and cream awning on your home."
+    },
+    {
+      "k": "garden",
+      "n": "Flower garden",
+      "cost": 900,
+      "d": "Bushes and flowers in front of your home."
+    },
+    {
+      "k": "neon",
+      "n": "Neon sign",
+      "cost": 1100,
+      "d": "A bright Junkyard Garage sign on the garage roof.",
+      "g": 1
+    },
+    {
+      "k": "mural",
+      "n": "Wall mural",
+      "cost": 1200,
+      "d": "A colorful painted mural on the garage wall.",
+      "g": 1
+    },
+    {
+      "k": "solar",
+      "n": "Solar panels",
+      "cost": 1500,
+      "d": "Solar panels on the garage roof.",
+      "g": 1
+    },
+    {
+      "k": "arch",
+      "n": "Entrance arch",
+      "cost": 2800,
+      "d": "A grand sign arch over your driveway."
+    }
+  ],
+  "bikes": [
+    {
+      "k": "exhaust",
+      "n": "Exhaust",
+      "lv": [
+        "Stock exhaust",
+        "Slip-on exhaust",
+        "Full race exhaust"
+      ],
+      "bonus": [
+        0,
+        0.08,
+        0.18
+      ],
+      "cost": [
+        0,
+        0.12,
+        0.3
+      ]
+    },
+    {
+      "k": "paint",
+      "n": "Paint",
+      "lv": [
+        "Factory paint",
+        "Custom paint",
+        "Show paint"
+      ],
+      "bonus": [
+        0,
+        0.1,
+        0.22
+      ],
+      "cost": [
+        0,
+        0.15,
+        0.35
+      ]
+    },
+    {
+      "k": "chrome",
+      "n": "Chrome",
+      "lv": [
+        "No chrome",
+        "Chrome kit",
+        "Full chrome"
+      ],
+      "bonus": [
+        0,
+        0.06,
+        0.14
+      ],
+      "cost": [
+        0,
+        0.1,
+        0.24
+      ]
+    }
+  ],
+  "events": [
+    {
+      "t": "Car show in town",
+      "x": "A car show fills the lot. Sale prices are 15% higher today.",
+      "mkt": 0.15
+    },
+    {
+      "t": "Slow week",
+      "x": "Few buyers are around. Sale prices are 8% lower today.",
+      "mkt": -0.08
+    },
+    {
+      "t": "Storm warning",
+      "x": "Heavy rain hits the driveway. Cars outside rust 6% more.",
+      "rust": 0.06,
+      "storm": true
+    },
+    {
+      "t": "Junkyard auction",
+      "x": "The junkyard is clearing stock. Wreck prices are 20% lower today.",
+      "buy": -0.2
+    },
+    {
+      "t": "Tool expo",
+      "x": "A tool expo is in town. Repairs cost 15% less today.",
+      "rep": -0.15
+    },
+    {
+      "t": "Fleet contract",
+      "x": "A local fleet needs cars. Every sale pays 20% more today.",
+      "mkt": 0.2
+    },
+    {
+      "t": "Parts shortage",
+      "x": "Parts are hard to find. Repairs cost 10% more today.",
+      "rep": 0.1
+    },
+    {
+      "t": "Influencer visit",
+      "x": "A car reviewer is in town. Sale prices are 10% higher today.",
+      "mkt": 0.1
+    },
+    {
+      "t": "Scrap shortage",
+      "x": "Wreck prices at the junkyard are 10% higher today.",
+      "buy": 0.1
+    },
+    {
+      "t": "Inspection day",
+      "x": "Fully fixed cars sell for 25% more today.",
+      "full": 0.25
+    },
+    {
+      "t": "Tax refund",
+      "x": "A tax refund arrived."
+    },
+    {
+      "t": "Rush order",
+      "x": "A customer needs a car by tonight. Accept for a $500 deposit, but repairs cost 15% more today.",
+      "choice": {
+        "yes": "Accept rush order",
+        "no": "Skip it",
+        "yesText": "You took the rush order. $500 deposit received. Repairs cost 15% more today.",
+        "noText": "You skipped the rush order. No changes today."
+      }
+    },
+    {
+      "t": "Scrap buyer",
+      "x": "A scrap dealer offers $350 for your cheapest wreck. Accept to sell it now, or skip to keep it.",
+      "choice": {
+        "yes": "Sell cheapest wreck",
+        "no": "Skip it",
+        "yesText": "You sold your cheapest wreck to the scrap dealer for $350.",
+        "noText": "You kept your wrecks. The scrap dealer leaves."
+      }
+    },
+    {
+      "t": "School fundraiser",
+      "x": "The local school asks for a $200 donation. Give it to get 10% higher sale prices today, or skip.",
+      "choice": {
+        "yes": "Donate $200",
+        "no": "Skip it",
+        "yesText": "You donated $200. Sale prices are 10% higher today.",
+        "noText": "You skipped the donation. No changes today."
+      }
+    },
+    {
+      "t": "Barn find",
+      "x": "A farmer offers a dusty old car for $250. Accept to put it in your garage, or skip it.",
+      "choice": {
+        "yes": "Buy for $250",
+        "no": "Skip it",
+        "yesText": "You paid $250. The barn find is in your garage.",
+        "noText": "You left the barn find with the farmer."
+      }
+    },
+    {
+      "t": "Parts sale",
+      "x": "A supplier offers a one-day parts deal. Pay $100 to cut repair costs by 20% today, or skip it.",
+      "choice": {
+        "yes": "Pay $100",
+        "no": "Skip it",
+        "yesText": "You paid $100. Repairs cost 20% less today.",
+        "noText": "You skipped the parts sale."
+      }
+    },
+    {
+      "t": "City inspector",
+      "x": "An inspector checks your permits today. Pay $150 for a permit check, or skip and pay a $300 fine.",
+      "choice": {
+        "yes": "Pay $150",
+        "no": "Skip and pay the fine",
+        "yesText": "You paid $150 for the permit check. No fine today.",
+        "noText": "You skipped the permit check and paid a $300 fine."
+      }
+    },
+    {
+      "t": "Loyal customer",
+      "x": "A happy customer wants to thank you. Take $250 cash, or take 15% off repairs today.",
+      "choice": {
+        "yes": "Take $250",
+        "no": "Take 15% off repairs",
+        "yesText": "You took the $250 cash.",
+        "noText": "You chose the repair discount. Repairs cost 15% less today."
+      }
+    },
+    {
+      "t": "Local sponsor",
+      "x": "A local business wants to sponsor you. Take $300 cash, or get 12% higher sale prices today.",
+      "choice": {
+        "yes": "Take $300",
+        "no": "Take 12% higher sales",
+        "yesText": "You took the $300 sponsorship.",
+        "noText": "You took the sponsorship deal. Sale prices are 12% higher today."
+      }
+    },
+    {
+      "t": "Reporter visit",
+      "x": "A local reporter wants to write about your garage. Say yes for 10% higher sale prices today, but repairs cost 8% more today.",
+      "choice": {
+        "yes": "Say yes",
+        "no": "Say no",
+        "yesText": "The story runs today. Sale prices are 10% higher, but repairs cost 8% more.",
+        "noText": "You said no to the reporter. No changes today."
+      }
+    },
+    {
+      "t": "Quiet day",
+      "x": "Nothing special happens in town today."
+    }
+  ],
+  "kits": [
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Ducktail",
+          "cost": 180,
+          "bonus": 0.01
+        },
+        {
+          "n": "Low wing",
+          "cost": 320,
+          "bonus": 0.02
+        },
+        {
+          "n": "Big wing",
+          "cost": 520,
+          "bonus": 0.03
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Hood scoop",
+          "cost": 160,
+          "bonus": 0.01
+        },
+        {
+          "n": "Blower",
+          "cost": 420,
+          "bonus": 0.03
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Stock",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Sport",
+          "cost": 220,
+          "bonus": 0.01
+        },
+        {
+          "n": "Chrome",
+          "cost": 340,
+          "bonus": 0.02
+        },
+        {
+          "n": "Off-road",
+          "cost": 300,
+          "bonus": 0.01
+        },
+        {
+          "n": "Classic",
+          "cost": 240,
+          "bonus": 0.01
+        },
+        {
+          "n": "Gold rims",
+          "cost": 420,
+          "bonus": 0.02
+        },
+        {
+          "n": "Deep dish",
+          "cost": 380,
+          "bonus": 0.02
+        },
+        {
+          "n": "White steelies",
+          "cost": 260,
+          "bonus": 0.01
+        },
+        {
+          "n": "Beadlock",
+          "cost": 460,
+          "bonus": 0.02
+        },
+        {
+          "n": "Heavy-duty tires",
+          "cost": 400,
+          "bonus": 0.02
+        },
+        {
+          "n": "Big rig",
+          "cost": 520,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Side skirts",
+          "cost": 200,
+          "bonus": 0.01
+        },
+        {
+          "n": "Rally skirts",
+          "cost": 360,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Roof rack",
+          "cost": 240,
+          "bonus": 0.01
+        },
+        {
+          "n": "Roof box",
+          "cost": 380,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Bull bar",
+          "cost": 280,
+          "bonus": 0.01
+        },
+        {
+          "n": "Heavy bar",
+          "cost": 460,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Rear diffuser",
+          "cost": 260,
+          "bonus": 0.01
+        },
+        {
+          "n": "Race diffuser",
+          "cost": 420,
+          "bonus": 0.025
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Wide fender flares",
+          "cost": 300,
+          "bonus": 0.015
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Hood vents",
+          "cost": 200,
+          "bonus": 0.01
+        },
+        {
+          "n": "Performance vents",
+          "cost": 340,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Roof light bar",
+          "cost": 260,
+          "bonus": 0.01
+        },
+        {
+          "n": "Off-road light bar",
+          "cost": 440,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Mud flaps",
+          "cost": 140,
+          "bonus": 0.005
+        },
+        {
+          "n": "Rally mud flaps",
+          "cost": 260,
+          "bonus": 0.01
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Tow hooks",
+          "cost": 150,
+          "bonus": 0.01
+        },
+        {
+          "n": "Race tow hook",
+          "cost": 280,
+          "bonus": 0.02
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Track rear wing",
+          "cost": 440,
+          "bonus": 0.025
+        },
+        {
+          "n": "GT rear wing",
+          "cost": 660,
+          "bonus": 0.035
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Taxi sign",
+          "cost": 260,
+          "bonus": 0.012
+        },
+        {
+          "n": "Shop sign",
+          "cost": 380,
+          "bonus": 0.018
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Cargo box",
+          "cost": 520,
+          "bonus": 0.02
+        },
+        {
+          "n": "Long cargo box",
+          "cost": 780,
+          "bonus": 0.03
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Tool rack",
+          "cost": 300,
+          "bonus": 0.012
+        },
+        {
+          "n": "Pro tool rack",
+          "cost": 460,
+          "bonus": 0.018
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "None",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Bed work light",
+          "cost": 280,
+          "bonus": 0.012
+        },
+        {
+          "n": "Dual work lights",
+          "cost": 420,
+          "bonus": 0.018
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Stock",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Sport bucket",
+          "cost": 240,
+          "bonus": 0.01
+        },
+        {
+          "n": "Racing",
+          "cost": 420,
+          "bonus": 0.02
+        },
+        {
+          "n": "Tan leather",
+          "cost": 320,
+          "bonus": 0.01
+        },
+        {
+          "n": "Red leather",
+          "cost": 360,
+          "bonus": 0.015
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Stock",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Sport",
+          "cost": 180,
+          "bonus": 0.005
+        },
+        {
+          "n": "Wood rim",
+          "cost": 240,
+          "bonus": 0.01
+        },
+        {
+          "n": "Race",
+          "cost": 300,
+          "bonus": 0.01
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "n": "Stock",
+          "cost": 0,
+          "bonus": 0
+        },
+        {
+          "n": "Digital",
+          "cost": 260,
+          "bonus": 0.01
+        },
+        {
+          "n": "Wood trim",
+          "cost": 220,
+          "bonus": 0.01
+        },
+        {
+          "n": "Race",
+          "cost": 320,
+          "bonus": 0.015
+        }
+      ]
+    }
+  ],
+  "wallColors": [
+    {
+      "n": "Cream",
+      "c": 15262422
+    },
+    {
+      "n": "White",
+      "c": 15921386
+    },
+    {
+      "n": "Brick",
+      "c": 11887946
+    },
+    {
+      "n": "Blue",
+      "c": 8365764
+    },
+    {
+      "n": "Sage",
+      "c": 10203274
+    },
+    {
+      "n": "Sand",
+      "c": 14271642
+    },
+    {
+      "n": "Grey",
+      "c": 12106944
+    },
+    {
+      "n": "Charcoal",
+      "c": 5922920
+    }
+  ],
+  "roofColors": [
+    {
+      "n": "Red tile",
+      "c": 8010542
+    },
+    {
+      "n": "Slate",
+      "c": 4870744
+    },
+    {
+      "n": "Brown",
+      "c": 5981750
+    },
+    {
+      "n": "Green",
+      "c": 4156234
+    },
+    {
+      "n": "Blue",
+      "c": 3034987
+    },
+    {
+      "n": "Black",
+      "c": 2764080
+    }
+  ],
+  "styles": [
+    {
+      "n": "Classic"
+    },
+    {
+      "n": "Modern"
+    },
+    {
+      "n": "Ranch"
+    }
+  ],
+  "frames": [
+    {
+      "k": "roadster",
+      "n": "Custom Roadster",
+      "cost": 1200,
+      "v": 9000,
+      "need": 300,
+      "issues": [
+        "frame",
+        "engine",
+        "electrical",
+        "body",
+        "paint"
+      ],
+      "index": 61
+    },
+    {
+      "k": "hotrod",
+      "n": "Custom Hot Rod",
+      "cost": 1800,
+      "v": 15000,
+      "need": 900,
+      "issues": [
+        "frame",
+        "engine",
+        "electrical",
+        "body",
+        "paint",
+        "tires"
+      ],
+      "index": 62
+    },
+    {
+      "k": "track",
+      "n": "Custom Track Car",
+      "cost": 3200,
+      "v": 24000,
+      "need": 2000,
+      "issues": [
+        "frame",
+        "engine",
+        "brakes",
+        "tires",
+        "electrical",
+        "paint"
+      ],
+      "index": 63
+    },
+    {
+      "k": "monster",
+      "n": "Custom Monster Truck",
+      "cost": 4800,
+      "v": 36000,
+      "need": 4000,
+      "issues": [
+        "frame",
+        "engine",
+        "hydraulics",
+        "tires",
+        "body",
+        "paint"
+      ],
+      "index": 64
+    }
+  ]
+}

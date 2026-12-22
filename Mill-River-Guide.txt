@@ -1,0 +1,29 @@
+JUNKYARD GARAGE    /    MILL RIVER
+
+Press B in town and select My bays. Choose a car you own.
+For a five-day conversion, enter on the Race tab before fitting a cage,
+aftermarket wheels, brakes or paint. Repair the car, finish the checklist
+and win on the south strip. Build spending is counted from entry.
+Stage a fully repaired car with no active delivery or other car in use.
+Hold W for green. Keep to the right lane. R cancels the run.
+
+Lab    Inspect a failed system. Paid repairs in Service can yield a core.
+       Select the matching core on the bench, rebuild it and fit it to
+       an inspected vehicle that needs that part. Tools must be unlocked.
+Weld   Start a section. Hold left mouse and slowly trace the orange dots.
+       Go back over gaps. Release to cool. Complete both sides to save
+       and pay for a section. Esc discards the unfinished section.
+       Hold right mouse and move the pointer to look around.
+Parts  Wheels, trim and body kits. Paint controls body and accent colors.
+
+F      Enter or leave a vehicle
+C      Cycle driving camera. Hold right mouse to look around in first person.
+M      Hold to view the county map. Driving continues while the map is open.
+Tab    Delivery board
+Esc    Pause and adjust settings during gameplay
+F5     Quick save
+
+The town's east road leads across Mill River. The north and south loops
+both cross the river too. The south bridge is part of the 402 m race.
+The opponent follows a timed path. The player's car uses Unity physics.
+The instruments and mirror are decorative. Vehicles share interior layouts.
