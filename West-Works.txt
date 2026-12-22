@@ -39,5 +39,5 @@ Stop on the lift and press G for service. Stow trailers first with J. The starte
 Finish assembly and lower the lift with H. Press F to take the wheel. Reverse out with S if you drove in nose first, or press W if you backed in. You can also walk out through the open door. Incomplete projects stay in My bays.
 
 Workshop equipment
-L positions the crane at a lowered vehicle. Remove obstructing parts and undo the engine mounts. The crane transfers the motor to the stand automatically. T opens engine work. X turns the spindle 90 degrees. T returns to the vehicle. Rebuild the motor fully before pressing L to return it. Tighten the mounts to finish.
+Remove the hood first on vehicles fitted with one. L positions the crane at a lowered vehicle. Remove obstructing parts and undo the engine mounts. The crane transfers the motor to the stand automatically. T opens engine work. X turns the spindle 90 degrees. T returns to the vehicle. Rebuild the motor fully before pressing L to return it. Tighten the mounts to finish.
 J positions the trolley jack under a road car. Tap J five more times to pump to full height. U places four stands. N lowers onto them for wheel work. Fit all wheels, then J lifts clear, U removes the stands and N lowers. Press N again to park the jack. Bikes and heavy equipment use H.

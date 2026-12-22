@@ -196,14 +196,17 @@ namespace JunkyardGarage {
         V p=transfer<.27f?V.Lerp(engineSeat,engineSeat+high-V.up*engineSeat.y,transfer/.27f):
             transfer<.76f?V.Lerp(new V(engineSeat.x,2.18f,engineSeat.z),new V(MotorDock.x,2.18f,MotorDock.z),(transfer-.27f)/.49f):
             V.Lerp(new V(MotorDock.x,2.18f,MotorDock.z),MotorDock,(transfer-.76f)/.24f);
-        crane.localPosition=rigged?new V(p.x,0,p.z):new V(4.9f,0,4);
-        float length=rigged?Max(.08f,2.86f-p.y-.19f):.62f;
+        bool carrying=rigged||RigMoving;
+        crane.localPosition=carrying?new V(p.x,0,p.z):new V(4.9f,0,4);
+        float length=carrying?Max(.08f,2.86f-p.y-.19f):.62f;
         chain.localPosition=V.up*(2.86f-length*.5f);chain.localScale=new V(.032f,length,.032f);
         loadRoot.localPosition=p;
         loadRoot.localRotation=rigged||RigMoving?Quaternion.identity:Quaternion.Euler(0,0,standRoll);
         loadRoot.gameObject.SetActive(onLift.Off(17)&&!stand&&ghost!=17);
     }
+    bool HoodInPlace=>!onLift.Off(16)&&assemblies.Any(a=>a.id==16);
     void ToggleRig(){
+        if(!rigged&&HoodInPlace){ShopNotice("Remove the hood before attaching the crane.");return;}
         if(!crane){ShopNotice("No removable engine.");return;}
         if(onLift.toolJob!=0||onLift.motorDepth!=0){ShopNotice("Complete the engine or fasteners first.");return;}
         if(liftGoal>0||liftHeight>0){ShopNotice("Lower the vehicle first.");return;}
@@ -329,6 +332,8 @@ namespace JunkyardGarage {
     }
     string Blocked(int id,bool fit){
         if(onLift.toolJob!=0)return "Press F to resume your unfinished part.";
+        if(id==17&&HoodInPlace)return "Remove the hood before moving the engine.";
+        if(id==16&&fit&&rigged)return "Release the crane with L before fitting the hood.";
         if(id==17&&fit&&onLift.motorDepth>0)return "Rebuild the engine on the stand first. Press T.";
         if(jacking&&WheelPart(id)&&!OnSupports)return "J to full height, U for stands, N to settle.";
         if(id==17&&(!rigged||RigMoving))return "Press L to attach the engine crane first.";
@@ -495,7 +500,7 @@ namespace JunkyardGarage {
             Block(24,90,535,53,Ink);
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
-        Block(990,211,425,46,Ink);TextAt(1002,214,405,RigMoving?"Engine transfer":rigged?"L   Release crane":"L   Attach engine crane",18,Orange);
+        Block(990,211,425,46,Ink);TextAt(1002,214,405,RigMoving?"Engine transfer":rigged?"L   Release crane":HoodInPlace?"Remove hood before crane":"L   Attach engine crane",18,Orange);
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         HandOverlay();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
