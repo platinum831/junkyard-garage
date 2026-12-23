@@ -22,6 +22,7 @@ namespace JunkyardGarage {
         standRoll=0;
         cart=RigNode("Mobile engine stand",room.transform);
         cart.localPosition=onLift.placed?onLift.cartSpot:MotorDock;
+        if(Fixture(cart,"ScoutProp75",new V(0,-1.35f,0),0))return;
         for(int s=-1;s<=1;s+=2){
             float x=s*.36f;
             Strut(cart,new V(x,-1.24f,-.56f),new V(x,-1.24f,.55f),.075f,0xb74223);

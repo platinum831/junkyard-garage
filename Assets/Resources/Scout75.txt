@@ -1,0 +1,4 @@
+Engine Stand - Mechanic Workshop Tool by zarrarabbas73 (https://sketchfab.com/zarrarabbas73)
+https://sketchfab.com/3d-models/engine-stand-mechanic-workshop-tool-644352371a6a47879a397bf88da8a228
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
