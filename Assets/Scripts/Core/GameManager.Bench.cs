@@ -40,6 +40,22 @@ namespace JunkyardGarage {
             tr.position+=root.TransformPoint(center)-bounds.center+V.up*bounds.extents.y;
             RegisterGear(tr,id);return Size();
         }
+        for(int side=-1;side<=1;side+=2){
+            float x=side*1.53f;
+            float workHeight=Place("WoodenWorkbench",new V(x,0,9.08f),2.96f,false,false,90).max.y-root.position.y;
+            float rackY=Place("DesktopToolStand",new V(x,workHeight,9.29f),.84f,false,false,90).max.y-root.position.y;
+            for(int slot=-2;slot<=2;slot++)
+                Place(slot==0?"Pliers":slot==-2?"WireCutters":"Screwdriver",new V(x+slot*.14f,rackY-.1f,9.29f),.33f,false,true,90);
+            Place("Hammer",new V(x-.88f,workHeight,8.92f),.52f,true,false,64);
+            Place("Wrench",new V(x+.79f,workHeight,8.92f),.49f,true,false,-58);
+            Place("Pliers",new V(x,workHeight,8.83f),.32f,true,false,79);
+            Place("FireExtinguisher",new V(side*3.4f,0,9.16f),.84f);
+            Piece(root,new V(x,2.49f,9.45f),new V(2.93f,.11f,.62f),0x202b32);
+            Piece(root,new V(x,2.42f,9.26f),new V(2.66f,.042f,.12f),0xffefce,true);
+            var task=new GameObject("Bench light").AddComponent<Light>();
+            task.transform.SetParent(root,false);task.transform.localPosition=new V(x,2.25f,8.96f);
+            task.color=new Color(1,.86f,.68f);task.intensity=1.4f;task.range=3.3f;
+        }
         var bench=Place("WoodenWorkbench",new V(7.66f,0,5.85f),2.8f);
         float top=bench.max.y-root.position.y;
         var standTop=Place("DesktopToolStand",new V(7.85f,top,6.52f),.72f,false,false,180).max.y-root.position.y;

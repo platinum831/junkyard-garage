@@ -71,7 +71,7 @@ namespace JunkyardGarage {
     }
     void WorkshopRoom(Transform root,bool heavy){
         const int grey=0x525b63,yellow=0xe9a32c,black=0x172129;
-        int blue=heavy?0xa64819:0x255880;
+        int blue=heavy?0xa64819:0x163c49;
         if(heavy){
             Cube(0,5.4f,0,16,.35f,.55f,yellow);
             Cube(0,5,0,1,.48f,.82f,black);
@@ -84,15 +84,38 @@ namespace JunkyardGarage {
         void Cube(float x,float y,float z,float a,float b,float c,int paint,bool glow=false){
             Piece(root,new V(x,y,z),new V(a,b,c),paint,glow);
         }
-        Cube(0,-.07f,0,17,.14f,20,0x70777a);
-        for(int i=-8;i<=8;i++){
-            Cube(i,.002f,0,.011f,.003f,20,grey);
-            Cube(0,.002f,i,17,.003f,.01f,grey);
+        var floor=Piece(root,new V(0,-.07f,0),new V(17,.14f,20),0x505457);
+        var concrete=Mat.Lit(new Color(.28f,.305f,.32f),.42f);
+        concrete.SetFloat("_Surface",3);
+        floor.GetComponent<Renderer>().sharedMaterial=concrete;
+        Cube(0,3.78f,9.77f,8.6f,1.42f,.17f,black);
+        Cube(0,3.13f,9.66f,8.6f,.065f,.05f,yellow);
+        var sign=new GameObject("Service department").AddComponent<TextMesh>();
+        sign.transform.SetParent(root,false);
+        sign.transform.localPosition=new V(0,3.8f,9.65f);
+        sign.fontSize=80;sign.characterSize=.062f;sign.anchor=TextAnchor.MiddleCenter;
+        sign.fontStyle=FontStyle.Bold;
+        sign.text=heavy?"HEAVY   /   DIESEL":"JUNKYARD   /   GARAGE";
+        for(int j=-3;j<=3;j++){
+            float z=j*2.52f+1.26f;
+            Cube(0,5.62f,z,16.9f,.27f,.12f,black);
+            Cube(0,5.48f,z,16.9f,.048f,.28f,grey);
+            for(int side=-1;side<=1;side+=2)
+                Cube(side*8.22f,3.81f,z,.19f,3.55f,.16f,black);
+        }
+        for(int side=-1;side<=1;side+=2){
+            Cube(side*2.94f,.005f,0,.26f,.01f,7.8f,black);
+            for(int i=-32;i<=32;i++)Cube(side*2.94f,.012f,i*.12f,.24f,.009f,.064f,grey);
+            Cube(side*8.06f,2.28f,0,.62f,.1f,7.92f,black);
+            Cube(side*8,2.21f,0,.23f,.04f,7.7f,0xffedca,true);
+            Cube(side*4.4f,3.4f,9.79f,.14f,5,.21f,black);
+            Cube(side*5.18f,5.22f,0,.052f,.052f,19,0xb13e1e);
+            Cube(side*5.32f,5.22f,0,.065f,.065f,19,grey);
         }
         Cube(0,6,0,17,.1f,20,grey);
         for(int s=-1;s<=1;s+=2){
-            if(s>0)Cube(0,3,10*s,17,6,.1f,0x899397);
-            Cube(8.5f*s,3,0,.1f,6,20,0x899397);
+            if(s>0)Cube(0,3,10*s,17,6,.1f,0x666f72);
+            Cube(8.5f*s,3,0,.1f,6,20,0x666f72);
             Cube(8.41f*s,1,0,.12f,2,20,blue);
             Cube(8.4f*s,2,0,.16f,.12f,20,yellow);
             if(s>0)Cube(0,1,9.92f*s,17,2,.1f,blue);
@@ -105,7 +128,7 @@ namespace JunkyardGarage {
                 Cube(s*3.2f,5.77f,j*2.5f,3.2f,.09f,.23f,0xf7f2dd,true);
             }
             for(int j=-2;j<=2;j++){
-                Cube(s*7.75f,.52f,j*1.55f,1,1.04f,1.49f,j%2==0?0xa22d28:grey);
+                Cube(s*7.75f,.52f,j*1.55f,1,1.04f,1.49f,j%2==0?0x932f22:grey);
                 for(int i=0;i<5;i++)Cube(s*7.22f,.2f+i*.17f,j*1.55f,.052f,.041f,1.26f,black);
             }
             Cube(s*7.75f,1.1f,0,1.24f,.113f,7.89f,black);
@@ -1066,13 +1089,15 @@ namespace JunkyardGarage {
             Block(24,90,535,53,Ink);
             TextAt(34,94,520,"K   Wheel pit stop   /   "+(Y.lastPitDay==Y.day+1?"Practice":"60s   +$175")+(Y.bestPitTime>0?"   Best "+Y.bestPitTime.ToString("F1")+"s":""),18,Orange);
         }
-        Block(990,211,425,46,Ink);TextAt(1002,214,405,RigLabel(),18,Orange);
+        Block(984,211,5,190,Orange);Block(990,211,425,46,Ink);TextAt(1002,214,405,RigLabel(),18,Orange);
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
         if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,Dented&&onLift.panelStep==0?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
-        Block(990,499,425,46,Ink);TextAt(1002,502,405,onLift.coatStep>0?"F6   Resume spray booth":"F6   Spray booth",18,Sea);
-        Block(990,547,425,46,Ink);TextAt(1002,550,405,"F7   Diagnostic kit",18,Sea);
+        int finishY=ExchangeReady(onLift)?451:403;
+        if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
+        Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   Resume spray booth":"F6   Spray booth",18,Sea);
+        Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
