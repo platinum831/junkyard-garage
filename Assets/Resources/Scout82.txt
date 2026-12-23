@@ -1,0 +1,4 @@
+Low-Poly PSX Style Garage Doors Pack by vanillao03 (https://sketchfab.com/vanillao03)
+https://sketchfab.com/3d-models/low-poly-psx-style-garage-doors-pack-6cd3bb88d27e44ac96f080e533d7015a
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.

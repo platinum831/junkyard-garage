@@ -20,6 +20,8 @@ namespace JunkyardGarage {
         Box(0,.004f,-9.96f,6.3f,.028f,.37f,metal);
         for(int i=0;i<14;i++){
             var slat=shutter[i]=Box(0,0,0,6.19f,.309f,.088f,i==0?metal:i==3?amber:0x586773);
+            var skin=Fixture(slat,"ScoutProp82",V.zero,0,i);
+            if(skin){skin.localPosition=V.zero;continue;}
             foreach(int s in new[]{-1,1}){
                 Piece(slat,new V(0,.455f,.52f*s),new V(1,.089f,.13f),metal);
                 for(int k=-1;k<=1;k++)
