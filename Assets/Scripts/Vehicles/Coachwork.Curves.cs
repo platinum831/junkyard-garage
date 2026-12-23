@@ -6,20 +6,23 @@ namespace JunkyardGarage
 {
     internal sealed partial class Coachwork
     {
-        // Sample parametric surfaces with tangent-derived normals, preserving sharp panel boundaries.
+        // Independent facets keep hard edges on the coachwork, glass and tire shoulders.
         void Patch(int nx,int ny,System.Func<float,float,V> sample,int color,V outward){
-            int start=vertices.Count;
+            nx=nx==48?24:nx>=24?12:Min(nx,8);
+            ny=ny>=20?10:Min(ny,6);
             V c=sample(.5f,.5f);
             bool reverse=V.Dot(V.Cross(sample(.51f,.5f)-c,sample(.5f,.51f)-c),outward)<0;
-            for(int j=0;j<=ny;j++)for(int i=0;i<=nx;i++){
-                float u=(float)i/nx,v=(float)j/ny;
-                var du=sample(Min(1,u+.001f),v)-sample(Max(0,u-.001f),v);
-                var dv=sample(u,Min(1,v+.001f))-sample(u,Max(0,v-.001f));
-                var n=V.Cross(du*1000,dv*1000).normalized;
-                vertices.Add(sample(u,v));normals.Add(reverse?-n:n);colors.Add(ColorOf(color));
-                if(i==0||j==0)continue;
-                int d=start+j*(nx+1)+i,a=d-nx-2,b=reverse?d-1:a+1,e=reverse?a+1:d-1;
-                indices.Add(a);indices.Add(b);indices.Add(d);indices.Add(a);indices.Add(d);indices.Add(e);
+            var row=new V[nx+1];
+            for(int i=0;i<=nx;i++)row[i]=sample((float)i/nx,0);
+            for(int j=1;j<=ny;j++){
+                float v=(float)j/ny;
+                V a=row[0],d=row[0]=sample(0,v);
+                for(int i=1;i<=nx;i++){
+                    V b=row[i],q=row[i]=sample((float)i/nx,v);
+                    if(reverse)Face(a,d,q,b,color,V.zero);
+                    else Face(a,b,q,d,color,V.zero);
+                    a=b;d=q;
+                }
             }
         }
         static float Signed(float x,float power)=>Sign(x)*Pow(Abs(x),power);
@@ -31,6 +34,7 @@ namespace JunkyardGarage
             Patch(24,12,Sample,color,V.left);
         }
         void Arc(System.Func<float,V> f,float radius,int color,int count=18){
+            count=Min(count,10);
             for(int i=0;i<count;i++)Tube(f((float)i/count),f((float)(i+1)/count),radius,color,8);
         }
         void Greenhouse(float back,float front,float bt,float ft,float y,float high,bool open,bool classic){

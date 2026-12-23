@@ -46,6 +46,7 @@ namespace JunkyardGarage
             Box((a+b)*.5f,P(width,width,d.magnitude),color,Quaternion.FromToRotation(V.forward,d));
         }
         void Tube(V a,V b,float radius,int color,int sides=16,float inner=0){
+            sides=Min(sides,radius>.21f?20:radius>.08f?12:radius>.026f?8:6);
             var axis=(b-a).normalized;
             var u=V.Cross(axis,Abs(axis.y)>.95f?V.forward:V.up).normalized;
             var v=V.Cross(axis,u);
@@ -57,13 +58,6 @@ namespace JunkyardGarage
                 Face(a+x*radius,a+y*radius,a+y*inner,a+x*inner,color,-axis);
                 if(inner>0)Face(a+x*inner,b+x*inner,b+y*inner,a+y*inner,color,-x-y);
             }
-        }
-        void Smooth(int start){
-            var sums=new Dictionary<V,V>();
-            for(int i=start;i<vertices.Count;i++){
-                var v=vertices[i];sums.TryGetValue(v,out var total);sums[v]=total+normals[i];
-            }
-            for(int i=start;i<vertices.Count;i++)normals[i]=sums[vertices[i]].normalized;
         }
         Mesh Finish(string name){
             var mesh=new Mesh{name=name,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};

@@ -71,7 +71,7 @@ namespace JunkyardGarage
             }
             Tube(x*(h*.985f),x*(h*1.01f),barrel*.95f,Chrome,60,barrel*.928f);
             Tube(Rad(1.74f)*barrel*.885f+x*h*.82f,Rad(1.74f)*barrel*.885f+x*h*1.08f,.006f,Rubber,10);
-            int count=heavy||Is("Dirt|Dune|Jeep|Monster")?36:64;
+            int count=heavy||Is("Dirt|Dune|Jeep|Monster")?24:32;
             for(int i=0;i<count;i++){
                 var q=Quaternion.AngleAxis(i*360f/count,x);
                 for(int s=-1;s<=1;s+=2){

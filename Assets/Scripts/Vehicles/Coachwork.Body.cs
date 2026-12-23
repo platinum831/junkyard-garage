@@ -46,13 +46,13 @@ namespace JunkyardGarage
             foreach(int side in new[]{-1,1}){
                 var outDir=V.right*side;
                 var zs=new System.Collections.Generic.List<float>{-l,-l+.09f,-l+.27f,0,l-.27f,l-.09f,l,front,rear,doorRear,doorFront};
-                for(int j=1;j<64;j++)zs.Add(l*(j/32f-1));
+                for(int j=1;j<16;j++)zs.Add(l*(j/8f-1));
                 for(int a=-1;a<=1;a+=2){
                     float z0=a*axle;
-                    for(int j=0;j<=18;j++)zs.Add(z0+Clamp(Cos(PI*j/18),-.9999f,.9999f)*rz);
+                    for(int j=0;j<=10;j++)zs.Add(z0+Clamp(Cos(PI*j/10),-.9999f,.9999f)*rz);
                     zs.Add(z0+rz+.002f);zs.Add(z0-rz-.002f);
-                    for(int j=0;j<18;j++){
-                        float a1=j*PI/18,a2=(j+1)*PI/18;
+                    for(int j=0;j<10;j++){
+                        float a1=j*PI/10,a2=(j+1)*PI/10;
                         V Arch(float angle,float radius,float extra){
                             float z=z0+Cos(angle)*radius;
                             return P(side*(Side(z)+extra),r+Sin(angle)*radius,z);
@@ -62,7 +62,7 @@ namespace JunkyardGarage
                         Face(Arch(a1,rz,flare),Arch(a2,rz,flare),Arch(a2,rz,-.31f),Arch(a1,rz,-.31f),Black,P(0,-Sin(a1),-Cos(a1)));
                     }
                 }
-                int startSkin=vertices.Count;zs.Sort();for(int j=1;j<zs.Count;j++){
+                zs.Sort();for(int j=1;j<zs.Count;j++){
                     float from=zs[j-1],to=zs[j];if(to-from<.00001f)continue;
                     var a=Ring(from,side);var b=Ring(to,side);
                     float mid=(from+to)*.5f;
@@ -89,10 +89,10 @@ namespace JunkyardGarage
                         if(bonnet&&mid>=front)Part(16,stripe);
                     }
                 }
-                Smooth(startSkin);
+
                 for(int end=-1;end<=1;end+=2){
                     var face=Ring(l*end,side);
-                    int cap=vertices.Count;
+
                     for(int k=0;k<face.Length-1;k++){
                         V q=face[k],p=face[k+1];
                         for(int j=0;j<10;j++){
@@ -100,7 +100,7 @@ namespace JunkyardGarage
                             Face(Layer(q,j*.1f),Layer(p,j*.1f),Layer(p,(j+1)*.1f),Layer(q,(j+1)*.1f),body,V.forward*end);
                         }
                     }
-                    Smooth(cap);
+
                 }
                 float rocker=axle-rz-.03f;
                 Box(P(w*side,sill+.042f,0),P(.06f,.085f,rocker*2),car.kit[3]>0?body:Trim);

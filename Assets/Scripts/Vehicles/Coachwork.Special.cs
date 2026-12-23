@@ -172,8 +172,10 @@ namespace JunkyardGarage
             Part(17,motorStart);
             Tube(pivot,pivot+V.up*.16f,.051f,Trim);
             Tube(pivot+P(-.38f,.14f,0),pivot+P(.38f,.14f,0),.026f,Chrome);
+            int cushion=indices.Count;
             Box(seat-V.up*.022f,P(.257f,.123f,.59f),Trim,Quaternion.Euler(9,0,0));
             Tube(seat+V.back*.33f,seat+V.forward*.2f,.099f,Black);
+            Part(24,cushion);
             for(int j=-1;j<=1;j+=2){
                 Tube(P(j*.11f,r,-axle),P(j*.11f,h-.17f,-.32f),.043f,Trim);
                 for(int k=0;k<6;k++){
@@ -183,7 +185,9 @@ namespace JunkyardGarage
             }
             Oval(P(0,h-.109f,.172f),P(.20f,.151f,.317f),body,.85f);
             Oval(P(0,h+.035f,.16f),P(.047f,.012f,.055f),Chrome);
+            cushion=indices.Count;
             Oval(seat+V.back*.08f,P(.158f,.073f,.338f),chop?0x693e25:Trim,.7f);
+            Part(24,cushion);
             foreach(int j in new[]{-1,1})Oval(P(j*.155f,h-.105f,.168f),P(.049f,.049f,.139f),roof);
             Tube(pivot+V.forward*.06f,pivot+V.forward*.218f,.124f,Trim);
             Tube(pivot+V.forward*.219f,pivot+V.forward*.23f,.104f,Lamp);
