@@ -190,7 +190,7 @@ namespace JunkyardGarage
                 OpenPause();
                 return;
             }
-            if (entrant==null && Input.GetKeyDown(KeyCode.Tab))
+            if (haul<0 && entrant==null && Input.GetKeyDown(KeyCode.Tab))
             {
                 OpenJobs();
                 return;
@@ -203,7 +203,7 @@ namespace JunkyardGarage
             {
                 ToggleVehicle();
             }
-            if (entrant==null && Input.GetKeyDown(KeyCode.E))
+            if (haul<0 && entrant==null && Input.GetKeyDown(KeyCode.E))
             {
                 TryInteract();
                 if (Mode != GameMode.Playing)
@@ -273,6 +273,10 @@ namespace JunkyardGarage
         /// <summary>Replaces the vehicle in the bay with the one in Spec.</summary>
         private void SpawnCar()
         {
+            if(haul>=0){
+                if(parkedMachine)Destroy(parkedMachine.gameObject);
+                haul=-1;parkedMachine=null;bedAngle=0;
+            }
             StoreTrailer();
             if (Car != null)
             {
@@ -788,6 +792,8 @@ namespace JunkyardGarage
 
         private void ToggleVehicle()
         {
+            int truck=NearbyTruck();
+            if(truck>=0){BoardTruck(truck);return;}
             if (driving)
             {
                 if (Car.SpeedKmh > 10f)
@@ -835,6 +841,7 @@ namespace JunkyardGarage
             Player.gameObject.SetActive(true);
             Player.Teleport(exitPoint, yaw);
             Player.SetControlEnabled(true);
+            ParkTruck();
             Cam.SetFootYaw(yaw);
             Cam.SetMode(CameraMode.Foot);
             UpdatePrompt();
@@ -898,6 +905,9 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            if(haul>=0){PromptText="Page Up / Page Down   Tip bed     F   Park";return;}
+            int truck=NearbyTruck();
+            if(truck>=0){PromptText="F   Drive "+TruckName(truck);return;}
             if(Mode==GameMode.Playing&&Y!=null&&Car&&Player){var hint=DriveHint();if(hint!=null){PromptText=hint;return;}}
             int place=Place();
             if(place>=0){
@@ -971,6 +981,14 @@ namespace JunkyardGarage
 
         private void SyncPoseToData()
         {
+            if(haul>=0){
+                CaptureTruck();
+                Data.wasDriving=false;
+                Data.carX=parkedMachine.transform.position.x;Data.carZ=parkedMachine.transform.position.z;
+                Data.carYaw=parkedMachine.transform.eulerAngles.y;
+                var feet=FindExitPoint();Data.playerX=feet.x;Data.playerZ=feet.z;Data.playerYaw=Car.transform.eulerAngles.y;
+                return;
+            }
             Data.wasDriving = driving;
             Data.carX = Car.transform.position.x;
             Data.carZ = Car.transform.position.z;

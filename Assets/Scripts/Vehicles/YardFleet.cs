@@ -5,6 +5,7 @@ namespace JunkyardGarage
     {
         static Material finish,glass;
         public Transform[] wheels;
+        public Transform tippingBed,tailgate;
         public GameObject interior;
         ProjectCar source;
         public HydraulicRig hydraulics;
@@ -54,6 +55,14 @@ namespace JunkyardGarage
             fleet.source=c;
             var builder=new Coachwork(c,spec){separated=parts,buildAttachments=true};
             Attach(obj,builder.Body());
+            if(c.siteTruck){
+                var bed=fleet.tippingBed=new GameObject("Rear hinge").transform;
+                bed.SetParent(obj.transform,false);bed.localPosition=new Vector3(0,1.41f,-3.3f);
+                Attach(bed.gameObject,builder.TipBody(false));
+                var tail=fleet.tailgate=new GameObject("Tailgate").transform;
+                tail.SetParent(bed,false);tail.localPosition=new Vector3(0,.7f,0);
+                Attach(tail.gameObject,builder.TipBody(true));
+            }
             if(builder.links.Count>0){
                 fleet.hydraulics=obj.AddComponent<HydraulicRig>();
                 fleet.hydraulics.Fit(builder);

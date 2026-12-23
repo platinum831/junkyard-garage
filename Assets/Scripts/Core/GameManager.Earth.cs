@@ -26,9 +26,10 @@ namespace JunkyardGarage {
 
     // Short-lived visual clods share a pool. The height field owns the actual volume.
     readonly Transform[] clods=new Transform[48];
+    readonly V[] clodVelocity=new V[48];
     readonly float[] speedY=new float[48], landing=new float[48];
     int nextClod;
-    void Pour(V lip,float amount,int bed){
+    void Pour(V lip,float amount,int bed,V? destination=null){
         int count=Clamp(CeilToInt(amount*95),1,10);
         for(int i=0;i<count;i++){
             int n=nextClod;nextClod=(nextClod+1)%clods.Length;
@@ -38,7 +39,12 @@ namespace JunkyardGarage {
             t.position=lip+new V(Cos(angle)*.15f,.04f*(n%4),Sin(angle)*.13f);
             t.localScale=new V(.13f,.106f,.11f)*(.7f+.18f*(n%5));
             speedY[n]=.5f;
-            landing[n]=bed>=0?1.5f+Y.bedSoil[bed]*.22f:0;
+            landing[n]=destination?.y??(bed>=0?bedLoads[bed].parent.position.y+1.5f+Y.bedSoil[bed]*.22f:0);
+            clodVelocity[n]=V.zero;
+            if(destination.HasValue){
+                float flight=Max(.1f,(Sqrt(.25f+19.62f*Max(0,lip.y-landing[n]))-.5f)/9.81f);
+                clodVelocity[n]=V.ProjectOnPlane(destination.Value-lip,V.up)/flight;
+            }
         }
     }
     void Fall(){
@@ -46,7 +52,7 @@ namespace JunkyardGarage {
         for(int i=0;i<clods.Length;i++){
             var t=clods[i];if(!t||!t.gameObject.activeSelf)continue;
             speedY[i]+=9.81f*dt;
-            t.position-=V.up*(speedY[i]*dt);
+            t.position+=(clodVelocity[i]-V.up*speedY[i])*dt;
             if(t.position.y<=landing[i])t.gameObject.SetActive(false);
         }
     }
@@ -82,16 +88,16 @@ namespace JunkyardGarage {
         earthworks.transform.SetParent(transform,false);
         if(!earthMaterial)earthMaterial=Mat.Lit(new Color(.37f,.195f,.083f),.08f);
         if(Y.bedSoil==null||Y.bedSoil.Length!=2)Y.bedSoil=new float[2];
+        RestoreFleet();
         for(int k=0;k<2;k++){
-            var truck=YardFleet.Create(new ProjectCar{model=31,paint=k==0?0xe3a321:0x328a98},earthworks.transform);
-            truck.transform.position=Beds[k]+V.forward*1.67f;
-            truck.transform.rotation=Quaternion.identity;
+            var truck=trucks[k]=YardFleet.Create(SiteTruck(k),earthworks.transform);
+            truck.transform.position=Y.truckPosition[k];
+            truck.transform.rotation=Quaternion.Euler(0,Y.truckYaw[k],0);
             var box=truck.gameObject.AddComponent<BoxCollider>();
             box.center=V.up*.96f;box.size=new V(2.26f,1.92f,6.54f);
             bedLoads[k]=Heap(earthworks.transform,V.zero,V.one);
             bedLoads[k].SetParent(new GameObject("Truck "+(k+1)+" payload").transform,false);
-            bedLoads[k].parent.SetParent(earthworks.transform,false);
-            bedLoads[k].parent.position=Beds[k];
+            AttachPayload(k,truck.tippingBed);
         }
         FillBeds();
         var soil=new GameObject("Excavatable stockpile");
@@ -123,7 +129,7 @@ namespace JunkyardGarage {
     float ShiftSoil(V lip,float request,float radius,bool digging){
         V p=lip-Pit;
         int cx=RoundToInt(p.x/Cell)+NX/2,cz=RoundToInt(p.z/Cell)+NZ/2;
-        if(cx<2||cz<2||cx>=NX-2||cz>=NZ-2)return 0;
+        if(cx<2||cz<2||cx>=NX-2||cz>=NZ-2)return LooseSoil(lip,request,digging);
         float Weight(int i){
             V d=soilVertices[i]-p;
             float falloff=Max(0,1-(d.x*d.x+d.z*d.z)/(radius*radius));
@@ -145,9 +151,9 @@ namespace JunkyardGarage {
         if(moved>0)dirtySoil=true;
         return moved;
     }
-    static int OverBed(V lip){
+    int OverBed(V lip){
         for(int i=0;i<2;i++){
-            V d=lip-Beds[i];
+            V d=bedLoads[i].parent.InverseTransformPoint(lip);
             if(Abs(d.x)<1.01f&&Abs(d.z)<1.5f)return i;
         }
         return -1;
@@ -165,13 +171,13 @@ namespace JunkyardGarage {
         }else if(angle< -12&&load>.00001f){
             float amount=Min(load,-delta*cap/18f);
             if(k>=0){
-                if(lip.y<2.04f){DirtMessage("Lift above the truck rails");return;}
+                if(bedLoads[k].parent.InverseTransformPoint(lip).y<2.04f){DirtMessage("Lift above the truck rails");return;}
                 amount=Min(amount,Max(0,BedCapacity-Y.bedSoil[k]));
                 Y.bedSoil[k]+=amount;FillBeds();
-                DirtMessage(Y.bedSoil[k]>=2.999f?"Full truck   ENTER to dispatch":"Loading truck "+(k+1));
+                DirtMessage(Y.bedSoil[k]>=2.999f?"Full   F at cab to drive or ENTER to sell":"Loading truck "+(k+1));
             }else{
                 amount=ShiftSoil(lip,amount,.86f,false);
-                DirtMessage(amount>0?"Dropped on ground":"Return to the earthworks to dump");
+                DirtMessage(amount>0?"Dropped on ground":"Move over solid ground");
             }
             if(amount>0)Pour(lip,amount,k);
             load=Max(0,load-amount);
@@ -183,6 +189,12 @@ namespace JunkyardGarage {
         if(!Y.heavyYard)return;
         EnsureEarth();Fall();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
+        if(haul>=0){
+            float up=Input.GetKey(KeyCode.PageUp)||Input.GetKey(KeyCode.Keypad8)?1:0;
+            float down=Input.GetKey(KeyCode.PageDown)||Input.GetKey(KeyCode.Keypad2)?1:0;
+            HaulControls(up-down,Time.deltaTime);
+            return;
+        }
         if(!driving||!Car||Y.Active==null)return;
         var rig=workingRig&&workingRig.transform.IsChildOf(Car.transform)&&workingRig.gameObject.activeInHierarchy?workingRig:Car.GetComponentInChildren<HydraulicRig>();
         if(!rig||!rig.IsDigger)return;
@@ -205,20 +217,26 @@ namespace JunkyardGarage {
         if((Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))&&V.Distance(Car.transform.position,Pit)<22)SendTruck();
     }
     void SendTruck(){
-        for(int k=0;k<2;k++)if(Y.bedSoil[k]>=2.999f){
+        for(int k=0;k<2;k++)if(Y.bedSoil[k]>=2.999f&&V.Distance(trucks[k].transform.position,Pit)<22){
             Y.bedSoil[k]=0;Data.money+=150;FillBeds();DirtMessage("Truck dispatched   +$150");return;
         }
     }
     void SoilHud(){
+        if(haul>=0){
+            string tip=bedAngle>20?"Unloading   /   Page Down to lower":"Hold Page Up to tip   /   Page Down to lower";
+            if(Time.time<hintEnd)tip=soilHint;
+            GUI.Box(new Rect(16,Screen.height*.39f,345,65),TruckName(haul)+"    "+Y.bedSoil[haul].ToString("0.00")+" / 3 m\u00b3    "+RoundToInt(bedAngle)+" deg\n"+tip+"\nF   Park and exit");
+            return;
+        }
         if(!workingRig||!workingRig.gameObject.activeInHierarchy||!driving||!Car||!workingRig.transform.IsChildOf(Car.transform)||Y.Active==null||!Y.heavyYard)return;
         var c=Y.Active;var r=workingRig;
         float distance=V.Distance(Car.transform.position,Pit);
-        if(distance<24){
+        if(distance<24||OverBed(r.Lip(false))>=0||(r.Rear&&OverBed(r.Lip(true))>=0)){
             void Mark(V point,string caption){
                 V pos=camComponent.WorldToScreenPoint(point);
                 if(pos.z>0)GUI.Box(new Rect(pos.x-48,Screen.height-pos.y-14,96,24),caption);
             }
-            for(int i=0;i<2;i++)Mark(Beds[i]+V.up*2.22f,(i==0?"GOLD  ":"TEAL  ")+RoundToInt(100*Y.bedSoil[i]/BedCapacity)+"%");
+            for(int i=0;i<2;i++)Mark(bedLoads[i].parent.position+V.up*2.22f,(i==0?"GOLD  ":"TEAL  ")+RoundToInt(100*Y.bedSoil[i]/BedCapacity)+"%");
         }
         string line=distance>22?"Earthworks   "+RoundToInt(distance)+" m   west of West Works":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
@@ -229,7 +247,7 @@ namespace JunkyardGarage {
         int k=OverBed(r.Lip(false));if(k<0&&r.Rear)k=OverBed(r.Lip(true));
         string action=k>=0?"Over "+(k==0?"gold":"teal")+" bed   Raise above rails and tip":"Curl into dirt, lift and tip over a bed";
         if(r.Rear&&c.rearSoil>0)action="Rear   Hold 9 + 3 to lift, then 0 to empty";
-        if(distance<22&&(Y.bedSoil[0]>=2.999f||Y.bedSoil[1]>=2.999f))action="ENTER   Dispatch full truck for $150";
+        if(distance<22&&(Y.bedSoil[0]>=2.999f||Y.bedSoil[1]>=2.999f))action="F at cab to drive   /   ENTER sell for $150";
         GUI.Box(new Rect(16,Screen.height*.39f,342,88),line+"\n"+status+"\n"+guide+"\n"+(Time.time<hintEnd?soilHint:action));
     }
  }

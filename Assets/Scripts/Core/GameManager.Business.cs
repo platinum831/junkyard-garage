@@ -57,6 +57,7 @@ namespace JunkyardGarage
         }
         bool BusinessInput(){
             if(Y==null)return false;
+            if(haul>=0||Input.GetKeyDown(KeyCode.F)&&NearbyTruck()>=0)return false;
             if(entrant!=null){RunStrip();return false;}
             CustomerRoadTest();
             if(BayControls())return true;
@@ -118,6 +119,9 @@ namespace JunkyardGarage
             if(studio)studio.enabled=false;
         }
         void OnDestroy(){
+            if(pileShape)Destroy(pileShape);
+            if(dirtMesh)Destroy(dirtMesh);
+            if(earthMaterial)Destroy(earthMaterial);
             if(studio)studio.targetTexture=null;
             if(image){image.Release();Destroy(image);}
             if(outline)Destroy(outline);

@@ -52,6 +52,7 @@ namespace JunkyardGarage
         public bool clean,materials,custom;
         public float rust;
         public float frontSoil,rearSoil;
+        [NonSerialized] public bool siteTruck;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors;
         public string owner,kind,sign;
@@ -96,6 +97,9 @@ namespace JunkyardGarage
         public bool bayOpen,worksOpen;
         public bool heavyYard;
         public float[] soil,bedSoil;
+        public UnityEngine.Vector3[] truckPosition;
+        public float[] truckYaw;
+        public List<SoilDrop> drops;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;
         public bool RoomFor(ProjectCar c)=>c.Type.c?heavyYard&&MachineCount<MachineSlots:RoadCount<slots;

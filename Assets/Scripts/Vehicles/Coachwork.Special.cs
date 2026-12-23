@@ -5,6 +5,18 @@ namespace JunkyardGarage
 {
     internal sealed partial class Coachwork
     {
+        internal Mesh TipBody(bool tail){
+            if(tail)Box(P(0,-.33f,0),P(2.13f,.66f,.1f),body);
+            else{
+                Box(P(0,.035f,1.61f),P(2.15f,.085f,3.22f),Steel);
+                Box(P(0,.35f,3.18f),P(2.18f,.7f,.1f),body);
+                foreach(int side in new[]{-1,1}){
+                    Box(P(side*1.07f,.35f,1.61f),P(.115f,.7f,3.22f),body);
+                    for(int j=0;j<6;j++)Box(P(side*1.14f,.36f,.1f+j*.6f),P(.05f,.7f,.064f),Steel);
+                }
+            }
+            return Finish(tail?"Tailgate":"Hydraulic tipping body");
+        }
         void Graphics(int side,float half,float sill,float belt){
             for(int k=0;k<10;k++){
                 if((car.graphics&(1<<k))==0)continue;
@@ -27,7 +39,7 @@ namespace JunkyardGarage
         const int OrangePaint=0xee5429;
         void Details(float back,float front,float bt,float ft,float belt,float high,bool pickup,bool sport,bool machine){
             bool Kit(int i)=>car.kit[i]>0;
-            if(pickup||heavy){
+            if((pickup||heavy)&&!car.siteTruck){
                 float end=Min(back-.06f,-.05f);
                 float len=l+end,mid=-l+len*.5f;
                 Box(P(0,belt+.027f,mid),P(w*1.7f,.066f,len),Trim);
