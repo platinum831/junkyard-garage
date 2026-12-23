@@ -117,6 +117,20 @@ public sealed partial class GameManager {
                 part.AddComponent<MeshRenderer>().sharedMaterial=mat;
             }
         }
+        // The imported static wheels are replaced by suspended hubs on a common frame.
+        foreach(int sign in new[]{-1,1}){
+            float x=sign*attached.track*.74f;
+            Piece(t,new V(x,-.065f,0),new V(.096f,.15f,attached.half*1.95f),0x363b40);
+            if(attached.kind=="equipment")
+                Piece(t,new V(x,-.13f,-attached.half+.05f),new V(.09f,.48f,.085f),0x414448);
+        }
+        for(int j=0;j<(attached.spacing==0?1:2);j++){
+            float z=attached.axle-j*attached.spacing;
+            Piece(t,new V(0,-.21f,z),new V(attached.track*2,.09f,.1f),0x35383d);
+            foreach(int sign in new[]{-1,1})
+                Piece(t,new V(sign*attached.track*.74f,-.165f,z),new V(.115f,.13f,.72f),0x25272b);
+        }
+        Piece(t,new V(0,0,-attached.half+.09f),new V(attached.width*1.85f,.14f,.16f),0x323538);
         float gap=attached.pin-attached.half;
         Piece(t,V.forward*(attached.half+gap*.5f),new V(.15f,.13f,gap+.18f),0x47484b);
         foreach(int side in new[]{-1,1}){
@@ -217,7 +231,7 @@ public sealed partial class GameManager {
                 for(int k=0;k<6;k++)Piece(holder,new V(s*.17f,.11f*Mathf.Sin(k*1.047f),.11f*Mathf.Cos(k*1.047f)),V.one*.03f,0xcccccc);
             }
         }
-        wheelCount=n;
+        wheelCount=n;DrawTrailerWheels();
         Piece(t,new V(0,0,length-.01f),new V(.17f,.17f,.56f),steel);
         if(deck==null)Piece(t,new V(0,0,-3.57f),new V(2.49f,.21f,.15f),steel);
         var box=t.gameObject.AddComponent<BoxCollider>();box.size=new V(width*2,.25f,half*2);
@@ -268,7 +282,11 @@ public sealed partial class GameManager {
             if(attached?.kind=="scrap"){
                 payload=new ProjectCar{uid=-500};
                 cargo=new GameObject("Scrap shipment").transform;cargo.SetParent(trailerBody.transform,false);
-                for(int k=0;k<12;k++)Piece(cargo,new V((k%3-1)*.43f,.16f+.17f*(k/6),((k/3)%2-.5f)*1.16f),new V(.4f,.17f,1.12f),k%2==0?0x874c31:0x49575c).transform.localRotation=Quaternion.Euler(0,k%3*3,0);
+                for(int k=0;k<24;k++)Piece(cargo,new V((k%3-1)*.43f,.255f+.17f*(k/6),((k/3)%2-.5f)*1.16f),new V(.4f,.17f,1.12f),k%2==0?0x874c31:0x49575c).transform.localRotation=Quaternion.Euler(0,k%3*3,0);
+                for(int k=0;k<7;k++){
+                    var beam=Piece(cargo,new V((k%3-1)*.35f,.90f+.063f*k,(k%2-.5f)*.32f),new V(.19f,.103f,1.64f),k%2==0?0x9e5131:0x949b9e);
+                    beam.transform.localRotation=Quaternion.Euler(k%2==0?7:-8,k*9-24,k*14);
+                }
                 trailerBody.mass=1080;UI.ShowToast("Scrap loaded. L to unload or M for delivery.",4);
             }else{
             var list=Y.garage.FindAll(c=>c.Type.c!=cars&&!c.Incomplete&&c!=Y.Active&&(!cars||(!c.Job&&VehicleCatalog.Get(YardFleet.Class(c)).length<5.6f)));
