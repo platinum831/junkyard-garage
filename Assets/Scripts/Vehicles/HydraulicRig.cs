@@ -7,12 +7,12 @@ namespace JunkyardGarage {
     public readonly Dictionary<string,Mesh> links=new Dictionary<string,Mesh>();
     public float machineScale;
     bool Machine(){
-        string key=car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
+        string key=car.model==19?"tow-truck":car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
         if(key==null)return false;
         var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
         if(!asset)return false;
-        bool mini=car.model==11;
-        float s=machineScale=mini?r/.31f:r/.4f;
+        bool mini=car.model==11,tow=car.model==19;
+        float s=machineScale=tow?r/.515478f:mini?r/.31f:r/.4f;
         var groups=new Dictionary<string,List<int>>();
         using(var rd=new BinaryReader(new MemoryStream(asset.bytes))){
             while(rd.BaseStream.Position<rd.BaseStream.Length){
@@ -27,22 +27,27 @@ namespace JunkyardGarage {
                 int start=vertices.Count;
                 for(int i=0;i<count;i++){
                     var v=P(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle());
+                    if(tow)v.z-=.5f;
                     vertices.Add(v*s);
                     normals.Add(P(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle()));
                     int tint=window?Glass:paint?body:mat.StartsWith("paint")?Mix(body,color,.32f):color;
-                    if(node=="cab"&&v.y>1.96f&&!window)tint=roof;
+                    if(node=="cab"&&v.y>(tow?2.68f:1.96f)&&!window)tint=roof;
                     colors.Add(ColorOf(tint));
                 }
                 for(int i=0;i<size;i+=3){
                     int a=start+rd.ReadInt32(),b=start+rd.ReadInt32(),c=start+rd.ReadInt32();
                     V mid=(vertices[a]+vertices[b]+vertices[c])/(3*s);
                     string group="fixed";
-                    if(mini&&(node=="boom"||node=="stick"||node=="bucket"||node=="blade"))group=node;
+                    if(tow&&(node=="boom"||node=="lift"))group=node;
+                    else if(tow&&node=="cab"&&mid.z>2.01f&&mid.y<2.07f)group="16";
+                    else if(tow&&node=="cab"&&mid.y<2.68f&&Mathf.Abs(mid.x)>.56f)
+                        group=(window?(mid.x<0?26:27):(mid.x<0?22:23)).ToString();
+                    else if(mini&&(node=="boom"||node=="stick"||node=="bucket"||node=="blade"))group=node;
                     else if(mini&&node=="house"&&mid.z<-.22f&&mid.y>.84f)group="16";
                     else if(node=="arms"||node=="tool")group=node;
-                    else if(node=="cab"&&mid.y<1.96f&&Mathf.Abs(mid.x)>.24f)
+                    else if(!tow&&node=="cab"&&mid.y<1.96f&&Mathf.Abs(mid.x)>.24f)
                         group=(window?(mid.x<0?26:27):(mid.x<0?22:23)).ToString();
-                    else if(node=="body"&&mid.z<-.61f&&mid.y>1.06f)group="16";
+                    else if(!tow&&node=="body"&&mid.z<-.61f&&mid.y>1.06f)group="16";
                     if(!groups.TryGetValue(group,out var g))groups[group]=g=new List<int>();
                     g.Add(a);g.Add(c);g.Add(b);
                 }
@@ -70,14 +75,15 @@ namespace JunkyardGarage {
             }
         }
         int mark=indices.Count;
-        Box((mini?P(0,.83f,-.45f):P(0,.88f,-1.02f))*s,P(.78f,.41f,mini?.34f:.59f)*s,Steel);
-        for(int k=-3;k<=3;k++)Box(P(k*.09f,1.1f,mini?-.45f:-1.02f)*s,P(.056f,.08f,mini?.29f:.48f)*s,Black);
+        Box((tow?P(0,1.34f,2.49f):mini?P(0,.83f,-.45f):P(0,.88f,-1.02f))*s,P(.78f,.41f,mini?.34f:.59f)*s,Steel);
+        for(int k=-3;k<=3;k++)Box(P(k*.09f,tow?1.56f:1.1f,tow?2.49f:mini?-.45f:-1.02f)*s,P(.056f,.08f,mini?.29f:.48f)*s,Black);
         Part(17,mark);
         return true;
     }
  }
  public sealed class HydraulicRig:MonoBehaviour {
     Transform arm,tool,stick,blade;
+    bool recovery;
     float reach,grade;
     float lift,curl;
     readonly List<System.Action> cylinders=new List<System.Action>();
@@ -113,6 +119,13 @@ namespace JunkyardGarage {
     }
     internal void Fit(Coachwork builder){
         var links=builder.links;float s=builder.machineScale;
+        if(links.ContainsKey("lift")){
+            recovery=true;
+            arm=Joint(transform,links["boom"],new V(0,2.1655f,-3)*s);
+            tool=Joint(transform,links["lift"],new V(0,.4355f,-4.28f)*s);
+            Ram(transform,arm,new V(0,1.8355f,-3.46f)*s,new V(0,2.1f,-3.86f)*s,.14f*s);
+            Move(0,0,0);return;
+        }
         if(links.ContainsKey("stick")){
             arm=Joint(transform,links["boom"],new V(0,.74f,.54f)*s);
             stick=Joint(arm,links["stick"],new V(0,1.54f,2.26f)*s);
@@ -135,6 +148,14 @@ namespace JunkyardGarage {
     public void Move(float up,float tilt,float dt,float extend=0,float push=0){
         lift=Mathf.Clamp(lift+up*dt*32,-9,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
+        if(recovery){
+            lift=Mathf.Clamp(lift,-8,41);
+            curl=Mathf.Clamp(curl,-8,84);
+            arm.localRotation=Quaternion.Euler(lift,0,0);
+            tool.localRotation=Quaternion.Euler(-curl,0,0);
+            foreach(var redraw in cylinders)redraw();
+            return;
+        }
         if(stick){
             lift=Mathf.Clamp(lift,-4,49);
             reach=Mathf.Clamp(reach+extend*dt*38,-53,41);

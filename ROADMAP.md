@@ -59,7 +59,7 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **West Works** | Purchase the separate yard for heavy equipment service. Haul machinery with a truck and trailer. HD mini excavator boom 8/2, dipper 9/7, bucket 6/4 and blade 3/1 on the number pad. HD skid steer lift 8/2 and bucket 6/4 on the number pad. Run python BakeEquipment.py with the licensed HD GLB from the project root to enable each local model. | Drive onto lowboy ramps and secure loads with chains, ratchets and wheel chocks. |
+| **West Works** | Purchase the separate yard for heavy equipment service. Haul machinery with a truck and trailer. HD Iron Mule boom 8/2 and wheel lift 6/4 on the number pad. HD mini excavator boom 8/2, dipper 9/7, bucket 6/4 and blade 3/1 on the number pad. HD skid steer lift 8/2 and bucket 6/4 on the number pad. Run python BakeEquipment.py with the licensed HD GLB from the project root to enable each local model. | Drive onto lowboy ramps and secure loads with chains, ratchets and wheel chocks. |
 | **Hauling** | Hitch and load controls plus daily heavy haul jobs with delivery payouts. | Add winches, recovery straps, overturned vehicles and roadside rescue contracts. |
 | **Machine operation** | Heavy vehicles can be driven, serviced and transported. | Add excavator digging, bulldozer terrain deformation, logging, material weights and construction contracts. |
 
