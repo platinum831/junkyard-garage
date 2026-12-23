@@ -1,0 +1,4 @@
+Workbench Low-poly by MaX3Dd (https://sketchfab.com/MaX3Dd)
+https://sketchfab.com/3d-models/workbench-low-poly-01c0b5991ad448ed917845df202867c2
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
