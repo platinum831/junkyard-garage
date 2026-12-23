@@ -42,3 +42,7 @@ crashlytics-build.properties
 /Assets/Resources/WorkshopTools.meta
 /Assets/Resources/Sonniss/
 /Assets/Resources/Sonniss.meta
+
+# Licensed Unity Store models installed locally
+/Assets/Resources/LocalFleet/
+/Assets/Resources/LocalFleet.meta

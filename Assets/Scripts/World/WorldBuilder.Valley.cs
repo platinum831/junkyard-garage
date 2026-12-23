@@ -67,7 +67,13 @@ namespace JunkyardGarage {
             for(int j=0;j<81;j++){
                 float z=-252+j*6.3f;
                 float r=1.1f+.66f*Mathf.Sin(j*42+x);
-                Sphere(root,"River rock",new V(x+(x<126?1:-1)*.47f,-1.81f,z),new V(2*r,1.62f*r,3*r),stone,false);
+                var boulder=NatureModel("Rock Type2 04");
+                if(boulder){
+                    var rock=UnityEngine.Object.Instantiate(boulder,root,false);
+                    rock.transform.localPosition=new V(x+(x<126?1:-1)*.47f,-2.12f,z);
+                    rock.transform.localScale*=r*1.86f;
+                    rock.transform.Rotate(V.up,z*19,Space.World);
+                }else Sphere(root,"River rock",new V(x+(x<126?1:-1)*.47f,-1.81f,z),new V(2*r,1.62f*r,3*r),stone,false);
             }
         }
         Building("Marina",194,53,30,24,8,Face.West,"#427181","#e7e5c5","MARINA","#b8ffe5",1,1);

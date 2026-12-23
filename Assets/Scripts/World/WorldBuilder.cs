@@ -288,6 +288,11 @@ namespace JunkyardGarage
             Cyl(g, "PileTireB", new Vector3(1.45f, 0.56f, -0.7f), 0.38f, 0.22f, tire);
         }
 
+        private static GameObject NatureModel(string id)
+        {
+            return Resources.Load<GameObject>("LocalFleet/BrokenVector/FreeLowPolyPack/Prefabs/" + id);
+        }
+
         private static void Fence(Vector3 from, Vector3 to, Material wood)
         {
             Vector3 flat = to - from;
@@ -299,6 +304,24 @@ namespace JunkyardGarage
             }
             Vector3 dir = flat / length;
             int posts = Mathf.Max(2, Mathf.CeilToInt(length / 2.8f) + 1);
+            var panel=NatureModel("Fence Type2 03");
+            if(panel){
+                var angle=Quaternion.FromToRotation(Vector3.right,dir);
+                float span=length/(posts-1);
+                for(int i=0;i<posts-1;i++){
+                    var piece=UnityEngine.Object.Instantiate(panel,root,false);
+                    piece.transform.localRotation=angle*piece.transform.localRotation;
+                    piece.transform.localScale*=span/2.66f;
+                    var bounds=piece.GetComponent<Renderer>().bounds;
+                    piece.transform.position+=root.TransformPoint(from+dir*((i+.5f)*span))-bounds.center+Vector3.up*bounds.extents.y;
+                }
+                var rail=new GameObject("Yard fence collision");
+                rail.transform.SetParent(root,false);
+                rail.transform.localRotation=angle;
+                rail.transform.localPosition=(from+to)*.5f+Vector3.up*.75f;
+                rail.AddComponent<BoxCollider>().size=new Vector3(length,1.5f,.16f);
+                return;
+            }
             for (int i = 0; i < posts; i++)
             {
                 Vector3 p = Vector3.Lerp(from, to, i / (float)(posts - 1));

@@ -234,6 +234,20 @@ namespace JunkyardGarage
             g.SetParent(root, false);
             g.localPosition = pos;
 
+            if(name=="ParkTree"||name=="SideTree"||name=="TreeLine"){
+                var tree=NatureModel(Mathf.Sin(pos.x*5+pos.z)>0?"Tree Type1 04":"Tree Type3 04");
+                if(tree){
+                    var plant=UnityEngine.Object.Instantiate(tree,g,false);
+                    plant.transform.localPosition=Vector3.zero;
+                    plant.transform.localScale*=scale*.77f;
+                    plant.transform.Rotate(Vector3.up,pos.x*41+pos.z*23,Space.World);
+                    if(collider&&!plant.GetComponentInChildren<Collider>()){
+                        var trunk=g.gameObject.AddComponent<CapsuleCollider>();
+                        trunk.height=3*scale;trunk.center=Vector3.up*1.5f*scale;trunk.radius=.22f*scale;
+                    }
+                    return;
+                }
+            }
             float trunkHeight = 2.6f * scale;
             Cyl(g, "Trunk", new Vector3(0f, trunkHeight * 0.5f, 0f), 0.22f * scale, trunkHeight, trunkMaterial, collider);
             if(name.Contains("pine")||name.Contains("Riverside")){
