@@ -17,14 +17,16 @@ namespace JunkyardGarage {
         bool mini=car.model==11,tow=car.model==19;
         float s=machineScale=tow?r/.515478f:mini?r/.31f:r/.4f;
         var groups=new Dictionary<string,List<int>>();
-        foreach(var src in backhoe?new[]{asset,rear}:new[]{asset})
+        var replacement=backhoe?null:Resources.Load<TextAsset>("ScoutRig"+car.model);
+        foreach(var src in backhoe?new[]{asset,rear}:replacement?new[]{asset,replacement}:new[]{asset})
         using(var rd=new BinaryReader(new MemoryStream(src.bytes))){
             bool dig=src==rear;
             while(rd.BaseStream.Position<rd.BaseStream.Length){
                 string node=rd.ReadString(),mat=rd.ReadString();
                 int color=rd.ReadByte()<<16|rd.ReadByte()<<8|rd.ReadByte();
                 int count=rd.ReadInt32(),size=rd.ReadInt32();
-                if((dig&&node!="boom"&&node!="stick"&&node!="bucket"&&node!="boom_swing")||node.StartsWith("wheel")||node=="rams"||node.Contains("_ram")){
+                bool originalLink=mini?(node=="tracks"||node=="undercarriage"||node=="blade"||node=="boom"||node=="stick"||node=="bucket"||node=="boom_swing"):tow?(node=="boom"||node=="lift"):(node=="arms"||node=="tool");
+                if((replacement&&src==asset&&!originalLink)||(dig&&node!="boom"&&node!="stick"&&node!="bucket"&&node!="boom_swing")||node.StartsWith("wheel")||node=="rams"||node.Contains("_ram")){
                     rd.BaseStream.Position+=24*count+4*size;continue;
                 }
                 bool paint=mat=="paint"||mat=="body";
@@ -45,7 +47,8 @@ namespace JunkyardGarage {
                     int a=start+rd.ReadInt32(),b=start+rd.ReadInt32(),c=start+rd.ReadInt32();
                     V mid=(vertices[a]+vertices[b]+vertices[c])/(3*s);
                     string group="fixed";
-                    if(dig&&node!="boom_swing")group=node;
+                    if(src==replacement)group=node=="service-1"?"fixed":node.Substring(7);
+                    else if(dig&&node!="boom_swing")group=node;
                     else if(tow&&(node=="boom"||node=="lift"))group=node;
                     else if(tow&&node=="cab"&&mid.z>2.01f&&mid.y<2.07f)group="16";
                     else if(tow&&node=="cab"&&mid.y<2.68f&&Mathf.Abs(mid.x)>.56f)
@@ -70,6 +73,15 @@ namespace JunkyardGarage {
                 var mesh=new Mesh{name=pair.Key};
                 mesh.SetVertices(vertices);mesh.SetColors(colors);mesh.SetNormals(normals);
                 mesh.SetTriangles(pair.Value,0);mesh.RecalculateBounds();links.Add(pair.Key,mesh);
+            }
+        }
+        if(replacement){
+            importedBody=true;
+            if(tow)extraAxle=1.13f*s;
+            if(mini){
+                Box(P(0,2.28f,-.1f)*s,P(1.08f,.075f,.98f)*s,roof);
+                foreach(int side in new[]{-1,1})foreach(float z in new[]{-.53f,.33f})
+                    Box(P(side*.48f,1.72f,z)*s,P(.05f,1.11f,.05f)*s,Trim);
             }
         }
         if(mini){

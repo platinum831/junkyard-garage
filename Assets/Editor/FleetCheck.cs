@@ -14,6 +14,7 @@ public static class FleetCheck {
     }
     static void Check(int id){
         var data=new ProjectCar{model=id,paint=0x97332b};
+        bool machine=Resources.Load<TextAsset>("ScoutRig"+id)!=null;
         bool redesigned=Resources.Load<TextAsset>("ScoutShell"+id)!=null||!new[]{11,13,15,16,19,21}.Contains(id);
         var spec=VehicleCatalog.Get(YardFleet.Class(data));
         var root=new GameObject("Test fleet"){hideFlags=HideFlags.HideAndDontSave};
@@ -30,6 +31,15 @@ public static class FleetCheck {
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;
             Require(parts.ContainsKey(17),"engine");
+            if(machine){
+                Require(assembled.ImportedBody&&assembled.hydraulics&&assembled.hydraulics.Tool,"hydraulic model");
+                foreach(int k in new[]{16,22,23,26,27})Require(parts.ContainsKey(k),"machine panel "+k);
+                var rig=assembled.hydraulics;
+                var p=rig.Tool.position;var q=rig.Tool.rotation;
+                rig.Move(1,1,.25f,1);
+                Require(Vector3.Distance(p,rig.Tool.position)>.001f||Quaternion.Angle(q,rig.Tool.rotation)>.01f,"hydraulic movement");
+                Debug.Log("RIG PASS "+id);
+            }
             if(redesigned){
                 foreach(var slot in data.Type.m?new[]{24}:new[]{16,22,23,26})Require(parts.ContainsKey(slot),"removable "+slot);
             }
