@@ -1,0 +1,9 @@
+{
+  "model": 69,
+  "asset": "semi-tractor",
+  "params": {
+    "axles": "two",
+    "sleeper": "none"
+  },
+  "source": "https://polymolly.dev/model/semi-tractor"
+}
