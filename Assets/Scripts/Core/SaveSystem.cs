@@ -128,8 +128,7 @@ namespace JunkyardGarage
                 ordered.Add(slot);
             }
 
-            // Daisy is always owned, so a broken save can never lock the player out.
-            ordered[0].owned = true;
+            // Preserve empty careers as well as previously purchased vehicles.
             data.vehicles = ordered;
 
             data.vehicleIndex = Mathf.Clamp(data.vehicleIndex, 0, ordered.Count - 1);

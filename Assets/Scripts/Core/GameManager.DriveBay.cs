@@ -97,7 +97,7 @@ namespace JunkyardGarage {
         if(Input.GetKeyDown(KeyCode.O)){
             currentBay=b;ToggleEntrance();return true;
         }
-        if(!b.Aligned(Car.transform.position))return false;
+        if(!HasVehicle||!b.Aligned(Car.transform.position))return false;
         if(!Input.GetKeyDown(KeyCode.G))return false;
         StartRoadService(b);return true;
     }
@@ -119,7 +119,7 @@ namespace JunkyardGarage {
     }
     string DriveHint(){
         var b=NearbyBay();if(b==null)return null;
-        if(b.Aligned(Car.transform.position)){
+        if(HasVehicle&&b.Aligned(Car.transform.position)){
             if(driving&&Car.SpeedKmh>2)return "Stop on the lift   /   O   Door";
             return "G   Service   /   F   "+(driving?"Get out":"Drive")+"   /   O   Door";
         }

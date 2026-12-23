@@ -82,6 +82,7 @@ namespace JunkyardGarage
             data.vehicleIndex = 0;
             data.vehicles = new List<VehicleSlot>();
             SaveSystem.EnsureVehicleSlots(data);
+            foreach(var slot in data.vehicles)slot.owned=false;
             return data;
         }
     }

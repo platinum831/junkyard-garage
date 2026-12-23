@@ -236,6 +236,7 @@ namespace JunkyardGarage
 
         // ---------- Game flow ----------
 
+        public bool HasVehicle => Data?.yard?.Active!=null || (Data?.vehicles!=null && Data.vehicles[Data.vehicleIndex].owned);
         public void StartNewGame() => StartCareer(1,20000);
 
         public void StartCareer(int difficulty,int target)
@@ -247,7 +248,7 @@ namespace JunkyardGarage
             Data.yard=YardEconomy.Start(Data,difficulty,target);
             EnterGameplay(false);
             SaveProgress(false);
-            UI.ShowToast("Welcome to Bay 01. Press E to open the garage.", 4.5f);
+            UI.ShowToast("On foot. Press B to buy a wreck or take a customer job.", 4.5f);
         }
 
         public void ContinueGame()
@@ -288,6 +289,8 @@ namespace JunkyardGarage
             Car = carGo.AddComponent<VehicleController>();
             if(Data.yard?.Active!=null) PrepareProject(Data.yard.Active);
             else Car.Build(Spec, Data.car);
+            // Keep the inactive controller for camera and save references.
+            carGo.SetActive(HasVehicle);
             if (Cam != null)
             {
                 Cam.SetVehicle(Car, Spec);
@@ -307,7 +310,7 @@ namespace JunkyardGarage
             Physics.SyncTransforms();
             RestoreDoor(townBay,Y.bayOpen);
             if(Y.heavyYard)RestoreDoor(worksBay,Y.worksOpen);
-            if (startInCar && Y.Active?.Incomplete != true)
+            if (HasVehicle && startInCar && Y.Active?.Incomplete != true)
             {
                 driving = true;
                 Data.wasDriving = true;
@@ -416,6 +419,7 @@ namespace JunkyardGarage
 
         public void ResetCarToBay()
         {
+            if(!HasVehicle){ResumeGameplay();UI.ShowToast("No vehicle to reset. Press B to shop.",3);return;}
             if(entrant!=null)FinishStrip("Run cancelled");
             StoreTrailer();Car.Teleport(BaySpawn(), GameBalance.BayYaw);
             if (!driving)
@@ -524,7 +528,7 @@ namespace JunkyardGarage
             }
             index = Mathf.Clamp(index, 0, VehicleCatalog.Count - 1);
             VehicleSlot slot = Data.vehicles[index];
-            if (!slot.owned || index == Data.vehicleIndex)
+            if (!slot.owned || (index == Data.vehicleIndex && Car.gameObject.activeSelf))
             {
                 return;
             }
@@ -658,6 +662,7 @@ namespace JunkyardGarage
 
         public void AcceptJob(int templateIndex)
         {
+            if(!HasVehicle){UI.ShowToast("Get a vehicle before taking a delivery.",3);return;}
             if (Mode != GameMode.Jobs || Data.job.active)
             {
                 return;
@@ -817,6 +822,7 @@ namespace JunkyardGarage
         /// <summary>Puts the player in the active vehicle. Used by the drive key and the preview tour.</summary>
         public void EnterCar()
         {
+            if(!HasVehicle){UI.ShowToast("Press B to find your first vehicle.",3);return;}
             if(Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
             driving = true;
             Data.wasDriving = true;
@@ -922,8 +928,9 @@ namespace JunkyardGarage
             Vector3 position = driving ? Car.transform.position : Player.transform.position;
             bool nearBay = GameBalance.FlatDistance(position, GameBalance.BayZoneCenter) <= GameBalance.BayZoneRadius;
             bool nearBoard = GameBalance.FlatDistance(position, GameBalance.BoardPosition) <= GameBalance.BoardRadius;
-            bool nearCar = !driving && GameBalance.FlatDistance(Player.transform.position, Car.transform.position) <= GameBalance.EnterCarRadius;
+            bool nearCar = HasVehicle && !driving && GameBalance.FlatDistance(Player.transform.position, Car.transform.position) <= GameBalance.EnterCarRadius;
 
+            if(!HasVehicle&&nearBay){PromptText="B   Buy a wreck or take a customer job";return;}
             if (nearCar)
             {
                 PromptText = "F  \u2014  Drive " + Spec.displayName;

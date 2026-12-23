@@ -15,7 +15,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 
 | Phase | Proposed work | Ready when a player can… |
 |---|---|---|
-| **01 · Finish bodywork** | Frame straightening and door repair checkpoints verified in Unity. Press F5 to save mid-repair or mid-coat. The bay shows the unfinished panel and step. Bumpers and fixed roofs also support separate finishes. | Raise a dented car with H. Open F8, measure all four points and correct the frame until it passes. Reload and verify the readings. |
+| **01 · Finish bodywork** | New careers start on foot with an empty bay. Press B to buy a wreck or take a customer job. Daisy costs $300 in Fleet tuning. Frame straightening and door repair checkpoints verified in Unity. Press F5 to save mid-repair or mid-coat. The bay shows the unfinished panel and step. Bumpers and fixed roofs also support separate finishes. | Raise a dented car with H. Open F8, measure all four points and correct the frame until it passes. Reload and verify the readings. |
 | **02 · Diagnose and get paid** | Available. Try the F7 instruments, save an estimate, road-test the repaired vehicle and check its receipt. | Diagnose an overheating car, replace the failed part, road-test it and see the job profit. |
 | **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |

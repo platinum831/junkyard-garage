@@ -59,7 +59,7 @@ namespace JunkyardGarage
             displayName = "Daisy",
             className = "Compact hatchback",
             tagline = "A little rough. A lot of heart.",
-            price = 0,
+            price = 300,
             length = 4.1f,
             width = 1.78f,
             wheelBase = 2.45f,
