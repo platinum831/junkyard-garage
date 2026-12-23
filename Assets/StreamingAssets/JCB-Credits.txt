@@ -1,6 +1,0 @@
-JCB Backhoe loader by sarvesh777 (sarvesh12 in the GLB metadata)
-https://sketchfab.com/sarvesh903
-https://sketchfab.com/3d-models/jcb-backhoe-loader-2a61c987f8b048f592e084b4eefc1dd1
-Creative Commons Attribution 4.0 International
-https://creativecommons.org/licenses/by/4.0/
-Adapted for Junkyard Garage with rescaled geometry, vertex colors, detachable parts, custom paint, wheel offsets and articulated hydraulic linkages.
