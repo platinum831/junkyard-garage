@@ -109,6 +109,7 @@ namespace JunkyardGarage {
         foreach(int s in new[]{-1,1})Box(E(.642f*s,-.33f,.448f),P(w*.051f,.52f,.89f*span),Trim);
     }
     void RunningGear(){
+        if(!bike)FitStock(105,P(0,r,-axle),P(.55f,.205f,.26f),Quaternion.identity);
         for(int i=0;i<(bike?2:4);i++){
             int side=bike?-1:i%2==0?-1:1;
             V a=P(bike?0:spec.track*side*.5f,r,i<(bike?1:2)?axle:-axle),x=V.right*side;
