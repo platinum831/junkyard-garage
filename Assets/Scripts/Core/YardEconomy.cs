@@ -100,6 +100,7 @@ namespace JunkyardGarage
         public UnityEngine.Vector3[] truckPosition;
         public float[] truckYaw;
         public List<SoilDrop> drops;
+        public List<EarthCut> cuts;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;
         public bool RoomFor(ProjectCar c)=>c.Type.c?heavyYard&&MachineCount<MachineSlots:RoadCount<slots;

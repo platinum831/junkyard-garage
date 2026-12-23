@@ -119,6 +119,7 @@ namespace JunkyardGarage
             if(studio)studio.enabled=false;
         }
         void OnDestroy(){
+            ClearGround();
             if(pileShape)Destroy(pileShape);
             if(dirtMesh)Destroy(dirtMesh);
             if(earthMaterial)Destroy(earthMaterial);

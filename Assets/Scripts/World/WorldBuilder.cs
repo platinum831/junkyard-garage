@@ -162,6 +162,11 @@ namespace JunkyardGarage
             go.transform.localPosition = pos;
             go.transform.localScale = size;
             FinishPrimitive(go, material, collider, shadows);
+            if(parent==root&&!collider&&size.y<.12f&&Mathf.Abs(pos.y)<.08f){
+                var surface=new MaterialPropertyBlock();
+                surface.SetFloat("_GroundOverlay",1);
+                go.GetComponent<Renderer>().SetPropertyBlock(surface);
+            }
             return go;
         }
 

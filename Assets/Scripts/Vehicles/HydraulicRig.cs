@@ -203,14 +203,14 @@ namespace JunkyardGarage {
     public void Move(float up,float tilt,float dt,float extend=0,float push=0,float scoop=0){
         float before=curl,back=rearCurl;
         if(rearBoom){
-            rearLift=Mathf.Clamp(rearLift+extend*dt*32,jcb?0:-7,jcb?26:58);
+            rearLift=Mathf.Clamp(rearLift+extend*dt*32,jcb?-34:-32,jcb?26:58);
             rearReach=Mathf.Clamp(rearReach+push*dt*38,-56,42);
             rearCurl=Mathf.Clamp(rearCurl+scoop*dt*45,-60,65);
             rearBoom.localRotation=Quaternion.Euler(rearLift,0,0);
             rearStick.localRotation=Quaternion.Euler(rearReach,0,0);
             rearTool.localRotation=Quaternion.Euler(-rearCurl,0,0);
         }
-        lift=Mathf.Clamp(lift+up*dt*32,jcb?0:-9,58);
+        lift=Mathf.Clamp(lift+up*dt*32,jcb?-22:-27,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
         stroke+=curl-before;rearStroke+=rearCurl-back;
         if(recovery){
@@ -222,7 +222,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stick){
-            lift=Mathf.Clamp(lift,-4,49);
+            lift=Mathf.Clamp(lift,-42,49);
             reach=Mathf.Clamp(reach+extend*dt*38,-53,41);
             grade=Mathf.Clamp(grade+push*dt*24,0,28);
             blade.localRotation=Quaternion.Euler(-grade,0,0);

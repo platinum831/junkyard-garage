@@ -2,6 +2,7 @@ Shader "Junkyard/Lit"
 {
     Properties
     {
+        [HideInInspector] _GroundOverlay ("Ground marking",Float)=0
         _Surface ("Surface type",Float)=0
         _Color ("Color", Color) = (1,1,1,1)
         _Glossiness ("Smoothness", Range(0,1)) = 0.25
@@ -18,6 +19,8 @@ Shader "Junkyard/Lit"
         #pragma target 3.0
 
         float _Surface;
+        float _GroundOverlay,_TerrainReady;
+        sampler2D _CountyCuts;
         float fleck(float2 p){
             float3 s=frac(p.xyx*float3(.1031,.11369,.13787));
             s+=dot(s,s.yzx+19.19);return frac((s.x+s.y)*s.z);
@@ -37,6 +40,11 @@ Shader "Junkyard/Lit"
 
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
+            if(_GroundOverlay>.5 && _TerrainReady>.5){
+                float2 grid=(IN.worldPos.xz+float2(300,260))*2;
+                float2 uv=(grid+.5)/float2(1201,1041);
+                clip(.01-tex2D(_CountyCuts,uv).r);
+            }
             o.Albedo = _Color.rgb;
             o.Metallic = _Metallic;
             o.Smoothness = _Glossiness;

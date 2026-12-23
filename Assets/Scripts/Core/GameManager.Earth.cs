@@ -118,7 +118,7 @@ namespace JunkyardGarage {
             if(x==NX-1||z==NZ-1)continue;
             foreach(int n in new[]{i,i+NX,i+1,i+1,i+NX,i+NX+1})faces[index++]=n;
         }
-        dirtMesh.vertices=soilVertices;dirtMesh.triangles=faces;BakeSoil();
+        dirtMesh.vertices=soilVertices;dirtMesh.triangles=faces;BakeSoil();RestoreGround();
     }
     void BakeSoil(){
         dirtMesh.vertices=soilVertices;dirtMesh.RecalculateNormals();dirtMesh.RecalculateBounds();
@@ -127,6 +127,15 @@ namespace JunkyardGarage {
     }
     bool dirtySoil;
     float ShiftSoil(V lip,float request,float radius,bool digging){
+        if(!digging){
+            float filled=ShapeLand(lip,request,radius,false);
+            if(filled>0)return filled;
+        }
+        float loose=MoveLoose(lip,request,radius,digging);
+        if(!digging||loose>0)return loose;
+        return ShapeLand(lip,request,radius,true);
+    }
+    float MoveLoose(V lip,float request,float radius,bool digging){
         V p=lip-Pit;
         int cx=RoundToInt(p.x/Cell)+NX/2,cz=RoundToInt(p.z/Cell)+NZ/2;
         if(cx<2||cz<2||cx>=NX-2||cz>=NZ-2)return LooseSoil(lip,request,digging);
@@ -146,7 +155,7 @@ namespace JunkyardGarage {
             if(w<=0||total<=0)continue;
             float amount=request*w/total;
             if(digging)amount=Min(amount,Min(Y.soil[i],Max(0,soilVertices[i].y-p.y+.15f))*Area);
-            Y.soil[i]+=amount*(digging?-1:1)/Area;soilVertices[i].y=Y.soil[i];moved+=amount;
+            Y.soil[i]+=amount*(digging?-1:1)/Area;soilVertices[i].y+=digging?-amount/Area:amount/Area;moved+=amount;
         }
         if(moved>0)dirtySoil=true;
         return moved;
@@ -167,7 +176,7 @@ namespace JunkyardGarage {
             float cut=ShiftSoil(lip,Min(cap-load,cap*delta/24f),cap>.4f?1.06f:.68f,true);
             load+=cut;
             if(cut>0)DirtMessage("Digging");
-            else DirtMessage("Lower the teeth into the mound");
+            else DirtMessage("Lower the cutting edge to the ground");
         }else if(angle< -12&&load>.00001f){
             float amount=Min(load,-delta*cap/18f);
             if(k>=0){
@@ -186,8 +195,9 @@ namespace JunkyardGarage {
     void EarthTick(){
         if(Data==null||Y==null)return;
         if(earthworks)earthworks.SetActive(Y.heavyYard);
-        if(!Y.heavyYard)return;
+        if(!Y.heavyYard){if(flats&&terrainOwner!=Y)RestoreGround();return;}
         EnsureEarth();Fall();
+        if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
         if(haul>=0){
             float up=Input.GetKey(KeyCode.PageUp)||Input.GetKey(KeyCode.Keypad8)?1:0;
@@ -238,7 +248,10 @@ namespace JunkyardGarage {
             }
             for(int i=0;i<2;i++)Mark(bedLoads[i].parent.position+V.up*2.22f,(i==0?"GOLD  ":"TEAL  ")+RoundToInt(100*Y.bedSoil[i]/BedCapacity)+"%");
         }
-        string line=distance>22?"Earthworks   "+RoundToInt(distance)+" m   west of West Works":
+        V edge=r.Lip(false);
+        if(r.Rear&&r.Lip(true).y<edge.y)edge=r.Lip(true);
+        float depth=Depth(RoundToInt((edge.x+300)/Cell),RoundToInt((edge.z+260)/Cell));
+        string line=distance>22?"Ground cut  "+depth.ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
         if(r.Rear)guide+="     Rear 5 / 0";
@@ -246,6 +259,7 @@ namespace JunkyardGarage {
         if(r.Rear)status+="     Rear  "+c.rearSoil.ToString("0.00")+" / 0.25";
         int k=OverBed(r.Lip(false));if(k<0&&r.Rear)k=OverBed(r.Lip(true));
         string action=k>=0?"Over "+(k==0?"gold":"teal")+" bed   Raise above rails and tip":"Curl into dirt, lift and tip over a bed";
+        if(k<0&&depth>0)action="Tip into the cut to backfill";
         if(r.Rear&&c.rearSoil>0)action="Rear   Hold 9 + 3 to lift, then 0 to empty";
         if(distance<22&&(Y.bedSoil[0]>=2.999f||Y.bedSoil[1]>=2.999f))action="F at cab to drive   /   ENTER sell for $150";
         GUI.Box(new Rect(16,Screen.height*.39f,342,88),line+"\n"+status+"\n"+guide+"\n"+(Time.time<hintEnd?soilHint:action));
