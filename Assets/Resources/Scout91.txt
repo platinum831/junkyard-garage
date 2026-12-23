@@ -1,0 +1,4 @@
+Spray Gun by Aleksei Rozumnyi (https://sketchfab.com/Aleksei.Rozumnyi)
+https://sketchfab.com/3d-models/spray-gun-bbeebeb544e44045aa721f652ba2033a
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
