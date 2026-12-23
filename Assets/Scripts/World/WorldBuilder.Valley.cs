@@ -4,7 +4,7 @@ namespace JunkyardGarage {
  public static partial class WorldBuilder {
     // Keep the road plane at y=0 across both abutments so WheelColliders cross without a step.
     static void Valley(){
-        var grass=Lit("#566e42");var road=Lit("#3d4045");var line=Lit("#dbb865");
+        var grass=Lit("#435638");grass.SetFloat("_Surface",1);var road=Lit("#353940");road.SetFloat("_Surface",2);var line=Lit("#dbb865");
         var rail=Lit("#82919a");var rust=Lit("#b34c29");var stone=Lit("#61645b");
         var trunk=Lit("#604132");var pine=Lit("#2d583e");var sage=Lit("#65874c");
         Box(root,"West bank",new V(-96,-2,0),new V(408,4,520),grass,true,false);
@@ -15,6 +15,19 @@ namespace JunkyardGarage {
             V Size(float a,float h,float b)=>east?new V(a,h,b):new V(b,h,a);
             var pos=new V(x,.008f,z);
             Box(root,"County road",pos,Size(length,.016f,12),road,false,false);
+            for(int side=-1;side<=1;side+=2){
+                Box(root,"Gravel verge",pos+Size(0,-.005f,side*6.5f),Size(length,.011f,1.06f),stone,false,false);
+                for(float t=-length/2+6;t<length/2;t+=12){
+                    V edge=pos+Size(t,.013f,5.56f*side);
+                    if(Mathf.Abs(edge.x-126)<21||Mathf.Abs(Mathf.Abs(edge.x)-96)<11||Mathf.Abs(edge.x-162)<11||Mathf.Abs(edge.z-2)<10&&!east)continue;
+                    Box(root,"Edge paint",edge,Size(11.98f,.004f,.092f),Lit("#cdc6a9"),false,false);
+                    if(t+24<length/2&&Mathf.Abs(edge.x)>48&&Mathf.Abs(edge.z)>46){
+                        V post=edge+Size(0,.36f,side*1.46f);
+                        Box(root,"Guide post",post,Size(.105f,.77f,.105f),rail,false,false);
+                        Box(root,"Amber reflector",post+V.up*.24f,Size(.118f,.11f,.116f),line,false,false);
+                    }
+                }
+            }
             for(float t=-length/2+4;t<length/2-3;t+=9){
                 var p=pos+Size(t,.015f,0);
                 if(Mathf.Abs(p.z-2)<8&&Mathf.Abs(p.x-126)>30&&Mathf.Abs(p.x)<95)continue;

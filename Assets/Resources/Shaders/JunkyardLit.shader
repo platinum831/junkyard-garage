@@ -2,6 +2,7 @@ Shader "Junkyard/Lit"
 {
     Properties
     {
+        _Surface ("Surface type",Float)=0
         _Color ("Color", Color) = (1,1,1,1)
         _Glossiness ("Smoothness", Range(0,1)) = 0.25
         _Metallic ("Metallic", Range(0,1)) = 0.0
@@ -16,6 +17,15 @@ Shader "Junkyard/Lit"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
 
+        float _Surface;
+        float fleck(float2 p){
+            float3 s=frac(p.xyx*float3(.1031,.11369,.13787));
+            s+=dot(s,s.yzx+19.19);return frac((s.x+s.y)*s.z);
+        }
+        float stain(float2 p){
+            float2 a=floor(p),f=frac(p);f=f*f*(3-2*f);
+            return lerp(lerp(fleck(a),fleck(a+float2(1,0)),f.x),lerp(fleck(a+float2(0,1)),fleck(a+1),f.x),f.y);
+        }
         fixed4 _Color;
         half _Glossiness;
         half _Metallic;
@@ -30,6 +40,23 @@ Shader "Junkyard/Lit"
             o.Albedo = _Color.rgb;
             o.Metallic = _Metallic;
             o.Smoothness = _Glossiness;
+            if(_Surface>.5){
+                float2 p=IN.worldPos.xz;
+                float nearFade=1-smoothstep(5,45,distance(_WorldSpaceCameraPos,IN.worldPos));
+                float grain=(fleck(floor(p*93))-.5)*nearFade;
+                float mottling=stain(p*.21)*.62+stain(p*1.26)*.28+stain(p*9)*.1;
+                if(_Surface<1.5){
+                    o.Albedo*=lerp(float3(.52,.69,.59),float3(1.37,1.24,1.08),mottling)+grain*.19;
+                }else if(_Surface<2.5){
+                    o.Albedo*=.72+.48*mottling+.24*grain;
+                    o.Smoothness=.12+.13*stain(p*.57);
+                }else{
+                    float2 seams=abs(frac(p/3.2)-.5);
+                    float joint=smoothstep(.494,.499,max(seams.x,seams.y))*nearFade;
+                    o.Albedo*=.72+.45*mottling+.085*grain-joint*.18;
+                    o.Smoothness=.28+.28*mottling;
+                }
+            }
             o.Alpha = _Color.a;
         }
         ENDCG

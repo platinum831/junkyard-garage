@@ -35,9 +35,13 @@ namespace JunkyardGarage
         private static readonly Color SunHigh = Mat.Hex("#fff6e4");
         private static readonly Color MoonColor = Mat.Hex("#8fa8d8");
 
+        Material countySky;
         public void Initialize(Camera cameraComponent, Material windows, Material lamps, Light[] streetLightsArray)
         {
             cam = cameraComponent;
+            countySky=new Material(Resources.Load<Shader>("Shaders/CountySky"));
+            RenderSettings.skybox=countySky;
+            cam.clearFlags=CameraClearFlags.Skybox;
             windowMaterial = windows;
             lampMaterial = lamps;
             streetLights = streetLightsArray;
@@ -66,7 +70,7 @@ namespace JunkyardGarage
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 70f;
             RenderSettings.fogEndDistance = 385f;
-            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
         }
 
         public void Apply(float hour)
@@ -94,7 +98,13 @@ namespace JunkyardGarage
                 moon.intensity = 0.2f * night;
             }
 
-            RenderSettings.ambientLight = ambient;
+            RenderSettings.ambientSkyColor=ambient*1.08f;
+            RenderSettings.ambientEquatorColor=ambient*.93f;
+            RenderSettings.ambientGroundColor=ambient*new Color(.67f,.62f,.54f);
+            sky=Color.Lerp(sky,new Color(.78f,.865f,.89f),.67f*day);
+            countySky.SetColor("_Horizon",sky);
+            countySky.SetVector("_SunDir",-sun.transform.forward);
+            countySky.SetFloat("_Day",day);
             RenderSettings.fogColor = sky;
             if (cam != null)
             {

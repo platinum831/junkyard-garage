@@ -205,6 +205,29 @@ namespace JunkyardGarage
             }
         }
 
+        static Mesh pineCrown;
+        static Mesh PineCrown(){
+            if(pineCrown)return pineCrown;
+            var verts=new System.Collections.Generic.List<Vector3>();
+            var faces=new System.Collections.Generic.List<int>();
+            for(int tier=0;tier<9;tier++){
+                float baseY=1.06f+tier*.475f;
+                float reach=1.61f-tier*.136f;
+                Vector3 Tip(int j,float depth){
+                    float a=j*Mathf.PI/17+tier*1.63f;
+                    float d=depth*reach*(j%2==0?1:.57f)*(.96f+.11f*Mathf.Cos(a*7));
+                    return new Vector3(d*Mathf.Cos(a),baseY+(.22f+.15f*Mathf.Sin(a*4))*(j%2)-depth*.17f,d*Mathf.Sin(a));
+                }
+                for(int j=0;j<34;j++){
+                    int v=verts.Count;
+                    verts.Add(Tip(j,1));verts.Add(new Vector3(0,baseY+1.24f,0));verts.Add(Tip(j+1,1));
+                    verts.Add(new Vector3(0,baseY+.03f,0));
+                    faces.AddRange(new[]{v,v+1,v+2,v,v+2,v+3});
+                }
+            }
+            pineCrown=new Mesh{name="County pine canopy"};
+            pineCrown.SetVertices(verts);pineCrown.SetTriangles(faces,0);pineCrown.RecalculateNormals();return pineCrown;
+        }
         private static void Tree(string name, Vector3 pos, float scale, bool collider, Material trunkMaterial, Material leafMaterial)
         {
             Transform g = new GameObject(name).transform;
@@ -214,10 +237,12 @@ namespace JunkyardGarage
             float trunkHeight = 2.6f * scale;
             Cyl(g, "Trunk", new Vector3(0f, trunkHeight * 0.5f, 0f), 0.22f * scale, trunkHeight, trunkMaterial, collider);
             if(name.Contains("pine")||name.Contains("Riverside")){
-                for(int level=0;level<3;level++){
-                    float width=2.8f-.66f*level;
-                    Sphere(g,"Boughs",new Vector3(0,2.33f+level*.94f,0)*scale,new Vector3(width,2.25f,width)*scale,leafMaterial);
-                }
+                var bough=new GameObject("Needle clusters");
+                bough.transform.SetParent(g,false);
+                bough.transform.localScale=new Vector3(1,1+.18f*Mathf.Sin(pos.x),1)*scale;
+                bough.transform.localRotation=Quaternion.Euler(0,pos.z*17,0);
+                bough.AddComponent<MeshFilter>().sharedMesh=PineCrown();
+                bough.AddComponent<MeshRenderer>().sharedMaterial=leafMaterial;
                 return;
             }
             float phase=pos.x+pos.z*2;

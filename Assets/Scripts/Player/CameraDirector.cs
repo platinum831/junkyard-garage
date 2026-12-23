@@ -45,7 +45,7 @@ namespace JunkyardGarage
             car = carController;
             spec = vehicleSpec;
 
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = CameraClearFlags.Skybox;
             cam.backgroundColor = Mat.Hex("#7fb5df");
             cam.nearClipPlane = 0.06f;
             cam.farClipPlane = 510f;

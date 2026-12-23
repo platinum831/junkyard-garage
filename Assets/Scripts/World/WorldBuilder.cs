@@ -39,8 +39,8 @@ namespace JunkyardGarage
 
         private static void BuildRoads()
         {
-            Material asphalt = Lit("#3d4045", 0.12f);
-            Material concrete = Lit("#98958d", 0.10f);
+            Material asphalt = Lit("#353940", 0.12f);asphalt.SetFloat("_Surface",2);
+            Material concrete = Lit("#98958d", 0.10f);concrete.SetFloat("_Surface",3);
             Material line = Lit("#d8b24a", 0.05f);
 
             // Ring road. The surface sits 2 cm above the physics ground.
