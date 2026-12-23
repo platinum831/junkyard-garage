@@ -65,10 +65,13 @@ namespace JunkyardGarage {
         }
         Tube(E(0,-.28f,.719f),E(0,-.28f,.775f),.103f,Black);
         Part(17,b);b=indices.Count;
-        for(int s=-1;s<=1;s+=2)for(int j=0;j<4;j++){
+        for(int s=-1;s<=1;s+=2){
+            if(FitStock(112,E(.41f*s,-.29f,.45f),P(.46f*span,.27f,w*.18f),Quaternion.Euler(0,90*s,0)))continue;
+            for(int j=0;j<4;j++){
             float t=.28f+j*.109f;
             Tube(E(.33f*s,-.17f,t),E(.474f*s,-.28f,t),.027f,Steel);
             Tube(E(.474f*s,-.28f,t),E(.484f*s,-.421f,.39f),.026f,Steel);
+        }
         }
         Part(28,b);b=indices.Count;
         Tube(E(.468f,-.213f,.583f),E(.468f,-.213f,.703f),.093f,Steel,24);
@@ -94,9 +97,11 @@ namespace JunkyardGarage {
         Arc(t=>E(-.46f+.17f*t,-.012f-.137f*t+.044f*Sin(PI*t),.17f+.086f*t),.014f,Red);
         Arc(t=>E(-.604f,-.012f-.131f*t,.17f-.135f*t),.012f,Rubber);
         Part(20,b);b=indices.Count;
+        if(!FitStock(111,E(0,-.26f,.831f),P(w*.96f,.426f,.087f),Quaternion.identity)){
         Box(E(0,-.26f,.831f),P(w*.96f,.426f,.07f),Black);
         for(int j=-13;j<=13;j++)Box(E(j*.035f,-.26f,.831f),P(.011f,.397f,.084f),Steel);
         Box(E(0,-.045f,.831f),P(w*.97f,.038f,.095f),Steel);
+        }
         Arc(t=>E(-.344f-.096f*Sin(PI*t),-.048f-.113f*t,.831f-.249f*t),.026f,Rubber);
         Tube(E(.2f,-.036f,.831f),E(.2f,-.012f,.831f),.036f,Amber);Part(21,b);
         Box(E(0,sill-h+.035f,.45f),P(w*1.42f,.068f,.89f*span),Black);
@@ -107,6 +112,7 @@ namespace JunkyardGarage {
             int side=bike?-1:i%2==0?-1:1;
             V a=P(bike?0:spec.track*side*.5f,r,i<(bike?1:2)?axle:-axle),x=V.right*side;
             int b=indices.Count;
+            if(!FitStock(106,a-x*.054f,P(.061f,r*1.08f,r*1.08f),Quaternion.Euler(0,side<0?180:0,0))){
             Tube(a-x*.086f,a-x*.034f,r*.54f,Steel,36,r*.16f);
             Tube(a-x*.077f,a-x*.026f,r*.25f,Trim,24);
             Tube(a-x*.039f,a-x*.032f,r*.523f,Chrome,48,r*.503f);
@@ -120,20 +126,25 @@ namespace JunkyardGarage {
                 var p=a-x*.025f+P(0,Cos(j*2*PI/5),Sin(j*2*PI/5))*r*.157f;
                 Tube(p,p+x*.004f,.009f,Black,12);
             }
+            }
             Part(8+i,b);b=indices.Count;
+            if(!FitStock(106,a-x*.055f+V.up*r*.407f,P(.106f,r*.27f,r*.57f),Quaternion.Euler(0,side<0?180:0,0),1)){
             Oval(a-x*.055f+V.up*r*.407f,P(.053f,r*.135f,r*.286f),0xac3625,.46f);
             for(int j=-1;j<=1;j++){
                 var p=a-x*.02f+V.up*r*.404f+V.forward*r*j*.147f;
                 Tube(p,p+x*.024f,r*.066f,0x8f2018,20);
             }
             Box(a+x*.003f+V.up*r*.428f,P(.009f,.009f,r*.355f),White);
+            }
             Part(4+i,b);b=indices.Count;
             Tube(a-x*.025f,a-x*(bike?.14f:.365f),r*.126f,Trim);
             if(!bike){
                 V p=a-x*.21f;
+                if(!FitStock(107,p+V.up*r*.475f,P(.09f,r*.95f,.09f),Quaternion.identity)){
                 Tube(p,p+V.up*r*.95f,.035f,Steel);
+                }
                 Arc(t=>p+P(.062f*Cos(10*PI*t),r*(.19f+.66f*t),.062f*Sin(10*PI*t)),.009f,0xd99421,64);
-                Tube(p+V.up*.016f,p+V.up*r*.37f,.049f,0x22364b);
+                if(!fittedParts.ContainsKey(107))Tube(p+V.up*.016f,p+V.up*r*.37f,.049f,0x22364b);
                 Tube(p+V.up*r*.83f,p+V.up*r*.88f,.078f,Black);
             }
             Part(12+i,b);
