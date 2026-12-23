@@ -56,6 +56,7 @@ namespace JunkyardGarage {
             t.localPosition=new V(7.55f,1.175f,gun?2.25f:1.42f);
             void Part(V p,V s,int col)=>Piece(t,p,s,col);
             if(gun){
+                if(!Fixture(t,"ScoutProp90",new V(0,0,.057f),0)){
                 Part(new V(0,.043f,0),new V(.14f,.08f,.15f),0x252932);
                 Part(new V(0,.147f,0),new V(.073f,.18f,.075f),0xdc5726);
                 Part(new V(0,.236f,0),new V(.106f,.117f,.204f),0xd7451a);
@@ -63,6 +64,7 @@ namespace JunkyardGarage {
                 Part(new V(0,.236f,.136f),new V(.071f,.077f,.075f),0xa7acb0);
                 Part(new V(0,.236f,.2f),new V(.047f,.047f,.074f),0x24292c);
                 for(int n=0;n<4;n++)Part(new V(0,.25f,-.067f+n*.017f),new V(.111f,.046f,.008f),0x252a33);
+                }
             }else{
                 var metal=ToolObject(t,handMesh);metal.localScale=V.one*.023f;metal.localPosition=new V(0,.42f,-.12f);
                 Part(new V(0,.12f,0),new V(.054f,.13f,.055f),0x147b87);
@@ -93,6 +95,10 @@ namespace JunkyardGarage {
     void SetupHands(){
         var root=room.transform;
         void Rack(string id,Mesh mesh,V pos,float size){
+            if(id=="Ratchet"){
+                var replacement=Fixture(root,"ScoutProp86",pos,0);
+                if(replacement){replacement.localRotation=Quaternion.Euler(90,0,0);RegisterGear(replacement,id);return;}
+            }
             var tr=ToolObject(root,mesh);
             tr.localScale=V.one*size;tr.localRotation=Quaternion.Euler(0,-90,0);
             tr.localPosition=pos;RegisterGear(tr,id);

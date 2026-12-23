@@ -1,0 +1,4 @@
+Ratchet Wrench Free 3D Model by anxietybot (https://sketchfab.com/anxietybot)
+https://sketchfab.com/3d-models/ratchet-wrench-free-3d-model-229bbddd09e6424a84e38c20fb195c3c
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
