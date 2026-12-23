@@ -7,7 +7,10 @@ Shader "Junkyard/Fleet" {
  #pragma target 3.0
  sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top, _PaintZone, _CoatStep; float4 _PaintMix;
  float _Dent;float4 _DentAxis;
- void panelVert(inout appdata_full v){
+ struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; float3 localPaint; };
+ void panelVert(inout appdata_full v, out Input o){
+   UNITY_INITIALIZE_OUTPUT(Input,o);
+   o.localPaint=v.vertex.xyz;
    if(_Dent>0 && _Panel.w>0){
      float3 rel=mul(unity_ObjectToWorld,v.vertex).xyz-_Panel.xyz;
      float3 axis=_DentAxis.xyz;
@@ -20,7 +23,6 @@ Shader "Junkyard/Fleet" {
      }
    }
  }
- struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; };
  void surf(Input IN, inout SurfaceOutputStandard o) {
    half3 c=IN.color.rgb;
    #ifndef UNITY_COLORSPACE_GAMMA
@@ -48,8 +50,13 @@ Shader "Junkyard/Fleet" {
      reflection=reflection/(reflection+.85);
      o.Albedo=c*(.78+.22*facing);
      o.Metallic=.36;
-     o.Smoothness=.89;
-     o.Emission=(.065+.36*coat)*reflection + c*env*.105;
+     // Object-space flakes fade before they shimmer at driving distance.
+     float3 cell=floor(IN.localPaint*630);
+     float fleck=frac(sin(dot(cell,float3(13.17,39.91,17.73)))*4193.7);
+     float closeUp=1-smoothstep(.42,1.65,distance(IN.worldPos,_WorldSpaceCameraPos));
+     o.Smoothness=.88+(fleck-.5)*.1*closeUp;
+     o.Albedo*=1+(fleck-.5)*.18*closeUp;
+     o.Emission=(.08+.43*coat)*reflection + c*env*.105;
    }
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
    if(_PaintZone>0 && abs(k*255-_PaintZone)<.4){

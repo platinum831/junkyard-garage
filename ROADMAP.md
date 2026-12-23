@@ -41,7 +41,7 @@ The middle column reflects current project code and controls. The right column d
 | System | In the game | Ideas to add |
 |---|---|---|
 | **Fleet and interiors** | 71 vehicle catalog entries with procedural models, cabin details and individual body profiles. | Prioritize unique silhouettes and model-specific dashboards. Track licensed assets per vehicle. |
-| **Exterior finish** | Revised paint reflections, projector lamps, rear lights, brake rotor and exhaust details. | Add panel-specific grime and age-dependent fading. Check each model in sunlight and at night. |
+| **Exterior finish** | Metallic paint flakes, shaped door handles, classic, utility and modern mirror housings, projector lamps, rear lights, brake rotor and exhaust details. | Add panel-specific grime and age-dependent fading. Check each model in sunlight and at night. |
 | **Paint and trim** | Body kits, wheels and trim colors. F6 deploys the spray booth for individual panels. N selects a panel and R cycles colors before primer, base and clear. | Add masking tape, custom stencils, paint mixing, editable liveries and overspray correction. |
 | **Performance** | Owned road cars and trucks can swap a street 5-speed, close-ratio 6-speed or overdrive 4-speed. Automatic shifts, gear and RPM display, free refits, engine and brake upgrades, and separate final-drive tuning for eligible cars. | Add saved comparisons, clutch capacity, editable gear ratios, adjustable suspension, alignment, turbo and supercharger kits, ECU tuning and dyno graphs. |
 | **Vehicle access** | Doors, hood and glass can be taken off in service. | Add hinged doors, hood and trunk, winding windows, ignition, functional gauges and adjustable mirrors. |

@@ -115,13 +115,21 @@ namespace JunkyardGarage
                     Line(P(side*Side(z),belt-.2f,z),P(side*Side(z),belt-.10f,z),.013f,Trim);
                 }
                 foreach(float z in single?new[]{backDoor+.16f}:new[]{backDoor+.16f,split+.16f}){
-                    Box(P(side*Side(z),belt-.162f,z),P(.048f,.045f,.195f),Trim);
-                    Box(P(side*(Side(z)+.021f),belt-.15f,z),P(.035f,.024f,.15f),Chrome);
+                    Oval(P(side*Side(z),belt-.162f,z),P(.026f,.038f,.115f),Trim,.67f);
+                    Oval(P(side*(Side(z)+.029f),belt-.15f,z),P(.019f,.014f,.086f),classic||utility?Chrome:body,.45f);
                 }
-                Line(P(side*w*.86f,belt+.04f,front-.15f),P(side*w*1.12f,belt+.15f,front-.25f),.043f,Black);
-                Oval(P(side*w*1.14f,belt+.16f,front-.25f),P(.119f,.068f,.09f),body);
-                
-                Oval(P(side*w*1.14f,belt+.16f,front-.318f),P(.091f,.05f,.02f),Steel);
+                // The stem, cap, bezel and mirror all travel with the removable door.
+                V mirror=P(side*(w+(utility?.215f:.151f)),belt+(utility?.212f:.154f),front-.25f);
+                V foot=P(side*w*.875f,belt+.026f,front-.15f);
+                float mw=classic?.086f:.132f,mh=utility?.14f:classic?.086f:.073f;
+                float shape=classic?1f:utility?.42f:.65f;
+                Oval(foot,P(.062f,.04f,.095f),Trim,.52f);
+                Tube(foot,mirror,.021f,classic?Chrome:Black,10);
+                if(utility)Tube(foot-V.forward*.093f,mirror-V.up*.079f,.016f,Trim,10);
+                Oval(mirror,P(mw,mh,.083f),classic?Chrome:utility?Trim:body,shape);
+                Oval(mirror-V.forward*.054f,P(mw*.99f,mh*.99f,.04f),Black,shape);
+                Oval(mirror-V.forward*.081f,P(mw*.9f,mh*.87f,.019f),Steel,shape);
+                if(!classic)Oval(mirror+P(side*mw*.44f,0,.073f),P(mw*.44f,.008f,.012f),0xd8e3df,.54f);
                 if(classic||utility)Line(P(side*w*1.01f,belt-.233f,-rocker),P(side*w*1.01f,belt-.233f,rocker),.025f,Chrome);
                 if(car.graphics!=0)Graphics(side,rocker,sill,belt);
                 Part(side<0?22:23,trimStart);
