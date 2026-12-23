@@ -50,6 +50,9 @@ namespace JunkyardGarage {
     void FurnishBay(Transform root){
         Fixture(root,"shop-lining",new V(0,3,0),0);
         Fixture(root,"ScoutProp81",new V(-7.48f,1.16f,2.89f));
+        Fixture(root,"ScoutProp87",new V(7.5f,1.17f,-.72f),90);
+        Fixture(root,"ScoutProp88",new V(-1.54f,1.52f,9.54f));
+        Fixture(root,"ScoutProp96",new V(-7.51f,1.16f,-2.91f),90);
         Fixture(root,"ScoutProp84",new V(5.2f,0,6.94f));
         Fixture(root,"ScoutProp80",new V(-6.94f,0,5.23f));
         Fixture(root,"parts-shelf",new V(-6.8f,0,9.2f));
@@ -62,11 +65,27 @@ namespace JunkyardGarage {
         foreach(int side in new[]{-1,1})Fixture(root,"garage-workbench",new V(side*1.53f,0,9.08f));
     }
     void EquipBench(Transform root){
+        var drill=Fixture(root,"ScoutProp89",new V(7.53f,1.17f,-1.27f),90);
+        if(drill)RegisterGear(drill,"Screwdriver");
         var atlas=Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap");
         if(!atlas)return;
         atlas.filterMode=FilterMode.Point;
         workshopAtlas=new Material(Resources.Load<Shader>("Shaders/WorkshopAtlas")){mainTexture=atlas};
         Bounds Place(string id,V center,float span,bool flat=false,bool vertical=false,float angle=0){
+            int tool=id=="Pliers"?92:id=="Hammer"?93:id=="Screwdriver"?94:0;
+            if(tool!=0){
+                var replacement=Fixture(root,"ScoutProp"+tool,V.zero,0);
+                if(replacement){
+                    replacement.localRotation=Quaternion.Euler(flat?90:0,angle,tool==94&&vertical?90:0);
+                    if(tool==94&&vertical)replacement.localRotation=Quaternion.Euler(-90,0,0);
+                    var rNew=replacement.GetComponent<Renderer>();
+                    var box=rNew.bounds;
+                    replacement.localScale*=span/Mathf.Max(box.size.x,box.size.y,box.size.z);
+                    box=rNew.bounds;
+                    replacement.position+=root.TransformPoint(center)-box.center+V.up*box.extents.y;
+                    RegisterGear(replacement,id);return rNew.bounds;
+                }
+            }
             var model=Resources.Load<GameObject>("WorkshopTools/"+id);
             if(!model)return default;
             var item=Instantiate(model,root,false);item.name=id;
