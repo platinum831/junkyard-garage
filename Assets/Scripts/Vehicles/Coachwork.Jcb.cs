@@ -8,7 +8,9 @@ namespace JunkyardGarage {
     public bool buildAttachments, jcb;
     public Mesh[] jcbTires;
     bool Jcb(){
-        var data=Resources.Load<TextAsset>("JcbLoader");
+        var data=Resources.Load<TextAsset>("ScoutRig21");
+        importedBody=data!=null;
+        if(!data)data=Resources.Load<TextAsset>("JcbLoader");
         if(!data)return false;
         jcb=true;
         machineScale=1;
