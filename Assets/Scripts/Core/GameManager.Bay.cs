@@ -578,8 +578,9 @@ namespace JunkyardGarage {
     void DeployBooth(){
         if(paintBooth){paintBooth.gameObject.SetActive(true);return;}
         paintBooth=RigNode("Retractable spray curtains",room.transform);
+        var boothShell=Fixture(paintBooth,"ScoutProp83",V.zero,0);
         for(int s=-1;s<=1;s+=2){
-            for(int i=-11;i<=11;i++){
+            if(!boothShell)for(int i=-11;i<=11;i++){
                 float x=s*(4.24f+(i%2)*.046f);
                 Piece(paintBooth,new V(x,1.95f,i*.53f),new V(.064f,3.9f,.54f),i%2==0?0xb5c2c5:0x95a5aa);
             }

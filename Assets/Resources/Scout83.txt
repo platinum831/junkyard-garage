@@ -1,0 +1,4 @@
+32418A, Paint booth For Premier. by MonMartin (https://sketchfab.com/MonMartin)
+https://sketchfab.com/3d-models/32418a-paint-booth-for-premier-85ac65ad01d946b7a637f884e9162448
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
