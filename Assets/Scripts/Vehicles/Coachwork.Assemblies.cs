@@ -75,6 +75,7 @@ namespace JunkyardGarage {
         }
         }
         FitStock(103,E(-.466f,-.177f,.51f),P(.205f,.158f,.175f),Quaternion.identity);
+        FitStock(119,P(-w*.42f,.236f,-axle*.45f),P(l*1.25f,.116f,.145f),Quaternion.Euler(0,90,0));
         Part(28,b);b=indices.Count;
         Tube(E(.468f,-.213f,.583f),E(.468f,-.213f,.703f),.093f,Steel,24);
         Tube(E(.468f,-.213f,.704f),E(.468f,-.213f,.763f),.052f,Rubber);
