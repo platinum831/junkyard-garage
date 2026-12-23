@@ -94,7 +94,9 @@ namespace JunkyardGarage
                     return P(x*(minX+.04f*Sin(v*PI)),high+.046f*span+.035f*Sin(PI*v)+crown*span*Sin(PI*v)*.62f,
                         Lerp(bt-bow*.48f*span,ft+bow*.48f*span,v));
                 }
+                int roofStart=vertices.Count;
                 Patch(24,16,Top,roof,V.up);
+                FinishPanel(roofStart,9,roof);
             }
             for(int k=0;k<2;k++){
                 var p=End(.12f+k*.41f,.19f,1);var q=End(.45f+k*.41f,.22f,1);

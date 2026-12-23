@@ -11,7 +11,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 
 | Phase | Proposed work | Ready when a player can… |
 |---|---|---|
-| **01 · Finish bodywork** | First release available. Test panel repairs and paint across the fleet. Front and rear bumpers now support repairs and individual paint. Next, extend coverage to roofs. | Repair one door, save halfway, reload, finish the paint and see that same door change on the road. |
+| **01 · Finish bodywork** | First release available. Test panel repairs and paint across the fleet. Bumpers and fixed roofs now support repair and separate paint finishes. Open vehicles skip roof work. | Repair one door, save halfway, reload, finish the paint and see that same door change on the road. |
 | **02 · Diagnose and get paid** | Available. Try the F7 instruments, save an estimate, road-test the repaired vehicle and check its receipt. | Diagnose an overheating car, replace the failed part, road-test it and see the job profit. |
 | **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
@@ -33,7 +33,7 @@ The middle column reflects current project code and controls. The right column d
 | **Shop air** | M controls the compressor. Y switches threaded fasteners to the impact wrench in close-up. | Add hose reels and quick couplers that fit multiple air tools. |
 | **Engine teardown** | Remove the hood where fitted. Use the mobile crane and rotating stand to reach pistons and crankshaft. | Add compression tests, bearing measurements and machining. |
 | **Engine exchange** | Owned projects can exchange complete engines of the same vehicle category with P at a loaded stand. Faults follow the engine. | Replace the exchange menu with physical transfers between adjacent bays and check mount fit. |
-| **Body repair** | B starts dent pulling or rust repair. Use N before starting to choose an installed door, hood, front fender, rear quarter or bumper. Grind, cut, clamp, weld, fill and sand on the car. | Add structural measurements, panel gaps and blending across adjacent panels. |
+| **Body repair** | B starts dent pulling or rust repair. Use N before starting to choose an installed door, hood, front fender, rear quarter, bumper or fixed roof. Grind, cut, clamp, weld, fill and sand on the car. | Add structural measurements, panel gaps and blending across adjacent panels. |
 | **Fluid service** | I selects four fluids. Z drains and C fills in 10% increments. | Add physical drain plugs, catch pans, dipsticks, bleeding and spill cleanup. |
 
 ### Vehicles

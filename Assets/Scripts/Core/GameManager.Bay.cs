@@ -680,15 +680,16 @@ namespace JunkyardGarage {
     V WorkCenter=>lifted.transform.TransformPoint(patchOrigin);
     V WorkPoint(int index){
         var uv=PanelPoint(index);
-        return WorkCenter+((BumperPanel?V.right:V.forward)*(uv.x-720)+(Zone==2?V.right:V.up)*(448-uv.y))*(unitSize/60);
+        return WorkCenter+((BumperPanel?V.right:V.forward)*(uv.x-720)+(UpperPanel?V.right:V.up)*(448-uv.y))*(unitSize/60);
     }
     bool SkinPoint(V target,out RaycastHit hit){
         return skin.Raycast(new Ray(target+Outside*4,-Outside),out hit,4.6f);
     }
-    static readonly string[] Zones={"Left door","Right door","Hood","Left rear quarter","Right rear quarter","Left front fender","Right front fender","Front bumper","Rear bumper"};
+    static readonly string[] Zones={"Left door","Right door","Hood","Left rear quarter","Right rear quarter","Left front fender","Right front fender","Front bumper","Rear bumper","Roof"};
     int Zone=>Clamp(onLift.panelZone,0,Zones.Length-1);
+    bool UpperPanel=>Zone==2||Zone==9;
     bool BumperPanel=>Zone==7||Zone==8;
-    V Outside=>BumperPanel?(Zone==7?V.forward:V.back):Zone==2?V.up:Zone==1||Zone==4||Zone==6?V.right:V.left;
+    V Outside=>BumperPanel?(Zone==7?V.forward:V.back):UpperPanel?V.up:Zone==1||Zone==4||Zone==6?V.right:V.left;
     bool ChooseZone(int direction){
         int previous=Zone;
         for(int j=0;j<Zones.Length;j++){
@@ -709,7 +710,7 @@ namespace JunkyardGarage {
         // Fenders share the chassis mesh. Only accept a patch entirely inside the selected color mask.
         var triangles=Zone>=5?skin.sharedMesh.triangles:null;
         var colors=Zone>=5?skin.sharedMesh.colors32:null;
-        if(BumperPanel){
+        if(BumperPanel||Zone==9){
             var verts=skin.sharedMesh.vertices;bool found=false;
             for(int j=0;j<colors.Length;j++)if(colors[j].a==140+Zone){
                 var pt=skin.transform.TransformPoint(verts[j]);
@@ -722,6 +723,7 @@ namespace JunkyardGarage {
         foreach(float level in new[]{.5f,.36f,.48f,.25f,.61f,.72f})
         foreach(float along in new[]{.5f,.35f,.65f,.22f,.78f}){
             var center=box.min+V.Scale(box.size,new V(Zone==2?level:.5f,level,Zone>=5?.657f+.323f*along:Zone>=3?.035f+.20f*along:along));
+            if(Zone==9)center=box.min+V.Scale(box.size,new V(level,.5f,along));
             if(BumperPanel)center=box.min+V.Scale(box.size,new V(along,level,.5f));
             if(!SkinPoint(center,out var sample)||!Matches(sample)||V.Dot(sample.normal,Outside)<.42f)continue;
             patchOrigin=lifted.transform.InverseTransformPoint(sample.point);unitSize=size;
@@ -783,7 +785,7 @@ namespace JunkyardGarage {
         patina.SetFloat("_CoatStep",onLift.coatStep);patina.SetColor("_PaintMix",YardFleet.Tint(BoothColor));
         patina.SetVector("_Panel",new Vector4(WorkCenter.x,WorkCenter.y,WorkCenter.z,unitSize));
         patina.SetVector("_DentAxis",Outside);patina.SetFloat("_Dent",pulling?1-onLift.dentPulls/8f:0);
-        patina.SetFloat("_Top",BumperPanel?2:Zone==2?1:0);patina.SetFloat("_Step",onLift.panelStep);
+        patina.SetFloat("_Top",BumperPanel?2:UpperPanel?1:0);patina.SetFloat("_Step",onLift.panelStep);
         skin.GetComponent<Renderer>().SetPropertyBlock(patina);
         for(int i=0;i<4;i++){
             bool show=onLift.panelStep<76&&onLift.panelStep>44+i&&SkinPoint(WorkPoint(44+i),out _);
@@ -832,6 +834,7 @@ namespace JunkyardGarage {
         }
         metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. M   Compressor":"Hold LMB on the amber ring and follow it along the panel";
         TracePanel(PanelPoint(n),held&&correct,dt);
+        if(Zone==9&&ray.origin.y<=WorkCenter.y+.15f)metalHint="Hold Shift to reach above the roof.";
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
     }
     bool PanelControls(){

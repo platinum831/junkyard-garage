@@ -70,3 +70,5 @@ Front fenders: use B for repairs or F6 for paint and cycle N before the first st
 Display: F11 or the display button under Esc cycles Windowed, Fullscreen windowed (borderless) and Exclusive fullscreen. Also under Business > Settings. The choice is saved. F10 runs the preview tour and F12 takes a screenshot.
 
 Bumper work: press B for repairs or F6 for paint. Press N before starting to select Front bumper or Rear bumper. Walk around to that end and hold Ctrl to crouch.
+
+Roof work: lower the lift, select Roof with N in B or F6, stand beside the car, hold Shift for reach and look down. Open cars and unsupported roofs are skipped.
