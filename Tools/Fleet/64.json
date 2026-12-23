@@ -1,0 +1,10 @@
+{
+  "model": 64,
+  "asset": "pickup-truck",
+  "params": {
+    "cab": "regular",
+    "style": "work",
+    "load": "ladder-rack"
+  },
+  "source": "https://polymolly.dev/model/pickup-truck"
+}
