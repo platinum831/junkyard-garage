@@ -53,7 +53,7 @@ namespace JunkyardGarage {
             if(!wind)Pane(front,rf,26);
             if(!rear&&car.model==14)Pane(back,rb,27);
             Powertrain(front,belt-.055f,floor);
-            OutsideCab(back,front,belt,floor,top);
+            OutsideCab(back,front,belt,floor,top,0,car.model==5||car.model==10||car.model==9?.55f:0);
             Cage(back,front,rb,rf,belt,top);
             if(car.graphics!=0)foreach(int s in new[]{-1,1}){
                 int start=indices.Count;
