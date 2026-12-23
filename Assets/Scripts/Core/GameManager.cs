@@ -41,7 +41,7 @@ namespace JunkyardGarage
             Instance = this;
             for(int i=0;i<Mix.Length;i++)Mix[i]=Mathf.Clamp01(PlayerPrefs.GetFloat(MixKeys[i],1));
             AudioListener.volume=Mix[0];
-            if(PlayerPrefs.HasKey("JG.fullscreen"))SetDisplay(PlayerPrefs.GetInt("JG.fullscreen")==1);
+            if(PlayerPrefs.HasKey("JG.fullscreen"))SetDisplay(DisplayIndex);
 
             QualitySettings.vSyncCount = 1;
             QualitySettings.pixelLightCount = 8;
@@ -138,15 +138,18 @@ namespace JunkyardGarage
             if(compressor)compressor.volume=.085f*Mix[3];
             PlayerPrefs.SetFloat(MixKeys[i],Mix[i]);
         }
-        internal bool FullWindow=>PlayerPrefs.GetInt("JG.fullscreen",Screen.fullScreen?1:0)==1;
-        void SetDisplay(bool full){
+        // Preserve the old fullscreen preference (1 was borderless).
+        internal int DisplayIndex=>Mathf.Clamp(PlayerPrefs.GetInt("JG.fullscreen",Screen.fullScreenMode==FullScreenMode.ExclusiveFullScreen?2:Screen.fullScreen?1:0),0,2);
+        internal string DisplayName=>Screen.fullScreenMode==FullScreenMode.ExclusiveFullScreen?"Exclusive fullscreen":Screen.fullScreen?DisplayIndex==2?"Borderless (fallback)":"Fullscreen windowed":"Windowed";
+        void SetDisplay(int mode){
             if(Application.isEditor)return;
             int w=Display.main.systemWidth,h=Display.main.systemHeight;
-            Screen.SetResolution(full?w:Mathf.Min(1440,w*9/10),full?h:Mathf.Min(900,h*9/10),full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+            var style=mode==2?FullScreenMode.ExclusiveFullScreen:mode==1?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed;
+            Screen.SetResolution(mode==0?Mathf.Min(1440,w*9/10):w,mode==0?Mathf.Min(900,h*9/10):h,style);
         }
         internal void ToggleDisplay(){
-            bool next=!FullWindow;
-            PlayerPrefs.SetInt("JG.fullscreen",next?1:0);PlayerPrefs.Save();SetDisplay(next);
+            int next=(DisplayIndex+1)%3;
+            PlayerPrefs.SetInt("JG.fullscreen",next);PlayerPrefs.Save();SetDisplay(next);
         }
         private void Update()
         {

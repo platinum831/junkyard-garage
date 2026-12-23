@@ -11,7 +11,7 @@ namespace JunkyardGarage
 {
     /// <summary>
     /// Saves screenshots of the game as PNG files in the Screenshots folder.
-    /// F12 saves one image. F11 runs a short preview tour of the game and then stops Play mode.
+    /// F12 saves one image. F10 runs a short preview tour of the game and then stops Play mode.
     /// The tour backs up and restores the save file, so it never costs the player progress.
     /// </summary>
     public sealed class ScreenshotHelper : MonoBehaviour
@@ -19,7 +19,7 @@ namespace JunkyardGarage
         public const string TourFlagFileName = "jg-preview-tour.flag";
 
         private const KeyCode SingleKey = KeyCode.F12;
-        private const KeyCode TourKey = KeyCode.F11;
+        private const KeyCode TourKey = KeyCode.F10;
         private const float FileWaitSeconds = 4f;
 
         private GameManager game;

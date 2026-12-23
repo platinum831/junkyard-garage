@@ -329,7 +329,7 @@ namespace JunkyardGarage
         Text displayText;
         void RefreshMixer(){
             if(!pauseRoot||!pauseRoot.activeSelf||!displayText)return;
-            displayText.text=game.FullWindow?"Windowed":"Fullscreen";
+            displayText.text=game.DisplayName;
             for(int i=0;i<levels.Length;i++){
                 levels[i].SetValueWithoutNotify(game.Mix[i]);
                 values[i].text=Mathf.RoundToInt(game.Mix[i]*100)+"%";
@@ -342,7 +342,7 @@ namespace JunkyardGarage
 
             UIFactory.TopLeftText(w, "PauseLabel", 48f, 30f, 300f, 22f, "PAUSED", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(w, "PauseTitle", 48f, 52f, 460f, 54f, "Settings", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "Drag to mix audio. F11 toggles fullscreen.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            UIFactory.TopLeftText(w, "PauseSub", 48f, 110f, 460f, 26f, "Click display mode or press F11 to cycle.", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
 
             float x = 48f;
             float btnW = 464f;
@@ -372,7 +372,7 @@ namespace JunkyardGarage
             }
             string LookLabel()=>"Look "+PlayerPrefs.GetFloat("JG.look",1f).ToString("0.##")+"x";
             Button look=null;
-            displayText=UIFactory.TopLeftButton(w,"Display",x,y,224f,btnH,"Fullscreen",CardLight,Cream,game.ToggleDisplay,22).GetComponentInChildren<Text>();
+            displayText=UIFactory.TopLeftButton(w,"Display",x,y,224f,btnH,"Fullscreen",CardLight,Cream,game.ToggleDisplay,17).GetComponentInChildren<Text>();
             look=UIFactory.TopLeftButton(w,"Look",x+240f,y,224f,btnH,LookLabel(),CardLight,Cream,()=>{
                 float v=PlayerPrefs.GetFloat("JG.look",1);
                 PlayerPrefs.SetFloat("JG.look",v>=2?.5f:v+.25f);

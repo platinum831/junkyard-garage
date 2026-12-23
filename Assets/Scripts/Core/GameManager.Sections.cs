@@ -161,7 +161,7 @@ namespace JunkyardGarage
                     }
                     break;
                 case 9:
-                    Row(ref y,"Display","F11 toggles fullscreen",FullWindow?"Windowed":"Fullscreen",ToggleDisplay);
+                    Row(ref y,DisplayName,"F11 cycles all three display modes","Change mode",ToggleDisplay);
                     for(int channel=0;channel<Mix.Length;channel++){
                         TextAt(0,y,266,MixNames[channel]+"   "+Mathf.RoundToInt(Mix[channel]*100)+"%",18);
                         float volume=GUI.HorizontalSlider(new Rect(270,y+14,340,24),Mix[channel],0,1);
