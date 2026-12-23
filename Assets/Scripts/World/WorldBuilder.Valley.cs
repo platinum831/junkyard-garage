@@ -3,7 +3,45 @@ using V=UnityEngine.Vector3;
 namespace JunkyardGarage {
  public static partial class WorldBuilder {
     // Keep the road plane at y=0 across both abutments so WheelColliders cross without a step.
+    // Align imported art using its rendered bounds, independent of the author's pivot.
+    static GameObject Landmark(string path,V basePoint,float span,float yaw,bool solid=true){
+        var asset=Resources.Load<GameObject>("LocalFleet/"+path);
+        if(!asset)return null;
+        var group=new GameObject(asset.name);
+        group.transform.SetParent(root,false);
+        group.transform.localPosition=basePoint;
+        var model=UnityEngine.Object.Instantiate(asset,group.transform,false);
+        foreach(var col in model.GetComponentsInChildren<Collider>())col.enabled=false;
+        var rs=model.GetComponentsInChildren<Renderer>();
+        if(rs.Length==0){UnityEngine.Object.Destroy(group);return null;}
+        var b=rs[0].bounds;
+        foreach(var r in rs)b.Encapsulate(r.bounds);
+        float scale=span/Mathf.Max(.01f,b.size.x,b.size.z);
+        model.transform.localPosition-=group.transform.InverseTransformPoint(b.center-V.up*b.extents.y);
+        group.transform.localScale=V.one*scale;
+        group.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        if(solid){
+            var c=group.AddComponent<BoxCollider>();
+            c.center=V.up*b.extents.y;
+            c.size=V.Scale(b.size,new V(.86f,1,.86f));
+        }
+        return group;
+    }
+    static void MillVillage(){
+        const string p="Skyden_Games/Low Poly Environment/Prefabs/";
+        Landmark(p+"Mill ",new V(-182,0,-207),13,12);
+        Landmark(p+"Warehouse01",new V(-206,0,-203),16,90);
+        Landmark(p+"Cart01",new V(-196,0,-195),3,-30);
+        Landmark(p+"Water Well",new V(-169,0,-196),3,28);
+        for(int i=0;i<5;i++)Landmark(p+"House "+(i+1)+" ",new V(-158+i*16,0,-204-(i%2)*5),11,180+i*4);
+        Landmark(p+"Watch Tower ",new V(193,0,131),8,35);
+        Landmark(p+"Tent 1 ",new V(184,0,121),4,15);
+        Landmark(p+"Tent 2 ",new V(190,0,118),4,-50);
+        for(int side=-1;side<=1;side+=2)for(int i=-3;i<=3;i++)
+            Landmark(p+"Mountain 1",new V(i*85,-11,side*323),91+15*Mathf.Sin(i*5),i*53,false);
+    }
     static void Valley(){
+        MillVillage();
         var grass=Lit("#435638");grass.SetFloat("_Surface",1);var road=Lit("#353940");road.SetFloat("_Surface",2);var line=Lit("#dbb865");
         var rail=Lit("#82919a");var rust=Lit("#b34c29");var stone=Lit("#61645b");
         var trunk=Lit("#604132");var pine=Lit("#2d583e");var sage=Lit("#65874c");
@@ -89,6 +127,7 @@ namespace JunkyardGarage {
         var rng=new System.Random(312);
         for(int i=0;i<290;i++){
             int x=rng.Next(-292,292),z=rng.Next(-250,250);
+            if(x>-220&&x<-80&&z<-188&&z>-227)continue;
             if(Mathf.Abs(x)<76&&Mathf.Abs(z)<75||x>88&&x<172||Mathf.Abs(z-2)<13||Mathf.Abs(Mathf.Abs(z)-180)<13
                ||Mathf.Abs(Mathf.Abs(x)-240)<13||Mathf.Abs(x+96)<13||Mathf.Abs(x+28)<12||Mathf.Abs(x)<12
                ||x>170&&x<236&&Mathf.Abs(z)<150||x<-108&&x>-224&&Mathf.Abs(z)<152||x>22&&x<84&&z>100&&z<158)continue;
