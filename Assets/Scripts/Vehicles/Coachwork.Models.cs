@@ -38,16 +38,18 @@ namespace JunkyardGarage {
             int begin=indices.Count;
             V m=P(s*(w+.109f),belt+.098f,front-.14f);
             Line(P(s*w*.91f,belt-.04f,front-.08f),m,.043f,Trim);
-            Box(m,P(.19f,heavy?.239f:.094f,.112f),vintage?Chrome:body);
-            Box(m-V.forward*.059f,P(.146f,heavy?.19f:.066f,.012f),Steel);
+            Tube(m+V.back*.048f,m+V.forward*.018f,heavy?.119f:.086f,vintage?Chrome:body,10);
+            Tube(m+V.forward*.018f,m+V.forward*.065f,heavy?.095f:.065f,body,10);
+            Tube(m-V.forward*.056f,m-V.forward*.049f,heavy?.108f:.073f,Steel,10);
             if(car.graphics!=0)Graphics(s,axle-r-.08f,floor,belt);
             Part(s<0?22:23,begin);
             for(int j=0;j<(style==3?2:1);j++){
-                V p=P(s*w*(style==3?.52f+j*.245f:.673f),nose-(heavy?.24f:.143f),l+.025f);
+                V p=P(s*w*(style==3?.523f+j*.2f:.626f),nose-(heavy?.218f:asset.sport?.116f:.139f),l+.039f);
                 if(vintage){
-                    float radius=(style==3?.098f:.137f)*w;
+                    float radius=(style==3?.091f:.128f)*w;
                     Tube(p,p+V.forward*.064f,radius,Chrome,12);
-                    Tube(p+V.forward*.065f,p+V.forward*.073f,radius*.8f,Lamp,12);
+                    Tube(p+V.forward*.065f,p+V.forward*.076f,radius*.87f,Black,12);
+                    Tube(p+V.forward*.077f,p+V.forward*.086f,radius*.72f,Lamp,12);
                 }
             }
             if(car.model==14){
