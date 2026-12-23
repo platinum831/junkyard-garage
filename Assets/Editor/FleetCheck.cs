@@ -14,7 +14,7 @@ public static class FleetCheck {
     }
     static void Check(int id){
         var data=new ProjectCar{model=id,paint=0x97332b};
-        bool redesigned=!new[]{11,13,15,16,19,21}.Contains(id);
+        bool redesigned=Resources.Load<TextAsset>("ScoutShell"+id)!=null||!new[]{11,13,15,16,19,21}.Contains(id);
         var spec=VehicleCatalog.Get(YardFleet.Class(data));
         var root=new GameObject("Test fleet"){hideFlags=HideFlags.HideAndDontSave};
         var parts=new Dictionary<int,Mesh>();
