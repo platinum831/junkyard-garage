@@ -96,6 +96,10 @@ namespace JunkyardGarage
         public int estimate;
         public int[] jobCosts;
         public int diagnosed,meterChecks,meterFailed;
+        public int intermittent,baseline,verified;
+        public bool Intermittent(int i)=>Job&&(intermittent&(1<<i))!=0;
+        public bool NeedsDiagnosis(int i)=>Intermittent(i)&&(diagnosed&(1<<i))==0;
+        public bool NeedsRetest=>Job&&(intermittent&~verified)!=0;
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;
         public float bestET;
@@ -209,6 +213,11 @@ namespace JunkyardGarage
                 }else if(!c.Type.m&&tools[4]>0&&Rng.value<.35f){
                     c.wishEngine=tools[7]>0&&Rng.value<.5f?3:2;c.bonus=C.engines[c.wishEngine].cost+Round(c.fee*(c.wishEngine==3?.35f:.25f));
                 }
+                // New road-car contracts only. Existing saves keep their original work orders.
+                if(!c.Type.m&&!c.Type.c&&c.uid%3!=0){
+                    if(c.issues.Contains(12))c.intermittent=1<<12;
+                    else if(c.issues.Contains(3))c.intermittent=1<<3;
+                }
                 offers.Add(c);
             }
             Array.Clear(today,0,today.Length);dailyDone=false;
@@ -276,13 +285,14 @@ namespace JunkyardGarage
         }
         public bool FitRebuilt(SaveData s,ProjectCar c,int i){
             if(c.Type.c&&!heavyYard)return false;
-            if(spares[i]<=0||(c.inspections&(1<<i))==0||!c.issues.Contains(i)||c.done.Contains(i)||tools[C.problems[i].tool]==0)return false;
+            if(c.NeedsDiagnosis(i)||spares[i]<=0||(c.inspections&(1<<i))==0||!c.issues.Contains(i)||c.done.Contains(i)||tools[C.problems[i].tool]==0)return false;
             spares[i]--;Fix(s,c,i,true);return true;
         }
         public void Fix(SaveData s,ProjectCar c,int i,bool free=false)
         {
             if(c.Type.c&&!heavyYard)return;
             if(!c.issues.Contains(i)||c.done.Contains(i)||(!free&&tools[C.problems[i].tool]==0))return;
+            if(c.NeedsDiagnosis(i)){message="Use F7 to reproduce the intermittent fault before repair.";return;}
             int charge=free?0:FixCost(c,i);
             if(!free&&!Pay(s,charge,c))return;
             if(c.Job){
@@ -290,6 +300,9 @@ namespace JunkyardGarage
                 c.jobCosts[i]+=charge;
             }
             if(!free&&i!=0&&i!=5&&i!=6&&i!=7&&!c.materials)cores[i]++;
+            if(c.Intermittent(i)){
+                c.verified&=~(1<<i);c.meterChecks&=~(1<<i);c.meterFailed&=~(1<<i);
+            }
             c.done.Add(i);today[0]++;today[1]++;today[2]++;repairs++;
             if(i==6){painted++;today[6]++;}
             if(c.Full)Award(22);
@@ -316,6 +329,7 @@ namespace JunkyardGarage
             int recorded=0;
             foreach(int i in c.issues){
                 int cost=RepairSpend(c,i);recorded+=cost;
+                if(c.Intermittent(i))lines.Add((i==3?"Charging":"Cooling")+"    /    Baseline passed, stress failed, retest passed");
                 lines.Add(C.problems[i].l+"    /    Completed    /    Direct cost $"+cost);
             }
             lines.Add("Other costs including materials $"+(c.spent+c.buy-recorded));
@@ -326,6 +340,7 @@ namespace JunkyardGarage
         public void Sell(SaveData s,ProjectCar c)
         {
             if(c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
+            if(c.NeedsRetest){message="Pass the F7 stress retest before handover.";return;}
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
             if(c.Job)FileReceipt(c,price,profit);
             garage.Remove(c);s.money+=price;points+=gain;earned+=gain;today[5]+=Math.Max(0,profit);

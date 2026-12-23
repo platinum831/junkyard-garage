@@ -64,7 +64,7 @@ namespace JunkyardGarage
                     if(c.bonus>0)Note(ref y,Wish(c));
                     foreach(int i in c.issues){
                         var p=Catalog.problems[i];
-                        if(c.Job){Note(ref y,Complaints[i]);continue;}
+                        if(c.Job){Note(ref y,c.Intermittent(i)?Symptom(i):Complaints[i]);continue;}
                         Note(ref y,p.l+"   /   "+Catalog.tools[p.tool].n+"   /   $"+Y.FixCost(c,i));
                     }
                     break;
@@ -190,6 +190,13 @@ namespace JunkyardGarage
             "Cylinder pressure drops","Excess track slack","Damper rebound failed","Leaking exhaust joint",
             "Cooling system loses pressure","Clutch slips under load"
         };
+        string Symptom(int i)=>i==3?"Battery light flickers with accessories on.":"Temperature rises only after warming up.";
+        string TestStep(ProjectCar c,int i){
+            string test=i==3?"F7 Charging":"F7 Cooling";
+            if(c.done.Contains(i))return (c.verified&(1<<i))!=0?test+" retest passed":test+" / Retest before delivery";
+            if(!c.NeedsDiagnosis(i))return test+" / Fault confirmed. Repair and retest.";
+            return test+((c.baseline&(1<<i))==0?" / Run baseline":" / Repeat under stress");
+        }
         bool KnownFault(ProjectCar c,int i)=>!c.Job||c.done.Contains(i)||(c.diagnosed&(1<<i))!=0;
         void Diagnose(ProjectCar c,int i){
             if(!Y.garage.Contains(c)||!c.issues.Contains(i)||c.done.Contains(i))return;
@@ -207,8 +214,8 @@ namespace JunkyardGarage
             }
             Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},!c.Incomplete);
             if(c.bonus>0)Note(ref y,Wish(c));
-            Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?"Finish all repairs. Due day "+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
-                (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&(!c.Job||c.Full));
+            Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
+                (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
             if(c.Job&&c.Full)Note(ref y,c.roadVerified?"ROAD TEST    /    Passed":"Optional road test    /    Drive 100 m, reach 30 km/h and stop.");
             if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");
             if(c.Job){
@@ -225,6 +232,13 @@ namespace JunkyardGarage
             }
             foreach(int i in c.issues){
                 var p=Catalog.problems[i];bool fixedPart=c.done.Contains(i);int cost=Y.FixCost(c,i);
+                if(c.Intermittent(i)){
+                    Note(ref y,TestStep(c,i));
+                    if(c.NeedsDiagnosis(i)){
+                        Row(ref y,Symptom(i),"Release Space between tests.","Open workshop",()=>{EnterShop(c);GUIUtility.ExitGUI();},!active);
+                        continue;
+                    }
+                }
                 if(!KnownFault(c,i)){
                     Row(ref y,Complaints[i],"Check the reported symptom before ordering parts.","Diagnose",()=>Diagnose(c,i));continue;
                 }

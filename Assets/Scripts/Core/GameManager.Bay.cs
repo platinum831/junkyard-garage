@@ -970,6 +970,7 @@ namespace JunkyardGarage {
         if(testMode==1&&onLift.Off(29))return "Install the alternator first.";
         return null;
     }
+    bool StressFailure(int i)=>FaultPresent(i)&&(!onLift.Intermittent(i)||(onLift.baseline&(1<<i))!=0);
     void MeterTick(bool held,float seconds){
         if(!held||TestBlock()!=null){meterTime=0;return;}
         if(meterTime>=1)return;
@@ -977,7 +978,12 @@ namespace JunkyardGarage {
         if(meterTime<1)return;
         int fault=Circuits[testMode],bit=1<<fault;
         onLift.meterChecks|=bit;
-        if(FaultPresent(fault)){onLift.meterFailed|=bit;Diagnose(onLift,fault);}
+        if(StressFailure(fault)){onLift.meterFailed|=bit;Diagnose(onLift,fault);}
+        else if(onLift.Intermittent(fault)){
+            onLift.meterFailed&=~bit;
+            onLift.baseline|=bit;
+            if(onLift.done.Contains(fault))onLift.verified|=bit;
+        }
         else onLift.meterFailed&=~bit;
         SaveProgress(false);PlayShopSound();
     }
@@ -1004,7 +1010,7 @@ namespace JunkyardGarage {
         }
         int bit=1<<Circuits[testMode];
         bool saved=(onLift.meterChecks&bit)!=0,live=meterTime>0&&meterTime<1;
-        bool bad=live?FaultPresent(Circuits[testMode]):(onLift.meterFailed&bit)!=0;
+        bool bad=live?StressFailure(Circuits[testMode]):(onLift.meterFailed&bit)!=0;
         int n=testMode==0?Cylinders:1;
         for(int j=0;j<n;j++){
             float w=832f/n,x=304+j*w;
@@ -1020,9 +1026,13 @@ namespace JunkyardGarage {
         }
         TextAt(304,484,845,testMode==0?"Compression    /    target 140+ PSI per cylinder":testMode==1?"Charging voltage    /    target 13+ V under load":"Pressure retention    /    target 13+ PSI after hold",19,Fog);
         string result=live?"Measuring...":!saved?"Untested":bad?"Last test failed    /    "+Observations[Circuits[testMode]]:"Last test passed";
+        int circuit=Circuits[testMode];
+        bool repeat=onLift.Intermittent(circuit);
+        if(repeat&&!live)result=TestStep(onLift,circuit);
         TextAt(304,536,840,TestBlock()??result,22,bad?Orange:Sea);
+        string action=repeat?((onLift.baseline&bit)==0?"Baseline":testMode==1?"Full electrical load":"Hot pressure hold"):MeterActions[testMode];
         Block(304,602,823,7,Slate);Block(304,602,meterTime*823,7,Sea);
-        TextAt(304,639,845,"Hold Space   "+MeterActions[testMode]+"     /     Release to reset    /    F7   Close",18,Ivory);
+        TextAt(304,639,845,"Hold Space   "+action+"     /     Release to reset    /    F7   Close",18,Ivory);
     }
     bool gapMode;
     int gapPanel;
