@@ -16,7 +16,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 | Phase | Proposed work | Ready when a player can… |
 |---|---|---|
 | **01 · Finish bodywork** | New careers start on foot with an empty bay. Press B to buy a wreck or take a customer job. Daisy costs $300 in Fleet tuning. F9 adjusts the door and hood gaps after frame straightening. Select 1-3 and use the arrows to balance both sides at 4 mm. Changes save automatically. Press F5 to save mid-repair or mid-coat. The bay shows the unfinished panel and step. Bumpers and fixed roofs also support separate finishes. In F6, press T before spraying to blend into one or both neighboring panels. Off keeps the edges sharp. The first pass locks the selection. | Raise a dented car with H. Open F8, measure all four points and correct the frame until it passes. Reload and verify the readings. |
-| **02 · Diagnose and get paid** | New customer jobs can include intermittent charging or cooling problems. F7 records the baseline, stress result and required post-repair check. Save an estimate and check the receipt after delivery. | Select Charging or Cooling in F7. Hold Space for the baseline, release and repeat under load. Repair the fault, then pass the same test before handover. |
+| **02 · Diagnose and get paid** | New customer jobs can include intermittent charging or cooling problems. F7 records the baseline, stress result and required post-repair check. Save an estimate in My bays, adjust the proposed fee in 5% steps and send the quote before finishing repairs. Accept a counteroffer or keep the agreed fee. Compare the original and agreed fees on the receipt. | Select Charging or Cooling in F7. Hold Space for the baseline, release and repeat under load. Repair the fault, then pass the same test before handover. |
 | **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
 | **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
@@ -76,7 +76,7 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **Customers** | Customer symptoms and saved findings, simulated F7 compression, charging and cooling tests, estimates, optional road tests and the ten most recent itemized receipts. | Add customer approval of revised quotes and warranty returns. |
+| **Customers** | Customer symptoms and saved findings, simulated F7 compression, charging and cooling tests, estimates, customer approval of revised quotes, counteroffers, optional road tests and the ten most recent itemized receipts. | Add warranty returns. |
 | **Economy** | Rebuild parts, manage spares, repair and resell projects, expand covered bays and hire crew for bonuses. | Track parts, hours and net profit per job. Assign mechanics and delivery drivers. Rent or buy property. |
 
 ### Settings

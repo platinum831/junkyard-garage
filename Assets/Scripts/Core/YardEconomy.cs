@@ -94,6 +94,10 @@ namespace JunkyardGarage
         public bool roadVerified;
         public bool quoted;
         public int estimate;
+        public int quoteStep,approvedFee,lastOffer,counterFee,quoteAttempts;
+        public int AgreedFee=>approvedFee>0?approvedFee:fee;
+        public int ProposedFee=>Math.Max(1,(fee*(100+5*quoteStep)+50)/100);
+        public int CustomerLimit=>Math.Max(fee,(fee*(kind=="Rush"?115:kind=="Restoration"?110:105)+50)/100);
         public int[] jobCosts;
         public int diagnosed,meterChecks,meterFailed;
         public int intermittent,baseline,verified;
@@ -247,7 +251,7 @@ namespace JunkyardGarage
         }
         public int Price(ProjectCar c)
         {
-            if(c.Job)return c.fee+c.tip+(c.Wish?c.bonus:0);
+            if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);
             float mods=c.glow>=0?.04f:0,kit=0,bike=0;
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;
             for(int i=0;i<c.kit.Length;i++)kit+=C.kits[i].items[c.kit[i]].bonus;
@@ -319,12 +323,33 @@ namespace JunkyardGarage
             c.quoted=true;c.estimate=JobEstimate(c);
             message="Estimated shop cost $"+c.estimate+"   /   Expected net $"+(Price(c)-c.estimate);
         }
+        public void SubmitRevision(ProjectCar c,bool acceptCounter=false){
+            if(!c.Job||!garage.Contains(c)||!c.quoted||c.Full||
+               c.issues.Any(i=>!c.done.Contains(i)&&(c.diagnosed&(1<<i))==0))return;
+            int offer=acceptCounter?c.counterFee:c.ProposedFee;
+            if(offer<=0||offer==c.AgreedFee)return;
+            c.lastOffer=offer;c.quoteAttempts++;
+            if(offer>c.CustomerLimit){
+                c.counterFee=c.CustomerLimit>c.AgreedFee?c.CustomerLimit:0;
+                message=c.owner+" declined $"+offer+". Current fee stays at $"+c.AgreedFee+".";
+                return;
+            }
+            c.approvedFee=offer;c.counterFee=0;
+            c.quoteStep=c.kind=="Rush"?3:c.kind=="Restoration"?2:1;
+            if(!acceptCounter)c.quoteStep=Math.Max(-2,Math.Min(4,Round((offer-c.fee)*20f/c.fee)));
+            c.estimate=JobEstimate(c);
+            message=c.owner+" approved $"+offer+". Payment due at handover.";
+        }
         public int RepairSpend(ProjectCar c,int id)=>c.jobCosts!=null&&id<c.jobCosts.Length?c.jobCosts[id]:0;
         void FileReceipt(ProjectCar c,int total,int profit){
             if(receipts==null)receipts=new List<Receipt>();
             var receipt=new Receipt{heading="Day "+day+"    /    "+c.owner+"    /    "+c.Name+"    /    #"+c.uid};
             var lines=receipt.lines;
-            lines.Add("Contract $"+c.fee+"     Tip $"+c.tip+"     Bonus $"+(c.Wish?c.bonus:0)+"     Paid $"+total);
+            if(c.quoteAttempts>0){
+                lines.Add("Original $"+c.fee+"    /    Agreed $"+c.AgreedFee+"    /    Proposals "+c.quoteAttempts);
+                if(c.lastOffer>c.CustomerLimit)lines.Add("Declined $"+c.lastOffer+"    /    Prior fee retained");
+            }
+            lines.Add("Contract $"+c.AgreedFee+"     Tip $"+c.tip+"     Bonus $"+(c.Wish?c.bonus:0)+"     Paid $"+total);
             lines.Add(c.roadVerified?"Road test    /    Passed":"Road test    /    Not recorded");
             int recorded=0;
             foreach(int i in c.issues){

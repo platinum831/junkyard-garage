@@ -223,8 +223,18 @@ namespace JunkyardGarage
                 int projected=Y.JobEstimate(c);
                 Row(ref y,c.quoted?"Saved estimate    /    $"+c.estimate:"Shop cost estimate",
                     identified?"Projected $"+projected+"    /    Expected net $"+(Y.Price(c)-projected):"Identify all symptoms to estimate costs.",
-                    c.quoted?"Revise estimate":"Save estimate",()=>Y.QuoteJob(c),identified&&!c.Full);
-                Note(ref y,"Contract $"+c.fee+"    /    Tip $"+c.tip+"    /    Bonus $"+(c.Wish?c.bonus:0)+"    /    Spent $"+(c.spent+c.buy));
+                    c.quoted?"Refresh costs":"Save estimate",()=>Y.QuoteJob(c),identified&&!c.Full);
+                if(c.quoted&&!c.Full){
+                    Note(ref y,"CUSTOMER QUOTE    /    Original $"+c.fee+"    /    Agreed $"+c.AgreedFee);
+                    if(Btn(0,y,105,"- 5%",false,c.quoteStep>-2)){c.quoteStep--;Changed();GUIUtility.ExitGUI();}
+                    TextAt(134,y,333,"Proposed fee   $"+c.ProposedFee,19,Sea,42);
+                    if(Btn(525,y,105,"+ 5%",false,c.quoteStep<4)){c.quoteStep++;Changed();GUIUtility.ExitGUI();}
+                    y+=52;
+                    Row(ref y,"Request customer approval","Projected net $"+(Y.Price(c)-c.AgreedFee+c.ProposedFee-projected)+" including tip and earned bonus.","Send quote",()=>Y.SubmitRevision(c),identified&&c.ProposedFee!=c.AgreedFee);
+                    if(c.counterFee>0)Row(ref y,c.owner+" declined $"+c.lastOffer,"Counteroffer $"+c.counterFee+" or keep the current fee.","Accept $"+c.counterFee,()=>Y.SubmitRevision(c,true));
+                }
+                if(c.quoteAttempts>0&&c.counterFee==0)Note(ref y,c.lastOffer>c.CustomerLimit?"Declined $"+c.lastOffer+"    /    Previous fee retained":"Customer approved $"+c.AgreedFee);
+                Note(ref y,"Contract $"+c.AgreedFee+"    /    Tip $"+c.tip+"    /    Bonus $"+(c.Wish?c.bonus:0)+"    /    Spent $"+(c.spent+c.buy));
             }
             if(c.Job&&!c.materials&&!c.Full){
                 int cost=Mathf.RoundToInt(.7f*c.issues.Except(c.done).Sum(i=>Y.FixCost(c,i)));
