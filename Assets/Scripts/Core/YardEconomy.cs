@@ -54,7 +54,8 @@ namespace JunkyardGarage
         public float frontSoil,rearSoil;
         [NonSerialized] public bool siteTruck;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
-        public int[] panelColors;
+        public int[] panelColors,edgePaint;
+        public int blendChoice;
         public int[] railMm;
         public int[] fitMm;
         public void EnsureFit(){

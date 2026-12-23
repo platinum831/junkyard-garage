@@ -90,9 +90,29 @@ namespace JunkyardGarage
             RollingStock(side);
             return Finish("Alloy and tire");
         }
+        void FeatherEdges(){
+            if(car.edgePaint==null||car.edgePaint.Length!=60)return;
+            for(int edge=0;edge<60;edge++){
+                int paint=car.edgePaint[edge];
+                if(paint==0)continue;
+                int tag=140+edge/6,axis=edge%6/2;
+                float lo=float.PositiveInfinity,hi=float.NegativeInfinity;
+                for(int i=0;i<colors.Count;i++)if(colors[i].a==tag){
+                    float p=vertices[i][axis];lo=Min(lo,p);hi=Max(hi,p);
+                }
+                if(hi-lo<.001f)continue;
+                Color32 tint=YardFleet.Tint(paint-1);tint.a=(byte)tag;
+                for(int i=0;i<colors.Count;i++)if(colors[i].a==tag){
+                    float u=InverseLerp(lo,hi,vertices[i][axis]);
+                    float distance=(edge&1)==0?u:1-u;
+                    colors[i]=Color32.Lerp(colors[i],tint,1-SmoothStep(0,1,distance/.68f));
+                }
+            }
+        }
         public Mesh Body(){
             if(!Machine()){if(bike)Motorcycle();else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();else if(!StoreShell())Automobile();
             RunningGear();}
+            FeatherEdges();
             if(separated!=null)Extract();
             if(car.clean)for(int i=0;i<colors.Count;i++){var col=colors[i];if(col.a==111)col.a=156;colors[i]=col;}
             return Finish(name);

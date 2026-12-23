@@ -587,6 +587,60 @@ namespace JunkyardGarage {
         mist=RigNode("Paint fan",sprayPistol);
         for(int i=0;i<20;i++)Piece(mist,V.zero,V.one*.004f,0xc5ebf0,true);
     }
+    // target panel, edge of that panel facing the fresh paint (-X,+X,-Y,+Y,-Z,+Z).
+    static readonly int[][] Seams={
+        new[]{3,5,5,4},new[]{4,5,6,4},new[]{5,1,6,0},
+        new[]{0,4,8,0},new[]{1,4,8,1},new[]{0,5,2,0},new[]{1,5,2,1},
+        new[]{5,5,6,5},new[]{3,4,4,4},new[]{0,3,1,3}
+    };
+    bool BlendPresent(int z){
+        var part=assemblies.Find(a=>a.id==(z==2?16:22+z));
+        if(z<3&&(part==null||onLift.Off(part.id)))return false;
+        var mesh=z<3?part.hit.sharedMesh:frame.sharedMesh;
+        return mesh.colors32.Any(c=>c.a==140+z);
+    }
+    void CycleBlend(){
+        if(!spraying||onLift.coatStep!=0)return;
+        int allowed=0;
+        for(int i=0;i<2;i++)if(BlendPresent(Seams[Zone][2*i]))allowed|=1<<i;
+        do{onLift.blendChoice=(onLift.blendChoice+1)&3;}while((onLift.blendChoice&allowed)!=onLift.blendChoice);
+        if(allowed==0)metalHint="No adjoining panels installed.";
+    }
+    string BlendLabel(){
+        var s=Seams[Zone];
+        switch(onLift.blendChoice){
+            case 1:return Zones[s[0]];
+            case 2:return Zones[s[2]];
+            case 3:return Zones[s[0]]+" + "+Zones[s[2]];
+            default:return "Off";
+        }
+    }
+    void FinishBlend(){
+        var s=Seams[Zone];
+        if(onLift.edgePaint!=null||onLift.blendChoice!=0){
+            System.Array.Resize(ref onLift.edgePaint,Zones.Length*6);
+            System.Array.Clear(onLift.edgePaint,Zone*6,6);
+            for(int i=0;i<2;i++){
+                int target=s[2*i];
+                if((onLift.blendChoice&(1<<i))!=0&&BlendPresent(target))
+                    onLift.edgePaint[target*6+s[2*i+1]]=BoothColor+1;
+            }
+        }
+        onLift.blendChoice=0;
+        // Rebuild only color buffers from the saved finish, avoiding cumulative tint on repeat coats.
+        var parts=new Dictionary<int,Mesh>();
+        var builder=new Coachwork(onLift,VehicleCatalog.Get(YardFleet.Class(onLift))){separated=parts,buildAttachments=true};
+        var fresh=builder.Body();
+        void CopyFinish(Mesh src,Mesh dst){
+            if(dst.vertexCount==src.vertexCount)dst.colors32=src.colors32;
+        }
+        CopyFinish(fresh,frame.sharedMesh);Destroy(fresh);
+        foreach(var pair in parts){
+            var a=assemblies.Find(p=>p.id==pair.Key);
+            if(a!=null&&(pair.Key==16||pair.Key==22||pair.Key==23))CopyFinish(pair.Value,a.hit.sharedMesh);
+            Destroy(pair.Value);
+        }
+    }
     void StartSpray(){
         if(onLift.toolJob!=0||onLift.panelStep!=0||onLift.dentPulls>0||rigged||Suspended||liftHeight!=liftGoal){
             ShopNotice("Finish open work and release the crane first.");return;
@@ -613,11 +667,7 @@ namespace JunkyardGarage {
         if(onLift.coatStep>=48){
             System.Array.Resize(ref onLift.panelColors,Zones.Length);
             onLift.panelColors[Zone]=BoothColor+1;
-            var mesh=skin.sharedMesh;
-            var cols=mesh.colors32;
-            Color32 paint=YardFleet.Tint(BoothColor);paint.a=(byte)(140+Zone);
-            for(int i=0;i<cols.Length;i++)if(cols[i].a==paint.a)cols[i]=paint;
-            mesh.colors32=cols;
+            FinishBlend();
             onLift.coatStep=0;panelWork=false;FinishSurface();
             if(onLift.issues.Contains(6)&&!onLift.done.Contains(6))Y.Fix(Data,onLift,6,true);
             ShopNotice("Clear coat complete. "+Zones[Zone]+" saved.");
@@ -630,6 +680,8 @@ namespace JunkyardGarage {
         TextAt(625,16,475,"#"+BoothColor.ToString("X6")+"    /    "+onLift.coatStep+" of 48",20,Sea);
         TextAt(1120,16,290,"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,30*onLift.coatStep,4,Sea);
+        Block(22,84,600,46,Ink);
+        TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
         TextAt(30,818,1350,psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
         TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Look    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
@@ -875,11 +927,12 @@ namespace JunkyardGarage {
     bool PanelControls(){
         if(panelWork){
             if(Input.GetKeyDown(KeyCode.F5)){SavePanelCheckpoint();return true;}
+            if(spraying&&Input.GetKeyDown(KeyCode.T)){CycleBlend();return true;}
             if(spraying&&onLift.coatStep==0&&Input.GetKeyDown(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
             if(Input.GetKeyDown(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0&&onLift.coatStep==0){
-                bool wasSpraying=spraying;
+                bool wasSpraying=spraying;onLift.blendChoice=0;
                 FinishSurface();
                 if(!ChooseZone(1)){panelWork=false;return true;}
                 if(wasSpraying){spraying=true;DeployBooth();}
