@@ -8,7 +8,8 @@ namespace JunkyardGarage {
     // Locally baked GLB surfaces. Keep the game's selectable rims, service hardware
     // and driveline. Each material run has one mechanical owner and one paint mask.
     bool DownloadedShell(){
-        var asset=Resources.Load<TextAsset>("LocalFleet/Online"+(car.siteTruck?"Site":car.model.ToString()));
+        var asset=car.siteTruck?null:Resources.Load<TextAsset>("ScoutShell"+car.model);
+        if(!asset)asset=Resources.Load<TextAsset>("LocalFleet/Online"+(car.siteTruck?"Site":car.model.ToString()));
         if(!asset)return false;
         importedBody=true;
         using(var rd=new BinaryReader(new MemoryStream(asset.bytes))){
