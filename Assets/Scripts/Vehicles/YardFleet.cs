@@ -9,6 +9,17 @@ namespace JunkyardGarage
         public GameObject interior;
         ProjectCar source;
         public HydraulicRig hydraulics;
+        public bool ImportedBody{get;private set;}
+        Transform[] tandem;
+        void LateUpdate(){
+            if(tandem==null)return;
+            for(int i=0;i<2;i++){
+                var original=wheels[i+2];
+                tandem[i].gameObject.SetActive(original.gameObject.activeSelf);
+                tandem[i].localRotation=original.localRotation;
+                tandem[i].localScale=original.localScale;
+            }
+        }
         public float axleShift;
         public float wheelDrop;
         public readonly Vector3[] offsets=new Vector3[4];
@@ -54,7 +65,7 @@ namespace JunkyardGarage
             var fleet=obj.AddComponent<YardFleet>();
             fleet.source=c;
             var builder=new Coachwork(c,spec){separated=parts,buildAttachments=true};
-            Attach(obj,builder.Body());
+            Attach(obj,builder.Body());fleet.ImportedBody=builder.importedBody;
             if(c.siteTruck){
                 var bed=fleet.tippingBed=new GameObject("Rear hinge").transform;
                 bed.SetParent(obj.transform,false);bed.localPosition=new Vector3(0,1.41f,-3.3f);
@@ -101,6 +112,15 @@ namespace JunkyardGarage
                     tire.vertices=points;tire.RecalculateBounds();
                 }
                 Attach(t.gameObject,tire);
+                if(i>=2&&builder.extraAxle>.01f){
+                    if(fleet.tandem==null)fleet.tandem=new Transform[2];
+                    var paired=new GameObject("Tandem tire "+i).transform;
+                    paired.SetParent(obj.transform,false);
+                    paired.localPosition=t.localPosition+Vector3.forward*builder.extraAxle;
+                    Attach(paired.gameObject,Object.Instantiate(tire));
+                    paired.gameObject.SetActive(!c.Off(i));
+                    fleet.tandem[i-2]=paired;
+                }
                 if(c.Off(i))t.gameObject.SetActive(false);
             }
             if(c.glow>=0){

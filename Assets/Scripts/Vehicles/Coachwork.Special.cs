@@ -37,9 +37,9 @@ namespace JunkyardGarage
             }
         }
         const int OrangePaint=0xee5429;
-        void Details(float back,float front,float bt,float ft,float belt,float high,bool pickup,bool sport,bool machine){
+        void Details(float back,float front,float bt,float ft,float belt,float high,bool pickup,bool sport,bool machine,bool imported=false){
             bool Kit(int i)=>car.kit[i]>0;
-            if((pickup||heavy)&&!car.siteTruck&&car.model!=14&&car.model!=8&&car.model!=38&&car.model!=37){
+            if((pickup||heavy&&!imported)&&!car.siteTruck&&car.model!=14&&car.model!=8&&car.model!=38&&car.model!=37){
                 float end=Min(back-.06f,-.05f);
                 float len=l+end,mid=-l+len*.5f;
                 Box(P(0,belt+.027f,mid),P(w*1.7f,.066f,len),Trim);
@@ -114,28 +114,28 @@ namespace JunkyardGarage
                     if(Is("Fire"))for(int j=0;j<11;j++)Box(P(0,belt+height+.08f,-l+.16f+j*.27f),P(.79f,.05f,.04f),Chrome);
                 }
             }
-            if(Kit(0)||Kit(12)||Is("Super GT|Stock Car|Rally Rocket")){
+            if(Kit(0)||Kit(12)||!imported&&Is("Super GT|Stock Car|Rally Rocket")){
                 float y=belt+(Kit(12)?.39f:.21f);
                 for(int i=-1;i<=1;i+=2)Line(P(i*.52f,belt,-l+.2f),P(i*.52f,y,-l+.1f),.057f,Trim);
                 Box(P(0,y,-l+.1f),P(w*1.94f,.072f,.26f),Trim);
                 if(Kit(12))for(int i=-1;i<=1;i+=2)Box(P(i*w,y,-l+.1f),P(.043f,.19f,.39f),body);
             }
-            if(Kit(1)||Is("Muscle|Hot Rod")){
+            if(Kit(1)||!imported&&Is("Muscle|Hot Rod")){
                 int scoop=indices.Count;
                 Oval(P(0,belt+.01f,(front+l)/2),P(.266f,.095f,.332f),body,.45f);
                 Box(P(0,belt+.031f,(front+l)/2+.31f),P(.372f,.05f,.019f),Black);
                 Part(16,scoop);
             }
-            if(Kit(4)||Is("Wagon|Trail Jeep|Sweeper")){
+            if(Kit(4)||!imported&&Is("Wagon|Trail Jeep|Sweeper")){
                 for(int j=-1;j<=1;j+=2)Box(P(j*w*.59f,high+.084f,(ft+bt)*.5f),P(.055f,.106f,ft-bt),Trim);
                 for(int j=1;j<=4;j++)Box(P(0,high+.139f,Lerp(ft,bt,j/5f)),P(w*1.4f,.042f,.065f),Steel);
             }
-            if(Kit(9)||Kit(13)||Is("Taxi|Fire|Tow Truck|Snow Plow")){
+            if(Kit(9)||Kit(13)||!imported&&Is("Taxi|Fire|Tow Truck|Snow Plow")){
                 float width=Is("Taxi")||Kit(13)?.48f:w*1.44f;
                 Box(P(0,high+.124f,(bt+ft)*.5f),P(width,.132f,.204f),Is("Fire")?Red:Kit(9)?Lamp:Amber);
             }
             for(int j=-1;j<=1;j+=2){
-                if(heavy){
+                if(heavy&&!imported){
                     // Cab mirrors and trim belong to their removable doors.
                     for(int k=-2;k<=2;k++)
                         Box(P(k*.33f,high+.067f,ft-.04f),P(.13f,.069f,.104f),Amber);
@@ -148,7 +148,7 @@ namespace JunkyardGarage
                         }
                     }
                 }
-                if(Kit(5)||Is("Jeep|Plow|Offroad")){
+                if(Kit(5)||!imported&&Is("Jeep|Plow|Offroad")){
                     Tube(P(j*.48f,.38f,l+.16f),P(j*.48f,.94f,l+.16f),.055f,Steel);
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
@@ -156,12 +156,12 @@ namespace JunkyardGarage
                 if(Kit(8))for(int i=0;i<3;i++)Box(P(j*.45f,belt+.016f,front+.12f+.088f*i),P(.24f,.028f,.038f),Trim);
                 if(Kit(10))Box(P(j*spec.track*.5f,.26f,-axle-r-.075f),P(.27f,.32f,.03f),Rubber);
                 if(Kit(11))Tube(P(j*.42f,.24f,l+.1f),P(j*.42f,.24f,l+.145f),.079f,Red,12,.04f);
-                if(heavy && Shape.face!=5){
+                if(!imported&&heavy && Shape.face!=5){
                     Tube(P(j*w*.91f,belt,.05f),P(j*w*.91f,high+.42f,.05f),.076f,Steel);
                     Tube(P(j*w*.91f,high+.42f,.05f),P(j*w*.91f,high+.436f,.05f),.065f,Black);
                 }
             }
-            if(Is("Plow"))Box(P(0,.42f,l+.4f),P(w*2.38f,.68f,.18f),Amber,Quaternion.Euler(-14,8,0));
+            if(!imported&&Is("Plow"))Box(P(0,.42f,l+.4f),P(w*2.38f,.68f,.18f),Amber,Quaternion.Euler(-14,8,0));
         }
         void Motorcycle(bool fitted=false){
             // Wheel locations come from the playable chassis. Each bike has its own steering
