@@ -55,6 +55,23 @@ namespace JunkyardGarage
         [NonSerialized] public bool siteTruck;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors;
+        public int[] railMm;
+        public int frameChecks;
+        public void EnsureRails(){
+            if(railMm!=null&&railMm.Length==4)return;
+            railMm=new int[4];frameChecks=0;
+            if(Type.c||Type.m||!issues.Contains(5)||done.Contains(5))return;
+            int seed=(uid+model)&15;
+            int side=(seed&1)==0?1:-1;
+            railMm[seed&1]=side*(10+seed);
+            railMm[3-(seed&1)]=-side*(5+seed%6);
+        }
+        public float TrackingBias{
+            get{
+                EnsureRails();
+                return (railMm[0]+railMm[1]-railMm[2]-railMm[3])*.03f;
+            }
+        }
         public string owner,kind,sign;
         public int[] fieldWork;
         public int removed,motorDepth,toolJob,fluidDeficit,motorOrigin;

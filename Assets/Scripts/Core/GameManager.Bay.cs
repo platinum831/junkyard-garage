@@ -59,7 +59,7 @@ namespace JunkyardGarage {
         }
         for(int i=0;i<lifted.wheels.Length;i++)AddAssembly(i,lifted.wheels[i].gameObject);
         if(!outline)outline=new Material(Resources.Load<Shader>("Shaders/Fit"));
-        liftHeight=liftGoal=0;eyeLevel=1.64f;
+        c.EnsureRails();liftHeight=liftGoal=0;eyeLevel=1.64f;
         var spec=VehicleCatalog.Get(YardFleet.Class(c));
         InstallLift(spec);EquipBench(room.transform);
         studio.enabled=true;studio.nearClipPlane=.025f;studio.fieldOfView=65;
@@ -534,7 +534,7 @@ namespace JunkyardGarage {
             }
         }
     }
-    void CloseShop(){
+    void CloseShop(){frameMode=false;
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
@@ -975,6 +975,8 @@ namespace JunkyardGarage {
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(frameMode){RackInput();return;}
+        if(!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&Input.GetKeyDown(KeyCode.F8)){OpenRack();return;}
         if(!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&MeterControls())return;
         if(!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&PanelControls())return;
         if(!panelWork){
@@ -1089,6 +1091,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(frameMode){DrawRack();return;}
         if(testKit){DrawMeter();return;}
         if(panelWork){
             if(spraying)DrawSpray();else DrawPatch();
@@ -1116,7 +1119,7 @@ namespace JunkyardGarage {
         int finishY=ExchangeReady(onLift)?451:403;
         if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
         Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth",18,Sea);
-        Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit",18,Sea);
+        Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit      H + F8   Frame rack",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);

@@ -284,7 +284,7 @@ namespace JunkyardGarage
             var ratios=Boxes[BoxIndex].ratios;
             topSpeed/=ratios[ratios.Length-1];
             float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
-            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit, (bike ? 190f : 150f) * dt);
+            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit + (tuning==null ? 0f : tuning.TrackingBias), (bike ? 190f : 150f) * dt);
 
             float motorTorque = 0f;
             float fullBrake = Spec.brakeTorque * (1f+.15f*(tuning?.brakes??0));
