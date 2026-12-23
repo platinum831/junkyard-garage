@@ -105,7 +105,10 @@ namespace JunkyardGarage
                     Tube(p-d,p+d,.036f,Steel,12);
                 }
             }
-            Weld(Top(-1),Top(1));
+            int firstHoop=colors.Count;
+            if(!FitStock(116,P(0,(y+belt-.035f)*.5f,z),P(w*1.5f,Max(.25f,y-belt+.035f),.115f),Quaternion.identity))
+                Weld(Top(-1),Top(1));
+            else for(int p=firstHoop;p<colors.Count;p++)colors[p]=ColorOf(color);
             for(int s=-1;s<=1;s+=2){
                 Weld(Foot(s),Top(s));
                 Box(Foot(s),P(.118f,.021f,.135f),Steel);
