@@ -4,11 +4,13 @@ namespace JunkyardGarage {
  public sealed partial class GameManager {
     Material workshopAtlas;
     static readonly System.Collections.Generic.Dictionary<string,Mesh> fixtures=new System.Collections.Generic.Dictionary<string,Mesh>();
-    static Transform Fixture(Transform root,string key,V position,float yaw=180){
+    static Transform Fixture(Transform root,string key,V position,float yaw=180,int strip=-1){
+        string resource=key;
+        if(strip>=0)key+="-"+strip;
         if(!fixtures.TryGetValue(key,out var mesh)){
             int source=key=="garage-workbench"?72:key=="parts-shelf"?73:key=="shop-lining"?71:0;
             if(key=="air-compressor")source=79;
-            if(key.StartsWith("ScoutProp"))int.TryParse(key.Substring(9),out source);
+            if(resource.StartsWith("ScoutProp"))int.TryParse(resource.Substring(9),out source);
             var asset=source==0?null:Resources.Load<TextAsset>("ScoutProp"+source);
             if(!asset)asset=Resources.Load<TextAsset>("LocalFleet/"+key);
             if(!asset)return null;
@@ -19,6 +21,20 @@ namespace JunkyardGarage {
                 for(int i=0;i<count;i++){
                     points[i]=Read();normals[i]=Read();faces[i]=i;
                     colors[i]=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),111);
+                }
+                if(strip>=0){
+                    int n=0;
+                    for(int j=0;j<count;j+=3){
+                        float y=(points[j].y+points[j+1].y+points[j+2].y)/3+7;
+                        if(Mathf.Clamp(Mathf.FloorToInt(y),0,13)!=strip)continue;
+                        for(int k=j;k<j+3;k++){
+                            var p=points[k];p.y=Mathf.Clamp(p.y+6.5f-strip,-.5f,.5f);
+                            points[n]=p;normals[n]=normals[k];colors[n]=colors[k];n++;
+                        }
+                    }
+                    if(n==0)return null;
+                    System.Array.Resize(ref points,n);System.Array.Resize(ref faces,n);
+                    System.Array.Resize(ref normals,n);System.Array.Resize(ref colors,n);
                 }
                 mesh=new Mesh{name=key,indexFormat=count>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16,vertices=points,normals=normals,colors32=colors,triangles=faces};
                 mesh.RecalculateBounds();fixtures.Add(key,mesh);
@@ -33,6 +49,8 @@ namespace JunkyardGarage {
     }
     void FurnishBay(Transform root){
         Fixture(root,"shop-lining",new V(0,3,0),0);
+        Fixture(root,"ScoutProp81",new V(-7.48f,1.16f,2.89f));
+        Fixture(root,"ScoutProp84",new V(5.2f,0,6.94f));
         Fixture(root,"ScoutProp80",new V(-6.94f,0,5.23f));
         Fixture(root,"parts-shelf",new V(-6.8f,0,9.2f));
         Fixture(root,"air-compressor",new V(-4.98f,0,9.15f));

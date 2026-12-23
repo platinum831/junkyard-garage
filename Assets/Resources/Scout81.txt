@@ -1,0 +1,4 @@
+Welding Mask (low poly!) by Strifey7 (https://sketchfab.com/Strifey7)
+https://sketchfab.com/3d-models/welding-mask-low-poly-edd2bfd48bf1422fbc938ab308303794
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
