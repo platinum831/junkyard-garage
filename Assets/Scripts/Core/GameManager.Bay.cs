@@ -590,10 +590,12 @@ namespace JunkyardGarage {
             for(int j=-30;j<=30;j++)Piece(paintBooth,new V(s*1.5f,.024f,j*.145f),new V(.37f,.01f,.028f),0x89949a);
         }
         sprayPistol=RigNode("Gravity feed spray gun",bodyTool);
+        if(!Fixture(sprayPistol,"ScoutProp91",new V(0,-.1f,-.18f),0)){
         Strut(sprayPistol,V.back*.115f,V.back*.24f,.038f,0x486776);
         Strut(sprayPistol,V.back*.21f,new V(.04f,-.115f,-.28f),.034f,0x252f35);
         AirShape(sprayPistol,PrimitiveType.Cylinder,new V(0,.067f,-.195f),new V(.073f,.055f,.073f),0xe3e6df);
         Piece(sprayPistol,new V(0,.129f,-.195f),new V(.079f,.011f,.079f),0x213039);
+        }
         mist=RigNode("Paint fan",sprayPistol);
         for(int i=0;i<20;i++)Piece(mist,V.zero,V.one*.004f,0xc5ebf0,true);
     }
@@ -844,9 +846,11 @@ namespace JunkyardGarage {
         bodyTool=RigNode("Sheet metal tools",root);
         abrasive=RigNode("Pneumatic grinder",bodyTool);
         AirShape(abrasive,PrimitiveType.Cylinder,new V(0,0,-.014f),new V(.104f,.007f,.104f),0x393b3c).localRotation=Quaternion.Euler(90,0,0);
+        if(!Fixture(abrasive,"ScoutProp85",new V(.02f,-.107f,-.175f),0)){
         Strut(abrasive,new V(0,0,-.02f),new V(0,0,-.098f),.043f,0xb5b9b9);
         Strut(abrasive,new V(0,0,-.077f),new V(.18f,-.07f,-.19f),.061f,0xc84b19);
         Strut(abrasive,new V(.16f,-.06f,-.18f),new V(.26f,-.12f,-.28f),.043f,0x212528);
+        }
         torchTip=RigNode("MIG torch",bodyTool);
         Strut(torchTip,V.zero,new V(0,0,-.054f),.017f,0xe6a86d);
         Strut(torchTip,new V(0,0,-.054f),new V(.09f,-.02f,-.12f),.014f,0x91989a);

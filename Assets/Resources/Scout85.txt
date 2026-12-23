@@ -1,0 +1,4 @@
+PB164 Angle Grinder Low by Makovetkyi Volodymyr (https://sketchfab.com/pbr-scans)
+https://sketchfab.com/3d-models/pb164-angle-grinder-low-8db23dbfd2a54c1c9524931b753292a4
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
