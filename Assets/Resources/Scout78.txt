@@ -1,0 +1,4 @@
+Hydraulic car lift by Henry Vu (https://sketchfab.com/03HenryV04)
+https://sketchfab.com/3d-models/hydraulic-car-lift-c64bf7abd37f46c2b26323a59a7aaca9
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
