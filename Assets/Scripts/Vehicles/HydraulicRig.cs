@@ -7,18 +7,19 @@ namespace JunkyardGarage {
     public readonly Dictionary<string,Mesh> links=new Dictionary<string,Mesh>();
     public float machineScale;
     bool Machine(){
-        string key=car.model==16?"skid-steer":null;
+        string key=car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
         if(key==null)return false;
         var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
         if(!asset)return false;
-        float s=machineScale=r/.4f;
+        bool mini=car.model==11;
+        float s=machineScale=mini?r/.31f:r/.4f;
         var groups=new Dictionary<string,List<int>>();
         using(var rd=new BinaryReader(new MemoryStream(asset.bytes))){
             while(rd.BaseStream.Position<rd.BaseStream.Length){
                 string node=rd.ReadString(),mat=rd.ReadString();
                 int color=rd.ReadByte()<<16|rd.ReadByte()<<8|rd.ReadByte();
                 int count=rd.ReadInt32(),size=rd.ReadInt32();
-                if(node.StartsWith("wheel")||node=="rams"){
+                if(node.StartsWith("wheel")||node=="rams"||node.Contains("_ram")){
                     rd.BaseStream.Position+=24*count+4*size;continue;
                 }
                 bool paint=mat=="paint"||mat=="body";
@@ -36,7 +37,9 @@ namespace JunkyardGarage {
                     int a=start+rd.ReadInt32(),b=start+rd.ReadInt32(),c=start+rd.ReadInt32();
                     V mid=(vertices[a]+vertices[b]+vertices[c])/(3*s);
                     string group="fixed";
-                    if(node=="arms"||node=="tool")group=node;
+                    if(mini&&(node=="boom"||node=="stick"||node=="bucket"||node=="blade"))group=node;
+                    else if(mini&&node=="house"&&mid.z<-.22f&&mid.y>.84f)group="16";
+                    else if(node=="arms"||node=="tool")group=node;
                     else if(node=="cab"&&mid.y<1.96f&&Mathf.Abs(mid.x)>.24f)
                         group=(window?(mid.x<0?26:27):(mid.x<0?22:23)).ToString();
                     else if(node=="body"&&mid.z<-.61f&&mid.y>1.06f)group="16";
@@ -56,15 +59,26 @@ namespace JunkyardGarage {
                 mesh.SetTriangles(pair.Value,0);mesh.RecalculateBounds();links.Add(pair.Key,mesh);
             }
         }
+        if(mini){
+            foreach(int side in new[]{-1,1}){
+                int edge=indices.Count;
+                Box(P(side*.49f,1.39f,-.1f)*s,P(.04f,.23f,.84f)*s,body);
+                Part(side<0?22:23,edge);
+                edge=indices.Count;
+                Box(P(side*.49f,1.86f,-.1f)*s,P(.015f,.71f,.84f)*s,Glass);
+                Part(side<0?26:27,edge);
+            }
+        }
         int mark=indices.Count;
-        Box(P(0,.88f,-1.02f)*s,P(.78f,.41f,.59f)*s,Steel);
-        for(int k=-3;k<=3;k++)Box(P(k*.09f,1.1f,-1.02f)*s,P(.056f,.08f,.48f)*s,Black);
+        Box((mini?P(0,.83f,-.45f):P(0,.88f,-1.02f))*s,P(.78f,.41f,mini?.34f:.59f)*s,Steel);
+        for(int k=-3;k<=3;k++)Box(P(k*.09f,1.1f,mini?-.45f:-1.02f)*s,P(.056f,.08f,mini?.29f:.48f)*s,Black);
         Part(17,mark);
         return true;
     }
  }
  public sealed class HydraulicRig:MonoBehaviour {
-    Transform arm,tool;
+    Transform arm,tool,stick,blade;
+    float reach,grade;
     float lift,curl;
     readonly List<System.Action> cylinders=new List<System.Action>();
     public Transform Tool=>tool;
@@ -99,6 +113,17 @@ namespace JunkyardGarage {
     }
     internal void Fit(Coachwork builder){
         var links=builder.links;float s=builder.machineScale;
+        if(links.ContainsKey("stick")){
+            arm=Joint(transform,links["boom"],new V(0,.74f,.54f)*s);
+            stick=Joint(arm,links["stick"],new V(0,1.54f,2.26f)*s);
+            tool=Joint(stick,links["bucket"],new V(0,.56f,2.8f)*s);
+            blade=Joint(transform,links["blade"],new V(0,.3f,.3f)*s);
+            Ram(transform,arm,new V(0,.65f,.69f)*s,new V(0,1.15f,1.23f)*s,.108f*s);
+            Ram(arm,stick,new V(0,1.48f,1.37f)*s,new V(0,1.77f,2.24f)*s,.096f*s);
+            Ram(stick,tool,new V(0,1.4f,2.45f)*s,new V(0,.61f,2.93f)*s,.083f*s);
+            Ram(transform,blade,new V(0,.37f,.34f)*s,new V(0,.2f,.87f)*s,.09f*s);
+            Move(0,0,0);return;
+        }
         arm=Joint(transform,links["arms"],new V(0,1.62f,-.9f)*s);
         tool=Joint(arm,links["tool"],new V(0,.84f,1.4f)*s);
         foreach(float side in new[]{-.71f,.71f}){
@@ -107,16 +132,23 @@ namespace JunkyardGarage {
         }
         Move(0,0,0);
     }
-    public void Move(float up,float tilt,float dt){
+    public void Move(float up,float tilt,float dt,float extend=0,float push=0){
         lift=Mathf.Clamp(lift+up*dt*32,-9,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
+        if(stick){
+            lift=Mathf.Clamp(lift,-4,49);
+            reach=Mathf.Clamp(reach+extend*dt*38,-53,41);
+            grade=Mathf.Clamp(grade+push*dt*24,0,28);
+            blade.localRotation=Quaternion.Euler(-grade,0,0);
+            stick.localRotation=Quaternion.Euler(-reach,0,0);
+        }
         arm.localRotation=Quaternion.Euler(-lift,0,0);
         tool.localRotation=Quaternion.Euler(lift-curl,0,0);
         foreach(var update in cylinders)update();
     }
     public void Drive(){
         float Axis(KeyCode p,KeyCode n)=>(Input.GetKey(p)?1:0)-(Input.GetKey(n)?1:0);
-        Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime);
+        Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime,Axis(KeyCode.Keypad9,KeyCode.Keypad7),Axis(KeyCode.Keypad3,KeyCode.Keypad1));
     }
  }
 }

@@ -9,6 +9,7 @@ namespace JunkyardGarage
         ProjectCar source;
         public HydraulicRig hydraulics;
         public float axleShift;
+        public float wheelDrop;
         public void View(bool inside){
             GetComponent<Renderer>().enabled=!inside;
             for(int i=0;i<wheels.Length;i++)wheels[i].gameObject.SetActive(!inside&&!source.Off(i));
@@ -48,7 +49,8 @@ namespace JunkyardGarage
             if(builder.links.Count>0){
                 fleet.hydraulics=obj.AddComponent<HydraulicRig>();
                 fleet.hydraulics.Fit(builder);
-                fleet.axleShift=.58f*builder.machineScale-spec.wheelBase*.5f;
+                if(c.model==11)fleet.wheelDrop=.088f*builder.machineScale;
+                fleet.axleShift=(c.model==11?.46f:.58f)*builder.machineScale-spec.wheelBase*.5f;
             }
             if(playable){
                 fleet.interior=new GameObject("Cab view");
@@ -70,8 +72,14 @@ namespace JunkyardGarage
                 var t=new GameObject("Wheel "+i).transform;
                 t.SetParent(obj.transform,false);fleet.wheels[i]=t;
                 int side=i%2==0?-1:1;
-                t.localPosition=new Vector3(side*spec.track*.5f,spec.wheelRadius,(i<fleet.wheels.Length/2?1:-1)*(spec.wheelBase*.5f+fleet.axleShift));
-                Attach(t.gameObject,builder.Wheel(side));
+                t.localPosition=new Vector3(side*spec.track*.5f,spec.wheelRadius-fleet.wheelDrop,(i<fleet.wheels.Length/2?1:-1)*(spec.wheelBase*.5f+fleet.axleShift));
+                var tire=builder.Wheel(side);
+                if(c.model==11&&fleet.hydraulics){
+                    var points=tire.vertices;
+                    for(int k=0;k<points.Length;k++)points[k]=points[k]*.54f;
+                    tire.vertices=points;tire.RecalculateBounds();
+                }
+                Attach(t.gameObject,tire);
                 if(c.Off(i))t.gameObject.SetActive(false);
             }
             if(c.glow>=0){
