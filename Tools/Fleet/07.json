@@ -1,0 +1,9 @@
+{
+  "model": 7,
+  "asset": "semi-tractor",
+  "params": {
+    "cab": "cab-over",
+    "sleeper": "raised"
+  },
+  "source": "https://polymolly.dev/model/semi-tractor"
+}
