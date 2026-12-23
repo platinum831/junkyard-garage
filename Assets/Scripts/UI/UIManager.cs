@@ -51,6 +51,9 @@ namespace JunkyardGarage
         private GameObject hudSpeedCard;
         private Text hudSpeedText;
         private Text hudCamText;
+        private Text gearReadout, rpmReadout, navTitle, navHint;
+        private readonly Image[] tach = new Image[16];
+        private static readonly string[] Bearings={"N","NE","E","SE","S","SW","W","NW"};
 
         private const int GarageTabTune = 0;
         private const int GarageTabVehicles = 1;
@@ -151,14 +154,32 @@ namespace JunkyardGarage
             hudCarName.text = game.Spec.displayName.ToUpperInvariant();
             var project=game.Data.yard?.Active;
             float condition = project==null?GameBalance.OverallCondition(game.Data.car):(float)project.done.Count/Mathf.Max(1,project.issues.Count);
-            hudCarCond.text = "Condition " + Mathf.RoundToInt(condition * 100f) + "%";
+            hudCarCond.text = (project==null?"Condition ":"Repairs complete ") + Mathf.RoundToInt(condition * 100f) + "%";
             hudCarBar.fillAmount = condition;
             hudCarBar.color = condition < 0.40f ? Danger : (condition < 0.75f ? Warn : Good);
 
             bool driving = game.IsDriving;
             hudSpeedCard.SetActive(driving);
+            var actor=driving?game.Car.transform:game.Player.transform;
+            int heading=Mathf.RoundToInt(actor.eulerAngles.y/45f)%8;
+            var delta=game.Car.transform.position-actor.position;
+            delta.y=0;
+            navTitle.text=Bearings[heading]+"   /   "+(driving?"DRIVING":"ON FOOT");
+            if(driving)
+                navHint.text="M   Map       C   Camera       Esc   Menu";
+            else{
+                float angle=Vector3.SignedAngle(actor.forward,delta,Vector3.up);
+                string side=Mathf.Abs(angle)<24?"ahead":Mathf.Abs(angle)>150?"behind":angle>0?"right":"left";
+                navHint.text="Vehicle   "+Mathf.RoundToInt(delta.magnitude)+" m "+side+"     /     M   Map";
+            }
             if (driving)
             {
+                var car=game.Car;
+                int rpm=Mathf.RoundToInt(car.EngineRpm);
+                gearReadout.text=car.ForwardSpeed<-.2f?"R":car.ChangingGear?"-":car.BoxIndex==0?"D":car.DriveGear.ToString();
+                rpmReadout.text=rpm+" RPM";
+                for(int i=0;i<tach.Length;i++)
+                    tach[i].color=rpm*16>i*6500?(i>=14?Danger:i>=11?Accent:Good):CardLight;
                 hudSpeedText.text = Mathf.RoundToInt(game.Car.SpeedKmh).ToString();
                 hudCamText.text = game.Cam.Mode == CameraMode.CarFirst ? "FIRST PERSON  \u00B7  C to change" : "THIRD PERSON  \u00B7  C to change";
             }
@@ -244,7 +265,7 @@ namespace JunkyardGarage
 
             Image carCard = UIFactory.Image(root, "CarCard", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 24f), new Vector2(390f, 124f), Panel);
             UIFactory.TopLeftText(carCard.transform, "CarLabel", 22f, 12f, 300f, 20f, "BAY 01", 15, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            hudCarName = UIFactory.TopLeftText(carCard.transform, "CarName", 22f, 27f, 300f, 36f, "DAISY", 26, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            hudCarName = UIFactory.TopLeftText(carCard.transform, "CarName", 22f, 27f, 348f, 36f, "DAISY", 23, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             hudCarCond = UIFactory.TopLeftText(carCard.transform, "CarCondition", 22f, 63f, 340f, 26f, "Condition 0%", 18, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
             hudCarBar = UIFactory.TopLeftBar(carCard.transform, "CarBar", 22f, 96f, 346f, 12f, 0.5f, Card, Good);
 
@@ -256,8 +277,15 @@ namespace JunkyardGarage
             Image speedCard = UIFactory.Image(root, "SpeedCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(330f, 112f), Panel);
             hudSpeedCard = speedCard.gameObject;
             hudSpeedText = UIFactory.TopLeftText(speedCard.transform, "Speed", 24f, 10f, 160f, 54f, "0", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(speedCard.transform, "SpeedUnit", 164f, 28f, 80f, 26f, "km/h", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            UIFactory.TopLeftText(speedCard.transform, "SpeedUnit", 158f, 28f, 80f, 26f, "km/h", 19, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
             hudCamText = UIFactory.TopLeftText(speedCard.transform, "CameraMode", 24f, 76f, 290f, 24f, "THIRD PERSON  \u00B7  C to change", 16, Muted, TextAnchor.MiddleLeft, FontStyle.Normal, false);
+            gearReadout=UIFactory.TopLeftText(speedCard.transform,"DriveGear",244,8,62,44,"D",34,Accent,TextAnchor.MiddleRight,FontStyle.Bold,false);
+            rpmReadout=UIFactory.TopLeftText(speedCard.transform,"EngineSpeed",158,5,95,22,"",15,Cream,TextAnchor.MiddleLeft,FontStyle.Bold,false);
+            for(int i=0;i<tach.Length;i++)
+                tach[i]=UIFactory.Image(speedCard.transform,"Rev "+i,new Vector2(0,1),new Vector2(0,1),new Vector2(24+i*17.7f,-63),new Vector2(15,8),CardLight,false,false);
+            Image nav=UIFactory.Image(root,"Navigation",new Vector2(1,0),new Vector2(1,0),new Vector2(-28,32),new Vector2(386,92),Panel);
+            navTitle=UIFactory.TopLeftText(nav.transform,"Heading",22,10,340,30,"",21,Accent,TextAnchor.MiddleLeft,FontStyle.Bold,false);
+            navHint=UIFactory.TopLeftText(nav.transform,"Context",22,46,348,26,"",17,Cream,TextAnchor.MiddleLeft,FontStyle.Normal,false);
             hudSpeedCard.SetActive(false);
 
             UIFactory.Text(root, "ControlsHint", "WASD move  |  F car  |  E use  |  C camera  |  Tab jobs  |  Esc menu",
