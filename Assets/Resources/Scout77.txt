@@ -1,0 +1,4 @@
+Car Jack Stand by dinoxwave (https://sketchfab.com/dinoxwave)
+https://sketchfab.com/3d-models/car-jack-stand-8269a1918e9c4a78bb95bd2f3dd50259
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
