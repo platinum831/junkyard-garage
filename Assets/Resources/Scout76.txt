@@ -1,0 +1,4 @@
+Car Jack by alterbotcreations (https://sketchfab.com/alterbotcreations)
+https://sketchfab.com/3d-models/car-jack-846619bef5ad4aa6b5b4951203900efe
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
