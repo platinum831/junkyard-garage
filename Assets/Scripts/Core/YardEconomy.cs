@@ -51,6 +51,7 @@ namespace JunkyardGarage
         public int paint=-1,roof=-1,glow=-1,wishPaint=-1,graphics,graphicColor=0xffffff,rims=-1;
         public bool clean,materials,custom;
         public float rust;
+        public float frontSoil,rearSoil;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors;
         public string owner,kind,sign;
@@ -94,6 +95,7 @@ namespace JunkyardGarage
         public int[] choreSteps;
         public bool bayOpen,worksOpen;
         public bool heavyYard;
+        public float[] soil,bedSoil;
         public int RoadCount=>garage.Count(c=>!c.Type.c);
         public int MachineCount=>garage.Count-RoadCount;
         public bool RoomFor(ProjectCar c)=>c.Type.c?heavyYard&&MachineCount<MachineSlots:RoadCount<slots;

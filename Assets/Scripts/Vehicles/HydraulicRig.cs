@@ -96,6 +96,26 @@ namespace JunkyardGarage {
     float rearLift,rearReach,rearCurl;
     float reach,grade;
     float lift,curl;
+    public float stroke,rearStroke;
+    float scale;
+    public bool IsDigger=>!recovery;
+    public Transform Rear=>rearTool;
+    public float Angle(bool rear)=>rear?rearCurl:curl;
+    public V Payload(bool rear){
+        if(rear)return new V(0,-.34f,.36f);
+        if(stick)return new V(0,-.115f,-.176f)*scale;
+        return jcb?new V(0,.18f,.48f):new V(0,-.048f,.31f)*scale;
+    }
+    public V LoadSize(bool rear){
+        if(rear)return new V(.55f,.46f,.72f);
+        if(stick)return new V(.38f,.24f,.44f)*scale;
+        return jcb?new V(2.05f,.63f,.94f):new V(1.47f,.4f,.54f)*scale;
+    }
+    public V Lip(bool rear){
+        if(rear)return rearTool.TransformPoint(new V(0,-.66f,.88f));
+        V edge=stick?new V(0,-.24f,-.53f)*scale:jcb?new V(0,-.31f,1.06f):new V(0,-.29f,.65f)*scale;
+        return tool.TransformPoint(edge);
+    }
     readonly List<System.Action> cylinders=new List<System.Action>();
     public Transform Tool=>tool;
     Transform Joint(Transform parent,Mesh mesh,V pivot){
@@ -128,7 +148,7 @@ namespace JunkyardGarage {
         });
     }
     internal void Fit(Coachwork builder){
-        var links=builder.links;float s=builder.machineScale;
+        var links=builder.links;float s=scale=builder.machineScale;
         if(builder.jcb){
             jcb=true;
             arm=Joint(transform,links["arms"],new V(0,1.93f,.35f));
@@ -181,16 +201,18 @@ namespace JunkyardGarage {
         Move(0,0,0);
     }
     public void Move(float up,float tilt,float dt,float extend=0,float push=0,float scoop=0){
+        float before=curl,back=rearCurl;
         if(rearBoom){
             rearLift=Mathf.Clamp(rearLift+extend*dt*32,jcb?0:-7,jcb?26:58);
             rearReach=Mathf.Clamp(rearReach+push*dt*38,-56,42);
             rearCurl=Mathf.Clamp(rearCurl+scoop*dt*45,-60,65);
             rearBoom.localRotation=Quaternion.Euler(rearLift,0,0);
             rearStick.localRotation=Quaternion.Euler(rearReach,0,0);
-            rearTool.localRotation=Quaternion.Euler(rearCurl,0,0);
+            rearTool.localRotation=Quaternion.Euler(-rearCurl,0,0);
         }
         lift=Mathf.Clamp(lift+up*dt*32,jcb?0:-9,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
+        stroke+=curl-before;rearStroke+=rearCurl-back;
         if(recovery){
             lift=Mathf.Clamp(lift,-8,41);
             curl=Mathf.Clamp(curl,-8,84);
@@ -207,7 +229,7 @@ namespace JunkyardGarage {
             stick.localRotation=Quaternion.Euler(-reach,0,0);
         }
         arm.localRotation=Quaternion.Euler(-lift,0,0);
-        tool.localRotation=Quaternion.Euler(lift-curl,0,0);
+        tool.localRotation=Quaternion.Euler(stick?lift+reach+curl:lift-curl,0,0);
         foreach(var update in cylinders)update();
     }
     public void Drive(){

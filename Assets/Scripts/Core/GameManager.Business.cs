@@ -69,6 +69,10 @@ namespace JunkyardGarage
         public void PrepareProject(ProjectCar c){
             Spec=JsonUtility.FromJson<VehicleSpec>(JsonUtility.ToJson(VehicleCatalog.Get(YardFleet.Class(c))));
             Spec.displayName=c.Name;
+            // Keep the chassis and axles behind the cutting edge when working up to a truck.
+            if(c.model==16){Spec.length=2.22f;Spec.wheelBase=1.392f;Spec.track=1.69f;}
+            if(c.model==11){Spec.length=2.36f;Spec.wheelBase=1.425f;Spec.track=1.56f;}
+            if(c.model==21){Spec.length=4.14f;Spec.wheelBase=2.57f;Spec.track=1.8f;}
             float health=.35f+.65f*c.done.Count/Mathf.Max(1,c.issues.Count);
             var state=new CarState{engineLevel=Math.Min(3,c.engine),condition=new[]{health,health,health,health}};
             Car.Build(Spec,state);Car.FitProject(c);
@@ -200,7 +204,7 @@ namespace JunkyardGarage
         }
         void OnGUI(){
             if(Mode==GameMode.Playing && Input.GetKey(KeyCode.M)){CountyMap();return;}
-            if(Mode==GameMode.Playing){TimingBoard();return;}
+            if(Mode==GameMode.Playing){TimingBoard();SoilHud();return;}
             if(Mode!=GameMode.Business&&Mode!=GameMode.Setup)return;
             if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
             Block(0,0,Screen.width,Screen.height,Ink);

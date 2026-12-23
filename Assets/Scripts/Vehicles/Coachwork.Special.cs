@@ -39,7 +39,14 @@ namespace JunkyardGarage
                     Line(P(s*w*.8f,belt,end),P(s*w*.8f,high,end),.065f,Trim);
                     Box(P(0,high,end),P(w*1.7f,.08f,.08f),Kit(16)?Lamp:Trim);
                 }
-                if(Is("Logging|Logger")){
+                if(car.model==31){
+                    for(int side=-1;side<=1;side+=2){
+                        Box(P(side*(w-.09f),belt+.34f,mid),P(.12f,.68f,len),body);
+                        for(int j=0;j<6;j++)Box(P(side*(w-.016f),belt+.34f,-l+.12f+j*(len-.24f)/5),P(.046f,.68f,.067f),Steel);
+                    }
+                    foreach(float z in new[]{-l+.065f,end-.065f})
+                        Box(P(0,belt+.34f,z),P(2*w-.16f,.68f,.12f),body);
+                }else if(Is("Logging|Logger")){
                     for(int s=-1;s<=1;s+=2)foreach(float z in new[]{-l+.22f,end-.21f})
                         Box(P(s*w*.84f,belt+.76f,z),P(.092f,1.53f,.09f),Steel);
                     for(int row=0;row<3;row++)for(int i=0;i<4-row;i++){

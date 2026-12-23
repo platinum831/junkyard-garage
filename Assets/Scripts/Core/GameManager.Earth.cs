@@ -1,0 +1,236 @@
+using UnityEngine;
+using V=UnityEngine.Vector3;
+using static UnityEngine.Mathf;
+
+namespace JunkyardGarage {
+ public sealed partial class GameManager {
+    // Half-metre cells. The integral of a surface with a fixed zero border is
+    // the sum of its interior heights times the cell area.
+    const int NX=73,NZ=57;
+    const float Cell=.5f,Area=Cell*Cell,BedCapacity=3f;
+    static readonly V Pit=new V(-172,0,24);
+    static readonly V[] Beds={new V(-181,0,30),new V(-163,0,30)};
+    GameObject earthworks;
+    Mesh dirtMesh;
+    MeshCollider soilCollider;
+    V[] soilVertices;
+    Material earthMaterial;
+    readonly Transform[] bedLoads=new Transform[2];
+    YardEconomy earthOwner;
+    float nextBake;
+    HydraulicRig workingRig;
+    Transform scoopLoad,hoeLoad;
+    string soilHint="";
+    float hintEnd;
+    static float Capacity(int id,bool rear)=>rear?.25f:id==11?.20f:id==16?.5f:1f;
+
+    // Short-lived visual clods share a pool. The height field owns the actual volume.
+    readonly Transform[] clods=new Transform[48];
+    readonly float[] speedY=new float[48], landing=new float[48];
+    int nextClod;
+    void Pour(V lip,float amount,int bed){
+        int count=Clamp(CeilToInt(amount*95),1,10);
+        for(int i=0;i<count;i++){
+            int n=nextClod;nextClod=(nextClod+1)%clods.Length;
+            if(!clods[n])clods[n]=Heap(earthworks.transform,V.zero,V.one);
+            var t=clods[n];t.gameObject.SetActive(true);
+            float angle=n*2.4f;
+            t.position=lip+new V(Cos(angle)*.15f,.04f*(n%4),Sin(angle)*.13f);
+            t.localScale=new V(.13f,.106f,.11f)*(.7f+.18f*(n%5));
+            speedY[n]=.5f;
+            landing[n]=bed>=0?1.5f+Y.bedSoil[bed]*.22f:0;
+        }
+    }
+    void Fall(){
+        float dt=Time.deltaTime;
+        for(int i=0;i<clods.Length;i++){
+            var t=clods[i];if(!t||!t.gameObject.activeSelf)continue;
+            speedY[i]+=9.81f*dt;
+            t.position-=V.up*(speedY[i]*dt);
+            if(t.position.y<=landing[i])t.gameObject.SetActive(false);
+        }
+    }
+    Transform Heap(Transform parent,V local,V size){
+        var heap=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        heap.name="Loose soil";
+        if(parent!=earthworks.transform){
+            // YardFleet disposes child meshes when a machine is switched.
+            var mf=heap.GetComponent<MeshFilter>();mf.sharedMesh=Instantiate(mf.sharedMesh);
+        }
+        heap.GetComponent<Collider>().enabled=false;
+        heap.GetComponent<Renderer>().sharedMaterial=earthMaterial;
+        heap.transform.SetParent(parent,false);
+        heap.transform.localPosition=local;
+        heap.transform.localScale=size;
+        return heap.transform;
+    }
+    void FillBeds(){
+        for(int k=0;k<2;k++){
+            float fraction=Clamp01(Y.bedSoil[k]/BedCapacity);
+            var t=bedLoads[k];
+            t.gameObject.SetActive(fraction>.0001f);
+            t.localScale=new V(1.85f,.15f+fraction*.92f,2.84f);
+            t.localPosition=new V(0,1.48f+fraction*.36f,0);
+        }
+    }
+    void EnsureEarth(){
+        if(earthOwner==Y&&earthworks)return;
+        if(earthworks){earthworks.SetActive(false);Destroy(earthworks);}
+        if(dirtMesh)Destroy(dirtMesh);
+        earthOwner=Y;
+        earthworks=new GameObject("West Works earthmoving yard");
+        earthworks.transform.SetParent(transform,false);
+        if(!earthMaterial)earthMaterial=Mat.Lit(new Color(.37f,.195f,.083f),.08f);
+        if(Y.bedSoil==null||Y.bedSoil.Length!=2)Y.bedSoil=new float[2];
+        for(int k=0;k<2;k++){
+            var truck=YardFleet.Create(new ProjectCar{model=31,paint=k==0?0xe3a321:0x328a98},earthworks.transform);
+            truck.transform.position=Beds[k]+V.forward*1.67f;
+            truck.transform.rotation=Quaternion.identity;
+            var box=truck.gameObject.AddComponent<BoxCollider>();
+            box.center=V.up*.96f;box.size=new V(2.26f,1.92f,6.54f);
+            bedLoads[k]=Heap(earthworks.transform,V.zero,V.one);
+            bedLoads[k].SetParent(new GameObject("Truck "+(k+1)+" payload").transform,false);
+            bedLoads[k].parent.SetParent(earthworks.transform,false);
+            bedLoads[k].parent.position=Beds[k];
+        }
+        FillBeds();
+        var soil=new GameObject("Excavatable stockpile");
+        soil.transform.SetParent(earthworks.transform,false);soil.transform.position=Pit+V.up*.012f;
+        dirtMesh=new Mesh{name="West Works soil"};dirtMesh.MarkDynamic();
+        soil.AddComponent<MeshFilter>().sharedMesh=dirtMesh;
+        soil.AddComponent<MeshRenderer>().sharedMaterial=earthMaterial;
+        soilCollider=soil.AddComponent<MeshCollider>();
+        soilVertices=new V[NX*NZ];var faces=new int[(NX-1)*(NZ-1)*6];
+        bool fresh=Y.soil==null||Y.soil.Length!=soilVertices.Length;
+        if(fresh)Y.soil=new float[soilVertices.Length];
+        int index=0;
+        for(int z=0;z<NZ;z++)for(int x=0;x<NX;x++){
+            int i=z*NX+x;
+            float u=(x-NX/2)*Cell,v=(z-NZ/2)*Cell;
+            if(fresh)Y.soil[i]=Max(0,2.65f-Sqrt(u*u*.69f+v*v)*(.62f+.03f*Sin(x*2+z)));
+            soilVertices[i]=new V(u,Y.soil[i],v);
+            if(x==NX-1||z==NZ-1)continue;
+            foreach(int n in new[]{i,i+NX,i+1,i+1,i+NX,i+NX+1})faces[index++]=n;
+        }
+        dirtMesh.vertices=soilVertices;dirtMesh.triangles=faces;BakeSoil();
+    }
+    void BakeSoil(){
+        dirtMesh.vertices=soilVertices;dirtMesh.RecalculateNormals();dirtMesh.RecalculateBounds();
+        soilCollider.sharedMesh=null;soilCollider.sharedMesh=dirtMesh;
+        nextBake=Time.time+.1f;
+    }
+    bool dirtySoil;
+    float ShiftSoil(V lip,float request,float radius,bool digging){
+        V p=lip-Pit;
+        int cx=RoundToInt(p.x/Cell)+NX/2,cz=RoundToInt(p.z/Cell)+NZ/2;
+        if(cx<2||cz<2||cx>=NX-2||cz>=NZ-2)return 0;
+        float Weight(int i){
+            V d=soilVertices[i]-p;
+            float falloff=Max(0,1-(d.x*d.x+d.z*d.z)/(radius*radius));
+            return digging?falloff*Max(0,d.y+.15f)*Clamp01(Y.soil[i]*10):falloff;
+        }
+        int range=CeilToInt(radius/Cell);
+        float total=0,moved=0;
+        for(int pass=0;pass<2;pass++)
+        for(int z=Max(1,cz-range);z<=Min(NZ-2,cz+range);z++)
+        for(int x=Max(1,cx-range);x<=Min(NX-2,cx+range);x++){
+            int i=z*NX+x;
+            float w=Weight(i);
+            if(pass==0){total+=w;continue;}
+            if(w<=0||total<=0)continue;
+            float amount=request*w/total;
+            if(digging)amount=Min(amount,Min(Y.soil[i],Max(0,soilVertices[i].y-p.y+.15f))*Area);
+            Y.soil[i]+=amount*(digging?-1:1)/Area;soilVertices[i].y=Y.soil[i];moved+=amount;
+        }
+        if(moved>0)dirtySoil=true;
+        return moved;
+    }
+    static int OverBed(V lip){
+        for(int i=0;i<2;i++){
+            V d=lip-Beds[i];
+            if(Abs(d.x)<1.01f&&Abs(d.z)<1.5f)return i;
+        }
+        return -1;
+    }
+    void DirtMessage(string text){soilHint=text;hintEnd=Time.time+1.2f;}
+    void Transfer(V lip,float delta,float angle,float cap,ref float load){
+        if(Abs(delta)<.0001f)return;
+        int k=OverBed(lip);
+        if(delta>0){
+            if(load>=cap||k>=0)return;
+            float cut=ShiftSoil(lip,Min(cap-load,cap*delta/24f),cap>.4f?1.06f:.68f,true);
+            load+=cut;
+            if(cut>0)DirtMessage("Digging");
+            else DirtMessage("Lower the teeth into the mound");
+        }else if(angle< -12&&load>.00001f){
+            float amount=Min(load,-delta*cap/18f);
+            if(k>=0){
+                if(lip.y<2.04f){DirtMessage("Lift above the truck rails");return;}
+                amount=Min(amount,Max(0,BedCapacity-Y.bedSoil[k]));
+                Y.bedSoil[k]+=amount;FillBeds();
+                DirtMessage(Y.bedSoil[k]>=2.999f?"Full truck   ENTER to dispatch":"Loading truck "+(k+1));
+            }else{
+                amount=ShiftSoil(lip,amount,.86f,false);
+                DirtMessage(amount>0?"Dropped on ground":"Return to the earthworks to dump");
+            }
+            if(amount>0)Pour(lip,amount,k);
+            load=Max(0,load-amount);
+        }
+    }
+    void EarthTick(){
+        if(Data==null||Y==null)return;
+        if(earthworks)earthworks.SetActive(Y.heavyYard);
+        if(!Y.heavyYard)return;
+        EnsureEarth();Fall();
+        if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
+        if(!driving||!Car||Y.Active==null)return;
+        var rig=workingRig&&workingRig.transform.IsChildOf(Car.transform)&&workingRig.gameObject.activeInHierarchy?workingRig:Car.GetComponentInChildren<HydraulicRig>();
+        if(!rig||!rig.IsDigger)return;
+        if(workingRig!=rig){
+            workingRig=rig;
+            scoopLoad=Heap(rig.Tool,rig.Payload(false),V.zero);
+            if(rig.Rear)hoeLoad=Heap(rig.Rear,rig.Payload(true),V.zero);
+        }
+        var c=Y.Active;
+        float cap=Capacity(c.model,false);
+        V tip=rig.Lip(false);
+        Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
+        scoopLoad.localScale=rig.LoadSize(false)*Pow(Clamp01(c.frontSoil/cap),.33333f);
+        if(rig.Rear){
+            float rearCap=Capacity(c.model,true);
+            Transfer(rig.Lip(true),rig.rearStroke,rig.Angle(true),rearCap,ref c.rearSoil);
+            hoeLoad.localScale=rig.LoadSize(true)*Pow(Clamp01(c.rearSoil/rearCap),.33333f);
+        }
+        rig.stroke=rig.rearStroke=0;
+        if((Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))&&V.Distance(Car.transform.position,Pit)<22)SendTruck();
+    }
+    void SendTruck(){
+        for(int k=0;k<2;k++)if(Y.bedSoil[k]>=2.999f){
+            Y.bedSoil[k]=0;Data.money+=150;FillBeds();DirtMessage("Truck dispatched   +$150");return;
+        }
+    }
+    void SoilHud(){
+        if(!workingRig||!workingRig.gameObject.activeInHierarchy||!driving||!Car||!workingRig.transform.IsChildOf(Car.transform)||Y.Active==null||!Y.heavyYard)return;
+        var c=Y.Active;var r=workingRig;
+        float distance=V.Distance(Car.transform.position,Pit);
+        if(distance<24){
+            void Mark(V point,string caption){
+                V pos=camComponent.WorldToScreenPoint(point);
+                if(pos.z>0)GUI.Box(new Rect(pos.x-48,Screen.height-pos.y-14,96,24),caption);
+            }
+            for(int i=0;i<2;i++)Mark(Beds[i]+V.up*2.22f,(i==0?"GOLD  ":"TEAL  ")+RoundToInt(100*Y.bedSoil[i]/BedCapacity)+"%");
+        }
+        string line=distance>22?"Earthworks   "+RoundToInt(distance)+" m   west of West Works":
+            "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
+        string guide="6 curl / 4 tip     8 raise / 2 lower";
+        if(r.Rear)guide+="     Rear 5 / 0";
+        string status="Bucket  "+c.frontSoil.ToString("0.00")+" / "+Capacity(c.model,false).ToString("0.00")+" m\u00b3";
+        if(r.Rear)status+="     Rear  "+c.rearSoil.ToString("0.00")+" / 0.25";
+        int k=OverBed(r.Lip(false));if(k<0&&r.Rear)k=OverBed(r.Lip(true));
+        string action=k>=0?"Over "+(k==0?"gold":"teal")+" bed   Raise above rails and tip":"Curl into dirt, lift and tip over a bed";
+        if(r.Rear&&c.rearSoil>0)action="Rear   Hold 9 + 3 to lift, then 0 to empty";
+        if(distance<22&&(Y.bedSoil[0]>=2.999f||Y.bedSoil[1]>=2.999f))action="ENTER   Dispatch full truck for $150";
+        GUI.Box(new Rect(16,Screen.height*.39f,342,88),line+"\n"+status+"\n"+guide+"\n"+(Time.time<hintEnd?soilHint:action));
+    }
+ }
+}

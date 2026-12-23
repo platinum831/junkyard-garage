@@ -158,6 +158,7 @@ namespace JunkyardGarage
             if (Mode == GameMode.Playing)
             {
                 if (BusinessInput()) return;
+                EarthTick();
                 UpdatePlaying();
                 return;
             }
