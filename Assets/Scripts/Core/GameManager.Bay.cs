@@ -631,7 +631,7 @@ namespace JunkyardGarage {
         TextAt(1120,16,290,"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,30*onLift.coatStep,4,Sea);
         TextAt(30,818,1350,psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
-        TextAt(30,855,1390,"Before spraying   N   Panel    /    R   Color    /    Hold LMB on each mark    /    RMB   Look    /    WASD   Walk    /    F6 or Esc   Save",17,Fog);
+        TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Look    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
     bool panelWork,heatLock,pulling;
     bool Dented=>onLift.issues.Contains(5)&&!onLift.done.Contains(5);
@@ -761,6 +761,7 @@ namespace JunkyardGarage {
         return false;
     }
     void FinishSurface(){
+        panelSaveUntil=0;
         if(paintBooth)paintBooth.gameObject.SetActive(false);spraying=false;
         if(!skin)return;
         skin.GetComponent<Renderer>().SetPropertyBlock(null);
@@ -862,8 +863,18 @@ namespace JunkyardGarage {
         if(Zone==9&&ray.origin.y<=WorkCenter.y+.15f)metalHint="Hold Shift to reach above the roof.";
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
     }
+    string panelSaveMessage;
+    float panelSaveUntil;
+    void SavePanelCheckpoint(){
+        SyncPoseToData();
+        bool ok=SaveSystem.Save(Data);
+        int step=spraying?onLift.coatStep:pulling?onLift.dentPulls:onLift.panelStep;
+        panelSaveMessage=ok?Zones[Zone]+" saved   /   "+step+(spraying?" of 48":pulling?" of 8":" of 108"):"Save failed. Try F5 again.";
+        panelSaveUntil=Time.unscaledTime+2.5f;
+    }
     bool PanelControls(){
         if(panelWork){
+            if(Input.GetKeyDown(KeyCode.F5)){SavePanelCheckpoint();return true;}
             if(spraying&&onLift.coatStep==0&&Input.GetKeyDown(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
@@ -890,7 +901,7 @@ namespace JunkyardGarage {
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
         TextAt(30,815,1340,metalHint??"Find the amber ring on the left side.",20,Sea);
-        TextAt(30,853,1370,"N   Next panel before starting    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    M   Compressor    /    B or Esc   Save and leave",18,Fog);
+        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Look   /   Ctrl   Crouch   /   M   Air   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
     }
     bool testKit;
     int testMode;
@@ -1079,7 +1090,13 @@ namespace JunkyardGarage {
         }
         if(stand){DrawStand();return;}
         if(testKit){DrawMeter();return;}
-        if(panelWork){if(spraying)DrawSpray();else DrawPatch();return;}
+        if(panelWork){
+            if(spraying)DrawSpray();else DrawPatch();
+            if(Time.unscaledTime<panelSaveUntil){
+                Block(480,90,480,44,Ink);TextAt(497,94,450,panelSaveMessage,19,Sea);
+            }
+            return;
+        }
         if(exchanging){DrawExchange();return;}
         if(toolBelt){ShowBelt();return;}
         TextAt(30,16,490,(onLift.Type.c?"HEAVY WORKS    /    ":"BAY 01    /    ")+onLift.Name,22,Orange);
@@ -1095,10 +1112,10 @@ namespace JunkyardGarage {
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
-        if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,Dented&&onLift.panelStep==0?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
+        if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,onLift.panelStep>0?"B   "+Zones[Zone]+"   "+onLift.panelStep+"/108":onLift.dentPulls>0?"B   "+Zones[Zone]+"   "+onLift.dentPulls+"/8 pulls":Dented?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
         int finishY=ExchangeReady(onLift)?451:403;
         if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
-        Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   Resume spray booth":"F6   Spray booth",18,Sea);
+        Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth",18,Sea);
         Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
