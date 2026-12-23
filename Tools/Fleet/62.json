@@ -1,0 +1,9 @@
+{
+  "model": 62,
+  "asset": "muscle-car",
+  "params": {
+    "body": "fastback",
+    "stripes": "none"
+  },
+  "source": "https://polymolly.dev/model/muscle-car"
+}
