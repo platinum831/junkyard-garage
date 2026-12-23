@@ -25,9 +25,7 @@ public static class FleetCheck {
         try{
             var assembled=YardFleet.Create(data,root.transform,spec);
             if(redesigned){
-                var type=typeof(YardFleet).Assembly.GetType("JunkyardGarage.Coachwork");
-                var assets=(System.Collections.IDictionary)type.GetField("bodies",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetValue(null);
-                Require(assets.Contains(id),"new mesh loaded");
+                Require(assembled.ImportedBody,"online GLB shell");
             }
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;

@@ -1,10 +1,24 @@
 # Junkyard Garage — Unity rebuild
 
-This is **step 1 (playable vertical slice) plus step 2 (three vehicles)** of the Unity version. It is built from your written description. The browser game HTML was not in this workspace or in the connected repository, so this version uses new placeholder names, prices, and town layout. Nothing in the browser game was changed.
+## Play the Windows build
 
-## Trade-off (decided before coding)
+[Download Junkyard Garage](https://raw.githubusercontent.com/platinum831/junkyard-garage/windows-download/Download%20Junkyard%20Garage.exe) for the complete installed vehicle set. The installer is unsigned. Open Roadmap.html locally for the current feature list. The original prototype notes below describe an earlier build.
 
-- **Vehicles built in code from simple shapes.** This matches your current game, adds no art files or licences, and makes new vehicles cheap to add. The cost is a blocky look: no curves, no textures, and few moving parts. Imported models would look better, but each vehicle would need a model, an import setup, and a licence.
+## Rebuild the vehicle models
+
+The 71 profiles use 65 replacements adapted from 46 [Poly Molly](https://polymolly.dev/) designs and six previously imported vehicles. Some profiles share a base mesh with different options or workshop fittings. The six retained imports, including the JCB, require the original local resources. The following commands only rebuild the 65 replacements.
+
+From the project root with Python 3 and Unity closed, run
+
+```sh
+python -m pip install numpy pillow
+python BakeOnlineFleet.py --download
+```
+
+This fetches the free models through the [official service](https://polymolly.dev/agents) using the recipes in Tools/Fleet. Run again without --download to use the local cache. Add --only 0 to rebuild just profile 0. Keep OnlineFleet and Assets/Resources/LocalFleet local under the [asset license](https://polymolly.dev/license). A checkout without those files uses fallback bodies. After importing in Unity, run **Junkyard > Verify fleet teardown and customization** to check the complete local collection.
+
+## Original prototype notes
+
 - **Built-in render pipeline.** The game has no need for URP features. Built-in has fewer packages and fewer setup steps for a desktop game. If you later want URP lighting, post effects, or better scaling to low-end hardware, that is a project-wide change and a good reason to switch.
 
 ## First-open checklist (Unity 2022.3)
