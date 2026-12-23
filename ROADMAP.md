@@ -3,7 +3,11 @@
 **Unity 2022.3 · Windows · December 22, 2026**  
 [Workshop controls](West-Works.txt) · [Interactive roadmap](Roadmap.html)
 
-Body Shop now includes panel selection, dent pulling, patch repair, filler, sanding and a spray booth. Customer diagnostics, estimates, road tests and receipts are available. Drivetrain work has started with transmission swaps. Next up is comparing quarter-mile results by setup.
+The JCB, mini excavator and skid steer can now dig below grade. Both dump trucks carry soil across the county, and you can backfill cuts or leave piles for later. Terrain changes survive a save and reload.
+
+A paid excavation job is the suggested next step for West Works. Mark a trench, measure the soil removed, haul it to a delivery zone and check the finished depth before payment.
+
+The remaining sections also track body repairs, customer diagnostics and transmission swaps.
 
 ## Recommended release order
 
@@ -16,7 +20,7 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 | **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
 | **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
-| **06 · Put West Works to work** | Add digging and dumping, grading, logging contracts, machine wear and haul weights. | Excavate a measured volume, load a truck, deliver it and receive the correct payout. |
+| **06 · Put West Works to work** | In progress. Excavation, truck loading, driving, dumping and backfilling are available. Next, add measured contracts and grading. | Dig a marked trench to the requested depth, save and reload, deliver the soil and receive one payment for the accepted volume. |
 | **07 · Grow the business** | Add staffed bays, delivery routes, rental properties, payroll and a profit ledger. | Assign two jobs to different employees and reconcile income, wages and supplies after a day. |
 
 ## Feature inventory
@@ -59,9 +63,14 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **West Works** | Purchase the separate yard for heavy equipment service. Haul machinery with a truck and trailer. Excavate land on both riverbanks, including paved ground, or dig the stockpile 28 m west of West Works. Lower the teeth below grade, curl and lift. Cuts change wheel contact and persist in saves. Tip soil into a cut to backfill. Bedrock is 3 m below grade. Lower with numpad 2, curl with 6, lift with 8 and tip with 4. For the JCB rear bucket use 5 to scoop, 9 and 3 to raise and extend, then 0 to tip. Load either 3 m³ dump truck. Exit the loader and press F by the cab. Drive with WASD, stop on solid ground and hold Page Up to unload. Page Down lowers the bed. F parks the truck. Truck positions, cargo and scoopable piles persist. Enter near a full truck in the yard still sells the load for $150. West Works displays the same excavator and skid steer used for driving. JCB backhoe front lift 8/2 and curl 6/4, rear boom 9/7, reach 3/1 and bucket 5/0 on the number pad. JCB geometry is included with creator attribution in StreamingAssets/JCB-Credits.txt. HD Iron Mule boom 8/2 and wheel lift 6/4 on the number pad. HD mini excavator boom 8/2, dipper 9/7, bucket 6/4 and blade 3/1 on the number pad. HD skid steer lift 8/2 and bucket 6/4 on the number pad. Run python BakeEquipment.py with the licensed HD GLB from the project root to enable each local model. | Drive onto lowboy ramps and secure loads with chains, ratchets and wheel chocks. |
-| **Hauling** | Hitch and load controls plus daily heavy haul jobs with delivery payouts. | Add winches, recovery straps, overturned vehicles and roadside rescue contracts. |
-| **Machine operation** | Heavy vehicles can be driven, serviced and transported. | Add excavator digging, bulldozer terrain deformation, logging, material weights and construction contracts. |
+| **West Works** | Purchase the separate heavy-equipment yard to service machines. The yard displays the playable mini excavator and skid steer. A stockpile sits 28 m west of the shop. | Drive machines onto lowboy ramps and secure them with chains, ratchets and wheel chocks. |
+| **Ground excavation** | The JCB, mini excavator and skid steer cut into land on both riverbanks, including paved ground. Cuts change wheel contact and persist in saves. Bedrock limits depth to 3 m. Buildings, bridges and water stay intact. | Add survey stakes, target depths and a live readout of the volume removed from a marked area. |
+| **JCB backhoe** | Use numpad 8/2 for front lift and 6/4 for curl and tip. Rear controls are 9/7 for the boom, 3/1 for reach and 5/0 for the bucket. The front holds 1 m³ and the rear holds 0.25 m³. | Add rear boom swing and deployable stabilizers for trenching. |
+| **Mini excavator and skid steer** | Lower the cutting edge with numpad 2, curl with 6, lift with 8 and tip with 4. The mini excavator holds 0.2 m³ and adds dipper 9/7 and blade 3/1. The skid steer holds 0.5 m³. | Add excavator cab rotation and interchangeable skid steer attachments. |
+| **Dump trucks** | Load either 3 m³ truck. Press F by the cab, drive with WASD and stop on solid ground. Hold Page Up to tip and Page Down to lower the bed. F parks the truck. Positions and cargo persist. Enter near a full truck in the yard sells its load for $150. | Add weigh stations, payload effects on braking and paid deliveries to marked sites. |
+| **Backfilling** | Tip soil into a cut to raise the surface. Dirt dumped on level ground forms a pile that can be scooped up again. Bucket loads and loose piles persist in saves. | Add grading blades, compaction and a level check for finished pads. |
+| **Hauling** | Hitch trailers, load machinery and complete daily heavy haul jobs. The HD Iron Mule uses numpad 8/2 for the boom and 6/4 for the wheel lift. | Add winches, recovery straps, overturned vehicles and roadside rescue contracts. |
+| **Machine operation** | Heavy vehicles can be driven, serviced and transported. The JCB credits are in StreamingAssets/JCB-Credits.txt. To enable local Poly Molly models, run python BakeEquipment.py from the project root with each licensed HD GLB. | Add bulldozer grading, logging contracts and machine wear. |
 
 ### Career
 
