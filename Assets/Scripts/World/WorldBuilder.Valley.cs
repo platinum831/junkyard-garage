@@ -100,8 +100,18 @@ namespace JunkyardGarage {
         }
         Crew(new V(-176,0,-138),145,"male01_1");
         Crew(new V(-174.5f,0,-139.4f),-40,"male03_1");
-        Landmark(works+"Excavator",new V(-207,0,-144),8,42);
-        Landmark("Forkloader lowpoly/prefabs/ForkLoader Lowpoly",new V(-198,0,-142),4.3f,130);
+        void DisplayMachine(int id,V position,float yaw){
+            var fleet=YardFleet.Create(new ProjectCar{model=id},root);
+            fleet.name="West Works "+id;
+            var bounds=fleet.GetComponent<Renderer>().bounds;
+            foreach(var part in fleet.GetComponentsInChildren<Renderer>())bounds.Encapsulate(part.bounds);
+            var box=fleet.gameObject.AddComponent<BoxCollider>();
+            box.center=fleet.transform.InverseTransformPoint(bounds.center);box.size=bounds.size;
+            fleet.transform.localPosition=position;
+            fleet.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        }
+        DisplayMachine(11,new V(-207,0,-144),42);
+        DisplayMachine(16,new V(-198,0,-142),130);
         for(int i=0;i<4;i++)Landmark(works+"Barrier_2",new V(-208+i*3,0,-152),2.9f,0);
         for(int i=0;i<12;i++){
             float x=-213+i*8;

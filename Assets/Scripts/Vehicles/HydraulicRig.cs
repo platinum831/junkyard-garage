@@ -56,7 +56,7 @@ namespace JunkyardGarage {
                         group=(window?(mid.x<0?26:27):(mid.x<0?22:23)).ToString();
                     else if(!tow&&node=="body"&&mid.z<-.61f&&mid.y>1.06f)group="16";
                     if(!groups.TryGetValue(group,out var g))groups[group]=g=new List<int>();
-                    g.Add(a);g.Add(c);g.Add(b);
+                    g.Add(a);g.Add(b);g.Add(c);
                 }
             }
         }
