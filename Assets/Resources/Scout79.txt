@@ -1,0 +1,4 @@
+Compressor Miol 81-125 by vasyl.yarmola (https://sketchfab.com/vasyl.yarmola)
+https://sketchfab.com/3d-models/compressor-miol-81-125-2f45d519fc934e1bab5c9234fa33e6bf
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.

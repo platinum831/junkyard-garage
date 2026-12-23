@@ -7,6 +7,8 @@ namespace JunkyardGarage {
     static Transform Fixture(Transform root,string key,V position,float yaw=180){
         if(!fixtures.TryGetValue(key,out var mesh)){
             int source=key=="garage-workbench"?72:key=="parts-shelf"?73:key=="shop-lining"?71:0;
+            if(key=="air-compressor")source=79;
+            if(key.StartsWith("ScoutProp"))int.TryParse(key.Substring(9),out source);
             var asset=source==0?null:Resources.Load<TextAsset>("ScoutProp"+source);
             if(!asset)asset=Resources.Load<TextAsset>("LocalFleet/"+key);
             if(!asset)return null;
@@ -31,6 +33,7 @@ namespace JunkyardGarage {
     }
     void FurnishBay(Transform root){
         Fixture(root,"shop-lining",new V(0,3,0),0);
+        Fixture(root,"ScoutProp80",new V(-6.94f,0,5.23f));
         Fixture(root,"parts-shelf",new V(-6.8f,0,9.2f));
         Fixture(root,"air-compressor",new V(-4.98f,0,9.15f));
         Fixture(root,"tyre-stack-rack",new V(4.65f,0,9.13f));
