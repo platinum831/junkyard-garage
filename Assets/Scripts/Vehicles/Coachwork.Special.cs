@@ -39,7 +39,7 @@ namespace JunkyardGarage
         const int OrangePaint=0xee5429;
         void Details(float back,float front,float bt,float ft,float belt,float high,bool pickup,bool sport,bool machine){
             bool Kit(int i)=>car.kit[i]>0;
-            if((pickup||heavy)&&!car.siteTruck&&car.model!=14&&car.model!=8&&car.model!=38){
+            if((pickup||heavy)&&!car.siteTruck&&car.model!=14&&car.model!=8&&car.model!=38&&car.model!=37){
                 float end=Min(back-.06f,-.05f);
                 float len=l+end,mid=-l+len*.5f;
                 Box(P(0,belt+.027f,mid),P(w*1.7f,.066f,len),Trim);
@@ -136,12 +136,17 @@ namespace JunkyardGarage
             }
             for(int j=-1;j<=1;j+=2){
                 if(heavy){
-                    Box(P(j*w*.867f,high-.32f,front-.19f),P(.23f,.42f,.12f),Trim);
+                    // Cab mirrors and trim belong to their removable doors.
                     for(int k=-2;k<=2;k++)
                         Box(P(k*.33f,high+.067f,ft-.04f),P(.13f,.069f,.104f),Amber);
-                    for(int k=0;k<5;k++)Box(P(j*.26f,.77f+.066f*k,l+.021f),P(.509f,.046f,.035f),Black);
-                    for(int k=-3;k<=3;k++)Box(P(.108f*k,.896f,l+.048f),P(.024f,.33f,.024f),Chrome);
-                    Line(P(j*.96f,1.13f,l+.05f),P(j*.96f,1.13f,l-.19f),.038f,Chrome);
+                    if(car.model!=14){
+                        float z=(front+Max(back,-axle+r))*.5f;
+                        for(int k=0;k<2;k++){
+                            Box(P(j*(w+.032f),.385f+k*.129f,z),P(.218f,.053f,.74f),Steel);
+                            for(int pad=-3;pad<=3;pad++)
+                                Box(P(j*(w+.043f),.415f+k*.129f,z+.092f*pad),P(.154f,.012f,.035f),Trim);
+                        }
+                    }
                 }
                 if(Kit(5)||Is("Jeep|Plow|Offroad")){
                     Tube(P(j*.48f,.38f,l+.16f),P(j*.48f,.94f,l+.16f),.055f,Steel);

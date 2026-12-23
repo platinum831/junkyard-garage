@@ -14,6 +14,7 @@ public static class FleetCheck {
     }
     static void Check(int id){
         var data=new ProjectCar{model=id,paint=0x97332b};
+        bool redesigned=!new[]{11,13,15,16,19,21}.Contains(id);
         var spec=VehicleCatalog.Get(YardFleet.Class(data));
         var root=new GameObject("Test fleet"){hideFlags=HideFlags.HideAndDontSave};
         var parts=new Dictionary<int,Mesh>();
@@ -23,9 +24,17 @@ public static class FleetCheck {
         Mesh Body(YardFleet obj)=>obj.GetComponent<MeshFilter>().sharedMesh;
         try{
             var assembled=YardFleet.Create(data,root.transform,spec);
+            if(redesigned){
+                var type=typeof(YardFleet).Assembly.GetType("JunkyardGarage.Coachwork");
+                var assets=(System.Collections.IDictionary)type.GetField("bodies",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetValue(null);
+                Require(assets.Contains(id),"new mesh loaded");
+            }
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;
             Require(parts.ContainsKey(17),"engine");
+            if(redesigned){
+                foreach(var slot in data.Type.m?new[]{24}:new[]{16,22,23,26})Require(parts.ContainsKey(slot),"removable "+slot);
+            }
             Require(Body(service).triangles.Length+parts.Values.Sum(m=>m.triangles.Length)==triangles,"service parts");
             data.removed=(1<<assembled.wheels.Length)-1;
             foreach(int part in parts.Keys)data.removed|=1<<part;
@@ -40,6 +49,24 @@ public static class FleetCheck {
             Require(Body(rebuilt).triangles.Length==triangles,"reassembled body");
             Require(Body(rebuilt).colors32.Any(c=>c.r==32&&c.g==73&&c.b==120),"paint");
             Require(rebuilt.wheels.All(w=>w.GetComponent<MeshFilter>().sharedMesh.colors32.Any(c=>c.r==232&&c.g==66&&c.b==22)),"rims");
+            if(redesigned){
+                foreach(int slot in data.Type.m?new[]{17,24}:new[]{16,17,22,23}){
+                    data.removed=1<<slot;
+                    var strippedPart=YardFleet.Create(data,root.transform,spec);
+                    Require(Body(strippedPart).triangles.Length+parts[slot].triangles.Length==triangles,"independent removal "+slot);
+                }
+                data.removed=0;
+                if(data.Type.m)data.bike[0]=2;
+                else{data.kit[17]=2;data.kit[19]=2;data.graphics=1;data.graphicColor=0x0ce8a2;}
+                var custom=YardFleet.Create(data,root.transform,spec);
+                var colors=Body(custom).colors32;
+                if(!data.Type.m){
+                    Require(colors.Any(c=>c.r==0x86&&c.g==0x24&&c.b==0x2c),"upholstery");
+                    Require(colors.Any(c=>c.r==12&&c.g==232&&c.b==162),"decals");
+                    Require(colors.Any(c=>c.a==228),"windows");
+                }else Require(!colors.SequenceEqual(Body(rebuilt).colors32),"bike exhaust");
+                Debug.Log("EXTRA PASS "+id);
+            }
             Debug.Log("FLEET PASS "+id+" "+data.Name+" parts="+(parts.Count+assembled.wheels.Length));
         }finally{
             var meshes=root.GetComponentsInChildren<MeshFilter>(true).Select(m=>m.sharedMesh).Concat(parts.Values).Distinct().ToArray();

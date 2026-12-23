@@ -37,10 +37,19 @@ namespace JunkyardGarage {
         foreach(int s in new[]{-1,1}){
             int begin=indices.Count;
             V m=P(s*(w+.109f),belt+.098f,front-.14f);
+            if(heavy){
+                m=P(s*(w+.158f),belt+.394f,front-.21f);
+                Line(P(s*w*.87f,belt+.027f,front-.19f),m-V.up*.128f,.034f,Trim);
+                Line(P(s*w*.822f,belt+.616f,front-.27f),m+V.up*.14f,.031f,Trim);
+                Box(m,P(.195f,.387f,.095f),Trim);
+                Box(m-V.forward*.053f,P(.169f,.339f,.019f),Steel);
+                Box(m+V.forward*.054f,P(.135f,.028f,.016f),Amber);
+            }else{
             Line(P(s*w*.91f,belt-.04f,front-.08f),m,.043f,Trim);
             Tube(m+V.back*.048f,m+V.forward*.018f,heavy?.119f:.086f,vintage?Chrome:body,10);
             Tube(m+V.forward*.018f,m+V.forward*.065f,heavy?.095f:.065f,body,10);
             Tube(m-V.forward*.056f,m-V.forward*.049f,heavy?.108f:.073f,Steel,10);
+            }
             if(car.graphics!=0)Graphics(s,axle-r-.08f,floor,belt);
             Part(s<0?22:23,begin);
             for(int j=0;j<(style==3?2:1);j++){
@@ -94,6 +103,24 @@ namespace JunkyardGarage {
                 Box(P(s*.56f,top+.129f,rf-.24f),P(.64f,.13f,.245f),Red);
                 for(int j=0;j<4;j++)Box(P(s*(w+.048f),belt+.91f,-2.93f+j*.56f),P(.045f,1.19f,.46f),Steel);
             }
+        }
+        if(car.model==37){
+            // Serving hatch, folding counter and rolled awning inside the van silhouette.
+            Box(P(0,1.738f,-1.78f),P(1.552f,1.132f,.245f),body);
+            Box(P(0,2.241f,-1.775f),P(1.571f,.113f,.267f),roof);
+            Box(P(0,1.237f,-1.10f),P(1.65f,.083f,1.784f),White);
+            foreach(int s in new[]{-1,1}){
+                Box(P(s*.775f,1.703f,-1.09f),P(.042f,.675f,1.42f),Trim);
+                Box(P(s*.805f,1.695f,-1.09f),P(.026f,.604f,1.332f),Glass);
+                Box(P(s*.87f,1.392f,-1.09f),P(.285f,.062f,1.46f),White);
+                for(int k=0;k<9;k++){
+                    int color=k%2==0?White:0xde7094;
+                    Box(P(s*.914f,2.052f,-1.729f+k*.16f),P(.45f,.039f,.16f),color,Quaternion.Euler(0,0,-s*13));
+                    Box(P(s*1.125f,1.961f,-1.729f+k*.16f),P(.032f,.1f,.16f),color);
+                }
+            }
+            Box(P(0,1.74f,-1.923f),P(1.38f,.691f,.04f),Trim);
+            Box(P(0,1.74f,-1.947f),P(1.29f,.617f,.03f),Glass);
         }
         if(car.model==38){
             Box(P(0,top+.125f,-.68f),P(1.15f,.15f,1.72f),White);
