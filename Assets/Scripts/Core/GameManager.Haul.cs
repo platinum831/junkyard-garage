@@ -52,25 +52,71 @@ public sealed partial class GameManager {
         AudioSetup();if(hitchSnap){shopAudio.pitch=1;shopAudio.PlayOneShot(hitchSnap,.47f);}
     }
     bool TowTruck=>Y.Active==null?Data.vehicleIndex==1:System.Text.RegularExpressions.Regex.IsMatch(Y.Active.Name,"Truck|Pickup|Semi|Hauler|Carrier|Flatbed|Logger");
+    static readonly string[] TrailerNames={"Timber lowboy","Circuit transporter","Quarry flatbed"};
+    int DeckStyle=>Mathf.Clamp(Y.trailerStyle,0,2);
+    void BuildDeck(Transform t,int style,int paint){
+        const int dark=0x252b31,metal=0x939da4;
+        void Bar(V a,V b,float width,float height,int color){
+            Piece(t,(a+b)*.5f,new V(width,height,(b-a).magnitude),color).transform.localRotation=Quaternion.LookRotation(b-a);
+        }
+        for(int i=0;i<13;i++){
+            int tint=style==0?(i%3==0?0x916442:0xaa7d57):style==1?(Mathf.Abs(i-6)<3?dark:metal):(i%2==0?0x484d50:0x515659);
+            Piece(t,new V((i-6)*.18f,.115f,0),new V(.174f,.07f,7.1f),tint);
+        }
+        for(int j=-3;j<=3;j++)Piece(t,new V(0,-.085f,j),new V(2.38f,.11f,.11f),dark);
+        Piece(t,new V(0,.02f,3.54f),new V(2.48f,.19f,.13f),paint);
+        Piece(t,new V(0,.12f,3.94f),new V(.96f,.28f,.48f),dark);
+        Piece(t,new V(0,.28f,3.94f),new V(1,.055f,.51f),metal);
+        Piece(t,new V(0,.14f,4.19f),new V(.17f,.09f,.025f),metal);
+        Piece(t,new V(0,.13f,4.9f),new V(.075f,.06f,.24f),paint);
+        foreach(int s in new[]{-1,1}){
+            float x=1.41f*s;
+            Bar(new V(x,.005f,-1.78f),new V(x,.32f,-1.34f),.34f,.055f,paint);
+            Bar(new V(x,.32f,-1.34f),new V(x,.32f,.21f),.34f,.055f,paint);
+            Bar(new V(x,.32f,.21f),new V(x,.005f,.65f),.34f,.055f,paint);
+            Piece(t,new V(x,-.14f,-1.78f),new V(.34f,.32f,.035f),dark);
+            Piece(t,new V(x,-.23f,-1.802f),new V(.28f,.038f,.012f),paint);
+            foreach(float z in new[]{-3.34f,-1.94f,.84f,2.1f,3.34f}){
+                Piece(t,new V(s*1.23f,.109f,z),new V(.135f,.085f,.16f),metal);
+                Piece(t,new V(s*1.306f,.11f,z),new V(.018f,.05f,.085f),dark);
+            }
+            Piece(t,new V(s*1.13f,0,-3.66f),new V(.14f,.12f,.065f),0xff8e20,true);
+            if(style==0){
+                // Pair of open ladder ramps secured behind the tail beam.
+                for(int k=-1;k<=1;k+=2)
+                    Bar(new V(s*.79f+k*.26f,.05f,-3.69f),new V(s*.79f+k*.26f,1.41f,-3.85f),.08f,.09f,dark);
+                for(int j=0;j<7;j++)Piece(t,new V(s*.79f,.19f+j*.19f,-3.707f-j*.022f),new V(.52f,.07f,.065f),metal);
+            }else if(style==1){
+                for(int j=0;j<22;j++)Piece(t,new V(s*.78f,.151f,-3.36f+j*.32f),new V(.4f,.006f,.088f),dark);
+                Piece(t,new V(s*1.11f,.164f,0),new V(.05f,.035f,7),paint);
+            }else{
+                foreach(float z in new[]{-3.4f,-2.16f,1.12f,2.24f,3.4f})
+                    Piece(t,new V(s*1.245f,.25f,z),new V(.09f,.5f,.12f),dark);
+                Piece(t,new V(s*1.245f,.47f,0),new V(.09f,.095f,7),paint);
+                Piece(t,new V(s*1.245f,.29f,0),new V(.065f,.065f,7),metal);
+            }
+        }
+    }
     void Hitch(){
         if(!TowTruck||!Y.trailer){UI.ShowToast("Drive a truck and buy the $800 trailer in Business.",3);return;}
         if(Car.Body.velocity.magnitude>.55f){UI.ShowToast("Stop to use the hitch.",2);return;}
         if(trailerBody){StoreTrailer();SnapHook();UI.ShowToast("Flatbed stowed. Cargo returned to the yard.",3);return;}
         var pin=new V(0,.62f,-Spec.length*.5f-.25f);
-        var t=new GameObject("West Works tandem low loader").transform;
+        var t=new GameObject(TrailerNames[DeckStyle]).transform;
         t.SetParent(transform,false);
         t.SetPositionAndRotation(Car.transform.TransformPoint(pin)-Car.transform.rotation*new V(0,0,5),Car.transform.rotation);
         if(Physics.CheckBox(t.position+V.up*.48f,new V(1.32f,.6f,3.56f),t.rotation,~0,QueryTriggerInteraction.Ignore)){
             Destroy(t.gameObject);UI.ShowToast("Find 9 metres of clear road behind the truck.",3);return;
         }
         trailerBody=t.gameObject.AddComponent<Rigidbody>();t.gameObject.layer=GameBalance.CarLayer;
-        const int steel=0x33383d,orange=0xd56520;
-        for(int i=0;i<13;i++)Piece(t,new V((i-6)*.18f,.115f,0),new V(.174f,.07f,7.1f),i%3==0?0x916442:0xaa7d57);
+        const int steel=0x33383d;
+        int rail=DeckStyle==0?0xd56520:DeckStyle==1?0x1866ae:0xe9a820;
+        BuildDeck(t,DeckStyle,rail);
         int n=0;
         foreach(int s in new[]{-1,1}){
-            Piece(t,new V(s*1.2f,0,0),new V(.13f,.21f,7.25f),orange);
+            Piece(t,new V(s*1.2f,0,0),new V(.13f,.21f,7.25f),rail);
             Piece(t,new V(s*.54f,0,4.24f),new V(.13f,.15f,1.92f),steel).transform.localRotation=Quaternion.Euler(0,-s*35,0);
-            Piece(t,new V(s*1.39f,.193f,-.56f),new V(.37f,.075f,1.93f),steel);
+            
             Piece(t,new V(s*.94f,0,-3.66f),new V(.4f,.12f,.06f),0xff2e19,true);
             for(int j=-4;j<=4;j++)Piece(t,new V(s*1.269f,0,j*.8f),new V(.012f,.065f,.32f),j%2==0?0xfff1cf:0xae251a);
             for(int j=0;j<2;j++){
@@ -100,7 +146,7 @@ public sealed partial class GameManager {
         joint.angularZMotion=joint.angularYMotion=ConfigurableJointMotion.Limited;
         joint.angularYLimit=new SoftJointLimit{limit=78};joint.angularZLimit=new SoftJointLimit{limit=12};
         joint.projectionMode=JointProjectionMode.PositionAndRotation;joint.projectionDistance=.08f;
-        SnapHook();UI.ShowToast("Trailer connected. L at West Works loads equipment. J stows.",4);
+        SnapHook();UI.ShowToast(TrailerNames[DeckStyle]+" connected. L at West Works loads equipment. J stows.",4);
     }
     // Shared contract for the day. Payment and day marker persist together.
     bool FreightOpen=>Y.lastFreightDay!=Y.day+1;

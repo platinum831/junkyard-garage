@@ -119,7 +119,10 @@ namespace JunkyardGarage
                     YardOffer(ref y);
                     if(Y.heavyYard)Note(ref y,FreightOpen?"Haul to "+FreightSite+"  /  $"+FreightPay+". Load at West Works with L. M for route.":"Delivery complete. Next haul tomorrow.");
                     Row(ref y,Y.covered?Y.slots+" covered bays":"Gravel driveway","Protect vehicles from rust. Up to four bays.","Expand   $1500",()=>{if(Y.Pay(Data,1500)){Y.covered=true;Y.slots++;YardEconomy.Award(9);RefreshTown();}},Y.slots<4&&Data.money>=1500);
-                    Row(ref y,"Equipment trailer","Drive a truck. J hitch or stow, L load at the yard.",Y.trailer?"Owned":"Buy   $800",()=>{if(Y.Pay(Data,800))Y.trailer=true;},!Y.trailer&&Data.money>=800);
+                    Row(ref y,Y.trailer?TrailerNames[DeckStyle]:"Equipment trailers",Towing?"Stow with J before changing trailers.":"Three styles. J hitch or stow, L load at West Works.",Y.trailer?"Next style":"Buy   $800",()=>{
+                        if(Y.trailer){if(!Towing)Y.trailerStyle=(DeckStyle+1)%TrailerNames.Length;}
+                        else if(Y.Pay(Data,800))Y.trailer=true;
+                    },!Towing&&(Y.trailer||Data.money>=800));
                     for(int i=0;i<Y.levels.Length;i++){
                         int j=i,l=Y.levels[i];var track=Catalog.buildings[i].items;bool max=l>=track.Length;
                         var next=track[Math.Min(l,track.Length-1)];
