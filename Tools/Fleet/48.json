@@ -1,0 +1,9 @@
+{
+  "model": 48,
+  "asset": "cargo-truck",
+  "params": {
+    "tilt": "off",
+    "load": "empty"
+  },
+  "source": "https://polymolly.dev/model/cargo-truck"
+}
