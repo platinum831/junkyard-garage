@@ -1,0 +1,10 @@
+{
+  "model": 57,
+  "asset": "military-motorcycle",
+  "params": {
+    "sidecar": false,
+    "scheme": "plain",
+    "paint": "#7d2d24"
+  },
+  "source": "https://polymolly.dev/model/military-motorcycle"
+}
