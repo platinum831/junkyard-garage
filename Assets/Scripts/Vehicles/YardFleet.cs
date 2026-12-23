@@ -10,11 +10,16 @@ namespace JunkyardGarage
         ProjectCar source;
         public HydraulicRig hydraulics;
         public bool ImportedBody{get;private set;}
-        Transform[] tandem;
+        Transform[] tandem,steerPair;
         void LateUpdate(){
             if(tandem==null)return;
             for(int i=0;i<2;i++){
                 var original=wheels[i+2];
+                if(steerPair!=null){
+                    steerPair[i].gameObject.SetActive(wheels[i].gameObject.activeSelf);
+                    steerPair[i].localRotation=wheels[i].localRotation;
+                    steerPair[i].localScale=wheels[i].localScale;
+                }
                 tandem[i].gameObject.SetActive(original.gameObject.activeSelf);
                 tandem[i].localRotation=original.localRotation;
                 tandem[i].localScale=original.localScale;
@@ -112,6 +117,15 @@ namespace JunkyardGarage
                     tire.vertices=points;tire.RecalculateBounds();
                 }
                 Attach(t.gameObject,tire);
+                if(i<2&&c.model==19&&builder.extraAxle>.01f){
+                    if(fleet.steerPair==null)fleet.steerPair=new Transform[2];
+                    var second=new GameObject("Second steering axle").transform;
+                    second.SetParent(obj.transform,false);
+                    second.localPosition=t.localPosition-Vector3.forward*1.43f;
+                    Attach(second.gameObject,Object.Instantiate(tire));
+                    second.gameObject.SetActive(!c.Off(i));
+                    fleet.steerPair[i]=second;
+                }
                 if(i>=2&&builder.extraAxle>.01f){
                     if(fleet.tandem==null)fleet.tandem=new Transform[2];
                     var paired=new GameObject("Tandem tire "+i).transform;
