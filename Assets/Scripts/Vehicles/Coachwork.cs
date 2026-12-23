@@ -91,8 +91,8 @@ namespace JunkyardGarage
             return Finish("Alloy and tire");
         }
         public Mesh Body(){
-            if(bike)Motorcycle();else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();else if(!StoreShell())Automobile();
-            RunningGear();
+            if(!Machine()){if(bike)Motorcycle();else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();else if(!StoreShell())Automobile();
+            RunningGear();}
             if(separated!=null)Extract();
             if(car.clean)for(int i=0;i<colors.Count;i++){var col=colors[i];if(col.a==111)col.a=156;colors[i]=col;}
             return Finish(name);

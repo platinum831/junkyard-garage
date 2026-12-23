@@ -258,6 +258,7 @@ namespace JunkyardGarage
 
             if (active)
             {
+                if(project&&project.hydraulics)project.hydraulics.Drive();
                 if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
                 {
                     throttle += 1f;
@@ -393,7 +394,7 @@ namespace JunkyardGarage
                 Quaternion rotation;
                 wheels[i].GetWorldPose(out position, out rotation);
                 if(project){
-                    project.wheels[i].SetPositionAndRotation(position,rotation);
+                    project.wheels[i].SetPositionAndRotation(position+transform.forward*project.axleShift*(i<2?1:-1),rotation);
                     project.wheels[i].localScale=Vector3.one*wheels[i].radius/Spec.wheelRadius;
                 }else visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
             }
