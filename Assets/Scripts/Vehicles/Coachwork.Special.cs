@@ -140,67 +140,87 @@ namespace JunkyardGarage
             if(Is("Plow"))Box(P(0,.42f,l+.4f),P(w*2.38f,.68f,.18f),Amber,Quaternion.Euler(-14,8,0));
         }
         void Motorcycle(){
-            bool dirt=Is("Dirt"),sport=Is("Superbike|Racer"),chop=Is("Chopper|Cruiser");
-            float h=new[]{.83f,1.08f,.94f,.78f,.89f,1.01f,.97f,.73f}[car.model-53];
-            float rake=Is("Chopper")?.49f:chop?.35f:.24f;
-            if(Is("Scooter|Moped"))Oval(P(0,.67f,axle-.24f),P(.26f,.38f,.093f),body,.55f);
-            if(Is("Scooter"))Oval(P(0,.54f,-.43f),P(.278f,.25f,.39f),body,.66f);
-            if(Is("Touring|Superbike")){
-                Oval(P(0,h+.255f,axle-.19f),P(.277f,.239f,.112f),Glass);
-                for(int s=-1;s<=1;s+=2){
-                    Oval(P(.215f*s,h-.17f,.335f),P(.095f,.306f,.303f),body);
-                    if(Is("Touring"))Oval(P(.238f*s,.58f,-.52f),P(.124f,.191f,.286f),body,.43f);
+            // Wheel locations come from the playable chassis. Each bike has its own steering
+            // angle, saddle, tank and frame triangle.
+            int i=car.model-53;
+            bool step=i==0||i==2, trail=i==1,laid=i==3||i==7, race=i==6,bagger=i==5;
+            float rise=new[]{.88f,1.14f,1.01f,.89f,.92f,1.09f,.97f,1.18f}[i];
+            float saddle=new[]{.69f,.89f,.74f,.605f,.73f,.76f,.79f,.58f}[i];
+            float rake=new[]{.16f,.23f,.18f,.34f,.23f,.26f,.18f,.49f}[i];
+            int metal=car.bike[2]>0?Chrome:laid?Steel:Trim;
+            int trim=car.bike[1]>0?accent:trail?White:laid?0xb89862:Trim;
+            V stem=P(0,rise-.13f,axle-rake), seat=P(0,saddle,-axle*.4f);
+            V pivot=P(0,.323f,-.16f),front=P(0,r,axle),rear=P(0,r,-axle);
+            V bars=P(0,rise+(laid?.17f:0),stem.z-.08f);
+            float width=laid?.42f:race?.29f:.356f;
+            // Tapered tank and fairings use hexagonal cross sections.
+            void Hull(V a,V b,float wa,float wb,float ha,float hb,int col){
+                V Corner(V p,float x,float y,int n)=>p+P(x*Cos(PI*n/3),y*Sin(PI*n/3),0);
+                for(int j=0;j<6;j++){
+                    V u=Corner(a,wa,ha,j),v=Corner(a,wa,ha,j+1),q=Corner(b,wb,hb,j+1),t=Corner(b,wb,hb,j);
+                    Face(u,v,q,t,col,(u+v)*.5f-a);
+                    Face(a,u,v,a,col,V.back);Face(b,q,t,b,col,V.forward);
                 }
             }
-            if(Is("Racer"))Oval(P(0,h-.061f,-.543f),P(.151f,.139f,.197f),body);
-            V pivot=P(0,h,axle-rake),seat=P(0,h-.105f,-.26f),baseP=P(0,.29f,0);
-            for(int i=-1;i<=1;i+=2){
-                V dx=V.right*i*.106f;
-                Tube(dx+P(0,r,axle),dx+pivot,.035f,Chrome);
-                Tube(dx+P(0,r,axle),dx+V.Lerp(P(0,r,axle),pivot,.43f),.051f,Trim);
-                Tube(dx+P(0,r,-axle),dx+baseP,.043f,Trim);
-                Tube(dx+P(0,r,-axle),dx+seat,.028f,Chrome);
-                Tube(dx+baseP,dx+pivot,.032f,body);Tube(dx+baseP,dx+seat,.032f,body);
-                var a=P(i*.175f,.33f,.19f);var b=P(i*.175f,.25f,-.14f);
-                Tube(a,b,.036f,Chrome);Tube(b,P(i*.19f,dirt?.76f:.38f,-.72f),car.bike[0]>0?.078f:.059f,Steel);
-                Tube(P(i*.13f,.99f,.42f),P(i*.31f,1.17f,.35f),.011f,Steel);
-                Box(P(i*.32f,1.17f,.35f),P(.13f,.075f,.045f),Black);
+            foreach(int s in new[]{-1,1}){
+                V fork=V.right*s*.115f;
+                Tube(front+fork,stem+fork,.03f,metal,8);
+                Tube(front+fork,V.Lerp(front,stem,.54f)+fork,.046f,trail?body:Steel,8);
+                Line(rear+fork,pivot+fork,.064f,metal);
+                Tube(rear+fork,seat+fork,.029f,Steel);
+                Tube(V.Lerp(rear,seat,.31f)+fork,V.Lerp(rear,seat,.73f)+fork,.049f,trim,8);
+                V down=P(s*.092f,.244f,step?.32f:.194f);
+                Line(pivot+fork,down,.055f,metal);
+                Line(down,stem+fork,.055f,body);
+                Line(pivot+fork,seat+fork,.045f,metal);
+                if(!step)Line(seat+fork,stem+fork,.048f,body);
+                V grip=bars+P(s*width,0,-.087f);
+                Tube(stem,grip,.022f,metal);Tube(grip,grip-V.right*s*.117f,.032f,Black);
+                V mirror=grip+P(-s*.034f,.159f,.078f);
+                Line(grip,mirror,.017f,metal);
+                Box(mirror,P(.124f,.079f,.04f),Trim);
+                Box(mirror-V.forward*.022f,P(.115f,.067f,.006f),Steel);
+                Tube(P(0,.296f,-.06f),P(s*.26f,.296f,-.06f),.024f,Trim);
+                if(bagger)Hull(P(s*.23f,.542f,-axle-.18f),P(s*.23f,.54f,-.39f),.134f,.108f,.221f,.191f,body);
             }
-            int motorStart=indices.Count;
-            Tube(P(-.16f,.45f,0),P(.16f,.45f,0),.173f,Trim);
-            for(int i=0;i<7;i++)Box(P(0,.48f+i*.027f,.065f),P(.332f,.016f,.26f),Chrome);
-            Part(17,motorStart);
-            Tube(pivot,pivot+V.up*.16f,.051f,Trim);
-            Tube(pivot+P(-.38f,.14f,0),pivot+P(.38f,.14f,0),.026f,Chrome);
-            int cushion=indices.Count;
-            Box(seat-V.up*.022f,P(.257f,.123f,.59f),Trim,Quaternion.Euler(9,0,0));
-            Tube(seat+V.back*.33f,seat+V.forward*.2f,.099f,Black);
-            Part(24,cushion);
-            for(int j=-1;j<=1;j+=2){
-                Tube(P(j*.11f,r,-axle),P(j*.11f,h-.17f,-.32f),.043f,Trim);
-                for(int k=0;k<6;k++){
-                    var p=V.Lerp(P(j*.11f,r,-axle),P(j*.11f,h-.17f,-.32f),.38f+.07f*k);
-                    Tube(p,p+P(0,.018f,.013f),.058f,Amber);
-                }
+            if(step){
+                Box(P(0,.29f,.08f),P(.41f,.075f,.58f),Trim);
+                Hull(P(0,.52f,-axle-.11f),P(0,.52f,-.11f),.145f,.24f,.12f,.225f,body);
+                Hull(P(0,.6f,stem.z-.09f),P(0,.59f,stem.z+.068f),.256f,.176f,.359f,.28f,body);
+            }else{
+                Hull(P(0,saddle+.034f,-.15f),P(0,rise-.167f,stem.z-.052f),.14f,laid?.223f:.191f,.093f,.185f,body);
+                Hull(P(0,saddle-.076f,-.21f),P(0,.55f,.112f),.122f,.132f,.107f,.125f,trim);
+                if(race||trail)Hull(P(0,.51f,.103f),P(0,.682f,stem.z+.008f),.17f,.231f,.23f,.162f,body);
             }
-            Oval(P(0,h-.109f,.172f),P(.20f,.151f,.317f),body,.85f);
-            Oval(P(0,h+.035f,.16f),P(.047f,.012f,.055f),Chrome);
-            cushion=indices.Count;
-            Oval(seat+V.back*.08f,P(.158f,.073f,.338f),chop?0x693e25:Trim,.7f);
-            Part(24,cushion);
-            foreach(int j in new[]{-1,1})Oval(P(j*.155f,h-.105f,.168f),P(.049f,.049f,.139f),roof);
-            Tube(pivot+V.forward*.06f,pivot+V.forward*.218f,.124f,Trim);
-            Tube(pivot+V.forward*.219f,pivot+V.forward*.23f,.104f,Lamp);
-            Box(seat+P(0,.002f,-.4f),P(.178f,.06f,.083f),Red);
-            if(sport||dirt)for(int i=-1;i<=1;i+=2)Oval(P(i*.166f,h-.31f,.24f),P(.04f,.112f,.19f),body);
-            foreach(int j in new[]{-1,1})for(int i=0;i<9;i++){
-                float a=(i-4)*.185f;
-                Box(P(0,r+Cos(a)*(r+.064f),axle*j+Sin(a)*(r+.064f)),P(.151f,.028f,.082f),body,Quaternion.Euler(a*Rad2Deg,0,0));
+            int motor=indices.Count;
+            Tube(P(-.155f,.429f,0),P(.155f,.429f,0),.141f,Trim,10);
+            for(int s=-1;s<=1;s+=2){
+                V head=P(0,.46f,s*.074f);
+                for(int j=0;j<6;j++)Box(head+P(0,j*.027f,j*s*.014f),P(.294f,.016f,.112f),j%2==0?Steel:metal,Quaternion.Euler(24*s,0,0));
+                Tube(P(s*.151f,.42f,0),P(s*.176f,.42f,0),.092f,metal,10);
+            }
+            Part(17,motor);
+            int seatStart=indices.Count;
+            Hull(seat+P(0,laid?.086f:.053f,-.325f),seat+P(0,0,.205f),.178f,.115f,.09f,.052f,laid?0x6f402a:Black);
+            if(bagger||i==7)Box(seat+P(0,.16f,-.309f),P(.31f,.315f,.064f),Trim);
+            Part(24,seatStart);
+            V muffler=P(.208f,.29f,-.224f);
+            Tube(P(.153f,.431f,.135f),muffler,.039f,metal);
+            Tube(muffler,P(.21f,trail?.77f:race?.56f:.337f,-axle-.15f),car.bike[0]>0?.083f:.057f,car.bike[0]==2?Black:Steel,10,.036f);
+            if(race||bagger||i==4){
+                Hull(stem+P(0,-.033f,-.065f),stem+P(0,-.058f,.202f),.265f,.158f,.174f,.095f,body);
+                Face(stem+P(-.197f,.034f,.14f),stem+P(.197f,.034f,.14f),stem+P(.16f,bagger?.48f:.254f,-.084f),stem+P(-.16f,bagger?.48f:.254f,-.084f),Glass,V.forward);
+            }
+            if(race||trail||step)Box(stem+V.forward*.212f,P(.224f,.094f,.052f),Lamp);
+            else{
+                Tube(stem,stem+V.forward*.232f,.124f,metal,10);
+                Tube(stem+V.forward*.233f,stem+V.forward*.247f,.105f,Lamp,10);
+            }
+            Box(seat+P(0,.027f,-.347f),P(.162f,.053f,.049f),Red);
+            foreach(var wheel in new[]{front,rear})for(int j=-3;j<=3;j++){
+                float t=j*.246f;
+                Box(wheel+P(0,(r+.065f)*Cos(t),(r+.065f)*Sin(t)),P(.178f,.032f,(r+.065f)*.26f),body,Quaternion.Euler(t*Rad2Deg,0,0));
             }
         }
     }
 }
-
-
-
-
