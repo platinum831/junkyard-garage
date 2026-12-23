@@ -110,7 +110,12 @@ namespace JunkyardGarage
             }
         }
         public Mesh Body(){
-            if(!Machine()){if(bike)Motorcycle();else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();else if(!StoreShell())Automobile();
+            if(!Machine()){
+                if(!ModelShell()){
+                    if(bike)Motorcycle();
+                    else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();
+                    else if(!StoreShell())Automobile();
+                }
             RunningGear();}
             FeatherEdges();
             if(separated!=null)Extract();

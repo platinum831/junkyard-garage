@@ -39,7 +39,7 @@ namespace JunkyardGarage
         const int OrangePaint=0xee5429;
         void Details(float back,float front,float bt,float ft,float belt,float high,bool pickup,bool sport,bool machine){
             bool Kit(int i)=>car.kit[i]>0;
-            if((pickup||heavy)&&!car.siteTruck){
+            if((pickup||heavy)&&!car.siteTruck&&car.model!=14&&car.model!=8&&car.model!=38){
                 float end=Min(back-.06f,-.05f);
                 float len=l+end,mid=-l+len*.5f;
                 Box(P(0,belt+.027f,mid),P(w*1.7f,.066f,len),Trim);
@@ -158,7 +158,7 @@ namespace JunkyardGarage
             }
             if(Is("Plow"))Box(P(0,.42f,l+.4f),P(w*2.38f,.68f,.18f),Amber,Quaternion.Euler(-14,8,0));
         }
-        void Motorcycle(){
+        void Motorcycle(bool fitted=false){
             // Wheel locations come from the playable chassis. Each bike has its own steering
             // angle, saddle, tank and frame triangle.
             int i=car.model-53;
@@ -202,11 +202,11 @@ namespace JunkyardGarage
                 Tube(P(0,.296f,-.06f),P(s*.26f,.296f,-.06f),.024f,Trim);
                 if(bagger)Hull(P(s*.23f,.542f,-axle-.18f),P(s*.23f,.54f,-.39f),.134f,.108f,.221f,.191f,body);
             }
-            if(step){
+            if(!fitted&&step){
                 Box(P(0,.29f,.08f),P(.41f,.075f,.58f),Trim);
                 Hull(P(0,.52f,-axle-.11f),P(0,.52f,-.11f),.145f,.24f,.12f,.225f,body);
                 Hull(P(0,.6f,stem.z-.09f),P(0,.59f,stem.z+.068f),.256f,.176f,.359f,.28f,body);
-            }else{
+            }else if(!fitted){
                 Hull(P(0,saddle+.034f,-.15f),P(0,rise-.167f,stem.z-.052f),.14f,laid?.223f:.191f,.093f,.185f,body);
                 Hull(P(0,saddle-.076f,-.21f),P(0,.55f,.112f),.122f,.132f,.107f,.125f,trim);
                 if(race||trail)Hull(P(0,.51f,.103f),P(0,.682f,stem.z+.008f),.17f,.231f,.23f,.162f,body);
@@ -226,7 +226,7 @@ namespace JunkyardGarage
             V muffler=P(.208f,.29f,-.224f);
             Tube(P(.153f,.431f,.135f),muffler,.039f,metal);
             Tube(muffler,P(.21f,trail?.77f:race?.56f:.337f,-axle-.15f),car.bike[0]>0?.083f:.057f,car.bike[0]==2?Black:Steel,10,.036f);
-            if(race||bagger||i==4){
+            if(!fitted&&(race||bagger||i==4)){
                 Hull(stem+P(0,-.033f,-.065f),stem+P(0,-.058f,.202f),.265f,.158f,.174f,.095f,body);
                 Face(stem+P(-.197f,.034f,.14f),stem+P(.197f,.034f,.14f),stem+P(.16f,bagger?.48f:.254f,-.084f),stem+P(-.16f,bagger?.48f:.254f,-.084f),Glass,V.forward);
             }
