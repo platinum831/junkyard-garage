@@ -66,7 +66,10 @@ namespace JunkyardGarage {
         yaw=144;pitch=18;
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
-        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();
+        shopScissor=Fixture(room.transform,"ScoutProp78",V.zero,0);
+        if(shopScissor)shopScissor.localScale=new V(.64f,.035f,1);
+        BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -193,6 +196,7 @@ namespace JunkyardGarage {
         engineSeat=room.transform.InverseTransformPoint(motor.hit.transform.TransformPoint(mesh.bounds.center));
         crane=RigNode("Folding engine crane",room.transform);
         const int red=0xbd3421,steel=0x36404a;
+        if(!Fixture(crane,"ScoutProp74",new V(0,0,.91f),0)){
         for(int s=-1;s<=1;s+=2){
             float x=s*.52f;
             Strut(crane,new V(x,.11f,-.35f),new V(x,.11f,1.63f),.09f,red);
@@ -204,6 +208,7 @@ namespace JunkyardGarage {
         Strut(crane,new V(0,2.33f,1.45f),new V(0,2.86f,0),.1f,red);
         Strut(crane,new V(0,.66f,1.4f),new V(0,2.58f,.68f),.06f,0xc8d3d9);
         Strut(crane,new V(0,.66f,1.4f),new V(0,1.83f,.96f),.097f,steel);
+        }
         chain=Piece(crane,V.zero,V.one,0xe5af35).transform;
         loadRoot=RigNode("Suspended engine",room.transform);
         var body=RigNode("Power unit",loadRoot);
@@ -359,7 +364,7 @@ namespace JunkyardGarage {
         if(onLift.Off(17)&&Gap(crane.localPosition,cart.localPosition)<=1.1f)return Suspended?"L   Lower onto stand":"L   Lift from stand";
         return HoodInPlace?"Remove hood before crane":"L   Hook over bay    /    "+Gap(crane.localPosition,engineSeat).ToString("F1")+" m";
     }
-    Transform jack,jackHandle,jackArm,jackPad;
+    Transform jack,jackHandle,jackArm,jackPad,jackInsert,shopScissor;
     bool jacking;
     float pumpTime;
     void BuildJack(){
@@ -384,6 +389,8 @@ namespace JunkyardGarage {
         Piece(jack,new V(.89f,.11f,0),new V(.31f,.097f,.28f),0x104d89);
         jackArm=Piece(jack,V.zero,V.one,0x2e86bb).transform;
         jackPad=Piece(jack,V.zero,new V(.22f,.06f,.21f),0x20272b).transform;
+        jackInsert=Fixture(jack,"ScoutProp76",V.zero,0);
+        if(jackInsert)jackArm.gameObject.SetActive(false);
         UpdateJack();
     }
     void UpdateJack(){
@@ -394,6 +401,7 @@ namespace JunkyardGarage {
         jackArm.localScale=new V(.14f,.075f,(tip-pivot).magnitude);
         jackArm.localRotation=Quaternion.LookRotation(tip-pivot);
         jackPad.localPosition=tip+V.up*.042f;
+        if(jackInsert)jackInsert.localScale=new V(1,tip.y/.31f,1);
         jackHandle.localRotation=Quaternion.Euler(0,0,-23-49*Max(0,1-Abs(Time.unscaledTime-pumpTime-.16f)/.16f));
     }
     void JackAction(bool lower){
@@ -432,6 +440,7 @@ namespace JunkyardGarage {
         for(int s=-1;s<=1;s+=2)for(int end=-1;end<=1;end+=2){
             var t=RigNode("Locking axle stand",supports);
             t.localPosition=new V(s*spec.width*.33f,0,end*spec.wheelBase*.29f);
+            if(Fixture(t,"ScoutProp77",V.zero,0))continue;
             for(int i=-1;i<=1;i+=2)for(int k=-1;k<=1;k+=2){
                 V foot=new V(.155f*i,.02f,.155f*k);
                 Strut(t,foot,V.up*.51f,.043f,0xe89d21);
@@ -1126,6 +1135,7 @@ namespace JunkyardGarage {
         }
         liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
         lifted.transform.localPosition=V.up*liftHeight;
+        if(shopScissor)shopScissor.localScale=new V(.64f,jacking?.035f:liftHeight+.035f,1);
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
