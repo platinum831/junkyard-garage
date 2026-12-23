@@ -13,6 +13,39 @@ namespace JunkyardGarage {
     public Mesh piston;
  }
  internal sealed partial class Coachwork {
+    struct FittedFace {
+        public V a,b,c;
+        public Color32 tint;
+        public byte section;
+    }
+    static readonly Dictionary<int,FittedFace[]> fittedParts=new Dictionary<int,FittedFace[]>();
+    bool FitStock(int id,V center,V dimensions,Quaternion rotation,int section=0){
+        if(!fittedParts.TryGetValue(id,out var faces)){
+            var file=Resources.Load<TextAsset>("ScoutProp"+id);
+            if(!file||file.bytes.Length%40!=0)return false;
+            using(var rd=new System.IO.BinaryReader(new System.IO.MemoryStream(file.bytes))){
+                V Point()=>new V(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle());
+                faces=new FittedFace[file.bytes.Length/40];
+                for(int i=0;i<faces.Length;i++){
+                    byte group=rd.ReadByte();
+                    int rgb=rd.ReadByte()<<16|rd.ReadByte()<<8|rd.ReadByte();
+                    faces[i]=new FittedFace{section=group,tint=ColorOf(rgb),a=Point(),b=Point(),c=Point()};
+                }
+            }
+            fittedParts.Add(id,faces);
+        }
+        V Place(V point)=>center+rotation*V.Scale(point,dimensions);
+        int first=indices.Count;
+        foreach(var face in faces){
+            if(face.section!=section)continue;
+            V a=Place(face.a),b=Place(face.b),c=Place(face.c);
+            V normal=V.Cross(b-a,c-a).normalized;
+            int start=vertices.Count;
+            vertices.Add(a);vertices.Add(b);vertices.Add(c);
+            for(int j=0;j<3;j++){indices.Add(start+j);normals.Add(normal);colors.Add(face.tint);}
+        }
+        return indices.Count>first;
+    }
     // The Z axis is the crank centerline. Dimensions are in metres.
     public List<BenchPart> Motor(out Mesh casting){
         var list=new List<BenchPart>();
@@ -69,10 +102,12 @@ namespace JunkyardGarage {
             var caps=new List<V>();
             for(int j=0;j<=n;j++)caps.AddRange(Ends(A(0,.416f,Z(j)-pitch*.5f),q*V.right*.045f));
             FinishPart(tag+"Cam bearing caps",up,10,caps);
+            if(!FitStock(101,cam,P(nose*2,.054f,.054f),q*Quaternion.Euler(0,90,0))){
             Tube(cam-front*nose,cam+front*nose,.017f,Chrome,24);
             for(int j=0;j<n;j++)for(int s=-1;s<=1;s+=2){
                 var d=A(.006f*s,.377f,Z(j)+s*.031f);
                 Tube(d-front*.011f,d+front*.011f,.026f,Steel,24);
+            }
             }
             FinishPart(tag+"Camshaft",up,0,new List<V>{cam+up*.017f},"Lifting clamp");
             for(int j=0;j<n;j++)for(int s=-1;s<=1;s+=2){
