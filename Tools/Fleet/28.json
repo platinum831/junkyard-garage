@@ -1,0 +1,9 @@
+{
+  "model": 28,
+  "asset": "station-wagon",
+  "params": {
+    "woodgrain": false,
+    "rack": "none"
+  },
+  "source": "https://polymolly.dev/model/station-wagon"
+}
