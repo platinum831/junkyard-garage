@@ -1,0 +1,9 @@
+{
+  "model": 22,
+  "asset": "muscle-car",
+  "params": {
+    "body": "convertible",
+    "stripes": "side"
+  },
+  "source": "https://polymolly.dev/model/muscle-car"
+}
