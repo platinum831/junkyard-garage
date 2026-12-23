@@ -1,0 +1,9 @@
+{
+  "model": 6,
+  "asset": "rally-car",
+  "params": {
+    "surface": "tarmac",
+    "lightPod": false
+  },
+  "source": "https://polymolly.dev/model/rally-car"
+}
