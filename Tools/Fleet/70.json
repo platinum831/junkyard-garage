@@ -1,0 +1,9 @@
+{
+  "model": 70,
+  "asset": "semi-tractor",
+  "params": {
+    "sleeper": "raised",
+    "stacks": true
+  },
+  "source": "https://polymolly.dev/model/semi-tractor"
+}
