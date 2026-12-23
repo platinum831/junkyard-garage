@@ -56,6 +56,16 @@ namespace JunkyardGarage
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors;
         public int[] railMm;
+        public int[] fitMm;
+        public void EnsureFit(){
+            EnsureRails();
+            if(fitMm!=null&&fitMm.Length==3)return;
+            fitMm=new int[3];
+            for(int i=0;i<2;i++)if(System.Math.Abs(railMm[i])>2){
+                fitMm[i]=2*System.Math.Sign(railMm[i]);
+                fitMm[2]=3*System.Math.Sign(railMm[i]);
+            }
+        }
         public int frameChecks;
         public void EnsureRails(){
             if(railMm!=null&&railMm.Length==4)return;

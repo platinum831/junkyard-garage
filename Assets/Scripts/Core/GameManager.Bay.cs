@@ -59,7 +59,7 @@ namespace JunkyardGarage {
         }
         for(int i=0;i<lifted.wheels.Length;i++)AddAssembly(i,lifted.wheels[i].gameObject);
         if(!outline)outline=new Material(Resources.Load<Shader>("Shaders/Fit"));
-        c.EnsureRails();liftHeight=liftGoal=0;eyeLevel=1.64f;
+        c.EnsureFit();liftHeight=liftGoal=0;eyeLevel=1.64f;
         var spec=VehicleCatalog.Get(YardFleet.Class(c));
         InstallLift(spec);EquipBench(room.transform);
         studio.enabled=true;studio.nearClipPlane=.025f;studio.fieldOfView=65;
@@ -534,7 +534,7 @@ namespace JunkyardGarage {
             }
         }
     }
-    void CloseShop(){frameMode=false;
+    void CloseShop(){gapMode=frameMode=false;
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
@@ -971,10 +971,56 @@ namespace JunkyardGarage {
         Block(304,602,823,7,Slate);Block(304,602,meterTime*823,7,Sea);
         TextAt(304,639,845,"Hold Space   "+MeterActions[testMode]+"     /     Release to reset    /    F7   Close",18,Ivory);
     }
+    bool gapMode;
+    int gapPanel;
+    static readonly int[] GapIds={22,23,16};
+    bool CanFit(int i)=>!onLift.Off(GapIds[i])&&assemblies.Any(a=>a.id==GapIds[i]);
+    void OpenGaps(){
+        if(onLift.Type.c||onLift.Type.m||rigged||jacking||onLift.toolJob!=0||liftGoal!=liftHeight||ghost>=0){
+            ShopNotice("Use a stationary car or truck and finish active work first.");return;
+        }
+        gapPanel=System.Array.FindIndex(GapIds,id=>!onLift.Off(id)&&assemblies.Any(a=>a.id==id));
+        if(gapPanel<0){ShopNotice("Install a door or hood first.");return;}
+        ReturnGear();Highlight(null);SetCursorLocked(false);gapMode=true;
+    }
+    void ShiftPanel(int step){
+        if(!gapMode||!CanFit(gapPanel)||onLift.railMm.Any(x=>Abs(x)>2))return;
+        int old=onLift.fitMm[gapPanel];
+        int next=Clamp(old+step,-3,3);
+        if(next==old)return;
+        onLift.fitMm[gapPanel]=next;
+        var part=assemblies.First(a=>a.id==GapIds[gapPanel]);
+        part.renderer.transform.localPosition+=(gapPanel==2?V.right:V.forward)*((next-old)*.001f);
+        Physics.SyncTransforms();ClickPawl(1.2f);SaveProgress(false);
+    }
+    void GapInput(){
+        if(Input.GetKeyDown(KeyCode.F9)||Input.GetKeyDown(KeyCode.Escape)){gapMode=false;return;}
+        for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)&&CanFit(i))gapPanel=i;
+        if(Input.GetKeyDown(KeyCode.LeftArrow))ShiftPanel(-1);
+        else if(Input.GetKeyDown(KeyCode.RightArrow))ShiftPanel(1);
+    }
+    void DrawGaps(){
+        Block(335,445,770,368,Ink);
+        TextAt(366,460,540,"PANEL FIT    /    4 mm target",23);
+        if(Btn(930,458,140,"F9   Close")){gapMode=false;return;}
+        for(int i=0;i<3;i++)if(Btn(365+i*238,518,230,(i+1)+"   "+Zones[i],gapPanel==i,CanFit(i)))gapPanel=i;
+        int d=onLift.fitMm[gapPanel];
+        bool hood=gapPanel==2,ready=onLift.railMm.All(x=>Abs(x)<=2);
+        TextAt(370,575,230,(hood?"Left":"Rear")+"   "+(4+d)+" mm",19);
+        TextAt(887,575,185,(hood?"Right":"Front")+"   "+(4-d)+" mm",19);
+        Block(370,619,700,45,Slate);
+        Block(490,619,460,45,Ink);
+        Block(530+d*10,619,380,45,d==0?Sea:Orange);
+        if(Btn(370,682,340,hood?"<   Left 1 mm":"<   Rearward 1 mm",false,ready&&d>-3))ShiftPanel(-1);
+        if(Btn(730,682,340,hood?"Right 1 mm   >":"Forward 1 mm   >",false,ready&&d<3))ShiftPanel(1);
+        TextAt(370,743,700,!ready?"Straighten the frame first. Close with F9, raise with H and use F8.":d==0?"Even gaps    /    Arrow keys adjust    /    Changes autosave":"Use the arrow keys to balance both clearances.",18,ready&&d==0?Sea:Orange);
+    }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
+        if(gapMode){GapInput();return;}
+        if(!frameMode&&!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&Input.GetKeyDown(KeyCode.F9)){OpenGaps();return;}
         if(frameMode){RackInput();return;}
         if(!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&Input.GetKeyDown(KeyCode.F8)){OpenRack();return;}
         if(!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&MeterControls())return;
@@ -1091,6 +1137,7 @@ namespace JunkyardGarage {
             return;
         }
         if(stand){DrawStand();return;}
+        if(gapMode){DrawGaps();return;}
         if(frameMode){DrawRack();return;}
         if(testKit){DrawMeter();return;}
         if(panelWork){
@@ -1118,7 +1165,7 @@ namespace JunkyardGarage {
         if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,onLift.panelStep>0?"B   "+Zones[Zone]+"   "+onLift.panelStep+"/108":onLift.dentPulls>0?"B   "+Zones[Zone]+"   "+onLift.dentPulls+"/8 pulls":Dented?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
         int finishY=ExchangeReady(onLift)?451:403;
         if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
-        Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth",18,Sea);
+        Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth       F9   Panel gaps",18,Sea);
         Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit      H + F8   Frame rack",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){

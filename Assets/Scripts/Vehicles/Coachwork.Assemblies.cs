@@ -9,6 +9,12 @@ namespace JunkyardGarage {
     readonly Dictionary<int,List<int>> pieces=new Dictionary<int,List<int>>();
     void Part(int id,int start){
         if(start==indices.Count)return;
+        int slot=id==16?2:id==22?0:id==23?1:-1;
+        if(slot>=0&&car.fitMm?.Length==3&&car.fitMm[slot]!=0){
+            V shift=(slot==2?V.right:V.forward)*(car.fitMm[slot]*.001f);
+            var moved=new HashSet<int>();
+            for(int k=start;k<indices.Count;k++)if(moved.Add(indices[k]))vertices[indices[k]]+=shift;
+        }
         if(separated==null&&!car.Off(id))return;
         if(separated!=null){
             if(!pieces.TryGetValue(id,out var list))pieces[id]=list=new List<int>();
