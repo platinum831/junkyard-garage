@@ -68,3 +68,5 @@ B > My bays > Service. Scroll to Transmission. Park and reassemble an owned road
 Front fenders: use B for repairs or F6 for paint and cycle N before the first stroke. Left and right fenders keep independent colors. Models without enough exposed sheet metal skip unavailable panels.
 
 Display: F11 or the display button under Esc cycles Windowed, Fullscreen windowed (borderless) and Exclusive fullscreen. Also under Business > Settings. The choice is saved. F10 runs the preview tour and F12 takes a screenshot.
+
+Bumper work: press B for repairs or F6 for paint. Press N before starting to select Front bumper or Rear bumper. Walk around to that end and hold Ctrl to crouch.

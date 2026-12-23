@@ -165,8 +165,9 @@ namespace JunkyardGarage
                     Tube(a+V.up*(Shape.height-.79f),a+V.up*(Shape.height-.782f),.053f,Black);
                 }
             }
-            Oval(P(0,sill+.09f,l),P(w*.95f,.092f,.137f),truck||face==1?Chrome:Trim,.37f);
-            Box(P(0,sill+.098f,l+.143f),P(.355f,.092f,.015f),White);
+            BumperSkin(1,sill+.1f,truck||face==1?Chrome:Trim);
+            BumperSkin(-1,sill+.11f,Trim);
+            Box(P(0,sill+.098f,l+.155f),P(.355f,.092f,.015f),White);
             if(Is("Rally"))for(int i=-2;i<=2;i++){
                 V a=P(i*.194f,y-.09f,l+.117f);
                 Tube(a,a+V.forward*.072f,.095f,Black);

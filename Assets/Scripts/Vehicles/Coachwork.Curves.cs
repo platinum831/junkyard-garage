@@ -102,6 +102,25 @@ namespace JunkyardGarage
 
             }
         }
+        void FinishPanel(int first,int zone,int fallback){
+            int saved=car.panelColors!=null&&zone<car.panelColors.Length?car.panelColors[zone]:0;
+            Color32 finish=ColorOf(saved==0?fallback:saved-1);
+            finish.a=(byte)(140+zone);
+            for(int i=first;i<colors.Count;i++)colors[i]=finish;
+        }
+        void BumperSkin(int side,float height,int finish){
+            int first=vertices.Count;
+            V Surface(float u,float v){
+                float x=2*u-1, t=2*v-1;
+                float wrap=.27f*Pow(Abs(x),6);
+                return P(w*.988f*x,height+.095f*t,side*(l+.142f-wrap-.026f*Pow(t,4)));
+            }
+            Patch(44,10,Surface,finish,V.forward*side);
+            FinishPanel(first,side>0?7:8,finish);
+            foreach(float edge in new[]{0f,1f}){
+                Patch(44,3,(u,v)=>Surface(u,edge)-V.forward*side*v*.145f,Trim,edge>0?V.up:V.down);
+            }
+        }
         void SoftNose(float nose,float sill,bool pickup,bool retro,bool fast){
             float lampY=nose-.095f;
             if(pickup){
@@ -147,8 +166,7 @@ namespace JunkyardGarage
             }
             for(int s=-1;s<=1;s+=2){
                 float y=sill+(pickup?.163f:.089f);
-                V Bumper(float u)=>P((2*u-1)*w*.983f,y,s*(l+.105f-.16f*Pow(Abs(2*u-1),5)));
-                Arc(Bumper,pickup?.07f:.043f,retro?Chrome:Trim,30);
+                BumperSkin(s,y,retro?Chrome:Trim);
                 Oval(P(0,y+.003f,s*(l+.15f)),P(.186f,.065f,.016f),White,.29f);
                 for(int k=-3;k<=3;k++)Box(P(k*.041f,y,s*(l+.17f)),P(.018f,.06f,.006f),Black);
             }
