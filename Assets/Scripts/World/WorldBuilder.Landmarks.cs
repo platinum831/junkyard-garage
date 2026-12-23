@@ -127,14 +127,19 @@ namespace JunkyardGarage
         private static void AddStreetLight(Vector3 basePos, Vector3 armDirection, bool realLight, List<Light> streetLights)
         {
             Material pole = Lit("#363b41", 0.35f, 0.5f);
-            Cyl(root, "StreetPole", basePos + Vector3.up * 2.75f, 0.11f, 5.5f, pole, true);
+            var lamp=YardProp(146,basePos+armDirection*.504f,Quaternion.FromToRotation(Vector3.left,armDirection).eulerAngles.y);
+            if(lamp){
+                var poleHit=lamp.gameObject.AddComponent<BoxCollider>();
+                poleHit.center=new Vector3(.504f,0,0);poleHit.size=new Vector3(.24f,5.5f,.24f);
+            }else Cyl(root, "StreetPole", basePos + Vector3.up * 2.75f, 0.11f, 5.5f, pole, true);
 
             bool alongX = Mathf.Abs(armDirection.x) > 0.5f;
             Vector3 armCenter = basePos + Vector3.up * 5.48f + armDirection * 1.2f;
             Vector3 armSize = alongX ? new Vector3(2.4f, 0.12f, 0.14f) : new Vector3(0.14f, 0.12f, 2.4f);
-            Box(root, "StreetArm", armCenter, armSize, pole);
+            if(!lamp)Box(root, "StreetArm", armCenter, armSize, pole);
 
             Vector3 lampCenter = basePos + Vector3.up * 5.34f + armDirection * 2.3f;
+            if(lamp)lampCenter=basePos+Vector3.up*5.35f+armDirection*.99f;
             Box(root, "StreetLamp", lampCenter, new Vector3(0.55f, 0.16f, 0.55f), lampMat, false, false);
 
             if (realLight)

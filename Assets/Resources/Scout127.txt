@@ -1,0 +1,4 @@
+oil_barrel_red by Big Fat Caracal
+https://bigfatcaracal.itch.io/psx-industrial-props-vol-1
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Converted to Unity vertex colors.

@@ -72,7 +72,7 @@ namespace JunkyardGarage {
         Landmark(race+"Environment/Street/Grandstand",new V(-179,0,-163),32,180);
         Landmark(race+"Environment/Billboards/Billboard_Start",new V(-208,0,-164),10,165);
         Landmark(race+"Props/Start_Finish_Gate/Gate_Finish",new V(-134,0,-161),16,90,false);
-        for(int k=0;k<6;k++)Landmark(race+"Props/Traffic_Cone",new V(-140,0,-171+k*3.4f),.54f,0,false);
+        for(int k=0;k<6;k++)if(!YardProp(151,new V(-140,0,-171+k*3.4f)))Landmark(race+"Props/Traffic_Cone",new V(-140,0,-171+k*3.4f),.54f,0,false);
         Landmark("LowPolyVehicle1/Prefabs/vehicle1-red",new V(-179,0,-135),4.6f,180);
         Landmark("LowPolyVehicle2/Prefabs/vehicle2-blue",new V(-173,0,-135),4.6f,180);
         void Crew(V point,float yaw,string id){
@@ -112,7 +112,7 @@ namespace JunkyardGarage {
         }
         DisplayMachine(11,new V(-207,0,-144),42);
         DisplayMachine(16,new V(-198,0,-142),130);
-        for(int i=0;i<4;i++)Landmark(works+"Barrier_2",new V(-208+i*3,0,-152),2.9f,0);
+        for(int i=0;i<4;i++)if(!YardProp(130,new V(-208+i*3,0,-152),0,true))Landmark(works+"Barrier_2",new V(-208+i*3,0,-152),2.9f,0);
         for(int i=0;i<12;i++){
             float x=-213+i*8;
             if(Mathf.Abs(x+134)<9)continue;
