@@ -1,0 +1,9 @@
+{
+  "model": 56,
+  "asset": "chopper-motorcycle",
+  "params": {
+    "bars": "drag",
+    "saddle": "velvet"
+  },
+  "source": "https://polymolly.dev/model/chopper-motorcycle"
+}
