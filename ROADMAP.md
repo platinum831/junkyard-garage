@@ -53,7 +53,7 @@ The middle column reflects current project code and controls. The right column d
 |---|---|---|
 | **County driving** | Roads with gravel shoulders and guideposts, textured ground, layered pines, Broken Vector park trees, timber fencing, river rocks, a mill village, an east-bank campsite, mountain peaks, a river, M map, moving clouds, day and night lighting and selectable rain. | Add seasonal weather, mud ruts, marked river crossings and off-road shortcuts. |
 | **Salvage** | Buy junkyard vehicles and rebuild them for resale. | Add barn clues, auctions, salvage lots, fuel stations and working pump nozzles. |
-| **Competition** | South Strip quarter-mile runs, personal bests, timed wheel changes and build challenges. | Add reaction times, tire temperature, a dirt circuit and seasonal leaderboards. |
+| **Competition** | South Strip quarter-mile runs, personal bests, timed wheel changes, build challenges and a drive-in paddock with crew, display cars, machinery and wind-blown planting. | Add reaction times, tire temperature, a dirt circuit and seasonal leaderboards. |
 
 ### Heavy equipment
 

@@ -14,6 +14,19 @@ namespace JunkyardGarage {
         foreach(var col in model.GetComponentsInChildren<Collider>())col.enabled=false;
         var rs=model.GetComponentsInChildren<Renderer>();
         if(rs.Length==0){UnityEngine.Object.Destroy(group);return null;}
+        // Some store prefabs ship with URP materials. Keep their texture atlases in built-in Unity.
+        foreach(var r in rs){
+            var slots=r.sharedMaterials;
+            bool changed=false;
+            for(int j=0;j<slots.Length;j++){
+                var source=slots[j];
+                if(!source||source.shader.isSupported&&source.shader.name!="Hidden/InternalErrorShader")continue;
+                var replacement=Lit("#ffffff");
+                replacement.mainTexture=source.mainTexture;
+                slots[j]=replacement;changed=true;
+            }
+            if(changed)r.sharedMaterials=slots;
+        }
         var b=rs[0].bounds;
         foreach(var r in rs)b.Encapsulate(r.bounds);
         float scale=span/Mathf.Max(.01f,b.size.x,b.size.z);
@@ -40,8 +53,68 @@ namespace JunkyardGarage {
         for(int side=-1;side<=1;side+=2)for(int i=-3;i<=3;i++)
             Landmark(p+"Mountain 1",new V(i*85,-11,side*323),91+15*Mathf.Sin(i*5),i*53,false);
     }
+    static void SouthPaddock(){
+        const string road="BrokenVector/LowPolyRoadPack/Prefabs/";
+        const string race="ANIMA_PROXIMA/Racing_Pack/EnvironmentDemo/Prefabs/";
+        const string works="Low Poly Heavy Machinery Pack Demo/Prefabs/";
+        const string nature="SimpleNaturePack/Prefabs/";
+        const string wind="Nicrom/Shaders/Wind/Prefabs/";
+        // Visual tiles ride over the continuous ground collider. Flatten deep tile foundations.
+        for(int i=0;i<6;i++){
+            var tile=Landmark(road+"Road Straight 2",new V(-134,0,-171+6*i),9,0,false);
+            if(!tile)continue;
+            var size=tile.transform.localScale;size.y=.055f;tile.transform.localScale=size;
+            tile.transform.position+=V.up*(.035f-tile.GetComponentInChildren<Renderer>().bounds.max.y);
+        }
+        var asphalt=Lit("#41454c");asphalt.SetFloat("_Surface",2);
+        Box(root,"Pit apron",new V(-152,.009f,-142),70*V.right+.018f*V.up+28*V.forward,asphalt,false,false);
+        for(int i=0;i<6;i++)Box(root,"Pit line",new V(-182+i*6,.023f,-135),new V(.11f,.005f,10),Lit("#ece8da"),false,false);
+        Landmark(race+"Environment/Street/Grandstand",new V(-179,0,-163),32,180);
+        Landmark(race+"Environment/Billboards/Billboard_Start",new V(-208,0,-164),10,165);
+        Landmark(race+"Props/Start_Finish_Gate/Gate_Finish",new V(-134,0,-161),16,90,false);
+        for(int k=0;k<6;k++)Landmark(race+"Props/Traffic_Cone",new V(-140,0,-171+k*3.4f),.54f,0,false);
+        Landmark("LowPolyVehicle1/Prefabs/vehicle1-red",new V(-179,0,-135),4.6f,180);
+        Landmark("LowPolyVehicle2/Prefabs/vehicle2-blue",new V(-173,0,-135),4.6f,180);
+        void Crew(V point,float yaw,string id){
+            var person=Landmark("Floreswa/Prefabs/"+id,point,1.12f,yaw,false);
+            if(!person)return;
+            foreach(var bone in person.GetComponentsInChildren<Transform>()){
+                if(!bone.name.StartsWith("upper_arm.")||bone.childCount==0)continue;
+                var arm=bone.GetChild(0).position-bone.position;
+                var rest=V.down+person.transform.forward*.16f+arm.normalized*.21f;
+                bone.rotation=Quaternion.FromToRotation(arm,rest)*bone.rotation;
+            }
+            var skin=person.GetComponentInChildren<SkinnedMeshRenderer>();
+            if(skin){
+                var mesh=new Mesh();skin.BakeMesh(mesh);
+                var feet=skin.transform.TransformPoint(mesh.vertices[0]);
+                foreach(var v in mesh.vertices){
+                    var p=skin.transform.TransformPoint(v);
+                    if(p.y<feet.y)feet=p;
+                }
+                person.transform.position+=V.up*(point.y-feet.y);
+                UnityEngine.Object.Destroy(mesh);
+            }
+            var c=person.AddComponent<CapsuleCollider>();
+            c.height=2.62f;c.radius=.34f;c.center=V.up*1.31f;
+        }
+        Crew(new V(-176,0,-138),145,"male01_1");
+        Crew(new V(-174.5f,0,-139.4f),-40,"male03_1");
+        Landmark(works+"Excavator",new V(-207,0,-144),8,42);
+        Landmark("Forkloader lowpoly/prefabs/ForkLoader Lowpoly",new V(-198,0,-142),4.3f,130);
+        for(int i=0;i<4;i++)Landmark(works+"Barrier_2",new V(-208+i*3,0,-152),2.9f,0);
+        for(int i=0;i<12;i++){
+            float x=-213+i*8;
+            if(Mathf.Abs(x+134)<9)continue;
+            Landmark(wind+"LPW_Tree_A1_6.5m_01",new V(x,0,-199-i%3),2.6f,i*79);
+            Landmark(nature+"Bush_01",new V(x+2,0,-198),1.3f,i*38,false);
+            Landmark(nature+"Flowers_01",new V(x+2.9f,0,-197.6f),.65f,i*19,false);
+            for(int j=0;j<3;j++)Landmark(wind+"LPW_Grass_A1_50cm_01",new V(x+j*.49f,0,-197),.48f,i*17+j*25,false);
+        }
+    }
     static void Valley(){
         MillVillage();
+        SouthPaddock();
         var grass=Lit("#435638");grass.SetFloat("_Surface",1);var road=Lit("#353940");road.SetFloat("_Surface",2);var line=Lit("#dbb865");
         var rail=Lit("#82919a");var rust=Lit("#b34c29");var stone=Lit("#61645b");
         var trunk=Lit("#604132");var pine=Lit("#2d583e");var sage=Lit("#65874c");
@@ -127,7 +200,7 @@ namespace JunkyardGarage {
         var rng=new System.Random(312);
         for(int i=0;i<290;i++){
             int x=rng.Next(-292,292),z=rng.Next(-250,250);
-            if(x>-220&&x<-80&&z<-188&&z>-227)continue;
+            if(x>-220&&x<-80&&z<-124&&z>-227)continue;
             if(Mathf.Abs(x)<76&&Mathf.Abs(z)<75||x>88&&x<172||Mathf.Abs(z-2)<13||Mathf.Abs(Mathf.Abs(z)-180)<13
                ||Mathf.Abs(Mathf.Abs(x)-240)<13||Mathf.Abs(x+96)<13||Mathf.Abs(x+28)<12||Mathf.Abs(x)<12
                ||x>170&&x<236&&Mathf.Abs(z)<150||x<-108&&x>-224&&Mathf.Abs(z)<152||x>22&&x<84&&z>100&&z<158)continue;
