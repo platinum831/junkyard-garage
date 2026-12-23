@@ -1,0 +1,8 @@
+{
+  "model": 54,
+  "asset": "military-motorcycle",
+  "params": {
+    "sidecar": false
+  },
+  "source": "https://polymolly.dev/model/military-motorcycle"
+}
