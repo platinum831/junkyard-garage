@@ -6,65 +6,83 @@ namespace JunkyardGarage
     internal sealed partial class Coachwork
     {
         void Equipment(){
-            bool scoop=Is("Skid Steer|Gobbler|Backhoe");
-            bool tracks=Is("Excavator");
-            if(Is("Gobbler"))for(int i=-1;i<=1;i+=2){
-                Line(P(i*.98f,1.64f,-.48f),P(i*.98f,2.55f,-2.44f),.23f,body);
-                Tube(P(i*.89f,1.94f,-1.72f),P(i*.89f,2.84f,-1.72f),.085f,Steel);
-            }
-            int safety=car.paint>=0?body:0xe69a20;
-            Box(P(0,.76f,0),P(1.74f,.56f,4.84f),Trim);
-            for(int s=-1;s<=1;s+=2){
-                if(tracks){
-                    Box(P(s,.54f,0),P(.53f,.88f,4.08f),Rubber);
-                    for(int i=0;i<24;i++)foreach(float y in new[]{.075f,1.003f})
-                        Box(P(s,y,-1.925f+i*.167f),P(.585f,.079f,.126f),Trim);
-                    for(int i=-3;i<=3;i++){
-                        var a=P(1.27f*s,.48f,i*.5f);
-                        Tube(a,a+V.right*s*.035f,.228f,Steel);
-                        Tube(a,a+V.right*s*.049f,.14f,Trim);
-                    }
-                }else{
-                    Box(P(s*.93f,1.042f,0),P(.57f,.108f,4.9f),safety);
-                    for(int j=0;j<3;j++)Box(P(s*1.012f,.42f+j*.182f,-.17f),P(.4f,.053f,.68f),Steel);
-                }
-            }
-            Tube(P(0,1,0),P(0,1.29f,0),1.02f,Black,32);
-            int motorStart=indices.Count;
-            Box(P(0,1.48f,-1.49f),P(1.29f,.59f,1.24f),Steel);
-            for(int j=-4;j<=4;j++)Box(P(j*.124f,1.774f,-1.49f),P(.063f,.086f,.94f),Trim);
-            Part(17,motorStart);motorStart=indices.Count;
-            Oval(P(0,1.54f,-1.06f),P(1.148f,.47f,1.38f),safety,.42f);
-            for(int j=0;j<9;j++)Box(P(0,1.53f+j*.046f,-2.418f),P(1.23f,.019f,.073f),Trim);
-            Part(16,motorStart);
-            float center=tracks?-.41f:0;
-            Box(P(center,1.47f,.22f),P(1.33f,.43f,1.97f),safety);
-            OutsideCab(-.61f,1.01f,2.36f,1.68f,3.13f,center,.53f);
-            Oval(P(center,2.29f,.195f),P(.625f,.836f,.888f),Glass,.22f);
-            for(int j=-1;j<=1;j+=2)foreach(int s in new[]{-1,1})
-                Line(P(center+s*.63f,1.53f,.2f+j*.89f),P(center+s*.58f,3.07f,.2f+j*.826f),.095f,Trim);
-            Oval(P(center,3.12f,.2f),P(.754f,.115f,1.02f),roof,.35f);
-            Tube(P(center,3.2f,.05f),P(center,3.38f,.05f),.105f,Amber);
+            bool digger=car.model==11, compact=car.model==16, backhoe=car.model==21;
+            float baseY=compact?.78f:digger?1.02f:1.16f;
+            float cabX=digger?-.53f:0, half=compact?.54f:backhoe?.79f:.68f;
+            float cabZ=compact?.36f:digger?.49f:backhoe?-.29f:.04f;
+            float floor=baseY+.25f, ceiling=floor+(compact?1.46f:backhoe?2.17f:1.87f);
+            float rear=cabZ-.79f,front=cabZ+.84f;
+            int safety=car.paint<0?0xf2aa27:body;
+            Box(P(0,baseY*.58f,0),P(1.68f,.48f,4.1f),Trim);
             foreach(int s in new[]{-1,1}){
-                Box(P(center+s*.494f,3,1.084f),P(.211f,.121f,.075f),Lamp);
-                for(int j=0;j<7;j++)Line(P(center+s*.627f,1.62f,-.5f+j*.21f),P(center+s*.627f,3,-.5f+j*.21f),.022f,Trim);
-            }
-            if(scoop){
-                for(int i=-1;i<=1;i+=2){
-                    var a=P(.907f*i,1.94f,-1.21f);var b=P(.97f*i,1.75f,1.41f);var c=P(.95f*i,.48f,2.65f);
-                    Hydraulic(a,b,safety);Hydraulic(b,c,safety);
-                    Tube(P(i*.96f,1.2f,-.91f),b,.073f,Chrome);
+                if(digger){
+                    Box(P(s*.99f,.49f,0),P(.54f,.71f,4.04f),Black);
+                    for(int n=-2;n<=2;n++){
+                        V hub=P(s*1.22f,.49f,n*.802f);
+                        Tube(hub,hub+V.right*s*.076f,.348f,Trim,10);
+                        Tube(hub,hub+V.right*s*.095f,.178f,Steel,8);
+                    }
+                    for(int n=-10;n<=10;n++)foreach(float y in new[]{.105f,.89f})
+                        Box(P(s*.985f,y,n*.202f),P(.585f,.109f,.157f),Rubber);
+                }else{
+                    foreach(int end in new[]{-1,1}){
+                        V f=P(s*spec.track*.5f,r*2+.08f,end*axle);
+                        Box(f,P(.57f,.109f,1.04f),safety);
+                        for(int j=-1;j<=1;j+=2)Box(f+P(0,-.106f,.624f*j),P(.57f,.092f,.35f),safety,Quaternion.Euler(41*j,0,0));
+                    }
+                    for(int j=0;j<3;j++)Box(P(s*.936f,.38f+j*.245f,cabZ),P(.48f,.055f,.664f),Steel);
                 }
-                Bucket(P(0,.45f,2.87f),2.53f);
             }
-            if(!scoop||Is("Backhoe")){
-                int dir=scoop?-1:1;
-                var a=P(.78f,1.45f,.74f*dir);var b=P(.79f,3.63f,1.52f*dir);var c=P(.8f,3.21f,2.68f*dir);
-                var tip=P(.8f,.93f,2.39f*dir);
+            if(digger)Tube(P(0,.86f,0),P(0,baseY+.12f,0),1.02f,Trim,12);
+            Box(P(0,baseY+.104f,0),P(2.16f,.29f,4.32f),safety);
+            int part=indices.Count;
+            Box(P(0,baseY+.502f,-1.56f),P(1.34f,.49f,.842f),Steel);
+            for(int k=-4;k<=4;k++)Box(P(k*.132f,baseY+.76f,-1.56f),P(.076f,.058f,.73f),Black);
+            Part(17,part);
+            part=indices.Count;
+            Box(P(0,baseY+.517f,-1.61f),P(2.05f,.647f,1.11f),safety);
+            Box(P(0,baseY+.858f,-1.61f),P(1.83f,.069f,1.09f),Trim);
+            for(int k=-5;k<=5;k++)Box(P(k*.109f,baseY+.52f,-2.18f),P(.057f,.421f,.04f),Black);
+            foreach(int s in new[]{-1,1})Box(P(.84f*s,baseY+.58f,-2.186f),P(.214f,.11f,.057f),Red);
+            Part(16,part);
+            OutsideCab(rear,front,floor+.8f,floor,ceiling,cabX,half*.82f);
+            V Corner(int s,int e,int up)=>P(cabX+s*(half-up*.074f),up==1?ceiling:floor,cabZ+e*(.814f-up*(compact?.205f:.115f)));
+            foreach(int s in new[]{-1,1}){
+                var a=Corner(s,-1,0);var b=Corner(s,1,0);var c=Corner(s,1,1);var d=Corner(s,-1,1);
+                Line(a,d,.086f,Black);Line(b,c,.086f,Black);
+                part=indices.Count;
+                Face(a,b,c,d,Glass,V.right*s);
+                Line(V.Lerp(a,d,.27f),V.Lerp(b,c,.27f),.09f,Trim);
+                if(compact)for(int k=1;k<=7;k++)Line(V.Lerp(a,b,k/8f),V.Lerp(d,c,k/8f),.04f,Black);
+                Part(s<0?22:23,part);
+                part=indices.Count;
+                Face(Corner(-1,s,0),Corner(1,s,0),Corner(1,s,1),Corner(-1,s,1),Glass,V.forward*s);
+                Part(s==1?26:27,part);
+                Box(P(cabX+s*half*.72f,ceiling+.035f,cabZ+.829f),P(.218f,.106f,.065f),Lamp);
+            }
+            Box(P(cabX,ceiling+.046f,cabZ),P(half*2+.154f,.141f,1.625f),roof);
+            Tube(P(cabX,ceiling+.112f,cabZ),P(cabX,ceiling+.27f,cabZ),.086f,Amber,8);
+            if(!digger){
+                foreach(int s in new[]{-1,1}){
+                    V pivot=P(s*.954f,baseY+(compact?1.023f:.455f),compact?-.921f:.67f);
+                    V elbow=P(s*1.014f,compact?1.55f:1.91f,compact?1.071f:1.92f);
+                    V lip=P(s*1.014f,.51f,compact?2.21f:2.84f);
+                    Hydraulic(pivot,elbow,safety);Hydraulic(elbow,lip,safety);
+                    Tube(pivot-V.up*.41f,elbow-V.up*.103f,.076f,Chrome);
+                }
+                Bucket(P(0,.424f,compact?2.4f:3.05f),compact?2.26f:2.79f);
+            }
+            if(digger||backhoe){
+                int dir=digger?1:-1;
+                float offset=digger?.61f:0;
+                V a=P(offset,baseY+.55f,dir*(digger?.56f:2.16f));
+                V b=P(offset,ceiling+.18f,dir*(digger?1.243f:2.52f));
+                V c=P(offset,ceiling+.58f,dir*(digger?2.78f:3.18f));
+                V tip=P(offset,backhoe?1.46f:.814f,dir*(digger?3.39f:3.54f));
                 Hydraulic(a,b,safety);Hydraulic(b,c,safety);Hydraulic(c,tip,safety);
-                Tube(a+V.forward*.36f,b+V.down*.3f,.083f,Steel);
-                Tube(b+V.up*.21f,c+V.up*.28f,.077f,Chrome);
-                Bucket(tip-V.up*.32f,.89f);
+                Tube(a+V.forward*dir*.38f,b-V.up*.23f,.075f,Chrome);
+                Tube(b+V.up*.22f,c+V.up*.24f,.088f,Trim);
+                Bucket(tip-V.up*.34f,.91f);
             }
         }
         void Hydraulic(V a,V b,int color){
