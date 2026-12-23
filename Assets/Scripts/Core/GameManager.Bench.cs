@@ -3,6 +3,40 @@ using V=UnityEngine.Vector3;
 namespace JunkyardGarage {
  public sealed partial class GameManager {
     Material workshopAtlas;
+    static readonly System.Collections.Generic.Dictionary<string,Mesh> fixtures=new System.Collections.Generic.Dictionary<string,Mesh>();
+    static Transform Fixture(Transform root,string key,V position,float yaw=180){
+        if(!fixtures.TryGetValue(key,out var mesh)){
+            var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
+            if(!asset)return null;
+            using(var reader=new System.IO.BinaryReader(new System.IO.MemoryStream(asset.bytes))){
+                int count=asset.bytes.Length/27;
+                V Read()=>new V(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());
+                var points=new V[count];var normals=new V[count];var colors=new Color32[count];var faces=new int[count];
+                for(int i=0;i<count;i++){
+                    points[i]=Read();normals[i]=Read();faces[i]=i;
+                    colors[i]=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),111);
+                }
+                mesh=new Mesh{name=key,vertices=points,normals=normals,colors32=colors,triangles=faces};
+                mesh.RecalculateBounds();fixtures.Add(key,mesh);
+            }
+        }
+        var item=new GameObject(key);var t=item.transform;t.SetParent(root,false);
+        t.localRotation=Quaternion.Euler(0,yaw,0);
+        var mid=mesh.bounds.center;mid.y=mesh.bounds.min.y;
+        t.localPosition=position-t.localRotation*mid;
+        YardFleet.Attach(item,mesh);
+        return t;
+    }
+    void FurnishBay(Transform root){
+        Fixture(root,"parts-shelf",new V(-6.8f,0,9.2f));
+        Fixture(root,"air-compressor",new V(-4.98f,0,9.15f));
+        Fixture(root,"tyre-stack-rack",new V(4.65f,0,9.13f));
+        Fixture(root,"tyre-changer",new V(6.15f,0,9));
+        Fixture(root,"oil-drum",new V(-7.72f,0,8.43f),90);
+        Fixture(root,"tool-board",new V(-1.53f,1.37f,9.68f));
+        Fixture(root,"garage-bits-extinguisher",new V(3.83f,.7f,9.52f));
+        foreach(int side in new[]{-1,1})Fixture(root,"garage-workbench",new V(side*1.53f,0,9.08f));
+    }
     void EquipBench(Transform root){
         var atlas=Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap");
         if(!atlas)return;
@@ -42,7 +76,9 @@ namespace JunkyardGarage {
         }
         for(int side=-1;side<=1;side+=2){
             float x=side*1.53f;
-            float workHeight=Place("WoodenWorkbench",new V(x,0,9.08f),2.96f,false,false,90).max.y-root.position.y;
+            var table=currentBay.root.Find("garage-workbench");
+            float workHeight=table?table.GetComponent<Renderer>().bounds.max.y-root.position.y:
+                Place("WoodenWorkbench",new V(x,0,9.08f),2.96f,false,false,90).max.y-root.position.y;
             float rackY=Place("DesktopToolStand",new V(x,workHeight,9.29f),.84f,false,false,90).max.y-root.position.y;
             for(int slot=-2;slot<=2;slot++)
                 Place(slot==0?"Pliers":slot==-2?"WireCutters":"Screwdriver",new V(x+slot*.14f,rackY-.1f,9.29f),.33f,false,true,90);

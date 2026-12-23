@@ -28,7 +28,7 @@ The middle column reflects current project code and controls. The right column d
 | System | In the game | Ideas to add |
 |---|---|---|
 | **Drive-in service** | Drive into Bay 01 or purchased West Works, raise the door with O, park and press G. | Add a second working lift and a floor marking for trailer clearance. |
-| **First-person tools** | Three stocked workbenches, task lights, floor drains, tool belt, individual fasteners, ratchet strokes and saved jobs. | Add stripped threads, extractor sockets and a torque inspection report. |
+| **First-person tools** | Poly Molly Repair Garage benches, tool chests, tool board, parts shelf, tire rack and changer, compressor, extinguisher and oil drum in both bays. Run python BakeGarage.py with the folder of individual GLBs and Pillow installed. Three stocked workbenches, task lights, floor drains, tool belt, individual fasteners, ratchet strokes and saved jobs. | Add stripped threads, extractor sockets and a torque inspection report. |
 | **Lifting equipment** | Trolley jack, four stands, wheel interlocks and a powered shop lift. | Detect incorrect jack points and show chassis support diagrams. |
 | **Shop air** | M controls the compressor. Y switches threaded fasteners to the impact wrench in close-up. | Add hose reels and quick couplers that fit multiple air tools. |
 | **Engine teardown** | Remove the hood where fitted. Use the mobile crane and rotating stand to reach pistons and crankshaft. | Add compression tests, bearing measurements and machining. |

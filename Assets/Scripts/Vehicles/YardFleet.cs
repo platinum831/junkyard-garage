@@ -25,6 +25,7 @@ namespace JunkyardGarage
             Attach(obj,mesh);
         }
         internal static void Attach(GameObject obj,Mesh mesh){
+            EnsureMaterials();
             obj.AddComponent<MeshFilter>().sharedMesh=mesh;
             var renderer=obj.AddComponent<MeshRenderer>();
             if(mesh.subMeshCount==2)renderer.sharedMaterials=new[]{finish,glass};
@@ -32,15 +33,21 @@ namespace JunkyardGarage
         }
         public static YardFleet Create(ProjectCar c,Transform parent,VehicleSpec spec=null,System.Collections.Generic.Dictionary<int,Mesh> parts=null)
         {
+            EnsureMaterials();
+            bool playable=spec!=null;
+            if(spec==null)spec=VehicleCatalog.Get(Class(c));
+            var obj=new GameObject(c.Name);
+            return Populate(c,parent,spec,parts,playable,obj);
+        }
+        static void EnsureMaterials(){
             if(!finish){
                 finish=new Material(Resources.Load<Shader>("Shaders/Fleet"));
                 glass=new Material(Resources.Load<Shader>("Shaders/AutoGlass"));
                 var env=Resources.Load<Texture2D>("Workshop");
                 finish.SetTexture("_Studio",env);glass.SetTexture("_Studio",env);
             }
-            bool playable=spec!=null;
-            if(spec==null)spec=VehicleCatalog.Get(Class(c));
-            var obj=new GameObject(c.Name);
+        }
+        static YardFleet Populate(ProjectCar c,Transform parent,VehicleSpec spec,System.Collections.Generic.Dictionary<int,Mesh> parts,bool playable,GameObject obj){
             obj.transform.SetParent(parent,false);
             var fleet=obj.AddComponent<YardFleet>();
             fleet.source=c;
