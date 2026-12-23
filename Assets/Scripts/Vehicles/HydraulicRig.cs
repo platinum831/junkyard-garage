@@ -7,19 +7,23 @@ namespace JunkyardGarage {
     public readonly Dictionary<string,Mesh> links=new Dictionary<string,Mesh>();
     public float machineScale;
     bool Machine(){
-        string key=car.model==19?"tow-truck":car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
+        bool backhoe=car.model==21;
+        string key=backhoe?"skid-steer":car.model==19?"tow-truck":car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
         if(key==null)return false;
         var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
-        if(!asset)return false;
+        var rear=backhoe?Resources.Load<TextAsset>("LocalFleet/mini-excavator"):null;
+        if(!asset||(backhoe&&!rear))return false;
         bool mini=car.model==11,tow=car.model==19;
         float s=machineScale=tow?r/.515478f:mini?r/.31f:r/.4f;
         var groups=new Dictionary<string,List<int>>();
-        using(var rd=new BinaryReader(new MemoryStream(asset.bytes))){
+        foreach(var src in backhoe?new[]{asset,rear}:new[]{asset})
+        using(var rd=new BinaryReader(new MemoryStream(src.bytes))){
+            bool dig=src==rear;
             while(rd.BaseStream.Position<rd.BaseStream.Length){
                 string node=rd.ReadString(),mat=rd.ReadString();
                 int color=rd.ReadByte()<<16|rd.ReadByte()<<8|rd.ReadByte();
                 int count=rd.ReadInt32(),size=rd.ReadInt32();
-                if(node.StartsWith("wheel")||node=="rams"||node.Contains("_ram")){
+                if((dig&&node!="boom"&&node!="stick"&&node!="bucket"&&node!="boom_swing")||node.StartsWith("wheel")||node=="rams"||node.Contains("_ram")){
                     rd.BaseStream.Position+=24*count+4*size;continue;
                 }
                 bool paint=mat=="paint"||mat=="body";
@@ -28,8 +32,10 @@ namespace JunkyardGarage {
                 for(int i=0;i<count;i++){
                     var v=P(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle());
                     if(tow)v.z-=.5f;
+                    if(dig)v=P(-v.x,v.y+.14f,-v.z-.99f);
                     vertices.Add(v*s);
-                    normals.Add(P(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle()));
+                    var normal=P(rd.ReadSingle(),rd.ReadSingle(),rd.ReadSingle());
+                    normals.Add(dig?P(-normal.x,normal.y,-normal.z):normal);
                     int tint=window?Glass:paint?body:mat.StartsWith("paint")?Mix(body,color,.32f):color;
                     if(node=="cab"&&v.y>(tow?2.68f:1.96f)&&!window)tint=roof;
                     colors.Add(ColorOf(tint));
@@ -38,7 +44,8 @@ namespace JunkyardGarage {
                     int a=start+rd.ReadInt32(),b=start+rd.ReadInt32(),c=start+rd.ReadInt32();
                     V mid=(vertices[a]+vertices[b]+vertices[c])/(3*s);
                     string group="fixed";
-                    if(tow&&(node=="boom"||node=="lift"))group=node;
+                    if(dig&&node!="boom_swing")group=node;
+                    else if(tow&&(node=="boom"||node=="lift"))group=node;
                     else if(tow&&node=="cab"&&mid.z>2.01f&&mid.y<2.07f)group="16";
                     else if(tow&&node=="cab"&&mid.y<2.68f&&Mathf.Abs(mid.x)>.56f)
                         group=(window?(mid.x<0?26:27):(mid.x<0?22:23)).ToString();
@@ -84,6 +91,8 @@ namespace JunkyardGarage {
  public sealed class HydraulicRig:MonoBehaviour {
     Transform arm,tool,stick,blade;
     bool recovery;
+    Transform rearBoom,rearStick,rearTool;
+    float rearLift,rearReach,rearCurl;
     float reach,grade;
     float lift,curl;
     readonly List<System.Action> cylinders=new List<System.Action>();
@@ -126,7 +135,7 @@ namespace JunkyardGarage {
             Ram(transform,arm,new V(0,1.8355f,-3.46f)*s,new V(0,2.1f,-3.86f)*s,.14f*s);
             Move(0,0,0);return;
         }
-        if(links.ContainsKey("stick")){
+        if(links.ContainsKey("stick")&&!links.ContainsKey("arms")){
             arm=Joint(transform,links["boom"],new V(0,.74f,.54f)*s);
             stick=Joint(arm,links["stick"],new V(0,1.54f,2.26f)*s);
             tool=Joint(stick,links["bucket"],new V(0,.56f,2.8f)*s);
@@ -137,6 +146,15 @@ namespace JunkyardGarage {
             Ram(transform,blade,new V(0,.37f,.34f)*s,new V(0,.2f,.87f)*s,.09f*s);
             Move(0,0,0);return;
         }
+        if(links.ContainsKey("stick")){
+            V Rear(float y,float z)=>new V(0,y+.14f,-z-.99f)*s;
+            rearBoom=Joint(transform,links["boom"],Rear(.74f,.54f));
+            rearStick=Joint(rearBoom,links["stick"],Rear(1.54f,2.26f));
+            rearTool=Joint(rearStick,links["bucket"],Rear(.56f,2.8f));
+            Ram(transform,rearBoom,Rear(.65f,.69f),Rear(1.15f,1.23f),.108f*s);
+            Ram(rearBoom,rearStick,Rear(1.48f,1.37f),Rear(1.77f,2.24f),.096f*s);
+            Ram(rearStick,rearTool,Rear(1.4f,2.45f),Rear(.61f,2.93f),.083f*s);
+        }
         arm=Joint(transform,links["arms"],new V(0,1.62f,-.9f)*s);
         tool=Joint(arm,links["tool"],new V(0,.84f,1.4f)*s);
         foreach(float side in new[]{-.71f,.71f}){
@@ -145,7 +163,15 @@ namespace JunkyardGarage {
         }
         Move(0,0,0);
     }
-    public void Move(float up,float tilt,float dt,float extend=0,float push=0){
+    public void Move(float up,float tilt,float dt,float extend=0,float push=0,float scoop=0){
+        if(rearBoom){
+            rearLift=Mathf.Clamp(rearLift+extend*dt*32,-7,58);
+            rearReach=Mathf.Clamp(rearReach+push*dt*38,-56,42);
+            rearCurl=Mathf.Clamp(rearCurl+scoop*dt*45,-60,65);
+            rearBoom.localRotation=Quaternion.Euler(rearLift,0,0);
+            rearStick.localRotation=Quaternion.Euler(rearReach,0,0);
+            rearTool.localRotation=Quaternion.Euler(rearCurl,0,0);
+        }
         lift=Mathf.Clamp(lift+up*dt*32,-9,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
         if(recovery){
@@ -169,7 +195,7 @@ namespace JunkyardGarage {
     }
     public void Drive(){
         float Axis(KeyCode p,KeyCode n)=>(Input.GetKey(p)?1:0)-(Input.GetKey(n)?1:0);
-        Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime,Axis(KeyCode.Keypad9,KeyCode.Keypad7),Axis(KeyCode.Keypad3,KeyCode.Keypad1));
+        Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime,Axis(KeyCode.Keypad9,KeyCode.Keypad7),Axis(KeyCode.Keypad3,KeyCode.Keypad1),Axis(KeyCode.Keypad5,KeyCode.Keypad0));
     }
  }
 }
