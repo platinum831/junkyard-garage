@@ -8,6 +8,7 @@ namespace JunkyardGarage {
     public float machineScale;
     bool Machine(){
         bool backhoe=car.model==21;
+        if(backhoe&&Jcb())return true;
         string key=backhoe?"skid-steer":car.model==19?"tow-truck":car.model==11?"mini-excavator":car.model==16?"skid-steer":null;
         if(key==null)return false;
         var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
@@ -90,7 +91,7 @@ namespace JunkyardGarage {
  }
  public sealed class HydraulicRig:MonoBehaviour {
     Transform arm,tool,stick,blade;
-    bool recovery;
+    bool recovery,jcb;
     Transform rearBoom,rearStick,rearTool;
     float rearLift,rearReach,rearCurl;
     float reach,grade;
@@ -128,6 +129,22 @@ namespace JunkyardGarage {
     }
     internal void Fit(Coachwork builder){
         var links=builder.links;float s=builder.machineScale;
+        if(builder.jcb){
+            jcb=true;
+            arm=Joint(transform,links["arms"],new V(0,1.93f,.35f));
+            tool=Joint(arm,links["tool"],new V(0,.28f,2.79f));
+            rearBoom=Joint(transform,links["boom"],new V(0,1.03f,-2.78f));
+            rearStick=Joint(rearBoom,links["stick"],new V(0,3.02f,-3.85f));
+            rearTool=Joint(rearStick,links["bucket"],new V(0,.71f,-4.26f));
+            foreach(float x in new[]{-.74f,.74f}){
+                Ram(transform,arm,new V(x,.82f,.28f),new V(x,1.53f,1.62f),.115f);
+                Ram(arm,tool,new V(x,1.48f,1.71f),new V(x,.87f,2.86f),.09f);
+            }
+            Ram(transform,rearBoom,new V(0,1.32f,-2.41f),new V(0,1.58f,-3.07f),.145f);
+            Ram(rearBoom,rearStick,new V(0,1.51f,-2.97f),new V(0,3.23f,-3.88f),.128f);
+            Ram(rearStick,rearTool,new V(0,2.94f,-4.02f),new V(0,.78f,-4.42f),.12f);
+            Move(0,0,0);return;
+        }
         if(links.ContainsKey("lift")){
             recovery=true;
             arm=Joint(transform,links["boom"],new V(0,2.1655f,-3)*s);
@@ -165,14 +182,14 @@ namespace JunkyardGarage {
     }
     public void Move(float up,float tilt,float dt,float extend=0,float push=0,float scoop=0){
         if(rearBoom){
-            rearLift=Mathf.Clamp(rearLift+extend*dt*32,-7,58);
+            rearLift=Mathf.Clamp(rearLift+extend*dt*32,jcb?0:-7,jcb?26:58);
             rearReach=Mathf.Clamp(rearReach+push*dt*38,-56,42);
             rearCurl=Mathf.Clamp(rearCurl+scoop*dt*45,-60,65);
             rearBoom.localRotation=Quaternion.Euler(rearLift,0,0);
             rearStick.localRotation=Quaternion.Euler(rearReach,0,0);
             rearTool.localRotation=Quaternion.Euler(rearCurl,0,0);
         }
-        lift=Mathf.Clamp(lift+up*dt*32,-9,58);
+        lift=Mathf.Clamp(lift+up*dt*32,jcb?0:-9,58);
         curl=Mathf.Clamp(curl+tilt*dt*43,-46,31);
         if(recovery){
             lift=Mathf.Clamp(lift,-8,41);

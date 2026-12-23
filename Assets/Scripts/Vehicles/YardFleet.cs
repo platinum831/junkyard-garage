@@ -10,6 +10,7 @@ namespace JunkyardGarage
         public HydraulicRig hydraulics;
         public float axleShift;
         public float wheelDrop;
+        public readonly Vector3[] offsets=new Vector3[4];
         public void View(bool inside){
             GetComponent<Renderer>().enabled=!inside;
             for(int i=0;i<wheels.Length;i++)wheels[i].gameObject.SetActive(!inside&&!source.Off(i));
@@ -51,7 +52,7 @@ namespace JunkyardGarage
             obj.transform.SetParent(parent,false);
             var fleet=obj.AddComponent<YardFleet>();
             fleet.source=c;
-            var builder=new Coachwork(c,spec){separated=parts};
+            var builder=new Coachwork(c,spec){separated=parts,buildAttachments=true};
             Attach(obj,builder.Body());
             if(builder.links.Count>0){
                 fleet.hydraulics=obj.AddComponent<HydraulicRig>();
@@ -80,7 +81,11 @@ namespace JunkyardGarage
                 t.SetParent(obj.transform,false);fleet.wheels[i]=t;
                 int side=i%2==0?-1:1;
                 t.localPosition=new Vector3(side*spec.track*.5f,spec.wheelRadius-fleet.wheelDrop,(i<fleet.wheels.Length/2?1:-1)*(spec.wheelBase*.5f+fleet.axleShift));
-                var tire=builder.Wheel(side);
+                var tire=builder.jcb?builder.jcbTires[i]:builder.Wheel(side);
+                if(builder.jcb){
+                    t.localPosition=new Vector3(side*(i<2?.956f:.838f),i<2?.517f:.715f,i<2?1.256f:-1.314f);
+                    fleet.offsets[i]=t.localPosition-new Vector3(side*spec.track*.5f,spec.wheelRadius,(i<2?1:-1)*spec.wheelBase*.5f);
+                }else fleet.offsets[i]=new Vector3(0,-fleet.wheelDrop,fleet.axleShift*(i<2?1:-1));
                 if(c.model==11&&fleet.hydraulics){
                     var points=tire.vertices;
                     for(int k=0;k<points.Length;k++)points[k]=points[k]*.54f;

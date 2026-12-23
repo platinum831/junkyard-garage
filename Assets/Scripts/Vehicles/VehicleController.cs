@@ -394,7 +394,7 @@ namespace JunkyardGarage
                 Quaternion rotation;
                 wheels[i].GetWorldPose(out position, out rotation);
                 if(project){
-                    project.wheels[i].SetPositionAndRotation(position-transform.up*project.wheelDrop+transform.forward*project.axleShift*(i<2?1:-1),rotation);
+                    project.wheels[i].SetPositionAndRotation(position+transform.TransformDirection(project.offsets[i]),rotation);
                     project.wheels[i].localScale=Vector3.one*wheels[i].radius/Spec.wheelRadius;
                 }else visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
             }
