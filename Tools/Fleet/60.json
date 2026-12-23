@@ -1,0 +1,9 @@
+{
+  "model": 60,
+  "asset": "chopper-motorcycle",
+  "params": {
+    "fork": "long",
+    "sissy": true
+  },
+  "source": "https://polymolly.dev/model/chopper-motorcycle"
+}
