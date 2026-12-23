@@ -1,0 +1,9 @@
+{
+  "model": 5,
+  "asset": "pickup-truck",
+  "params": {
+    "cab": "regular",
+    "style": "classic"
+  },
+  "source": "https://polymolly.dev/model/pickup-truck"
+}
