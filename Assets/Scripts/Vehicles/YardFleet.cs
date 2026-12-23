@@ -6,9 +6,10 @@ namespace JunkyardGarage
         static Material finish,glass;
         public Transform[] wheels;
         public GameObject interior;
+        ProjectCar source;
         public void View(bool inside){
             GetComponent<Renderer>().enabled=!inside;
-            foreach(var wheel in wheels)wheel.gameObject.SetActive(!inside);
+            for(int i=0;i<wheels.Length;i++)wheels[i].gameObject.SetActive(!inside&&!source.Off(i));
             if(interior)interior.SetActive(inside);
         }
         public static Color Tint(int c)=>new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);
@@ -39,6 +40,7 @@ namespace JunkyardGarage
             var obj=new GameObject(c.Name);
             obj.transform.SetParent(parent,false);
             var fleet=obj.AddComponent<YardFleet>();
+            fleet.source=c;
             var builder=new Coachwork(c,spec){separated=parts};
             Attach(obj,builder.Body());
             if(playable){
