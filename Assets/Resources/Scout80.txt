@@ -1,0 +1,4 @@
+Welding machine "Mutineer" by FeatheredSnek (https://sketchfab.com/FeatheredSnek)
+https://sketchfab.com/3d-models/welding-machine-mutineer-6ff9dc4ae5b34262bb03715f2cfc1d73
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
