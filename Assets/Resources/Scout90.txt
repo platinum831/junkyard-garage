@@ -1,0 +1,4 @@
+Impact wrench by Halil Kantarci (https://sketchfab.com/halilkantarci)
+https://sketchfab.com/3d-models/impact-wrench-a48fb40bc75240e89fedd982482891e2
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
