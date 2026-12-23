@@ -111,6 +111,16 @@ namespace JunkyardGarage
                     t.localPosition=new Vector3(side*(i<2?.956f:.838f),i<2?.517f:.715f,i<2?1.256f:-1.314f);
                     fleet.offsets[i]=t.localPosition-new Vector3(side*spec.track*.5f,spec.wheelRadius,(i<2?1:-1)*spec.wheelBase*.5f);
                 }else fleet.offsets[i]=new Vector3(0,-fleet.wheelDrop,fleet.axleShift*(i<2?1:-1));
+                if(c.model==64&&builder.importedBody&&!c.siteTruck){
+                    // Keep the selectable wheel mesh and its service index on the lifted chassis.
+                    float scale=.79f/spec.wheelRadius;
+                    var points=tire.vertices;
+                    for(int k=0;k<points.Length;k++)points[k]*=scale;
+                    tire.vertices=points;tire.RecalculateBounds();
+                    var lift=new Vector3(side*.23f,.79f-spec.wheelRadius,0);
+                    fleet.offsets[i]+=lift;
+                    t.localPosition+=lift;
+                }
                 if(c.model==11&&fleet.hydraulics){
                     var points=tire.vertices;
                     for(int k=0;k<points.Length;k++)points[k]=points[k]*.54f;
