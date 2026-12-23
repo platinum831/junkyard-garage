@@ -76,6 +76,17 @@ namespace JunkyardGarage
             Box(root, "InnerEdge_East", new Vector3(21.75f, 0.006f, 0f), new Vector3(0.5f, 0.024f, 43.5f), border, false, false);
         }
 
+        static Transform YardProp(int id,Vector3 ground,float yaw=0,bool solid=false)
+        {
+            var item=GameManager.Fixture(root,"ScoutProp"+id,ground,yaw);
+            if(item && solid){
+                var bounds=item.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var hit=item.gameObject.AddComponent<BoxCollider>();
+                hit.center=bounds.center;hit.size=bounds.size;
+            }
+            return item;
+        }
+
         private static void BuildYard()
         {
             Material yard = Lit("#85827b", 0.08f);
@@ -93,6 +104,9 @@ namespace JunkyardGarage
             Box(root, "BayLineRight", new Vector3(bay.x + 3.95f, 0.031f, bay.z), new Vector3(0.12f, 0.008f, 8.7f), yellow, false, false);
             Box(root, "BayLineFront", new Vector3(bay.x, 0.031f, bay.z - 4.32f), new Vector3(7.7f, 0.008f, 0.12f), yellow, false, false);
 
+            YardProp(126,new Vector3(-19.1f,.025f,-7.2f),8,true);
+            YardProp(133,new Vector3(-20.72f,.025f,-17.35f),90,true);
+            YardProp(145,new Vector3(-20.42f,.025f,-20.18f),170,true);
             // Scrap piles on the west side of the yard.
             ScrapPile("ScrapPile_A", new Vector3(-18.6f, 0f, -11.5f));
             ScrapPile("ScrapPile_B", new Vector3(-18.8f, 0f, -1.5f));
@@ -310,10 +324,17 @@ namespace JunkyardGarage
             Vector3 dir = flat / length;
             int posts = Mathf.Max(2, Mathf.CeilToInt(length / 2.8f) + 1);
             var panel=NatureModel("Fence Type2 03");
-            if(panel){
+            bool chain=Resources.Load<TextAsset>("ScoutProp124")!=null;
+            if(panel||chain){
                 var angle=Quaternion.FromToRotation(Vector3.right,dir);
                 float span=length/(posts-1);
                 for(int i=0;i<posts-1;i++){
+                    if(chain){
+                        var link=YardProp(124,from+dir*((i+.5f)*span));
+                        link.localRotation=angle;
+                        link.localScale=new Vector3(span/2.08f,1,1);
+                        continue;
+                    }
                     var piece=UnityEngine.Object.Instantiate(panel,root,false);
                     piece.transform.localRotation=angle*piece.transform.localRotation;
                     piece.transform.localScale*=span/2.66f;

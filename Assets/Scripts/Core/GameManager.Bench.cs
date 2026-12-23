@@ -4,12 +4,13 @@ namespace JunkyardGarage {
  public sealed partial class GameManager {
     Material workshopAtlas;
     static readonly System.Collections.Generic.Dictionary<string,Mesh> fixtures=new System.Collections.Generic.Dictionary<string,Mesh>();
-    static Transform Fixture(Transform root,string key,V position,float yaw=180,int strip=-1){
+    internal static Transform Fixture(Transform root,string key,V position,float yaw=180,int strip=-1){
         string resource=key;
         if(strip>=0)key+="-"+strip;
         if(!fixtures.TryGetValue(key,out var mesh)){
             int source=key=="garage-workbench"?72:key=="parts-shelf"?73:key=="shop-lining"?71:0;
             if(key=="air-compressor")source=79;
+            if(key=="oil-drum")source=127;
             if(resource.StartsWith("ScoutProp"))int.TryParse(resource.Substring(9),out source);
             var asset=source==0?null:Resources.Load<TextAsset>("ScoutProp"+source);
             if(!asset)asset=Resources.Load<TextAsset>("LocalFleet/"+key);
@@ -50,6 +51,7 @@ namespace JunkyardGarage {
     void FurnishBay(Transform root){
         Fixture(root,"shop-lining",new V(0,3,0),0);
         Fixture(root,"ScoutProp81",new V(-7.48f,1.16f,2.89f));
+        Fixture(root,"ScoutProp128",new V(-7.52f,1.17f,-1.22f),90);
         Fixture(root,"ScoutProp87",new V(7.5f,1.17f,-.72f),90);
         Fixture(root,"ScoutProp88",new V(-1.54f,1.52f,9.54f));
         Fixture(root,"ScoutProp96",new V(-7.51f,1.16f,-2.91f),90);
