@@ -1,0 +1,4 @@
+Hammer by Pichuliru
+https://poly.pizza/m/OVlrtGkzMd
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
