@@ -64,6 +64,7 @@ namespace JunkyardGarage {
             Tube(a+V.up*.026f,a+V.up*.03f,.066f,Black,20);
         }
         Tube(E(0,-.28f,.719f),E(0,-.28f,.775f),.103f,Black);
+        FitStock(104,E(0,-.386f,.09f),P(.304f,.235f,.38f+.016f*car.transmission),Quaternion.Euler(0,90,0));
         Part(17,b);b=indices.Count;
         for(int s=-1;s<=1;s+=2){
             if(FitStock(112,E(.41f*s,-.29f,.45f),P(.46f*span,.27f,w*.18f),Quaternion.Euler(0,90*s,0)))continue;
