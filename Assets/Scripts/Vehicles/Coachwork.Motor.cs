@@ -143,6 +143,7 @@ namespace JunkyardGarage {
             float t=i*2*PI/64;
             Box(P(.165f*Cos(t),.165f*Sin(t),-nose-.022f),P(.009f,.01f,.028f),Steel,Quaternion.Euler(0,0,t*Rad2Deg));
         }
+        FitStock(118,-front*(nose+.055f),P(.225f,.033f,.225f),Quaternion.Euler(90,0,0));
         FinishPart("Flywheel",-front,17,Circle(-front*(nose+.041f),.069f,6));
         Box(P(0,-.16f,0),P(.296f,.023f,len+.03f),iron);
         Oval(P(0,-.216f,.025f),P(.124f,.064f,len*.404f),Trim,.34f);

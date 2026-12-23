@@ -1,0 +1,4 @@
+clutch by kkyqr
+https://kkyqr.itch.io/car-parts-low-poly-3d-models
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Adapted for Unity service assemblies.
