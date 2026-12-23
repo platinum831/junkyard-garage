@@ -1,0 +1,4 @@
+car garage by ateeq93 (https://sketchfab.com/ateeq93)
+https://sketchfab.com/3d-models/car-garage-8993d2084de440eead0a1fe43f3cfa0f
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.

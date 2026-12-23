@@ -6,7 +6,9 @@ namespace JunkyardGarage {
     static readonly System.Collections.Generic.Dictionary<string,Mesh> fixtures=new System.Collections.Generic.Dictionary<string,Mesh>();
     static Transform Fixture(Transform root,string key,V position,float yaw=180){
         if(!fixtures.TryGetValue(key,out var mesh)){
-            var asset=Resources.Load<TextAsset>("LocalFleet/"+key);
+            int source=key=="garage-workbench"?72:key=="parts-shelf"?73:key=="shop-lining"?71:0;
+            var asset=source==0?null:Resources.Load<TextAsset>("ScoutProp"+source);
+            if(!asset)asset=Resources.Load<TextAsset>("LocalFleet/"+key);
             if(!asset)return null;
             using(var reader=new System.IO.BinaryReader(new System.IO.MemoryStream(asset.bytes))){
                 int count=asset.bytes.Length/27;
@@ -16,18 +18,19 @@ namespace JunkyardGarage {
                     points[i]=Read();normals[i]=Read();faces[i]=i;
                     colors[i]=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),111);
                 }
-                mesh=new Mesh{name=key,vertices=points,normals=normals,colors32=colors,triangles=faces};
+                mesh=new Mesh{name=key,indexFormat=count>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16,vertices=points,normals=normals,colors32=colors,triangles=faces};
                 mesh.RecalculateBounds();fixtures.Add(key,mesh);
             }
         }
         var item=new GameObject(key);var t=item.transform;t.SetParent(root,false);
         t.localRotation=Quaternion.Euler(0,yaw,0);
         var mid=mesh.bounds.center;mid.y=mesh.bounds.min.y;
-        t.localPosition=position-t.localRotation*mid;
+        t.localPosition=key=="shop-lining"?position:position-t.localRotation*mid;
         YardFleet.Attach(item,mesh);
         return t;
     }
     void FurnishBay(Transform root){
+        Fixture(root,"shop-lining",new V(0,3,0),0);
         Fixture(root,"parts-shelf",new V(-6.8f,0,9.2f));
         Fixture(root,"air-compressor",new V(-4.98f,0,9.15f));
         Fixture(root,"tyre-stack-rack",new V(4.65f,0,9.13f));
