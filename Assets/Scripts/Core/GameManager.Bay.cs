@@ -586,7 +586,7 @@ namespace JunkyardGarage {
         if(metalPass<.14f)return;
         metalPass=0;onLift.coatStep++;
         if(onLift.coatStep>=48){
-            System.Array.Resize(ref onLift.panelColors,5);
+            System.Array.Resize(ref onLift.panelColors,Zones.Length);
             onLift.panelColors[Zone]=BoothColor+1;
             var mesh=skin.sharedMesh;
             var cols=mesh.colors32;
@@ -685,9 +685,9 @@ namespace JunkyardGarage {
     bool SkinPoint(V target,out RaycastHit hit){
         return skin.Raycast(new Ray(target+Outside*4,-Outside),out hit,4.6f);
     }
-    static readonly string[] Zones={"Left door","Right door","Hood","Left rear quarter","Right rear quarter"};
+    static readonly string[] Zones={"Left door","Right door","Hood","Left rear quarter","Right rear quarter","Left front fender","Right front fender"};
     int Zone=>Clamp(onLift.panelZone,0,Zones.Length-1);
-    V Outside=>Zone==2?V.up:Zone==1||Zone==4?V.right:V.left;
+    V Outside=>Zone==2?V.up:Zone==1||Zone==4||Zone==6?V.right:V.left;
     bool ChooseZone(int direction){
         int previous=Zone;
         for(int j=0;j<Zones.Length;j++){
@@ -705,15 +705,19 @@ namespace JunkyardGarage {
         skin=door!=null?door.hit:frame;
         if(!skin.gameObject.activeInHierarchy)return false;
         var box=skin.bounds;
+        // Fenders share the chassis mesh. Only accept a patch entirely inside the selected color mask.
+        var triangles=Zone>=5?skin.sharedMesh.triangles:null;
+        var colors=Zone>=5?skin.sharedMesh.colors32:null;
+        bool Matches(RaycastHit h)=>triangles==null||(h.triangleIndex>=0&&h.triangleIndex*3<triangles.Length&&colors[triangles[h.triangleIndex*3]].a==140+Zone);
         foreach(float size in new[]{.053f,.037f,.022f,.012f})
         foreach(float level in new[]{.36f,.48f,.25f,.61f,.72f})
         foreach(float along in new[]{.5f,.35f,.65f,.22f,.78f}){
-            var center=box.min+V.Scale(box.size,new V(Zone==2?level:.5f,level,Zone>=3?.035f+.20f*along:along));
-            if(!SkinPoint(center,out var sample)||V.Dot(sample.normal,Outside)<.42f)continue;
+            var center=box.min+V.Scale(box.size,new V(Zone==2?level:.5f,level,Zone>=5?.657f+.323f*along:Zone>=3?.035f+.20f*along:along));
+            if(!SkinPoint(center,out var sample)||!Matches(sample)||V.Dot(sample.normal,Outside)<.42f)continue;
             patchOrigin=lifted.transform.InverseTransformPoint(sample.point);unitSize=size;
             bool valid=true;
             for(int i=0;i<48;i++){
-                if(!SkinPoint(WorkPoint(i),out var h)||Abs(V.Dot(h.point-sample.point,Outside))>.115f||V.Dot(h.normal,Outside)<.25f){valid=false;break;}
+                if(!SkinPoint(WorkPoint(i),out var h)||!Matches(h)||Abs(V.Dot(h.point-sample.point,Outside))>.115f||V.Dot(h.normal,Outside)<.25f){valid=false;break;}
             }
             if(valid)return true;
         }

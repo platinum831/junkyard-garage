@@ -64,3 +64,5 @@ Optional customer road test: finish and assemble the job, drive 100 m in one run
 
 Transmission swaps
 B > My bays > Service. Scroll to Transmission. Park and reassemble an owned road car or truck and repair any clutch fault first. Buy a gearbox once per project. Refit stock or a stored unit free. W and S still drive and reverse. The new units shift automatically. Race > Final drive remains independent for eligible passenger cars.
+
+Front fenders: use B for repairs or F6 for paint and cycle N before the first stroke. Left and right fenders keep independent colors. Models without enough exposed sheet metal skip unavailable panels.
