@@ -46,14 +46,91 @@ public sealed partial class GameManager {
     }
     void StoreTrailer(){
         if(trailerBody){trailerBody.gameObject.SetActive(false);Destroy(trailerBody.gameObject);}
-        trailerBody=null;payload=null;cargo=null;builtDay=-1;
+        ClearDeck();trailerBody=null;payload=null;cargo=null;builtDay=-1;
     }
     void SnapHook(){
         AudioSetup();if(hitchSnap){shopAudio.pitch=1;shopAudio.PlayOneShot(hitchSnap,.47f);}
     }
     bool TowTruck=>Y.Active==null?Data.vehicleIndex==1:System.Text.RegularExpressions.Regex.IsMatch(Y.Active.Name,"Truck|Pickup|Semi|Hauler|Carrier|Flatbed|Logger");
-    static readonly string[] TrailerNames={"Timber lowboy","Circuit transporter","Quarry flatbed"};
-    int DeckStyle=>Mathf.Clamp(Y.trailerStyle,0,2);
+    class TowSpec {
+        public string title,author,source,kind;
+        public float pin,half,width,axle,spacing,track,deck;
+    }
+    static readonly string[] TowColors={"Original","Cherry","Cobalt","Gold","Forest","Graphite","Ivory"};
+    static readonly int[] TowPaint={0xffffff,0xe64b3a,0x438cec,0xf9b737,0x409865,0x515966,0xf3efdb};
+    readonly System.Collections.Generic.List<Mesh> towMeshes=new System.Collections.Generic.List<Mesh>();
+    readonly System.Collections.Generic.List<Material> towMaterials=new System.Collections.Generic.List<Material>();
+    readonly System.Collections.Generic.List<Texture2D> towTextures=new System.Collections.Generic.List<Texture2D>();
+    static TowSpec ReadTow(int i){
+        var data=Resources.Load<TextAsset>("Haul"+i);
+        if(!data)return null;
+        using(var r=new System.IO.BinaryReader(new System.IO.MemoryStream(data.bytes)))
+            return JsonUtility.FromJson<TowSpec>(r.ReadString());
+    }
+    static string[] DeckNames(){
+        var names=new System.Collections.Generic.List<string>{"Timber lowboy","Circuit transporter","Quarry flatbed"};
+        for(int i=0;i<16;i++){var d=ReadTow(i);if(d==null)break;names.Add(d.title);}
+        return names.ToArray();
+    }
+    string[] trailerNames;
+    string[] TrailerNames=>trailerNames??(trailerNames=DeckNames());
+    TowSpec attached;
+    int wheelCount;
+    int Finish(bool rims){
+        int bits=rims?Y.towRims:Y.towPaint;
+        return ((bits>>(DeckStyle*3))&7)%TowPaint.Length;
+    }
+    void Refinish(bool rims){
+        if(Towing)return;
+        int shift=DeckStyle*3, value=((Finish(rims)+1)%TowPaint.Length)<<shift;
+        if(rims)Y.towRims=(Y.towRims&~(7<<shift))|value;
+        else Y.towPaint=(Y.towPaint&~(7<<shift))|value;
+    }
+    void MountImported(Transform t){
+        var asset=Resources.Load<TextAsset>("Haul"+(DeckStyle-3));
+        var mats=new System.Collections.Generic.Dictionary<int,Material>();
+        using(var r=new System.IO.BinaryReader(new System.IO.MemoryStream(asset.bytes))){
+            r.ReadString();
+            while(r.BaseStream.Position<r.BaseStream.Length){
+                int n=r.ReadInt32(),count=r.ReadInt32(),slot=r.ReadInt32(),rgb=r.ReadInt32();
+                var vertices=new V[n];var uv=new Vector2[n];var indices=new int[count];
+                for(int k=0;k<n;k++){
+                    vertices[k]=new V(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+                    uv[k]=new Vector2(r.ReadSingle(),r.ReadSingle());
+                }
+                for(int k=0;k<count;k++)indices[k]=r.ReadInt32();
+                int size=r.ReadInt32();
+                if(!mats.TryGetValue(slot,out var mat)){
+                    mat=new Material(Resources.Load<Shader>("Shaders/TowFinish"));
+                    mat.color=YardFleet.Tint(Finish(false)==0?rgb:TowPaint[Finish(false)]);
+                    if(size>0){
+                        var tex=new Texture2D(2,2);
+                        tex.LoadImage(r.ReadBytes(size),true);
+                        towTextures.Add(tex);mat.mainTexture=tex;
+                    }
+                    mats.Add(slot,mat);towMaterials.Add(mat);
+                }
+                var mesh=new Mesh{vertices=vertices,uv=uv,triangles=indices};
+                mesh.RecalculateNormals();mesh.RecalculateBounds();towMeshes.Add(mesh);
+                var part=new GameObject("Coachwork");part.transform.SetParent(t,false);
+                part.AddComponent<MeshFilter>().sharedMesh=mesh;
+                part.AddComponent<MeshRenderer>().sharedMaterial=mat;
+            }
+        }
+        float gap=attached.pin-attached.half;
+        Piece(t,V.forward*(attached.half+gap*.5f),new V(.15f,.13f,gap+.18f),0x47484b);
+        foreach(int side in new[]{-1,1}){
+            Piece(t,new V(side*attached.width*.76f,0,-attached.half),new V(.24f,.1f,.06f),0xee3018,true);
+        }
+    }
+    void ClearDeck(){
+        foreach(var m in towMeshes)Destroy(m);
+        foreach(var m in towMaterials)Destroy(m);
+        foreach(var m in towTextures)Destroy(m);
+        towMeshes.Clear();towMaterials.Clear();towTextures.Clear();attached=null;
+    }
+
+    int DeckStyle=>Mathf.Clamp(Y.trailerStyle,0,TrailerNames.Length-1);
     void BuildDeck(Transform t,int style,int paint){
         const int dark=0x252b31,metal=0x939da4;
         void Bar(V a,V b,float width,float height,int color){
@@ -101,28 +178,33 @@ public sealed partial class GameManager {
         if(!TowTruck||!Y.trailer){UI.ShowToast("Drive a truck and buy the $800 trailer in Business.",3);return;}
         if(Car.Body.velocity.magnitude>.55f){UI.ShowToast("Stop to use the hitch.",2);return;}
         if(trailerBody){StoreTrailer();SnapHook();UI.ShowToast("Flatbed stowed. Cargo returned to the yard.",3);return;}
+        var deck=DeckStyle>=3?ReadTow(DeckStyle-3):null;
+        float length=deck?.pin??5f,half=deck?.half??3.61f,width=deck?.width??1.27f;
         var pin=new V(0,.62f,-Spec.length*.5f-.25f);
         var t=new GameObject(TrailerNames[DeckStyle]).transform;
         t.SetParent(transform,false);
-        t.SetPositionAndRotation(Car.transform.TransformPoint(pin)-Car.transform.rotation*new V(0,0,5),Car.transform.rotation);
-        if(Physics.CheckBox(t.position+V.up*.48f,new V(1.32f,.6f,3.56f),t.rotation,~0,QueryTriggerInteraction.Ignore)){
-            Destroy(t.gameObject);UI.ShowToast("Find 9 metres of clear road behind the truck.",3);return;
+        t.SetPositionAndRotation(Car.transform.TransformPoint(pin)-Car.transform.rotation*new V(0,0,length),Car.transform.rotation);
+        if(Physics.CheckBox(t.position+V.up*.48f,new V(width+.05f,.6f,half),t.rotation,~0,QueryTriggerInteraction.Ignore)){
+            Destroy(t.gameObject);UI.ShowToast("Find more clear road behind the truck.",3);return;
         }
         trailerBody=t.gameObject.AddComponent<Rigidbody>();t.gameObject.layer=GameBalance.CarLayer;
         const int steel=0x33383d;
         int rail=DeckStyle==0?0xd56520:DeckStyle==1?0x1866ae:0xe9a820;
-        BuildDeck(t,DeckStyle,rail);
+        attached=deck;
+        if(deck!=null)MountImported(t);else BuildDeck(t,DeckStyle,rail);
         int n=0;
         foreach(int s in new[]{-1,1}){
+            if(deck==null){
             Piece(t,new V(s*1.2f,0,0),new V(.13f,.21f,7.25f),rail);
             Piece(t,new V(s*.54f,0,4.24f),new V(.13f,.15f,1.92f),steel).transform.localRotation=Quaternion.Euler(0,-s*35,0);
             
             Piece(t,new V(s*.94f,0,-3.66f),new V(.4f,.12f,.06f),0xff2e19,true);
             for(int j=-4;j<=4;j++)Piece(t,new V(s*1.269f,0,j*.8f),new V(.012f,.065f,.32f),j%2==0?0xfff1cf:0xae251a);
-            for(int j=0;j<2;j++){
+            }
+            for(int j=0;j<(deck!=null&&deck.spacing==0?1:2);j++){
                 var axle=new GameObject("Leaf spring").transform;axle.SetParent(t,false);
-                axle.localPosition=new V(1.39f*s,-.134f,-.12f-j*.89f);
-                trailerWheels[n]=axle;wheelTravel[n]=.12f;
+                axle.localPosition=new V((deck?.track??1.39f)*s,-.134f,(deck?.axle??-.12f)-j*(deck?.spacing??.89f));
+                spinAngle[n]=0;trailerWheels[n]=axle;wheelTravel[n]=.12f;
                 var holder=trailerTires[n++]=new GameObject("Steel wheel").transform;holder.SetParent(t,false);
                 void Disc(float radius,float depth,float x,int color){
                     var d=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -131,22 +213,23 @@ public sealed partial class GameManager {
                     d.transform.localPosition=V.right*s*x;d.transform.localScale=new V(radius*2,depth*.5f,radius*2);
                     d.GetComponent<Renderer>().sharedMaterial=Mat.Lit(YardFleet.Tint(color));
                 }
-                Disc(.37f,.26f,0,0x191b1e);Disc(.225f,.025f,.135f,0xb6b6af);Disc(.152f,.02f,.15f,steel);Disc(.074f,.04f,.17f,0xaaaaaa);
+                Disc(.37f,.26f,0,0x191b1e);Disc(.225f,.025f,.135f,Finish(true)==0?0xb6b6af:TowPaint[Finish(true)]);Disc(.152f,.02f,.15f,steel);Disc(.074f,.04f,.17f,0xaaaaaa);
                 for(int k=0;k<6;k++)Piece(holder,new V(s*.17f,.11f*Mathf.Sin(k*1.047f),.11f*Mathf.Cos(k*1.047f)),V.one*.03f,0xcccccc);
             }
         }
-        Piece(t,new V(0,0,4.99f),new V(.17f,.17f,.56f),steel);
-        Piece(t,new V(0,0,-3.57f),new V(2.49f,.21f,.15f),steel);
-        var box=t.gameObject.AddComponent<BoxCollider>();box.size=new V(2.54f,.25f,7.22f);
+        wheelCount=n;
+        Piece(t,new V(0,0,length-.01f),new V(.17f,.17f,.56f),steel);
+        if(deck==null)Piece(t,new V(0,0,-3.57f),new V(2.49f,.21f,.15f),steel);
+        var box=t.gameObject.AddComponent<BoxCollider>();box.size=new V(width*2,.25f,half*2);
         trailerBody.mass=680;trailerBody.interpolation=RigidbodyInterpolation.Interpolate;
         trailerBody.centerOfMass=new V(0,-.14f,-.23f);
         var joint=t.gameObject.AddComponent<ConfigurableJoint>();joint.connectedBody=Car.Body;
-        joint.autoConfigureConnectedAnchor=false;joint.anchor=V.forward*5;joint.connectedAnchor=pin;
+        joint.autoConfigureConnectedAnchor=false;joint.anchor=V.forward*length;joint.connectedAnchor=pin;
         joint.xMotion=joint.yMotion=joint.zMotion=ConfigurableJointMotion.Locked;
         joint.angularZMotion=joint.angularYMotion=ConfigurableJointMotion.Limited;
         joint.angularYLimit=new SoftJointLimit{limit=78};joint.angularZLimit=new SoftJointLimit{limit=12};
         joint.projectionMode=JointProjectionMode.PositionAndRotation;joint.projectionDistance=.08f;
-        SnapHook();UI.ShowToast(TrailerNames[DeckStyle]+" connected. L at West Works loads equipment. J stows.",4);
+        SnapHook();UI.ShowToast(TrailerNames[DeckStyle]+(deck?.kind=="cars"?" / L near home loads cars. J stows.":" / L at West Works loads cargo. J stows."),4);
     }
     // Shared contract for the day. Payment and day marker persist together.
     bool FreightOpen=>Y.lastFreightDay!=Y.day+1;
@@ -166,7 +249,7 @@ public sealed partial class GameManager {
         if(Car.Body.velocity.magnitude>.55f||trailerBody.velocity.magnitude>.65f){UI.ShowToast("Stop the rig before unloading.",2);return true;}
         Y.lastFreightDay=Y.day+1;Data.money+=FreightPay;
         ReleaseCargo();RefreshTown();SnapHook();SaveProgress(false);
-        UI.ShowToast(FreightSite+" delivery +$"+FreightPay+". Equipment returned to West Works.",5);return true;
+        UI.ShowToast(FreightSite+" delivery +$"+FreightPay+". Cargo delivered.",5);return true;
     }
     void ReleaseCargo(){
         Destroy(cargo.gameObject);cargo=null;payload=null;trailerBody.mass=680;
@@ -174,15 +257,25 @@ public sealed partial class GameManager {
     }
     void LoadMachine(){
         if(DeliverFreight())return;
-        if(!trailerBody||!Y.heavyYard||GameBalance.FlatDistance(Car.transform.position,Depot)>16||Car.Body.velocity.magnitude>.55f){
+        bool cars=attached?.kind=="cars";
+        bool near=cars?GameBalance.FlatDistance(Car.transform.position,RoadStall(0))<30:Y.heavyYard&&GameBalance.FlatDistance(Car.transform.position,Depot)<=16;
+        if(!trailerBody||!near||Car.Body.velocity.magnitude>.55f||trailerBody.velocity.magnitude>.65f){
+            if(cars){UI.ShowToast("Stop near the home garage with your trailer.",3);return;}
             UI.ShowToast("Stop with a trailer inside West Works to load or unload.",3);return;}
         if(payload!=null){
-            ReleaseCargo();UI.ShowToast("Unloaded at West Works.",2);
+            ReleaseCargo();UI.ShowToast("Cargo unloaded.",2);
         }else{
-            var list=Y.garage.FindAll(c=>c.Type.c&&!c.Incomplete&&c!=Y.Active);
-            if(list.Count==0){UI.ShowToast("No assembled equipment available.",2);return;}
+            if(attached?.kind=="scrap"){
+                payload=new ProjectCar{uid=-500};
+                cargo=new GameObject("Scrap shipment").transform;cargo.SetParent(trailerBody.transform,false);
+                for(int k=0;k<12;k++)Piece(cargo,new V((k%3-1)*.43f,.16f+.17f*(k/6),((k/3)%2-.5f)*1.16f),new V(.4f,.17f,1.12f),k%2==0?0x874c31:0x49575c).transform.localRotation=Quaternion.Euler(0,k%3*3,0);
+                trailerBody.mass=1080;UI.ShowToast("Scrap loaded. L to unload or M for delivery.",4);
+            }else{
+            var list=Y.garage.FindAll(c=>c.Type.c!=cars&&!c.Incomplete&&c!=Y.Active&&(!cars||(!c.Job&&VehicleCatalog.Get(YardFleet.Class(c)).length<5.6f)));
+            if(list.Count==0){UI.ShowToast(cars?"No other assembled car under 5.6 m at home.":"No assembled equipment available.",3);return;}
             payload=list[loadIndex++%list.Count];cargo=YardFleet.Create(payload,trailerBody.transform).transform;
-            cargo.localPosition=V.up*.16f;trailerBody.mass=1780;UI.ShowToast(FreightOpen?"Deliver to "+FreightSite+" for $"+FreightPay+". M map / L unload.":payload.Name+" secured. L to unload.",5);
+            cargo.localPosition=V.up*(attached?.deck??.16f);trailerBody.mass=1780;UI.ShowToast(FreightOpen?"Deliver to "+FreightSite+" for $"+FreightPay+". M map / L unload.":payload.Name+" secured. L to unload.",5);
+            }
         }
         trailerBody.centerOfMass=new V(0,payload==null?-.14f:.28f,-.23f);
         SnapHook();RefreshTown();
@@ -191,7 +284,7 @@ public sealed partial class GameManager {
         if(!trailerBody)return;
         if(!Car||!Car.Body||V.Distance(Car.transform.position,trailerBody.position)>13){StoreTrailer();return;}
         contactCount=0;
-        for(int i=0;i<4;i++){
+        for(int i=0;i<wheelCount;i++){
             var a=trailerWheels[i];V up=a.up;
             if(!Physics.Raycast(a.position+up*.16f,-up,out var hit,.79f,~(1<<GameBalance.CarLayer),QueryTriggerInteraction.Ignore)){
                 wheelTravel[i]=.26f;continue;
@@ -202,7 +295,7 @@ public sealed partial class GameManager {
             V forward=V.ProjectOnPlane(a.forward,hit.normal).normalized;
             V right=V.Cross(hit.normal,forward);
             float speed=V.Dot(v,forward);
-            float spring=Mathf.Clamp((.18f-wheelTravel[i])*48000f-V.Dot(v,hit.normal)*4300f,0,16000);
+            float spring=Mathf.Clamp(((.18f-wheelTravel[i])*48000f-V.Dot(v,hit.normal)*4300f)*(4f/wheelCount),0,16000);
             float side=Mathf.Clamp(-V.Dot(v,right)*4400,-spring*.85f,spring*.85f);
             float roll=Mathf.Clamp(-speed*(!driving||Input.GetKey(KeyCode.Space)?3300:6),-spring*.7f,spring*.7f);
             trailerBody.AddForceAtPosition(hit.normal*spring+right*side+forward*roll,hit.point);
@@ -211,7 +304,7 @@ public sealed partial class GameManager {
     }
     void DrawTrailerWheels(){
         if(!trailerBody)return;
-        for(int i=0;i<4;i++){
+        for(int i=0;i<wheelCount;i++){
             var a=trailerWheels[i];
             trailerTires[i].SetPositionAndRotation(a.position-a.up*wheelTravel[i],a.rotation*Quaternion.Euler(spinAngle[i],0,0));
         }
