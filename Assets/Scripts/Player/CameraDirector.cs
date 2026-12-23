@@ -24,6 +24,9 @@ namespace JunkyardGarage
         private float footYaw;
         private float footPitch = 12f;
         private float followYaw;
+        private float orbitYaw,orbitPitch;
+        private static bool Looking => Time.timeScale>0 && Cursor.lockState==CursorLockMode.Locked && Input.GetMouseButton(1);
+        private static float LookAxis(string axis)=>Input.GetAxisRaw(axis)*PlayerPrefs.GetFloat("JG.look",1);
         private Vector3 smoothVelocity;
         private bool snapNext = true;
         private bool carFirstHidden;
@@ -82,6 +85,7 @@ namespace JunkyardGarage
                 footPitch = 12f;
             }
 
+            orbitYaw=orbitPitch=glance=tilt=0;
             mode = newMode;
             snapNext = true;
 
@@ -116,7 +120,7 @@ namespace JunkyardGarage
             {
                 return;
             }
-            if (Cursor.lockState != CursorLockMode.Locked)
+            if (!Looking)
             {
                 return;
             }
@@ -232,6 +236,21 @@ namespace JunkyardGarage
             Vector3 lookTarget = car.transform.position + Vector3.up * 1.15f + yawRotation * Vector3.forward * (towing?-4f:1f);
             Vector3 desired = car.transform.position + yawRotation * new Vector3(towing?5f:0f, height + speedLift * 0.4f, -back);
 
+            if(Looking){
+                orbitYaw=Mathf.DeltaAngle(0,orbitYaw+LookAxis("Mouse X")*2.6f);
+                orbitPitch=Mathf.Clamp(orbitPitch-LookAxis("Mouse Y")*2.1f,-18f,54f);
+            }else if(dt>0){
+                orbitYaw=Mathf.MoveTowards(orbitYaw,0,dt*225f);
+                orbitPitch=Mathf.MoveTowards(orbitPitch,0,dt*130f);
+            }
+            // Rotate the chase arm about the vehicle before casting for walls.
+            if(orbitYaw!=0||orbitPitch!=0){
+                var center=car.transform.position+Vector3.up*1.15f;
+                var turn=Quaternion.AngleAxis(orbitYaw,Vector3.up)*
+                    Quaternion.AngleAxis(orbitPitch,yawRotation*Vector3.right);
+                desired=center+turn*(desired-center);
+                lookTarget=Vector3.Lerp(lookTarget,center,Mathf.Clamp01((Mathf.Abs(orbitYaw)+Mathf.Abs(orbitPitch))/40));
+            }
             float distance = Vector3.Distance(lookTarget, desired);
             if (distance > 0.01f)
             {
@@ -271,9 +290,9 @@ namespace JunkyardGarage
 
             Vector3 desired = car.transform.TransformPoint(new Vector3(spec.eyeSide, spec.eyeHeight, spec.eyeForward));
             if(Time.timeScale>0){
-                if(Input.GetMouseButton(1)){
-                    glance=Mathf.Clamp(glance+Input.GetAxisRaw("Mouse X")*2.6f,-168,168);
-                    tilt=Mathf.Clamp(tilt-Input.GetAxisRaw("Mouse Y")*2.6f,-58,78);
+                if(Looking){
+                    glance=Mathf.Clamp(glance+LookAxis("Mouse X")*2.6f,-168,168);
+                    tilt=Mathf.Clamp(tilt-LookAxis("Mouse Y")*2.6f,-58,78);
                 }else{glance=Mathf.MoveTowards(glance,0,Time.deltaTime*300);tilt=Mathf.MoveTowards(tilt,0,Time.deltaTime*240);}
             }
             Quaternion desiredRotation=car.transform.rotation*Quaternion.Euler(tilt+7f,glance+car.CurrentSteer*.16f,0);

@@ -166,11 +166,11 @@ namespace JunkyardGarage
             delta.y=0;
             navTitle.text=Bearings[heading]+"   /   "+(driving?"DRIVING":"ON FOOT");
             if(driving)
-                navHint.text="M   Map       C   Camera       Esc   Menu";
+                navHint.text="Hold RMB   Orbit   /   C   Camera   /   M   Map";
             else{
                 float angle=Vector3.SignedAngle(actor.forward,delta,Vector3.up);
                 string side=Mathf.Abs(angle)<24?"ahead":Mathf.Abs(angle)>150?"behind":angle>0?"right":"left";
-                navHint.text="Vehicle   "+Mathf.RoundToInt(delta.magnitude)+" m "+side+"     /     M   Map";
+                navHint.text="Vehicle   "+Mathf.RoundToInt(delta.magnitude)+" m "+side+"   /   RMB   Look";
             }
             if (driving)
             {
@@ -288,7 +288,7 @@ namespace JunkyardGarage
             navHint=UIFactory.TopLeftText(nav.transform,"Context",22,46,348,26,"",17,Cream,TextAnchor.MiddleLeft,FontStyle.Normal,false);
             hudSpeedCard.SetActive(false);
 
-            UIFactory.Text(root, "ControlsHint", "WASD move  |  F car  |  E use  |  C camera  |  Tab jobs  |  Esc menu",
+            UIFactory.Text(root, "ControlsHint", "WASD move  |  RMB look  |  F car  |  E use  |  C camera  |  Tab jobs  |  Esc menu",
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 26f), new Vector2(620f, 24f), 16, Muted, TextAnchor.LowerRight, FontStyle.Normal, false);
         }
 
@@ -441,7 +441,7 @@ namespace JunkyardGarage
             UIFactory.TopLeftText(w, "B1", x, 152f, wd, 92f, "Repair and upgrade your ride in Bay 01. Use the Vehicles tab to buy a tow truck or a motorcycle. Take a job with Tab, drive to the pickup, then to the drop-off before time runs out. Get paid.", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H2", x, 250f, wd, 24f, "ON FOOT", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, "WASD move  \u00B7  Mouse look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, "WASD move  \u00B7  Hold RMB to look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H3", x, 356f, wd, 24f, "DRIVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(w, "B3", x, 384f, wd, 80f, "W / S accelerate, brake, and reverse  \u00B7  A / D steer  \u00B7  Space handbrake\nC change camera (third person or first person)  \u00B7  F leave the car (slow down first)\nE open the garage or job board when the car is stopped", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);

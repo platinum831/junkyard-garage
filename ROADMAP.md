@@ -74,7 +74,7 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **Player controls** | Driving HUD with RPM, gear, compass and on-foot vehicle directions, Esc settings, saved Windowed, Fullscreen windowed and Exclusive fullscreen modes on F11, plus separate volume sliders. | Add remappable controls, gamepad prompts, accessibility options and wheel support. |
+| **Player controls** | Hold right mouse to look around on foot or in the cab, or orbit a chase camera that recenters on release. Driving HUD with RPM, gear, compass and on-foot vehicle directions, Esc settings, saved Windowed, Fullscreen windowed and Exclusive fullscreen modes on F11, plus separate volume sliders. | Add remappable controls, gamepad prompts, accessibility options and wheel support. |
 
 ## 24 additional proposals
 
