@@ -1,0 +1,4 @@
+Tool chest by Amine (https://sketchfab.com/amine0)
+https://sketchfab.com/3d-models/tool-chest-5881ab3ce6d249c48845947e228fd870
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Adapted for Junkyard Garage with adapted scale, vertex colors and Unity placement.
