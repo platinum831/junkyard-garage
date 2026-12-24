@@ -39,15 +39,25 @@ namespace JunkyardGarage {
             waist=.917f;top=1.337f;back=-1.062f;front=.683f;rb=-.978f;rf=.124f;
             sill=.166f;
         }
+        bool city=compact||spider;
         float arch=r+(trail?.108f:.055f);
         float doorMin=Max(back,-axle+arch+.02f),doorMax=Min(front,axle-arch-.02f);
         float slope=spider?.137f:compact?.152f:forward?.018f:performance?.184f:retro?.06f:.107f;
         float Deck(float z)=>waist-slope*Clamp01((z-front)/(l-front))-(longRoof?0:.045f)*Clamp01((back-z)/(l+back));
         float Width(float z)=>w*(1-(spider?.115f:compact?.09f:tall?.086f:retro?.14f:.19f)*Clamp01((Abs(z)-l+.35f)/.35f));
         var stations=new System.Collections.Generic.SortedSet<float>{-l,-l+.35f,back,doorMin,doorMax,0,front,l-.35f,l};
-        for(int end=-1;end<=1;end+=2)for(int k=-4;k<=4;k++)stations.Add(end*axle+arch*k*.25f);
+        for(int end=-1;end<=1;end+=2){
+            if(city){
+                for(int k=0;k<=12;k++)stations.Add(end*axle+arch*Cos(PI*k/12));
+            }else for(int k=-4;k<=4;k++)stations.Add(end*axle+arch*k*.25f);
+        }
         float Edge(float z){
             float d=Abs(Abs(z)-axle)/arch;
+            if(city){
+                // Polygonal wheel opening clears the widest tread, including its shoulders.
+                if(d>=1)return sill;
+                return r+arch*Sqrt(1-d*d);
+            }
             return d>=1?sill:Max(sill,r+arch*Min(1,1.27f-1.05f*d*d));
         }
         V Section(float z,int side,int k){
@@ -56,8 +66,8 @@ namespace JunkyardGarage {
             switch(k){
                 case 0:return P(x*.96f,low,z);
                 case 1:return P(x,Lerp(low,crest,.18f),z);
-                case 2:return P(x,Max(crest-.17f,low+.025f),z);
-                case 3:return P(x*1.018f,Max(crest-.124f,low+.03f),z);
+                case 2:return P(x,Max(crest-.17f,city?Lerp(low,crest,.45f):low+.025f),z);
+                case 3:return P(x*1.018f,Max(crest-.124f,city?Lerp(low,crest,.72f):low+.03f),z);
                 case 4:return P(x*.91f,crest,z);
                 case 5:return P(side*w*.69f,h+.024f,z);
                 default:return P(0,h+.024f,z);
@@ -87,8 +97,17 @@ namespace JunkyardGarage {
                 }
                 if(Abs(Abs(mid)-axle)<arch){
                     V a=Section(prev,side,0),b=Section(z,side,0);
-                    Face(a,b,b-outDir*.32f,a-outDir*.32f,Black,V.down);
+                    if(city){
+                        V ia=P(side*.58f,a.y,a.z),ib=P(side*.58f,b.y,b.z);
+                        Face(a,b,ib,ia,Black,V.down);
+                        Face(ia,ib,P(ib.x,sill,b.z),P(ia.x,sill,a.z),Trim,outDir);
+                        Face(a,b,ib,ia,Trim,V.up);
+                    }else Face(a,b,b-outDir*.32f,a-outDir*.32f,Black,V.down);
                     Line(a+outDir*.045f,b+outDir*.045f,trail?.102f:.052f,retro?Chrome:Trim);
+                }
+                if(city&&(mid>front||mid<back)){
+                    V a=Section(prev,side,5),b=Section(z,side,5);
+                    Face(a,b,P(side*.58f,sill,z),P(side*.58f,sill,prev),Trim,-outDir);
                 }
                 prev=z;
             }
@@ -97,6 +116,7 @@ namespace JunkyardGarage {
             foreach(float z in new[]{doorMin,doorMax})Line(P(w*side,sill+.055f,z),P(w*side,waist-.09f,z),.014f,Black);
             if(span>1.32f&&!performance&&!bed){
                 float center=(doorMin+doorMax)*.5f;
+                if(compact)center=0;
                 Line(P(side*w,sill+.08f,center),P(side*w,waist-.13f,center),.014f,Black);
                 Box(P(side*(w+.017f),waist-.195f,center+.16f),P(.045f,.034f,.17f),Chrome);
             }
@@ -167,7 +187,8 @@ namespace JunkyardGarage {
                 int start=indices.Count;
                 Face(a,b,c,d,Glass,V.right*s);
                 Line(a,b,.043f,Trim);Line(d,c,.052f,roof);
-                if(longRoof||!performance&&!bed)Line(V.Lerp(a,b,.45f),V.Lerp(d,c,.45f),.083f,Trim);
+                if(compact)Line(V.Lerp(a,b,InverseLerp(back,front,0)),V.Lerp(d,c,InverseLerp(rb,rf,0)),.075f,Trim);
+                else if(longRoof||!performance&&!bed)Line(V.Lerp(a,b,.45f),V.Lerp(d,c,.45f),.083f,Trim);
                 if(compact){
                     int pillar=indices.Count;
                     Face(a+V.right*s*.013f,V.Lerp(a,b,.116f)+V.right*s*.013f,V.Lerp(d,c,.107f)+V.right*s*.013f,d+V.right*s*.013f,body,V.right*s);

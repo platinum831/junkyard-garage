@@ -118,11 +118,13 @@ namespace JunkyardGarage
             if(Kit(0)||Kit(12)||!imported&&Is("Super GT|Stock Car|Rally Rocket")){
                 float y=belt+(Kit(12)?.39f:.21f)+(car.wingHeight==1?-.09f:car.wingHeight==2?.12f:0);
                 float span=w*(Kit(12)?.99f:.88f);
-                V center=P(0,y,-l+.1f);
+                bool hatch=car.model==0;
+                if(hatch)y+=high-belt+.052f;
+                V center=P(0,y,hatch?bt-.14f:-l+.1f);
                 // A closed, tapered wing section with a rolled leading edge.
                 Oval(center,P(span,.035f,.137f),aero,.33f);
                 for(int i=-1;i<=1;i+=2){
-                    V foot=P(i*span*.57f,belt,-l+.23f);
+                    V foot=P(i*span*.57f,hatch?high+.054f:belt,hatch?bt+.024f:-l+.23f);
                     Box(foot,P(.104f,.042f,.2f),Trim);
                     Line(foot-V.up*.04f,center+V.right*foot.x,.046f,Steel);
                     Line(foot-V.forward*.08f,center+V.right*foot.x-V.forward*.058f,.029f,Trim);
@@ -149,9 +151,20 @@ namespace JunkyardGarage
             }
             if(Kit(1)||!imported&&Is("Muscle|Hot Rod")){
                 int scoop=indices.Count;
-                Oval(P(0,belt+.01f,(front+l)/2),P(.266f,.095f,.332f),body,.45f);
-                Box(P(0,belt+.031f,(front+l)/2+.31f),P(.372f,.05f,.019f),Black);
+                float scoopBase=car.model<=1?belt-.065f:belt;
+                Oval(P(0,scoopBase+.01f,(front+l)/2),P(.266f,.095f,.332f),body,.45f);
+                Box(P(0,scoopBase+.031f,(front+l)/2+.31f),P(.372f,.05f,.019f),Black);
                 Part(16,scoop);
+            }
+            if(car.model==1&&(Kit(4)||Kit(9)||Kit(13))){
+                // Support the accessory bridge at the rear deck and windscreen pillars.
+                for(int side=-1;side<=1;side+=2){
+                    V post=P(side*w*.59f,high+.064f,bt);
+                    V brow=P(side*w*.59f,high+.064f,ft);
+                    Line(P(side*w*.74f,belt,back-.07f),post,.049f,Trim);
+                    Line(post,brow,.045f,Trim);
+                    Line(brow,P(side*w*.69f,high,ft),.05f,Trim);
+                }
             }
             if(Kit(4)||!imported&&Is("Wagon|Trail Jeep|Sweeper")){
                 for(int j=-1;j<=1;j+=2)Box(P(j*w*.59f,high+.084f,(ft+bt)*.5f),P(.055f,.106f,ft-bt),Trim);
@@ -159,7 +172,11 @@ namespace JunkyardGarage
             }
             if(Kit(9)||Kit(13)||!imported&&Is("Taxi|Fire|Tow Truck|Snow Plow")){
                 float width=Is("Taxi")||Kit(13)?.48f:w*1.44f;
-                Box(P(0,high+.124f,(bt+ft)*.5f),P(width,.132f,.204f),Is("Fire")?Red:Kit(9)?Lamp:Amber);
+                if(car.model<=1){
+                    float mount=high+(Kit(4)?.17f:.086f);
+                    Box(P(0,mount,(bt+ft)*.5f),P(w*1.24f,.045f,.18f),Trim);
+                    Box(P(0,mount+.088f,(bt+ft)*.5f),P(width,.132f,.204f),Kit(9)?Lamp:Amber);
+                }else Box(P(0,high+.124f,(bt+ft)*.5f),P(width,.132f,.204f),Is("Fire")?Red:Kit(9)?Lamp:Amber);
             }
             for(int j=-1;j<=1;j+=2){
                 if(heavy&&!imported){
@@ -180,7 +197,16 @@ namespace JunkyardGarage
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
 
-                if(Kit(8))for(int i=0;i<3;i++)Box(P(j*.45f,belt+.016f,front+.12f+.088f*i),P(.24f,.028f,.038f),Trim);
+                if(Kit(8)){
+                    int vents=indices.Count;
+                    for(int i=0;i<3;i++){
+                        float dz=.12f+.088f*i;
+                        float y=belt+.016f;
+                        if(car.model==0||car.model==1)y=belt+.032f-(car.model==0?.152f:.137f)*dz/(l-front);
+                        Box(P(j*.45f,y,front+dz),P(.24f,.028f,.038f),Trim);
+                    }
+                    if(car.model==0||car.model==1)Part(16,vents);
+                }
                 if(Kit(10))Box(P(j*spec.track*.5f,.26f,-axle-r-.075f),P(.27f,.32f,.03f),Rubber);
                 if(Kit(11))Tube(P(j*.42f,.24f,l+.1f),P(j*.42f,.24f,l+.145f),.079f,Red,12,.04f);
                 if(!imported&&heavy && Shape.face!=5){

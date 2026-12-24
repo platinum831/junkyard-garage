@@ -76,6 +76,23 @@ public static class FleetCheck {
                 }else Require(!colors.SequenceEqual(Body(rebuilt).colors32),"bike exhaust");
                 Debug.Log("EXTRA PASS "+id);
             }
+            if(id<=1){
+                data.kit[8]=0;
+                data.removed=1<<16;
+                int bare=Body(YardFleet.Create(data,root.transform,spec)).triangles.Length;
+                data.kit[8]=1;
+                Require(Body(YardFleet.Create(data,root.transform,spec)).triangles.Length==bare,"vents removed with hood");
+                data.removed=0;
+                var fitted=new Dictionary<int,Mesh>();
+                YardFleet.Create(data,root.transform,null,fitted);
+                Require(fitted[16].triangles.Length>parts[16].triangles.Length,"hood accessories installed");
+                foreach(int slot in new[]{22,23}){
+                    foreach(var v in fitted[slot].vertices)
+                        Require(v.y>.76f||Mathf.Abs(v.z)<spec.wheelBase*.5f-spec.wheelRadius,"door card wheel clearance");
+                }
+                foreach(var m in fitted.Values)Object.DestroyImmediate(m);
+                Debug.Log("FIT PASS "+id);
+            }
             Debug.Log("FLEET PASS "+id+" "+data.Name+" parts="+(parts.Count+assembled.wheels.Length));
         }finally{
             var meshes=root.GetComponentsInChildren<MeshFilter>(true).Select(m=>m.sharedMesh).Concat(parts.Values).Distinct().ToArray();

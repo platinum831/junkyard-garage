@@ -27,7 +27,11 @@ namespace JunkyardGarage {
         }
         for(int s=-1;s<=1;s+=2){
             float x=side*s;int panel=indices.Count;
-            Box(C(x,-.604f,(back+.72f)/2),P(.063f,.75f,.72f-back),dash);
+            if(exterior&&(car.model==0||car.model==1)){
+                // Match the inner card to the door cut, not the full cabin length.
+                float lo=car.model==0?-.602f:-.613f,hi=car.model==0?.795f:.85f;
+                Box(C(x,-.604f,(lo+hi)*.5f),P(.063f,.75f,hi-lo),dash);
+            }else Box(C(x,-.604f,(back+.72f)/2),P(.063f,.75f,.72f-back),dash);
             Box(C(x*.948f,-.43f,.03f),P(.057f,.236f,.916f),leather);
             Box(C(x*.902f,-.51f,.02f),P(.123f,.052f,.46f),Trim);
             Line(C(x*.90f,-.356f,.205f),C(x*.90f,-.336f,.315f),.023f,Chrome);
