@@ -10,7 +10,7 @@ namespace JunkyardGarage {
     bool RackReady=>!jacking&&!rigged&&liftHeight>=1.2f&&liftHeight==liftGoal&&onLift.toolJob==0;
     void OpenRack(){
         if(onLift.Type.c||onLift.Type.m){ShopNotice("Frame rack fits cars and trucks only.");return;}
-        if(!RackReady){ShopNotice("Finish tool work, stow jack and hoist, then raise fully with H.");return;}
+        if(!RackReady){ShopNotice("Finish tool work, stow jack and hoist, then raise fully using the post.");return;}
         ReturnGear();Highlight(null);SetCursorLocked(false);
         frameMode=true;datum=0;rackNote="";
     }

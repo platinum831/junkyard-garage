@@ -80,7 +80,7 @@ namespace JunkyardGarage {
             shutter[i].localRotation=Quaternion.Euler(a*Rad2Deg,0,0);
         }
         b.daylight.intensity=b.travel*.48f;
-        foreach(var bulb in b.lights)bulb.gameObject.SetActive(b.travel>2.7f);
+        
     }
     V DoorMovement(V last,V p){
         p.x=Clamp(p.x,-6.8f,6.8f);p.z=Clamp(p.z,-21.05f,8.6f);
@@ -92,10 +92,11 @@ namespace JunkyardGarage {
         return p;
     }
     bool DoorControl(Ray ray,bool click){
-        var box=new Bounds(room.transform.position+new V(3.56f,1.35f,-10),new V(.52f,.79f,.72f));
+        var box=new Bounds(currentBay.Center+new V(3.56f,1.35f,-10),new V(.52f,.79f,.72f));
         if(!box.IntersectRay(ray,out var d)||d>2.8f)return false;
-        doorHover=true;toolHint=openBay?"Click to close garage door":"Click to open garage door";
-        if(click)ToggleEntrance();return true;
+        bool up=currentBay.Local(ray.GetPoint(d)).y>=1.34f;
+        doorHover=true;toolHint=!up?"Click to close garage door":"Click to open garage door";
+        if(click&&up!=openBay)ToggleEntrance();return true;
     }
  }
 }

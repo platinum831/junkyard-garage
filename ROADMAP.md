@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Use green and red push buttons on either lift post and beside the garage door. The tutorial uses these controls too.
+
 Pick up each orange power plug and click its wall outlet. Both the MIG welder and compressor require power.
 
 Click a blue reel or press 0 beside it to connect or retract the hose. Impact, grinding, cutting, sanding and spraying require a connected line and 45 PSI. Automated saves use isolated folders.

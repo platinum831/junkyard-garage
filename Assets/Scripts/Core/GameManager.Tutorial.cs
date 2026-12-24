@@ -10,9 +10,9 @@ namespace JunkyardGarage {
         "Hold the right mouse button and move the mouse to look around.",
         "Press Tab to open the tool belt, then click Ratchet.",
         "Press R to put the ratchet back on its hook.",
-        "Press H to raise the car. Wait until the lift reaches the top.",
-        "Press H again to bring the car back down.",
-        "Press O to open the garage door. Watch the shutters rise.",
+        "Click the green lift button to raise the car. Wait until the lift reaches the top.",
+        "Click the red lift button to bring the car back down.",
+        "Click the green button beside the door to open the garage door. Watch the shutters rise.",
         "You've finished the basics. Press Enter to start your game."
     };
     void OfferPractice(int difficulty,int target){
@@ -83,9 +83,14 @@ namespace JunkyardGarage {
         }
         if(toolBelt)return;
         if(GameKeys.Down(KeyCode.R))ReturnGear();
-        if(lesson==6&&GameKeys.Down(KeyCode.O))ToggleEntrance();
+
         SetCursorLocked(Input.GetMouseButton(1));
-        MoveInShop(Input.GetMouseButton(1),Mathf.Min(.065f,Time.unscaledDeltaTime),lesson==4||lesson==5);
+        MoveInShop(Input.GetMouseButton(1),Mathf.Min(.065f,Time.unscaledDeltaTime));
+        if(!Input.GetMouseButton(1)&&Input.GetMouseButtonDown(0)&&BayMouse().y>80&&BayMouse().y<807){
+            var ray=studio.ViewportPointToRay(BayViewport(BayMouse()));
+            if(lesson==4||lesson==5)LiftControl(ray,true);
+            if(lesson==6)DoorControl(ray,true);
+        }
         PoseHand();
         CheckLesson();
     }

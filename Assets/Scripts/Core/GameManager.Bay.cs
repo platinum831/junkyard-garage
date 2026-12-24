@@ -328,7 +328,7 @@ namespace JunkyardGarage {
         }
         if(rolling)return false;
         if(GameKeys.Down(KeyCode.L)){ToggleRig();return true;}
-        if((rigged||Suspended)&&(GameKeys.Down(KeyCode.T)||GameKeys.Down(KeyCode.H)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
+        if((rigged||Suspended)&&(GameKeys.Down(KeyCode.T)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
             ShopNotice("Release the crane or set the engine on the stand first.");return true;
         }
         return false;
@@ -402,7 +402,7 @@ namespace JunkyardGarage {
     bool JackInput(){
         if(GameKeys.Down(KeyCode.U)){ToggleSupports();return true;}
         if(GameKeys.Down(KeyCode.J)||GameKeys.Down(KeyCode.N)){JackAction(GameKeys.Down(KeyCode.N));return true;}
-        if(jacking&&(GameKeys.Down(KeyCode.H)||GameKeys.Down(KeyCode.L)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
+        if(jacking&&(GameKeys.Down(KeyCode.L)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
             ShopNotice("N   Lower and stow the floor jack first.");return true;
         }
         return false;
@@ -495,7 +495,7 @@ namespace JunkyardGarage {
         if(id==17&&fit&&onLift.motorDepth>0)return "Rebuild the engine on the stand first. Press T.";
         if(jacking&&WheelPart(id)&&!OnSupports)return "J to full height, U for stands, N to settle.";
         if(id==17&&(!rigged||RigMoving))return "Press L to attach the engine crane first.";
-        if(WheelPart(id)&&liftHeight<.62f)return "Press H to raise the vehicle first.";
+        if(WheelPart(id)&&liftHeight<.62f)return "Click the green lift button to raise the vehicle first.";
         foreach(var a in assemblies){
             if(!fit&&!onLift.Off(a.id)&&(ServiceParts.NeedsOff(id)&(1<<a.id))!=0)return "Remove "+PartLabel(a.id)+" first.";
             if(fit&&onLift.Off(a.id)&&(ServiceParts.NeedsOff(a.id)&(1<<id))!=0)return "Install "+PartLabel(a.id)+" first.";
@@ -534,7 +534,7 @@ namespace JunkyardGarage {
     float pitStart;
     void StartPit(){
         if(onLift.Incomplete||onLift.Type.m||ghost>=0){ShopNotice("Use a fully assembled four-wheel vehicle in removal mode.");return;}
-        if(liftHeight<1.25f||liftGoal<1.25f){ShopNotice("Press H and wait for full lift height.");return;}
+        if(liftHeight<1.25f||liftGoal<1.25f){ShopNotice("Click the green lift button and wait for full lift height.");return;}
         var wheel=assemblies.FirstOrDefault(a=>a.id==0);
         if(wheel==null||Blocked(0,false)!=null){ShopNotice("Front wheel unavailable.");return;}
         pitStart=Time.unscaledTime;pitRun=true;SelectAssembly(wheel);
@@ -1072,14 +1072,14 @@ namespace JunkyardGarage {
         Block(530+d*10,619,380,45,d==0?Sea:Orange);
         if(Btn(370,682,340,hood?"<   Left 1 mm":"<   Rearward 1 mm",false,ready&&d>-3))ShiftPanel(-1);
         if(Btn(730,682,340,hood?"Right 1 mm   >":"Forward 1 mm   >",false,ready&&d<3))ShiftPanel(1);
-        TextAt(370,743,700,!ready?"Straighten the frame first. Close with F9, raise with H and use F8.":d==0?"Even gaps    /    Arrow keys adjust    /    Changes autosave":"Use the arrow keys to balance both clearances.",18,ready&&d==0?Sea:Orange);
+        TextAt(370,743,700,!ready?"Straighten the frame first. Close with F9, raise using the post and use F8.":d==0?"Even gaps    /    Arrow keys adjust    /    Changes autosave":"Use the arrow keys to balance both clearances.",18,ready&&d==0?Sea:Orange);
     }
-    V MoveInShop(bool looking,float dt,bool allowLift){
+    V MoveInShop(bool looking,float dt){
         if(looking){
             yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
         }
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
-        if(allowLift&&!panelWork&&GameKeys.Down(KeyCode.H))CycleLift();
+
         liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
         lifted.transform.localPosition=V.up*liftHeight;
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
@@ -1106,7 +1106,7 @@ namespace JunkyardGarage {
         if(carriedPlug>=0){
             if(GameKeys.Down(KeyCode.R)||GameKeys.Down(KeyCode.Escape)){ReleaseCord();return;}
             bool look=Input.GetMouseButton(1);
-            SetCursorLocked(look);MoveInShop(look,Min(.065f,Time.unscaledDeltaTime),false);
+            SetCursorLocked(look);MoveInShop(look,Min(.065f,Time.unscaledDeltaTime));
             if(!look)CordControl(studio.ViewportPointToRay(BayViewport(BayMouse())),Input.GetMouseButtonDown(0));
             return;
         }
@@ -1129,7 +1129,7 @@ namespace JunkyardGarage {
         if(GameKeys.Down(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
         if(toolBelt){if(GameKeys.Down(KeyCode.Escape))toolBelt=false;return;}
         doorHover=false;
-        if(GameKeys.Down(KeyCode.O))ToggleEntrance();
+
         if(GameKeys.Down(KeyCode.R)){ReturnGear();return;}
         DriverInput();
         if(GameKeys.Down(KeyCode.K)){ReturnGear();StartPit();return;}
@@ -1137,7 +1137,7 @@ namespace JunkyardGarage {
         if(GameKeys.Down(KeyCode.F)){FinishDriveBay(true,false);return;}
         if(GameKeys.Down(KeyCode.T)){ReturnGear();OpenStand();return;}
         if(GameKeys.Down(KeyCode.Escape)){
-            
+
             if(ghost>=0){ghost=-1;RefreshParts();return;}
             if(roadService)FinishDriveBay(false,false);else CloseShop();return;
         }
@@ -1147,7 +1147,7 @@ namespace JunkyardGarage {
         bool looking=Input.GetMouseButton(1);
         SetCursorLocked(looking);
         float dt=Min(.065f,Time.unscaledDeltaTime);
-        var p=MoveInShop(looking,dt,true);
+        var p=MoveInShop(looking,dt);
         if(panelWork){
             var cursor=looking?new Vector2(720,450):BayMouse();
             WorkRay(studio.ViewportPointToRay(BayViewport(cursor)),Input.GetMouseButton(0)&&!looking,dt);
@@ -1234,15 +1234,15 @@ namespace JunkyardGarage {
         int finishY=ExchangeReady(onLift)?451:403;
         if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
         Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth       F9   Panel gaps",18,Sea);
-        Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit      H + F8   Frame rack",18,Sea);
+        Block(990,finishY+48,425,46,Ink);TextAt(1002,finishY+51,405,"F7   Diagnostic kit      F8   Frame rack",18,Sea);
         AirPanel();HandOverlay();DrawFluids();
         if(doorHover||studio.transform.position.z-room.transform.position.z < -5f){
             Block(30,746,468,51,Ink);
-            TextAt(45,749,443,"O   "+(openBay?"Close":"Open")+" garage door    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
+            TextAt(45,749,443,"Door buttons    Green up / red down    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
         }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
-        TextAt(29,854,1390,"F   Drive   /   O   Door   /   Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    H   Lift    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        TextAt(29,854,1390,"F   Drive   /   Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);
             if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){

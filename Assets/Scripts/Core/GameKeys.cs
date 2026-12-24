@@ -26,7 +26,7 @@ namespace JunkyardGarage {
             Add(i,K.F,i==2?"Resume work / drive out":"Enter / leave vehicle");
             Add(i,K.E,i==2?"Engine stand action":"Interact");
             Add(i,K.Tab,i==2?"Tool belt":"Job board");
-            Add(i,K.O,"Garage door");
+            
             Add(i,K.Space,i==2?"Diagnostic test":i==1?"Handbrake":"Jump");
             Add(i,K.G,i==2?"Move engine hoist":"Service bay");
             Add(i,K.B,i==2?"Body repair":"Business desk");
@@ -44,7 +44,7 @@ namespace JunkyardGarage {
         Add(1,K.Keypad6,"Tilt out");Add(1,K.Keypad4,"Tilt in");Add(1,K.Keypad9,"Extend");Add(1,K.Keypad7,"Retract");
         Add(1,K.Keypad3,"Push");Add(1,K.Keypad1,"Pull");Add(1,K.Keypad5,"Scoop");Add(1,K.Keypad0,"Dump bucket");
         Add(2,K.UpArrow,"Forward alternate");Add(2,K.DownArrow,"Backward alternate");
-        Add(2,K.LeftShift,"Reach up");Add(2,K.LeftControl,"Crouch");Add(2,K.H,"Raise / lower lift");
+        Add(2,K.LeftShift,"Reach up");Add(2,K.LeftControl,"Crouch");
         Add(2,K.Alpha1,"Ratchet / point 1");Add(2,K.Alpha2,"Impact / point 2");Add(2,K.Alpha3,"Torque / point 3");Add(2,K.Alpha4,"Glass grip / point 4");
         Add(2,K.R,"Return tool / paint color");Add(2,K.Q,"Parts rack / assembly");Add(2,K.X,"Socket size / turn engine");
         Add(2,K.Y,"Extension / impact mode");Add(2,K.V,"Torque setting / move stand");Add(2,K.T,"Engine stand / blend");

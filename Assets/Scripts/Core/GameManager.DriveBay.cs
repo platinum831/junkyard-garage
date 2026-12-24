@@ -97,8 +97,15 @@ namespace JunkyardGarage {
         EnsureDriveBays();
         RoadGateTick(townBay);RoadGateTick(worksBay);
         var b=NearbyBay();if(b==null)return false;
-        if(GameKeys.Down(KeyCode.O)){
-            currentBay=b;ToggleEntrance();return true;
+        if(!driving&&Input.GetMouseButtonDown(0)){
+            currentBay=b;
+            var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
+            if(DoorControl(ray,true))return true;
+            if(LiftControl(ray,false)){
+                if(!HasVehicle||!b.Aligned(Car.transform.position))UI.ShowToast("Park on the lift first.",2);
+                else {StartRoadService(b);if(onLift!=null)LiftControl(ray,true);}
+                return true;
+            }
         }
         if(!HasVehicle||!b.Aligned(Car.transform.position))return false;
         if(!GameKeys.Down(KeyCode.G))return false;
@@ -123,12 +130,12 @@ namespace JunkyardGarage {
     string DriveHint(){
         var b=NearbyBay();if(b==null)return null;
         if(HasVehicle&&b.Aligned(Car.transform.position)){
-            if(driving&&Car.SpeedKmh>2)return "Stop on the lift   /   O   Door";
-            return "G   Service   /   F   "+(driving?"Get out":"Drive")+"   /   O   Door";
+            if(driving&&Car.SpeedKmh>2)return "Stop on the lift";
+            return "G   Service   /   F   "+(driving?"Get out":"Drive")+"";
         }
         if(Abs(b.Local(driving?Car.transform.position:Player.transform.position).x)>4.6f)return null;
         if(b.open&&b.travel<4.34f)return "Opening garage   /   Wait for clearance";
-        return b.open?"O   Close door    /    Park between the yellow lines":"O   Open "+(b.heavy?"West Works":"Bay 01");
+        return driving?(b.open?"Park between the yellow lines":"F   Get out to open the door"):"Aim and click door buttons   /   Green up, red down";
     }
     bool hiddenCar,hiddenPlayer;
     void BeginBayScene(ProjectCar c){
@@ -151,7 +158,7 @@ namespace JunkyardGarage {
     }
     void FinishDriveBay(bool drive,bool walk){
         if(drive&&(onLift.Incomplete||liftHeight>.02f||liftGoal>.02f)){
-            ShopNotice(onLift.Incomplete?"Finish assembly before driving.":"Lower the lift with H first.");return;
+            ShopNotice(onLift.Incomplete?"Finish assembly before driving.":"Lower the lift using the post first.");return;
         }
         if(drive&&trailerBody){ShopNotice("Stow your trailer in town before changing vehicles.");return;}
         bool facingOut=roadService&&Car.transform.forward.z<0;
@@ -173,7 +180,7 @@ namespace JunkyardGarage {
         Cam.SetFootYaw(heading);Cam.SetMode(CameraMode.Foot);
         if(drive)EnterCar();
         LeaveDesk();
-        UI.ShowToast(drive?(facingOut?"W   Drive out    /    O   Door":"S   Reverse out of the bay    /    O   Door"):c.Incomplete?"Unfinished project stored in My bays.":"F   Drive    /    G   Resume service",3);
+        UI.ShowToast(drive?(facingOut?"W   Drive out":"S   Reverse out of the bay"):c.Incomplete?"Unfinished project stored in My bays.":"F   Drive    /    G   Resume service",3);
     }
  }
 }

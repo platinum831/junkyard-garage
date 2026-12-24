@@ -107,10 +107,11 @@ namespace JunkyardGarage {
     }
     bool LiftControl(Ray ray,bool click){
         foreach(int side in new[]{-1,1}){
-            var bounds=new Bounds(room.transform.position+new V(side*2.23f,1.35f,-.78f),new V(.34f,.54f,.24f));
+            var bounds=new Bounds(currentBay.Center+new V(side*2.23f,1.35f,-.78f),new V(.34f,.54f,.24f));
             if(!bounds.IntersectRay(ray,out float d)||d>2.65f)continue;
-            toolHint=liftGoal==0?"Click to raise lift":"Click to lower lift";
-            if(click)CycleLift();
+            bool up=currentBay.Local(ray.GetPoint(d)).y>=1.35f;
+            toolHint=up?"Click to raise lift":"Click to lower lift";
+            if(click&&up!=(liftGoal>0))CycleLift();
             return true;
         }
         return false;
