@@ -8,6 +8,8 @@ namespace JunkyardGarage {
         public readonly Supply[] supplies=new Supply[2];
         public readonly Transform[] panels=new Transform[14],lights=new Transform[2];
         public Light daylight;
+        public Transform dimmer;
+        public TextMesh percentage;
         public Transform rocker,offer,palette,marker;
         public readonly System.Collections.Generic.List<Light> ceiling=new System.Collections.Generic.List<Light>();
         public readonly System.Collections.Generic.List<Renderer> bulbs=new System.Collections.Generic.List<Renderer>();

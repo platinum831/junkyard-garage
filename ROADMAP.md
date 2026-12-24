@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Set ceiling brightness from 10% to 100% above the switch. Each garage remembers its own setting.
+
 The garage has a clear rear wall. All ten tool stations are optional at the end of the tutorial.
 
 Click a color on the RGB dial or click the center to cycle through ten settings.

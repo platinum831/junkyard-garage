@@ -123,6 +123,7 @@ namespace JunkyardGarage
     [Serializable] public class YardEconomy
     {
         public int shopPlugs,ceilingOff,bayColor,worksColor;
+        public int bayBrightness,worksBrightness;
         public bool rgbOwned;
         public int goal,slots,points,earned,rank,day,serial,daily,eventId=-1,active=-1;
         public int sold,repairs,painted,bikesSold,contracts,wishes,goals,decor;

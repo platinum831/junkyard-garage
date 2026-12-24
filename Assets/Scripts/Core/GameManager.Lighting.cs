@@ -10,7 +10,19 @@ namespace JunkyardGarage {
     void InstallSwitch(DriveBay b){
         Piece(b.root,new V(4.4f,1.35f,-9.75f),new V(.41f,.54f,.29f),0x253039);
         b.rocker=Piece(b.root,new V(4.4f,1.35f,-9.58f),new V(.22f,.34f,.1f),0xeee7d4).transform;
-        Plaque(b.root,new V(4.4f,1.79f,-9.69f),180,.68f,.21f,"LIGHTS");
+        Plaque(b.root,new V(4.4f,2.55f,-9.69f),180,.88f,.21f,"BRIGHTNESS");
+        Rod(b.root,DimCenter-V.forward*.32f,DimCenter-V.forward*.04f,.69f,Steel);
+        Rod(b.root,DimCenter-V.forward*.04f,DimCenter,.65f,Rubber);
+        for(int n=1;n<=10;n++){
+            var tick=Piece(b.root,DimCenter+DimAngle(n)*V.up*.263f,new V(.035f,.078f,.024f),n==10?0xffb037:0xfff0c0,true);
+            tick.transform.localRotation=DimAngle(n);
+        }
+        Rod(b.root,DimCenter,DimCenter+V.forward*.045f,.39f,Steel);
+        b.dimmer=Node(b.root,"Brightness pointer",DimCenter);
+        Piece(b.dimmer,new V(0,.147f,.054f),new V(.025f,.08f,.018f),0xffb037,true);
+        b.percentage=Node(b.root,"Brightness readout",DimCenter+V.forward*.065f,180).gameObject.AddComponent<TextMesh>();
+        b.percentage.anchor=TextAnchor.MiddleCenter;
+        b.percentage.fontSize=64;b.percentage.characterSize=.016f;
         b.offer=new GameObject("RGB upgrade").transform;
         b.offer.SetParent(b.root,false);
         Plaque(b.offer,new V(5.48f,1.35f,-9.62f),180,1.16f,.45f,"RGB  $"+RgbPrice);
@@ -28,6 +40,23 @@ namespace JunkyardGarage {
         Piece(b.marker,new V(0,.1f,.066f),new V(.028f,.15f,.018f),0xffffff,true);
         RefreshLights(b);
     }
+    static readonly V DimCenter=new V(4.4f,2.05f,-9.53f);
+    static Quaternion DimAngle(int step)=>Quaternion.Euler(0,0,-135+30*(step-1));
+    static int Brightness(int saved)=>saved<=0?10:Mathf.Min(10,saved);
+    bool DimControl(DriveBay b,V point,bool click){
+        var offset=point-DimCenter;
+        if(offset.magnitude>.35f)return false;
+        int current=Brightness(b.heavy?Y.worksBrightness:Y.bayBrightness);
+        float angle=Mathf.Atan2(-offset.x,offset.y)*Mathf.Rad2Deg;
+        int step=offset.magnitude<.18f?current%10+1:Mathf.Clamp(1+Mathf.RoundToInt((angle+135)/30),1,10);
+        toolHint="Click to set brightness to "+step*10+"%";
+        if(click&&!practicing&&step!=current){
+            if(b.heavy)Y.worksBrightness=step;else Y.bayBrightness=step;
+            RefreshLights(b);
+            SaveProgress(false);
+        }
+        return true;
+    }
     void RefreshLights(DriveBay b){
         bool lit=(Y.ceilingOff&(b.heavy?2:1))==0;
         b.offer.gameObject.SetActive(!Y.rgbOwned);
@@ -35,8 +64,12 @@ namespace JunkyardGarage {
         int index=Y.rgbOwned?Mathf.Clamp(b.heavy?Y.worksColor:Y.bayColor,0,ColorsRGB.Length-1):0;
         b.marker.localRotation=DialRotation(index);
         var color=YardFleet.Tint(ColorsRGB[index]);
-        foreach(var lamp in b.ceiling){lamp.color=color;lamp.enabled=lit;}
-        var material=lit?Mat.Unlit(color):Mat.Lit(YardFleet.Tint(0x667078));
+        int step=Brightness(b.heavy?Y.worksBrightness:Y.bayBrightness);
+        b.dimmer.localRotation=DimAngle(step);
+        b.percentage.text=step*10+"%";
+        float brightness=step*.1f;
+        foreach(var lamp in b.ceiling){lamp.intensity=1.06f*brightness;lamp.color=color;lamp.enabled=lit;}
+        var material=lit?Mat.Unlit(new Color(color.r*brightness,color.g*brightness,color.b*brightness)):Mat.Lit(YardFleet.Tint(0x667078));
         foreach(var bulb in b.bulbs)bulb.sharedMaterial=material;
         b.rocker.localRotation=Quaternion.Euler(lit?-21:21,0,0);
     }
@@ -92,7 +125,7 @@ namespace JunkyardGarage {
         float distance=(-9.53f-b.Local(ray.origin).z)/ray.direction.z;
         if(distance<0||distance>2.8f)return false;
         var p=b.Local(ray.GetPoint(distance));
-        if(PaletteControl(b,p,click))return true;
+        if(DimControl(b,p,click)||PaletteControl(b,p,click))return true;
         if(Mathf.Abs(p.x-4.4f)>.22f||Mathf.Abs(p.y-1.35f)>.28f)return false;
         int mask=b.heavy?2:1;
         toolHint=(Y.ceilingOff&mask)==0?"Click to turn ceiling lights off":"Click to turn ceiling lights on";
