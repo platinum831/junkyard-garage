@@ -36,7 +36,7 @@ namespace JunkyardGarage
             if(showIndex==13){demo.paint=0x175899;demo.kit[2]=3;}
             ClearPreview();
         }
-        public void OpenSetup(){showroom=false;Mode=GameMode.Setup;UI.ShowMode(Mode);sandbox=false;goalText="20000";scroll=0;}
+        public void OpenSetup(){tutorialOffer=false;showroom=false;Mode=GameMode.Setup;UI.ShowMode(Mode);sandbox=false;goalText="20000";scroll=0;}
         public void OpenBusiness(int tab=0)
         {
             if(Y==null)return;
@@ -45,6 +45,8 @@ namespace JunkyardGarage
         }
         void Page(int i){page=i;selection=0;scroll=0;paintTarget=0;}
         void PanelInput(){
+            if(tutorialOffer){if(Input.GetKeyDown(KeyCode.Escape))tutorialOffer=false;return;}
+            if(practicing){PracticeInput();return;}
             if(onLift!=null){ShopInput();return;}
             if(work!=null){WeldingInput();return;}
             if(Mode==GameMode.Business&&Y.Decision)return;
@@ -215,6 +217,7 @@ namespace JunkyardGarage
             Block(0,0,Screen.width,Screen.height,Ink);
             float scale=Mathf.Min(Screen.width/1440f,Screen.height/900f);
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1440*scale)/2,(Screen.height-900*scale)/2,0),Quaternion.identity,Vector3.one*scale);
+            if(practicing){DrawPractice();return;}
             if(onLift!=null){DrawShop();return;}
             if(work!=null){DrawWeld();return;}
             Block(0,0,1440,900,Ink);Block(0,0,1440,6,Orange);
@@ -316,6 +319,7 @@ namespace JunkyardGarage
             if(Btn(1108,777,273,"Reset view")){azimuth=-51;elevation=14;zoom=1.56f;PickModel(showIndex);}
         }
         void SetupView(){
+            if(tutorialOffer){DrawOffer();return;}
             TextAt(75,122,1100,"Build your garage",44,Ivory,64);
             TextAt(77,203,1170,"Buy wrecks, repair and upgrade them, then sell for profit. Career also requires Town Shop rank.",22,Fog);
             if(Btn(78,285,205,"Career",!sandbox))sandbox=false;
@@ -333,7 +337,7 @@ namespace JunkyardGarage
                 TextAt(x+20,474,263,i==3?"Gravel driveway":(3-i)+" bay garage",19);
                 TextAt(x+20,514,265,YardEconomy.Pts[i]+" pts    /    "+YardEconomy.Unlocked[i]+" tools",18,Fog);
                 if(Btn(x+17,596,269,"Start with $"+YardEconomy.Cash[i],true,sandbox||valid,55)){
-                    StartCareer(i,sandbox?0:amount);OpenBusiness();GUIUtility.ExitGUI();
+                    OfferPractice(i,sandbox?0:amount);GUIUtility.ExitGUI();
                 }
             }
             TextAt(78,726,1130,SaveSystem.HasSave?"Starting replaces your current save. Achievements carry over.":"Choose a starting setup. Your goal is fixed for this game.",19,Sea);

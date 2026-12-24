@@ -1010,6 +1010,7 @@ namespace JunkyardGarage
 
         public void SaveProgress(bool notify)
         {
+            if(practicing)return;
             if (Data == null || Car == null || Player == null)
             {
                 return;

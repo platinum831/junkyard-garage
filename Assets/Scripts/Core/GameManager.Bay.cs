@@ -543,7 +543,7 @@ namespace JunkyardGarage {
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
-        Y.message="Workshop saved.";Changed();
+        if(!practicing){Y.message="Workshop saved.";Changed();}
     }
     bool pitRun;
     float pitStart;
@@ -1087,6 +1087,37 @@ namespace JunkyardGarage {
         if(Btn(730,682,340,hood?"Right 1 mm   >":"Forward 1 mm   >",false,ready&&d<3))ShiftPanel(1);
         TextAt(370,743,700,!ready?"Straighten the frame first. Close with F9, raise with H and use F8.":d==0?"Even gaps    /    Arrow keys adjust    /    Changes autosave":"Use the arrow keys to balance both clearances.",18,ready&&d==0?Sea:Orange);
     }
+    V MoveInShop(bool looking,float dt,bool allowLift){
+        if(looking){
+            yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
+        }
+        var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
+        if(allowLift&&!panelWork&&Input.GetKeyDown(KeyCode.H)){
+            if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
+            else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
+        }
+        liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
+        lifted.transform.localPosition=V.up*liftHeight;
+        if(shopScissor)shopScissor.localScale=new V(.64f,jacking?.035f:liftHeight+.035f,1);
+        carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
+        var p=studio.transform.position-room.transform.position;
+        var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
+        var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
+        p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
+        p=DoorMovement(priorPosition,p);
+        eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
+        p.y=eyeLevel;
+        float left=spec.width*.5f+.16f,end=spec.length*.5f+.16f;
+        if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
+            if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
+        }
+        if(panelWork)p.z=Max(-9,p.z);
+        if(spraying&&Abs(p.z)<6)p.x=Clamp(p.x,-4,4);
+        if(rolling&&(p.z< -9||!RollBy(p-priorPosition)))p=priorPosition;
+        if(practicing)p.z=Max(p.z,-9);
+        studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        return p;
+    }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(detail){ToolInput();return;}
@@ -1125,33 +1156,7 @@ namespace JunkyardGarage {
         bool looking=Input.GetMouseButton(1);
         SetCursorLocked(looking);
         float dt=Min(.065f,Time.unscaledDeltaTime);
-        if(looking){
-            yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
-        }
-        var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
-        if(!panelWork&&Input.GetKeyDown(KeyCode.H)){
-            if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
-            else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
-        }
-        liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
-        lifted.transform.localPosition=V.up*liftHeight;
-        if(shopScissor)shopScissor.localScale=new V(.64f,jacking?.035f:liftHeight+.035f,1);
-        carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
-        var p=studio.transform.position-room.transform.position;
-        var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
-        var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
-        p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
-        p=DoorMovement(priorPosition,p);
-        eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
-        p.y=eyeLevel;
-        float left=spec.width*.5f+.16f,end=spec.length*.5f+.16f;
-        if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
-            if(left-Abs(p.x)<end-Abs(p.z))p.x=Mathf.Sign(p.x)*left;else p.z=Mathf.Sign(p.z)*end;
-        }
-        if(panelWork)p.z=Max(-9,p.z);
-        if(spraying&&Abs(p.z)<6)p.x=Clamp(p.x,-4,4);
-        if(rolling&&(p.z< -9||!RollBy(p-priorPosition)))p=priorPosition;
-        studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
+        var p=MoveInShop(looking,dt,true);
         if(panelWork){
             var cursor=looking?new Vector2(720,450):BayMouse();
             WorkRay(studio.ViewportPointToRay(new V(cursor.x/1440,(855-cursor.y)/810,0)),Input.GetMouseButton(0)&&!looking,dt);

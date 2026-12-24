@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+New Game now offers optional practice with a loaner car. Learn movement, the tool belt, the lift and the garage door, or skip straight to Career or Sandbox.
+
 Each bay has one tool chest and a single set of 18 usable tools. Ten repair tasks share a clear work area.
 
 The town and county use 418 road pieces from the installed Broken Vector Low Poly Road Pack, including junctions and curved outer corners.

@@ -1,0 +1,109 @@
+using UnityEngine;
+namespace JunkyardGarage {
+ public sealed partial class GameManager {
+    bool tutorialOffer,practicing;
+    int practiceDifficulty,practiceTarget,lesson;
+    Vector3 initialEye;
+    Quaternion initialView;
+    static readonly string[] Lessons={
+        "Walk a few steps with W, A, S or D.",
+        "Hold the right mouse button and move the mouse to look around.",
+        "Press Tab to open the tool belt, then click Ratchet.",
+        "Press R to put the ratchet back on its hook.",
+        "Press H to raise the car. Wait until the lift reaches the top.",
+        "Press H again to bring the car back down.",
+        "Press O to open the garage door. Watch the shutters rise.",
+        "You've finished the basics. Press Enter to start your game."
+    };
+    void OfferPractice(int difficulty,int target){
+        practiceDifficulty=difficulty;
+        practiceTarget=target;
+        tutorialOffer=true;
+    }
+    void DrawOffer(){
+        Block(191,174,1058,548,Slate);
+        Block(191,174,8,548,Orange);
+        TextAt(247,215,920,"NEW GAME    /    "+YardEconomy.Starts[practiceDifficulty]+"    /    "+(practiceTarget==0?"SANDBOX":"CAREER"),20,Sea);
+        TextAt(244,269,950,"Try the garage tutorial first?",42,Ivory,72);
+        TextAt(247,359,904,"Practice walking, picking up tools, using the lift and opening the door with a loaner car. Your starting cash stays untouched.",24,Ivory,96);
+        TextAt(247,467,925,SaveSystem.HasSave?"Starting your game will replace the existing save. Practice does not save.":"Practice is optional. Both choices start you on foot without a car.",19,Fog,60);
+        if(Btn(247,556,420,"Yes, show me how",true,true,62)){BeginPractice();GUIUtility.ExitGUI();}
+        if(Btn(690,556,490,"No, start my game",false,true,62)){StartSelectedGame();GUIUtility.ExitGUI();}
+        if(Btn(247,649,236,"Back to setup"))tutorialOffer=false;
+    }
+    void BeginPractice(){
+        tutorialOffer=false;
+        practicing=true;
+        lesson=0;
+        Data=SaveData.CreateNew();
+        Data.yard=YardEconomy.Start(Data,practiceDifficulty,practiceTarget);
+        var loaner=new ProjectCar{model=0,paint=0xc26227};
+        Y.garage.Add(loaner);
+        OpenBusiness(1);
+        EnsureStudio();
+        EnterShop(loaner);
+        RestoreDoor(currentBay,false);
+        initialEye=studio.transform.position;
+        initialView=studio.transform.rotation;
+    }
+    void StartSelectedGame(){
+        tutorialOffer=false;
+        if(practicing){
+            toolBelt=false;
+            CloseShop();
+            practicing=false;
+        }
+        StartCareer(practiceDifficulty,practiceTarget);
+        OpenBusiness();
+    }
+    void CheckLesson(){
+        bool done=false;
+        switch(lesson){
+            case 0: done=Vector3.Distance(initialEye,studio.transform.position)>.7f;break;
+            case 1: done=Quaternion.Angle(initialView,studio.transform.rotation)>8;break;
+            case 2: done=equipped!=null&&equipped.id=="Ratchet";break;
+            case 3: done=equipped==null;break;
+            case 4: done=liftHeight>1.25f;break;
+            case 5: done=liftHeight<.01f;break;
+            case 6: done=openBay&&shutterTravel>=travelMax-.01f;break;
+        }
+        if(done){
+            lesson++;
+            if(lesson==1)initialView=studio.transform.rotation;
+        }
+    }
+    void PracticeInput(){
+        if(Input.GetKeyDown(KeyCode.Escape)){
+            if(toolBelt){toolBelt=false;return;}
+            StartSelectedGame();return;
+        }
+        if(lesson==Lessons.Length-1&&Input.GetKeyDown(KeyCode.Return)){StartSelectedGame();return;}
+        if(lesson==2&&Input.GetKeyDown(KeyCode.Tab)){
+            toolBelt=!toolBelt;SetCursorLocked(false);return;
+        }
+        if(toolBelt)return;
+        if(Input.GetKeyDown(KeyCode.R))ReturnGear();
+        if(lesson==6&&Input.GetKeyDown(KeyCode.O))ToggleEntrance();
+        SetCursorLocked(Input.GetMouseButton(1));
+        MoveInShop(Input.GetMouseButton(1),Mathf.Min(.065f,Time.unscaledDeltaTime),lesson==4||lesson==5);
+        PoseHand();
+        CheckLesson();
+    }
+    void DrawPractice(){
+        GUI.DrawTexture(new Rect(0,45,1440,810),image);
+        Block(0,0,1440,79,Ink);
+        bool done=lesson==Lessons.Length-1;
+        TextAt(28,17,300,done?"TUTORIAL COMPLETE":"GARAGE  /  "+(lesson+1)+" OF "+(Lessons.Length-1),21,Sea);
+        TextAt(308,5,858,Lessons[lesson],22,Ivory,64);
+        if(Btn(1186,14,226,done?"Start my game":"Skip tutorial",done,true,48)){StartSelectedGame();GUIUtility.ExitGUI();}
+        Block(0,75,1440f*lesson/(Lessons.Length-1),4,Sea);
+        Block(0,815,1440,85,Ink);
+        string tip=done?"Buy a wreck in Junkyard, then open My bays. Press B to return to the business desk.":
+            lesson==2&&equipped!=null?"Holding "+equipped.Label+". Press Tab and choose Ratchet in the first slot.":
+            lesson==4||lesson==5?"Lift height   "+liftHeight.ToString("0.00")+" m":
+            "Practice car only    /    No money spent    /    Esc skips practice and starts your game";
+        TextAt(30,830,1380,tip,21,Fog,54);
+        if(toolBelt)ShowBelt();
+    }
+ }
+}
