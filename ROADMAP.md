@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Each bay has one tool chest and a single set of 18 usable tools. Ten repair tasks share a clear work area.
+
 The town and county use 418 road pieces from the installed Broken Vector Low Poly Road Pack, including junctions and curved outer corners.
 
 Garage and West Works names are mounted on the walls. Service stops use fixed signs and workshop lettering stays behind walls.

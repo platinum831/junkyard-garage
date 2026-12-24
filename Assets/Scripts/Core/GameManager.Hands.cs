@@ -227,11 +227,7 @@ namespace JunkyardGarage {
             float h=ground?.03f:.97f;
             Transform Part(float dx,float y,float z,float w,float ht,float d,int c,bool glow=false)=>
                 Piece(root,new V(x+dx,h+y,9.27f+z),new V(w,ht,d),c,glow).transform;
-            if(!ground){
-                Part(0,-.06f,0,1.24f,.12f,.94f,0x644735);
-                for(int side=-1;side<=1;side+=2)Part(side*.53f,-.52f,.28f,.09f,.92f,.11f,0x28363b);
-                Part(0,.03f,0,1.03f,.06f,.66f,0x27363e);
-            }
+            if(!ground)Part(0,.03f,0,1.03f,.06f,.66f,0x27363e);
             Transform obj;
             switch(i){
                 case 0:
@@ -269,7 +265,7 @@ namespace JunkyardGarage {
             var job=new Chore{tool=jobs[i],title=tasks[i],steps=i==3||i==4?2:i==6||i==9?5:3,subject=obj,initial=obj.localPosition,baseScale=obj.localScale,
                 zone=new Bounds(root.position+new V(x,h+.32f,9.27f),new V(1.06f,.84f,.82f))};
             chores.Add(job);UpdateJob(i);
-            var board=Part(0,1.04f,.51f,1.16f,.31f,.046f,0x15222c);
+            var board=Part(0,1.04f,.29f,1.16f,.31f,.046f,0x15222c);
             var text=new GameObject("Station label").AddComponent<TextMesh>();
             text.transform.SetParent(root,false);
             text.transform.localPosition=board.localPosition-V.forward*.031f;

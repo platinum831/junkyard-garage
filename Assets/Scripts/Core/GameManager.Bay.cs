@@ -132,21 +132,15 @@ namespace JunkyardGarage {
                 Cube(s*8.3f,4.17f,j*2.52f,.09f,.064f,2.29f,grey);
                 Cube(s*3.2f,5.77f,j*2.5f,3.2f,.09f,.23f,0xf7f2dd,true);
             }
-            for(int j=-2;j<=2;j++){
-                if(Fixture(root,"tool-chest",new V(s*7.61f,0,j*1.55f),-90*s))continue;
-                Cube(s*7.75f,.52f,j*1.55f,1,1.04f,1.49f,j%2==0?0x932f22:grey);
-                for(int i=0;i<5;i++)Cube(s*7.22f,.2f+i*.17f,j*1.55f,.052f,.041f,1.26f,black);
+            // One chest for the powered tools. Keep the counter footprints aligned with the wall colliders.
+            if(s>0&&!Fixture(root,"tool-chest",new V(7.61f,0,1.8f),-90)){
+                Cube(7.75f,.52f,1.8f,1,1.04f,1.49f,0x932f22);
+                for(int i=0;i<5;i++)Cube(7.22f,.2f+i*.17f,1.8f,.052f,.041f,1.26f,black);
             }
             Cube(s*7.75f,1.1f,0,1.24f,.113f,7.89f,black);
-            for(int j=-2;j<=2;j++){
-                Cube(s*8.224f,1.64f,j*1.55f,.068f,.78f,1.43f,black);
-                if(!Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap"))for(int k=0;k<7;k++){
-                    float z=j*1.55f-.537f+k*.18f;
-                    Cube(s*8.159f,1.65f,z,.051f,.37f+.037f*k,.037f,0xb9c0c3);
-                    Cube(s*8.146f,1.484f-.018f*k,z,.065f,.143f,.064f,k%2==0?yellow:0xc33624);
-                    Cube(s*8.143f,1.84f+.018f*k,z,.067f,.064f,.086f,0x999ea3);
-                }
-            }
+            foreach(int end in new[]{-1,1})
+                Cube(s*7.75f,.52f,end*3.8f,1.12f,1.04f,.09f,grey);
+            if(s>0)Cube(8.224f,1.64f,3.1f,.068f,.78f,1.55f,black);
             for(int h=0;h<8;h++)Cube(s*2.23f,.31f+h*.18f,-1.29f,.285f,.064f,.063f,h%2==0?yellow:black);
             Cube(s*2.029f,2.18f,-.94f,.078f,3.56f,.088f,0xc6ced0);
             Cube(s*2.029f,.9f,-.94f,.126f,1.51f,.14f,black);
