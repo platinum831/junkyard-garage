@@ -15,9 +15,13 @@ namespace JunkyardGarage {
     bool MigLive=>Live(currentBay,0);
     bool CompressorLive=>Live(currentBay,1);
     void SupplyCord(DriveBay b,int i,V source,V rest,V socket,Transform lamp){
+        if(b.supplies[i]!=null && b.supplies[i].plug && b.supplies[i].lead){
+            PresentCord(b,i);
+            return;
+        }
         var s=b.supplies[i]=new Supply{source=source,rest=rest,socket=socket,indicator=lamp,name=i==0?"MIG":"Compressor"};
         s.plug=Node(b.root,s.name+" plug",rest);
-        Piece(s.plug,V.zero,new V(.17f,.115f,.12f),0xec9122);
+        Piece(s.plug,V.zero,new V(.17f,.115f,.12f),i==1?0xec9122:0xcb4622);
         for(int k=-1;k<=1;k+=2)Piece(s.plug,new V(-.11f,.018f,.026f*k),new V(.06f,.03f,.009f),Brass);
         s.lead=Lead(b.root,s.name+" power cable",.028f,Rubber,new V[17]);
         PresentCord(b,i);

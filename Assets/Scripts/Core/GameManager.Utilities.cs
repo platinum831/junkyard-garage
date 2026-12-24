@@ -50,7 +50,8 @@ namespace JunkyardGarage {
         var display=Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
         var lamp=Piece(root,new V(-7.43f,1.12f,6.7f),new V(.12f,.09f,.1f),0x52e1ba,true);
         SupplyCord(currentBay,0,new V(-7.85f,1.37f,1.9f),new V(-7.3f,1.23f,1.29f),new V(-8.04f,1.591f,1.14f),display.transform);
-        SupplyCord(currentBay,1,new V(-7.42f,.48f,6.8f),new V(-6.95f,.72f,6.11f),new V(-8.04f,1.591f,6.04f),lamp.transform);
+        Piece(root,new V(-6.82f,.72f,6.55f),new V(.12f,.22f,.18f),Steel);
+        SupplyCord(currentBay,1,new V(-6.86f,.46f,6.82f),new V(-6.68f,.72f,6.55f),new V(-8.04f,1.591f,6.04f),lamp.transform);
         for(int i=0;i<6;i++)Piece(w,new V(.18f,.13f+i*.04f,-.366f),new V(.2f,.013f,.02f),Steel);
         foreach(float x in new[]{-.21f,-.055f}){
             Rod(w,new V(x,.186f,-.35f),new V(x,.186f,-.412f),.094f,0xb4bdbe);
@@ -133,7 +134,9 @@ namespace JunkyardGarage {
             AirShape(header,PrimitiveType.Sphere,b,V.one*.096f,Brass);
         }
         V feed=new V(-8.08f,3.18f,6.78f),left=new V(-8.08f,3.18f,-1.05f),right=new V(8.08f,3.18f,-1.05f);
-        Lead(header,"Tank outlet",.055f,AirBlue,new V(-7.42f,.8f,6.78f),new V(-7.85f,.8f,6.78f),new V(-8.08f,1.02f,6.78f),feed);
+        var tankBend=new V(-8.08f,.8f,6.78f);
+        Pipe(new V(-7.42f,.8f,6.78f),tankBend);
+        Pipe(tankBend,feed);
         Pipe(feed,left);
         V high=new V(-8.08f,4.25f,-1.05f);
         Pipe(left,high);Pipe(high,new V(8.08f,4.25f,-1.05f));Pipe(new V(8.08f,4.25f,-1.05f),right);

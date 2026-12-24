@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The orange compressor plug docks on the tank. Blue pipes supply air and the welder uses a red plug.
+
 Garage cleanup now releases only generated vehicle meshes. Shared props stay intact across repeated garage visits.
 
 Off-road tires push up physical ridges alongside ruts. Wheelspin digs into mud even when stuck. Raised soil saves and can be excavated.
