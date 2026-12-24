@@ -184,6 +184,11 @@ namespace JunkyardGarage
         void TextAt(float x,float y,float w,string text,int size=18,Color? color=null,float h=36){
             if(!GameKeys.editing&&(onLift!=null||Mode==GameMode.Playing))text=GameKeys.Hint(text,KeyContext);
             label.fontSize=size;label.normal.textColor=color??Ivory;label.alignment=TextAnchor.MiddleLeft;
+            if((onLift!=null||work!=null)&&!GameKeys.editing){
+                label.normal.textColor=new Color(0,0,0,.85f);
+                GUI.Label(new Rect(x+1,y+2,w,h),text,label);
+                label.normal.textColor=color??Ivory;
+            }
             GUI.Label(new Rect(x,y,w,h),text,label);
         }
         bool Btn(float x,float y,float w,string text,bool primary=false,bool enabled=true,float h=42){
@@ -216,7 +221,7 @@ namespace JunkyardGarage
             if(Mode==GameMode.Playing){TimingBoard();SoilHud();return;}
             if(Mode!=GameMode.Business&&Mode!=GameMode.Setup)return;
             if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
-            Block(0,0,Screen.width,Screen.height,Ink);
+            if(onLift==null&&work==null)Block(0,0,Screen.width,Screen.height,Ink);
             float scale=Mathf.Min(Screen.width/1440f,Screen.height/900f);
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1440*scale)/2,(Screen.height-900*scale)/2,0),Quaternion.identity,Vector3.one*scale);
             if(practicing){DrawPractice();return;}

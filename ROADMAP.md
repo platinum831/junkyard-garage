@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The first-person workshop, garage tutorial and welding view fill the screen. Tool targeting follows the camera across the full display.
+
 Choosing a smaller keyboard automatically moves missing controls to available keys. Heavy equipment uses the number row without a numpad.
 
 Keyboard controls now show six keyboard sizes. Rebind walking, driving, machinery, workshop and general shortcuts separately. Choose Apply to save or Discard to undo.

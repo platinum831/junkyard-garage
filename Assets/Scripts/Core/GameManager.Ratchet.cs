@@ -30,7 +30,22 @@ namespace JunkyardGarage {
     Quaternion returnLook;
     float returnFov;
     Vector2 ScreenPoint(V p){
-        var uv=studio.WorldToViewportPoint(p);return new Vector2(1440*uv.x,855-810*uv.y);
+        var uv=studio.WorldToViewportPoint(p);return BayPoint(uv);
+    }
+    // The camera fills the display. Only HUD coordinates use the centered 1440 x 900 design grid.
+    void FullBayCamera(bool active){
+        studio.targetTexture=active?null:image;
+        studio.rect=new Rect(0,0,1,1);
+        studio.depth=active?camComponent.depth+1:0;
+        studio.ResetAspect();
+    }
+    static Vector2 BaySize=>new Vector2(Screen.width,Screen.height)/Min(Screen.width/1440f,Screen.height/900f);
+    static Vector2 BayPoint(Vector3 uv){
+        return new Vector2(720,450)+Vector2.Scale(BaySize,new Vector2(uv.x-.5f,.5f-uv.y));
+    }
+    static Vector3 BayViewport(Vector2 point){
+        var size=BaySize;
+        return new Vector3(.5f+(point.x-720)/size.x,.5f-(point.y-450)/size.y,0);
     }
     Vector2 BayMouse(){
         float k=Min(Screen.width/1440f,Screen.height/900f);
@@ -273,8 +288,8 @@ namespace JunkyardGarage {
         DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
     }
     void DriveTool(Vector2 mouse,bool down,bool held){
-        if(down&&mouse.y>72&&mouse.y<810){
-            float best=Max(20,1.4f*radius*405/studio.orthographicSize);
+        if(down){
+            float best=Max(20,1.4f*radius*BaySize.y*.5f/studio.orthographicSize);
             int nearest=-1;
             for(int i=0;i<sockets.Count;i++){
                 float d=Vector2.Distance(ScreenPoint(sockets[i].head.position),mouse);
@@ -313,7 +328,7 @@ namespace JunkyardGarage {
         for(int i=0;i<sockets.Count;i++){
             var seat=sockets[i];if(seat.travel>=1)continue;
             var p=ScreenPoint(seat.head.position);
-            float d=Max(16,radius*405/studio.orthographicSize*1.39f);
+            float d=Max(16,radius*BaySize.y*.5f/studio.orthographicSize*1.39f);
             Color color=i==latched?Sea:Orange;
             foreach(int s in new[]{-1,1})Block(p.x+d*s-1,p.y-5,2,10,color);
             Block(p.x-d,p.y+d,2*d,3,Slate);

@@ -387,7 +387,7 @@ namespace JunkyardGarage {
             if(job>=0&&aimPart<0){
                 var pos=studio.WorldToViewportPoint(chores[job].zone.center);
                 if(pos.z>0&&pos.x>.07f&&pos.x<.93f&&pos.y>.14f&&pos.y<.89f){
-                    float xx=pos.x*1440,yy=855-pos.y*810;
+                    var marker=BayPoint(pos);float xx=marker.x,yy=marker.y;
                     Block(xx-35,yy-46,70,5,Slate);Block(xx-35,yy-46,70*Y.choreSteps[job]/chores[job].steps,5,Sea);
                     Block(xx-4,yy-34,8,8,Orange);
                 }
@@ -400,7 +400,7 @@ namespace JunkyardGarage {
         }
         if(focusPin){
             V uv=studio.WorldToViewportPoint(focusPin.position);
-            float x=1440*uv.x,y=855-810*uv.y;
+            var pin=BayPoint(uv);float x=pin.x,y=pin.y;
             for(int side=-1;side<=1;side+=2)Block(x+side*13,y-8,3,16,Orange);
         }
         if(equipped!=null||hoverGear!=null){

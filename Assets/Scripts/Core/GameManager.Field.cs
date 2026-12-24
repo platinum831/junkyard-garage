@@ -225,7 +225,7 @@ namespace JunkyardGarage {
     void DrawFieldWork(){
         if(aimPart<0||aimOp<0||equipped==null||toolBelt)return;
         V uv=studio.WorldToViewportPoint(aimPoint);
-        float x=1440*uv.x,y=855-810*uv.y;
+        var pin=BayPoint(uv);float x=pin.x,y=pin.y;
         bool valid=Applicable(aimPart,aimOp);
         for(int i=-1;i<=1;i+=2)Block(x+i*14-1,y-8,3,16,valid?Sea:Orange);
         if(!valid)return;

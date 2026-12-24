@@ -28,6 +28,7 @@ namespace JunkyardGarage {
     }
     void StartWeld(ProjectCar c){
         ClearPreview();
+        FullBayCamera(true);
         work=c;sideIndex=0;NewJoint();
     }
     void NewJoint(){
@@ -61,14 +62,14 @@ namespace JunkyardGarage {
         for(int i=0;i<=Steps;i++){
             float a=Lerp(-1.27f,1.27f,(float)i/Steps);
             seam[i]=booth.transform.position+p+.038f*(normal*Cos(a)+tangent*Sin(a))+axis*(.003f*Cos(2*a));
-            var v=studio.WorldToViewportPoint(seam[i]);guide[i]=new Vector2(1440*v.x,45+810*(1-v.y));
+            var v=studio.WorldToViewportPoint(seam[i]);guide[i]=BayPoint(v);
         }
         gun.transform.rotation=studio.transform.rotation;
         lastTip=guide[0];
         prompt="Trace the dotted seam";
     }
     void EndWeld(bool finish){
-        var c=work;work=null;
+        var c=work;work=null;FullBayCamera(false);
         ClearBooth();
         studio.nearClipPlane=.3f;
         ClearPreview();
@@ -87,8 +88,9 @@ namespace JunkyardGarage {
         inspect=look;
         var rot=gun.transform.rotation;
         studio.transform.rotation=rot*(look?Quaternion.Euler(Clamp((m.y-450)*.095f,-38,38),Clamp((m.x-720)*.15f,-104,104),0):Quaternion.identity);
+        if(!look)for(int i=0;i<=Steps;i++)guide[i]=BayPoint(studio.WorldToViewportPoint(seam[i]));
         gun.SetActive(!look);
-        var ray=studio.ViewportPointToRay(new V(m.x/1440,1-(m.y-45)/810,0));
+        var ray=studio.ViewportPointToRay(BayViewport(m));
         float distance=9999;int nearest=0;
         for(int i=0;i<Steps;i++){
             float d=Vector2.Distance(m,(guide[i]+guide[i+1])*.5f);
@@ -127,8 +129,7 @@ namespace JunkyardGarage {
         }
     }
     void DrawWeld(){
-        GUI.DrawTexture(new Rect(0,45,1440,810),image);
-        Block(0,0,1440,86,Ink);Block(0,815,1440,85,Ink);
+
         TextAt(36,18,460,"FABRICATION    /    "+work.Name,21,Orange);
         TextAt(516,18,580,Sections[work.cage]+"     /     "+(sideIndex==0?"LEFT":"RIGHT")+"   "+(sideIndex+1)+" of 2",20);
         TextAt(1120,18,292,"$"+SteelCost[work.cage]+" on completion",17,Sea);

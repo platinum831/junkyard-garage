@@ -48,6 +48,7 @@ namespace JunkyardGarage {
         onLift=c;assemblies.Clear();ghost=-1;selected=pointed=null;
         room=new GameObject("Bay 01 service floor");
         BeginBayScene(c);
+        FullBayCamera(true);
         var parts=new Dictionary<int,Mesh>();
         lifted=YardFleet.Create(c,room.transform,null,parts);
         frame=lifted.gameObject.AddComponent<MeshCollider>();
@@ -539,6 +540,7 @@ namespace JunkyardGarage {
         }
     }
     void CloseShop(){gapMode=frameMode=false;
+        FullBayCamera(false);
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
@@ -1159,7 +1161,7 @@ namespace JunkyardGarage {
         var p=MoveInShop(looking,dt,true);
         if(panelWork){
             var cursor=looking?new Vector2(720,450):BayMouse();
-            WorkRay(studio.ViewportPointToRay(new V(cursor.x/1440,(855-cursor.y)/810,0)),Input.GetMouseButton(0)&&!looking,dt);
+            WorkRay(studio.ViewportPointToRay(BayViewport(cursor)),Input.GetMouseButton(0)&&!looking,dt);
             return;
         }
         if(rolling)return;
@@ -1171,8 +1173,8 @@ namespace JunkyardGarage {
         var mouse=Input.mousePosition;
         float scale=Min(Screen.width/1440f,Screen.height/900f);
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
-        if(x<0||x>1440||y<72||y>813||(ghost>=0&&x>=994&&y<145)){Highlight(null);return;}
-        Ray ray=studio.ViewportPointToRay(new V(x/1440f,(855-y)/810f,0));
+        if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
+        Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
         if(DoorControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
@@ -1204,8 +1206,7 @@ namespace JunkyardGarage {
         Highlight(null);ghost=-1;selected=null;RefreshParts();SaveProgress(false);PlayShopSound();
     }
     void DrawShop(){
-        GUI.DrawTexture(new Rect(0,45,1440,810),image);
-        Block(0,0,1440,72,Ink);Block(0,813,1440,87,Ink);
+
         if(detail){
             DrawTools();
             if(pitRun){

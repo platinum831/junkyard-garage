@@ -90,14 +90,13 @@ namespace JunkyardGarage {
         CheckLesson();
     }
     void DrawPractice(){
-        GUI.DrawTexture(new Rect(0,45,1440,810),image);
-        Block(0,0,1440,79,Ink);
+
         bool done=lesson==Lessons.Length-1;
         TextAt(28,17,300,done?"TUTORIAL COMPLETE":"GARAGE  /  "+(lesson+1)+" OF "+(Lessons.Length-1),21,Sea);
         TextAt(308,5,858,Lessons[lesson],22,Ivory,64);
         if(Btn(1186,14,226,done?"Start my game":"Skip tutorial",done,true,48)){StartSelectedGame();GUIUtility.ExitGUI();}
         Block(0,75,1440f*lesson/(Lessons.Length-1),4,Sea);
-        Block(0,815,1440,85,Ink);
+
         string tip=done?"Buy a wreck in Junkyard, then open My bays. Press B to return to the business desk.":
             lesson==2&&equipped!=null?"Holding "+equipped.Label+". Press Tab and choose Ratchet in the first slot.":
             lesson==4||lesson==5?"Lift height   "+liftHeight.ToString("0.00")+" m":
