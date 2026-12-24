@@ -52,7 +52,7 @@ namespace JunkyardGarage {
         Add(2,K.J,"Floor jack");Add(2,K.N,"Jack release / next panel");Add(2,K.U,"Jack stands");
         Add(2,K.I,"Select fluid");Add(2,K.Z,"Drain fluid");Add(2,K.C,"Fill fluid");
         Add(2,K.F6,"Paint");Add(2,K.F7,"Diagnostics");Add(2,K.F8,"Frame rack");Add(2,K.F9,"Panel gaps");
-        Add(2,K.Return,"Finish tutorial");
+        Add(2,K.Return,"Finish tutorial");Add(2,K.Alpha0,"Connect / retract hose");
         Add(3,K.Escape,"Pause / back");Add(3,K.F11,"Display mode");Add(3,K.F12,"Screenshot");Add(3,K.F10,"Screenshot tour");
         Reload();
     }

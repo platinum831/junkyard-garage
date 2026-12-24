@@ -85,6 +85,7 @@ namespace JunkyardGarage {
         }
     }
     string FitError(Assembly a,bool fit){
+        if(equipped!=null&&equipped.id=="Impact"&&!AirReady)return Connected?"Low pressure. M powers compressor.":ConnectHint;
         if(a.id==30&&(!Driver||!extension||equipped.id=="Impact"))return "Plug socket needs ratchet or torque wrench + Y extension.";
         if(!Driver)return null;
         if(sizeIndex!=0&&socketsMM[sizeIndex]!=a.mount.mm)return "Wrong socket. X cycles sizes. Need "+a.mount.mm+" mm.";
@@ -312,6 +313,7 @@ namespace JunkyardGarage {
         }
         if(onLift.toolJob!=a.id+1||fit!=onLift.toolFit){ShopNotice("Finish this part first. F resumes close-up.");return;}
         if(index<0||index>=onLift.turns.Length||onLift.turns[index]>=1)return;
+        if(equipped.id=="Impact")psi=Max(0,psi-7);
         workingBolt=true;driverFit=fit;driverAxis=a.mount.axis;
         swingPoint=a.hardware[index].position;swingStart=Time.unscaledTime;
         onLift.turns[index]=Min(1,onLift.turns[index]+(equipped.id=="Impact"?.51f:.34f));

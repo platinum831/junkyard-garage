@@ -112,5 +112,98 @@ namespace JunkyardGarage {
         }
         return false;
     }
+    // Fixed headers belong to the building. The retractable whip belongs to one repair session.
+    static readonly V[] Outlets={
+        new V(-2.23f,1.96f,-.48f),new V(2.23f,1.96f,-.48f),
+        new V(-7.86f,1.96f,4.52f),new V(7.86f,1.96f,-4.74f)
+    };
+    int airSocket=-1;
+    LineRenderer whip,migLead;
+    bool Connected=>airSocket>=0&&whip;
+    bool AirReady=>Connected&&psi>=45;
+    string ConnectHint=>GameKeys.Name(GameKeys.Bound(2,KeyCode.Alpha0))+" near a blue reel to connect air";
+    void AirNetwork(Transform root){
+        var header=Node(root,"Compressor manifold",V.zero);
+        void Pipe(V a,V b){
+            Rod(header,a,b,.064f,AirBlue);
+            AirShape(header,PrimitiveType.Sphere,b,V.one*.096f,Brass);
+        }
+        V feed=new V(-8.08f,3.18f,6.78f),left=new V(-8.08f,3.18f,-1.05f),right=new V(8.08f,3.18f,-1.05f);
+        Lead(header,"Tank outlet",.055f,AirBlue,new V(-7.42f,.8f,6.78f),new V(-7.85f,.8f,6.78f),new V(-8.08f,1.02f,6.78f),feed);
+        Pipe(feed,left);
+        V high=new V(-8.08f,4.25f,-1.05f);
+        Pipe(left,high);Pipe(high,new V(8.08f,4.25f,-1.05f));Pipe(new V(8.08f,4.25f,-1.05f),right);
+        Pipe(right,new V(right.x,right.y,Outlets[3].z));
+        for(int i=0;i<Outlets.Length;i++){
+            V p=Outlets[i];
+            bool wall=i>=2;
+            V elbow=wall?new V(Mathf.Sign(p.x)*8.08f,3.18f,p.z):new V(p.x,4.25f,p.z);
+            if(!wall)Pipe(new V(p.x,4.25f,-1.05f),elbow);
+            Pipe(elbow,new V(elbow.x,2.56f,p.z));
+            Pipe(new V(elbow.x,2.56f,p.z),p+V.up*.49f);
+            var reel=Node(root,wall?"Wall hose reel":"Post hose reel",p+V.up*.49f,wall?-90*Mathf.Sign(p.x):0);
+            Piece(reel,new V(0,0,-.26f),new V(.19f,.19f,.32f),Steel);
+            Rod(reel,V.left*.21f,V.right*.21f,.31f,Rubber);
+            foreach(int s in new[]{-1,1}){
+                Rod(reel,V.right*(.16f*s),V.right*(.196f*s),.53f,0xdc7923);
+                Rod(reel,V.right*(.196f*s),V.right*(.23f*s),.14f,Steel);
+            }
+            var winding=new V[113];
+            for(int k=0;k<winding.Length;k++){
+                float a=k*PI/8;
+                winding[k]=new V(-.14f+.28f*k/112,.184f*Sin(a),.184f*Cos(a));
+            }
+            Lead(reel,"Coiled hose",.039f,AirBlue,winding);
+            Lead(reel,"Quick coupling",.038f,AirBlue,winding[112],new V(.14f,-.27f,.18f),new V(0,-.38f,0),V.down*.45f);
+            Rod(reel,V.down*.4f,V.down*.51f,.081f,Brass);
+            Rod(reel,V.down*.51f,V.down*.558f,.06f,Steel);
+        }
+    }
+    void ConnectAir(int socket){
+        if(socket<0||socket>=Outlets.Length)return;
+        V pos=studio.transform.position-room.transform.position;
+        if(V.Distance(pos,Outlets[socket])>2.85f){ShopNotice("Walk closer to the blue hose reel.");return;}
+        airSocket=airSocket==socket?-1:socket;
+        UpdateLeads();
+        ShopNotice(Connected?"Air connected. Select an air tool.":"Hose retracted.");
+    }
+    void NearestReel(){
+        int nearest=0;
+        V pos=studio.transform.position-room.transform.position;
+        for(int i=1;i<Outlets.Length;i++)if((Outlets[i]-pos).sqrMagnitude<(Outlets[nearest]-pos).sqrMagnitude)nearest=i;
+        ConnectAir(nearest);
+    }
+    bool ReelControl(Ray ray,bool click){
+        for(int i=0;i<Outlets.Length;i++){
+            var b=new Bounds(room.transform.position+Outlets[i]+V.up*.26f,new V(.54f,.72f,.55f));
+            if(!b.IntersectRay(ray,out float dist)||dist>2.85f)continue;
+            toolHint=airSocket==i?"Click to retract air hose":"Click to connect air hose";
+            if(click)ConnectAir(i);
+            return true;
+        }
+        return false;
+    }
+    void Drape(LineRenderer line,V from,V to){
+        float slack=Min(1.8f,V.Distance(from,to)*.3f);
+        for(int i=0;i<line.positionCount;i++){
+            float t=i/(line.positionCount-1f);
+            V p=V.Lerp(from,to,t);
+            p.y=Max(.028f,p.y-4*t*(1-t)*slack);
+            line.SetPosition(i,p);
+        }
+    }
+    void UpdateLeads(){
+        if(!whip||!room)return;
+        bool metal=panelWork&&!pulling&&bodyTool&&bodyTool.gameObject.activeInHierarchy;
+        migLead.enabled=metal&&!spraying&&PanelPhase==3;
+        if(migLead.enabled)Drape(migLead,new V(-7.117f,1.24f,1.69f),bodyTool.position-room.transform.position);
+        whip.enabled=Connected;
+        if(!Connected)return;
+        V tip=studio.transform.TransformPoint(new V(.32f,-.64f,.18f));
+        if(detail&&impactGun&&impactGun.gameObject.activeInHierarchy)tip=impactGun.position;
+        else if(metal&&(spraying||PanelPhase<2||PanelPhase==5))tip=bodyTool.position;
+        else if(equipped!=null&&equipped.id=="Impact")tip=equipped.item.position;
+        Drape(whip,Outlets[airSocket]-V.up*.068f,tip-room.transform.position);
+    }
  }
 }

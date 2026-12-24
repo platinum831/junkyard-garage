@@ -10,9 +10,17 @@ namespace JunkyardGarage
     {
         public const string FileName = "junkyard-garage-save.json";
 
+        static readonly string BatchSlot=Guid.NewGuid().ToString("N");
         public static string SavePath
         {
-            get { return Path.Combine(Application.persistentDataPath, FileName); }
+            get {
+                // Isolate editor and automated sessions from the desktop career.
+                if(Application.isBatchMode)
+                    return Path.Combine(Application.temporaryCachePath,"JG-Batch",BatchSlot,FileName);
+                if(Application.isEditor)
+                    return Path.Combine(Application.persistentDataPath,"Editor",FileName);
+                return Path.Combine(Application.persistentDataPath,FileName);
+            }
         }
 
         public static bool HasSave
@@ -30,11 +38,14 @@ namespace JunkyardGarage
             string tempPath = SavePath + ".tmp";
             try
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
                 data.version = GameBalance.Version;
                 string json = JsonUtility.ToJson(data, true);
                 File.WriteAllText(tempPath, json);
-                File.Copy(tempPath, SavePath, true);
-                File.Delete(tempPath);
+                if(File.Exists(SavePath)){
+                    string backup=SavePath+".previous";
+                    File.Replace(tempPath,SavePath,backup);
+                }else File.Move(tempPath,SavePath);
                 return true;
             }
             catch (Exception ex)

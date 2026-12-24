@@ -522,6 +522,7 @@ namespace JunkyardGarage {
         }
     }
     void CloseShop(){gapMode=frameMode=false;
+        airSocket=-1;
         FullBayCamera(false);
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
         ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
@@ -633,6 +634,7 @@ namespace JunkyardGarage {
         }
     }
     void StartSpray(){
+        if(!Connected){ShopNotice(ConnectHint);return;}
         if(onLift.toolJob!=0||onLift.panelStep!=0||onLift.dentPulls>0||rigged||Suspended||liftHeight!=liftGoal){
             ShopNotice("Finish open work and release the crane first.");return;
         }
@@ -645,7 +647,7 @@ namespace JunkyardGarage {
         SetCursorLocked(false);metalHint=null;PaintSurface();
     }
     void SprayPass(bool correct,bool held,float dt){
-        bool active=correct&&held&&psi>=45;
+        bool active=correct&&held&&AirReady;
         mist.gameObject.SetActive(active);
         if(!active){metalPass=0;return;}
         for(int i=0;i<mist.childCount;i++){
@@ -673,7 +675,7 @@ namespace JunkyardGarage {
         Block(0,68,30*onLift.coatStep,4,Sea);
         Block(22,84,600,46,Ink);
         TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
-        TextAt(30,818,1350,psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
+        TextAt(30,818,1350,!Connected?ConnectHint:psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
         TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Look    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
     bool panelWork,heatLock,pulling;
@@ -723,7 +725,7 @@ namespace JunkyardGarage {
         if(!held||Vector2.Distance(point,PanelPoint(onLift.panelStep))>36||heatLock){
             panelHeat=Max(0,panelHeat-dt*.58f);metalPass=0;return;
         }
-        if((phase<2||phase==5)&&psi<45)return;
+        if((phase<2||phase==5)&&!AirReady){metalPass=0;return;}
         if(phase<2||phase==5)psi=Max(0,psi-13*dt);
         metalPass+=dt;
         if(metalPass<(phase==2?.24f:.115f))return;
@@ -892,7 +894,7 @@ namespace JunkyardGarage {
             return;
         }
         abrasive.gameObject.SetActive(PanelPhase<2||PanelPhase==5);torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
-        bool cutting=held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3||psi>=45);
+        bool cutting=held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3||AirReady);
         spatter.gameObject.SetActive(cutting);
         if(cutting){
             spatter.position=contact.point;
@@ -946,7 +948,7 @@ namespace JunkyardGarage {
         TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 108",19,Sea);
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
-        TextAt(30,815,1340,metalHint??"Find the amber ring on the left side.",20,Sea);
+        TextAt(30,815,1340,!pulling&&(PanelPhase<2||PanelPhase==5)&&!Connected?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
         TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Look   /   Ctrl   Crouch   /   M   Air   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
     }
     bool testKit;
@@ -1100,6 +1102,7 @@ namespace JunkyardGarage {
     }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
+        if(!detail&&!stand&&!toolBelt&&GameKeys.Down(KeyCode.Alpha0)){NearestReel();return;}
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
         if(gapMode){GapInput();return;}
@@ -1153,7 +1156,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
-        if(DoorControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);

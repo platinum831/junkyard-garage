@@ -50,6 +50,7 @@ namespace JunkyardGarage {
     }
     void FurnishBay(Transform root){
         Electrical(root);
+        AirNetwork(root);
         Fixture(root,"shop-lining",new V(0,3,0),0);
         Fixture(root,"ScoutProp81",new V(-7.48f,1.16f,2.89f));
         Fixture(root,"ScoutProp128",new V(-7.52f,1.17f,-1.22f),90);

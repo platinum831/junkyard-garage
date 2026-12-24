@@ -138,6 +138,7 @@ namespace JunkyardGarage
         }
         void PlayShopSound(){AudioSetup();shopAudio.pitch=3;shopAudio.PlayOneShot(tone,.035f);}
         void LateUpdate(){DrawTrailerWheels();
+            if(onLift!=null)UpdateLeads();
             if(!engineAudio)return;
             var clip=truckIdle&&Car&&Spec.mass>2000?truckIdle:tone;
             if(engineAudio.clip!=clip){engineAudio.clip=clip;engineAudio.Play();}
