@@ -21,6 +21,8 @@ namespace JunkyardGarage
         private VehicleSpec spec;
 
         private CameraMode mode = CameraMode.Menu;
+        public bool RecoveryView;
+        Transform footVisual;
         private float footYaw;
         private float footPitch = 12f;
         private float followYaw;
@@ -178,6 +180,13 @@ namespace JunkyardGarage
 
             float dt = Time.deltaTime;
             Quaternion rotation = Quaternion.Euler(footPitch, footYaw, 0f);
+            if(!footVisual)footVisual=player.transform.Find("Visual");
+            if(footVisual&&footVisual.gameObject.activeSelf==RecoveryView)footVisual.gameObject.SetActive(!RecoveryView);
+            if(RecoveryView){
+                transform.SetPositionAndRotation(player.transform.position+Vector3.up*1.59f,rotation);
+                smoothVelocity=Vector3.zero;
+                return;
+            }
             // Keep the shoulder offset and cast radius inside the CharacterController's clearance
             // so the cast never starts inside a wall the player is touching.
             Vector3 pivot = player.transform.position + Vector3.up * 1.55f + rotation * Vector3.right * 0.15f;

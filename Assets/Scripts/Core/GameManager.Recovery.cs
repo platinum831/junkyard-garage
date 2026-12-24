@@ -8,11 +8,15 @@ namespace JunkyardGarage {
     readonly Dictionary<ProjectCar,Transform> parked=new Dictionary<ProjectCar,Transform>();
     LineRenderer rope;
     Rigidbody towTarget;
-    Transform stake;
+    Transform stake,hand,hookModel;
+    bool carrying;
+    V towPoint;
+    string hookHint;
     float paidOut;
-    bool JeepReady=>Mode==GameMode.Playing&&driving&&haul<0&&Y?.Active?.model==34&&Car&&Car.Body;
+    const float Reach=2.65f,MaxLine=32f;
+    bool JeepReady=>Mode==GameMode.Playing&&haul<0&&Y?.Active?.model==34&&Car&&Car.Body;
     V Fairlead=>Car.transform.TransformPoint(0,.52f,2.31f);
-    V Hook=>stake?stake.position:towTarget.worldCenterOfMass;
+    V Hook=>carrying?hand.position:stake?stake.position:towTarget.transform.TransformPoint(towPoint);
     void RecoverySites(Transform root){
         for(int side=-1;side<=1;side+=2){
             var c=new ProjectCar{model=side<0?5:0,paint=side<0?0x984530:0x37778a};
@@ -23,30 +27,69 @@ namespace JunkyardGarage {
         }
     }
     void Unhook(){
+        carrying=false;
+        if(hand)hand.gameObject.SetActive(false);
+        if(hookModel)hookModel.gameObject.SetActive(false);
         if(rope){rope.enabled=false;rope.gameObject.SetActive(false);}
         if(stake)Destroy(stake.gameObject);
         if(towTarget){towTarget.velocity=V.zero;towTarget.isKinematic=true;}
         stake=null;towTarget=null;
     }
-    void HookUp(bool self){
-        if(rope&&rope.enabled){Unhook();return;}
-        if(Car.SpeedKmh>5||trailerBody){UI.ShowToast("Stop and unhitch the trailer first.",3);return;}
-        V origin=Fairlead,dir=V.ProjectOnPlane(Car.transform.forward,V.up).normalized;
-        if(self){
-            V at=origin+dir*16;
-            if(!Physics.Raycast(at+V.up*6,V.down,out var hit,15,~(1<<GameBalance.CarLayer),QueryTriggerInteraction.Ignore)||hit.normal.y<.6f||hit.point.y>origin.y+2){
-                UI.ShowToast("No firm ground ahead.",2);return;
+    void MakeHook(){
+        if(!hand){
+            hand=new GameObject("Winch glove").transform;
+            hand.SetParent(camComponent.transform,false);
+            hand.localPosition=new V(.19f,-.126f,.49f);
+            Piece(hand,new V(.06f,-.079f,-.138f),new V(.105f,.105f,.294f),0x344c57).transform.localRotation=Quaternion.Euler(-28,-21,0);
+            Piece(hand,new V(.025f,-.02f,-.02f),new V(.081f,.096f,.1f),0x543523);
+            for(int i=0;i<4;i++)Piece(hand,new V(-.018f,.011f-i*.02f,.012f),new V(.048f,.017f,.042f),0xbc7937);
+            hookModel=new GameObject("Forged recovery hook").transform;
+            hookModel.SetParent(transform,false);
+            Piece(hookModel,new V(0,.048f,0),new V(.022f,.118f,.026f),0xffa32c);
+            for(int i=0;i<=8;i++){
+                float angle=i*PI/8;
+                Piece(hookModel,new V(-.039f+.039f*Cos(angle),.106f+.039f*Sin(angle),0),new V(.023f,.025f,.024f),0xffa32c).transform.localRotation=Quaternion.Euler(0,0,angle*Rad2Deg);
             }
-            stake=Piece(transform,V.zero,new V(.19f,1,.19f),0xffa428).transform;
-            stake.position=hit.point+V.up*.45f;
+            Piece(hookModel,new V(-.04f,.079f,0),new V(.08f,.011f,.015f),0x89949a).transform.localRotation=Quaternion.Euler(0,0,-31);
+            hand.gameObject.SetActive(false);
+        }
+    }
+    void TakeCable(){
+        MakeHook();
+        carrying=true;hand.gameObject.SetActive(true);hookModel.gameObject.SetActive(true);
+        if(!rope){
+            rope=new GameObject("Winch cable").AddComponent<LineRenderer>();
+            rope.transform.SetParent(transform,false);rope.positionCount=2;rope.widthMultiplier=.033f;
+            rope.sharedMaterial=Mat.Unlit(YardFleet.Tint(0xf5bc52));
+        }
+        rope.gameObject.SetActive(true);rope.enabled=true;
+        paidOut=V.Distance(Fairlead,Hook);DrawCable();
+    }
+    void DrawCable(){
+        rope.SetPosition(0,Fairlead);rope.SetPosition(1,Hook);
+        if(carrying){
+            hookModel.SetParent(hand,false);
+            hookModel.localPosition=V.zero;hookModel.localRotation=Quaternion.identity;
         }else{
-            Transform best=null;float distance=26;
-            foreach(var pair in recoverable){
-                if(!pair.Key||!pair.Key.gameObject.activeInHierarchy||pair.Value.Type.c)continue;
-                V diff=pair.Key.position-origin;
-                if(diff.magnitude<distance&&V.Dot(dir,diff.normalized)>.86f){best=pair.Key;distance=diff.magnitude;}
+            hookModel.SetParent(transform,true);
+            hookModel.SetPositionAndRotation(Hook,Quaternion.LookRotation((Fairlead-Hook).normalized));
+        }
+    }
+    void AttachCable(Transform best,V point,bool tree){
+        if(V.Distance(Fairlead,point)>MaxLine){UI.ShowToast("Out of cable. Move the Jeep closer.",2);return;}
+        if(tree){
+            stake=Piece(transform,V.zero,new V(.14f,.1f,.14f),0xffa428).transform;
+            stake.position=point;
+            var strap=stake.gameObject.AddComponent<LineRenderer>();
+            strap.widthMultiplier=.077f;strap.positionCount=20;strap.loop=true;
+            strap.sharedMaterial=Mat.Unlit(YardFleet.Tint(0xff8c28));
+            V center=new V(best.position.x,point.y,best.position.z);
+            for(int i=0;i<20;i++){
+                float t=i*PI/10;
+                strap.SetPosition(i,center+new V(Cos(t),0,Sin(t))*V.Distance(point,center));
             }
-            if(!best){UI.ShowToast("Face a parked car within 26 m. Recovery cars are north of the east and west roads at x ±75, z 15.",5);return;}
+        }else{
+            towPoint=best.InverseTransformPoint(point);
             towTarget=best.GetComponent<Rigidbody>();
             if(!towTarget){
                 var spec=VehicleCatalog.Get(YardFleet.Class(recoverable[best]));
@@ -59,28 +102,85 @@ namespace JunkyardGarage {
             }
             towTarget.isKinematic=false;
         }
-        if(!rope){
-            rope=new GameObject("Winch cable").AddComponent<LineRenderer>();
-            rope.transform.SetParent(transform,false);rope.positionCount=2;rope.widthMultiplier=.033f;
-            rope.sharedMaterial=Mat.Unlit(YardFleet.Tint(0xf5bc52));
-        }
-        rope.gameObject.SetActive(true);rope.enabled=true;
-        paidOut=V.Distance(origin,Hook);DrawCable();
+        hookModel.SetParent(transform,true);carrying=false;hand.gameObject.SetActive(false);paidOut=V.Distance(Fairlead,Hook);DrawCable();
+        UI.ShowToast("Hook secured. Return to the Jeep.",3);
     }
-    void DrawCable(){rope.SetPosition(0,Fairlead);rope.SetPosition(1,Hook);}
-    void WinchInput(){
-        if(!JeepReady){if(rope&&rope.enabled)Unhook();return;}
-        if(GameKeys.Down(KeyCode.V))HookUp(false);
-        else if(GameKeys.Down(KeyCode.U))HookUp(true);
-        if(rope&&rope.enabled&&(stake||towTarget))DrawCable();
+    bool CableAim(Ray ray,bool click){
+        hookHint=null;
+        bool Near(V p)=>new Bounds(p,V.one*.57f).IntersectRay(ray,out float t)&&t<Reach;
+        if(!carrying){
+            bool linked=stake||towTarget;
+            if(!Near(Fairlead)&&!(linked&&Near(Hook)))return false;
+            hookHint=linked?"Click to stow cable":"Click to grab winch hook";
+            if(click){
+                if(linked)Unhook();
+                else if(trailerBody||Car.SpeedKmh>2)UI.ShowToast("Stop and unhitch the trailer first.",2);
+                else TakeCable();
+            }
+            return true;
+        }
+        hookHint="Aim at a bumper or tree trunk   /   V stow";
+        float closest=Reach;
+        Transform best=null;V point=V.zero;bool tree=false;
+        if(Physics.Raycast(ray,out var hit,Reach,~(1<<GameBalance.PlayerLayer),QueryTriggerInteraction.Ignore)){
+            closest=hit.distance+.06f;
+            for(var t=hit.transform;t;t=t.parent){
+                if(t.name!="ParkTree"&&t.name!="SideTree"&&t.name!="TreeLine"&&t.name!="Valley pine"&&t.name!="Riverside")continue;
+                V offset=V.ProjectOnPlane(hit.point-t.position,V.up);
+                if(offset.magnitude>.95f||hit.point.y-t.position.y>2.4f)break;
+                best=t;tree=true;
+                point=t.position+V.up*.85f+offset.normalized*Max(.23f,offset.magnitude+.025f);
+                break;
+            }
+        }
+        foreach(var pair in recoverable){
+            var t=pair.Key;
+            if(!t||!t.gameObject.activeInHierarchy||pair.Value.Type.c)continue;
+            var spec=VehicleCatalog.Get(YardFleet.Class(pair.Value));
+            var local=new Ray(t.InverseTransformPoint(ray.origin),t.InverseTransformDirection(ray.direction));
+            for(int end=-1;end<=1;end+=2){
+                V mount=new V(0,.49f,end*(spec.length*.5f+.15f));
+                if(!new Bounds(mount,new V(spec.width,1,.67f)).IntersectRay(local,out float d)||d>closest)continue;
+                closest=d;best=t;point=t.TransformPoint(mount);tree=false;
+            }
+        }
+        if(!best)return false;
+        hookHint=tree?"Click to wrap strap around tree":"Click to hook "+recoverable[best].Name;
+        if(click)AttachCable(best,point,tree);
+        return true;
+    }
+    bool WinchInput(){
+        Cam.RecoveryView=JeepReady&&!driving;
+        if(!JeepReady){
+            if(rope&&rope.enabled)Unhook();
+            if(hookModel)hookModel.gameObject.SetActive(false);
+            return false;
+        }
+        if(!carrying&&!stake&&!towTarget){
+            MakeHook();
+            hookModel.SetParent(transform,true);
+            hookModel.gameObject.SetActive(!driving);
+            hookModel.SetPositionAndRotation(Fairlead,Car.transform.rotation*Quaternion.Euler(0,0,180));
+        }
+        if(driving){
+            if(carrying||GameKeys.Down(KeyCode.V))Unhook();
+        }else{
+            if((carrying||stake||towTarget)&&GameKeys.Down(KeyCode.V)){Unhook();return true;}
+            if(carrying&&GameKeys.Down(KeyCode.F)){UI.ShowToast("Attach or stow the cable first.",2);return true;}
+            bool click=Input.GetMouseButtonDown(0);
+            if(CableAim(camComponent.ViewportPointToRay(new V(.5f,.5f,0)),click)&&click)return true;
+        }
+        if(rope&&rope.enabled&&(carrying||stake||towTarget))DrawCable();
+        return false;
     }
     void WinchStep(bool reel){
         if(!rope||!rope.enabled)return;
-        if(!JeepReady||(!stake&&!towTarget)||trailerBody){Unhook();return;}
+        if(!JeepReady||(!carrying&&!stake&&!towTarget)||trailerBody){Unhook();return;}
         V delta=Hook-Fairlead;
         float length=delta.magnitude;
-        if(length>32||length<(stake?1.6f:2.8f)){Unhook();return;}
-        if(!reel){paidOut=length;return;}
+        if(length>MaxLine){Unhook();UI.ShowToast("Cable limit reached. Hook returned to Jeep.",3);return;}
+        if(!carrying&&length<(stake?1.6f:1.05f)){Unhook();return;}
+        if(carrying||!driving||!reel){paidOut=length;return;}
         paidOut=Max(1,Min(length,paidOut)-Time.fixedDeltaTime*2.6f);
         var body=towTarget?towTarget:Car.Body;
         V axis=delta.normalized*(towTarget?-1:1);
@@ -96,8 +196,15 @@ namespace JunkyardGarage {
     }
     void WinchHud(){
         if(!JeepReady)return;
-        string msg=rope&&rope.enabled?(stake?"Self recovery":"Vehicle recovery")+"   "+paidOut.ToString("0.0")+" m   /   Hold H to pull   /   V release":"V   Winch vehicle     U   Ground anchor";
-        GUI.Box(new Rect((Screen.width-400)/2,54,400,26),GameKeys.Hint(msg,1));
+        bool linked=stake||towTarget;
+        string msg;
+        if(driving)msg=linked?(stake?"Tree":"Vehicle")+"   "+paidOut.ToString("0.0")+" m   /   Hold H to reel   /   V release":"F   Exit and grab the front winch hook";
+        else{
+            GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");
+            msg=hookHint??(linked?"F   Get in the Jeep to reel":"Hold right mouse to look   /   Click the front winch");
+            if(carrying)msg=paidOut.ToString("0.0")+" / 32 m    "+msg;
+        }
+        GUI.Box(new Rect((Screen.width-480)/2,54,480,26),GameKeys.Hint(msg,driving?1:0));
     }
  }
 }
