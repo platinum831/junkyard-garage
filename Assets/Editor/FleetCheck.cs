@@ -26,11 +26,12 @@ public static class FleetCheck {
         try{
             var assembled=YardFleet.Create(data,root.transform,spec);
             if(redesigned){
-                Require(id==0?!assembled.ImportedBody:assembled.ImportedBody,"body source");
+                Require(id<=1?!assembled.ImportedBody:assembled.ImportedBody,"body source");
             }
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;
             Require(parts.ContainsKey(17),"engine");
+            if(id<=1)foreach(int slot in new[]{24,25,26,27})Require(parts.ContainsKey(slot),"seat or glass "+slot);
             if(machine){
                 Require(assembled.ImportedBody&&assembled.hydraulics&&assembled.hydraulics.Tool,"hydraulic model");
                 foreach(int k in new[]{16,22,23,26,27})Require(parts.ContainsKey(k),"machine panel "+k);

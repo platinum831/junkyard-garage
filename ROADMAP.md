@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Rustbucket Roadster now has an open cockpit, twin hoops, circular lights and a removable wind deflector. Both new bodies passed 31-part checks.
+
 Scrap Compact has a new hatchback shell, two-tone roof, framed lamps and wraparound bumpers. Unity verified removal and refitting.
 
 Low-poly vehicle finishes now have softer highlights, solid paint colors and clearer views into the cabin.

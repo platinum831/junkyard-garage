@@ -14,7 +14,7 @@ namespace JunkyardGarage {
         FinishPanel(first,end>0?7:8,finish);
     }
     void Automobile(){
-        bool compact=car.model==0;
+        bool compact=car.model==0,spider=car.model==1;
         bool bed=Is("Pickup|Truck|Hauler|Mule|Semi|Carrier|Logger|Flatbed|Plow|Sweeper|Mixer|Van")&&!Is("Panel Van|Camper");
         bool open=Is("Roadster|Convertible|Dune");
         bool rally=Is("Rally|Rocket|Stock Car|Track Car");
@@ -35,11 +35,15 @@ namespace JunkyardGarage {
             waist=1.035f;top=1.525f;back=-1.93f;rb=-1.64f;front=.85f;rf=.14f;
             sill=.195f;
         }
+        if(spider){
+            waist=.917f;top=1.337f;back=-1.062f;front=.683f;rb=-.978f;rf=.124f;
+            sill=.166f;
+        }
         float arch=r+(trail?.108f:.055f);
         float doorMin=Max(back,-axle+arch+.02f),doorMax=Min(front,axle-arch-.02f);
-        float slope=compact?.152f:forward?.018f:performance?.184f:retro?.06f:.107f;
+        float slope=spider?.137f:compact?.152f:forward?.018f:performance?.184f:retro?.06f:.107f;
         float Deck(float z)=>waist-slope*Clamp01((z-front)/(l-front))-(longRoof?0:.045f)*Clamp01((back-z)/(l+back));
-        float Width(float z)=>w*(1-(compact?.09f:tall?.086f:retro?.14f:.19f)*Clamp01((Abs(z)-l+.35f)/.35f));
+        float Width(float z)=>w*(1-(spider?.115f:compact?.09f:tall?.086f:retro?.14f:.19f)*Clamp01((Abs(z)-l+.35f)/.35f));
         var stations=new System.Collections.Generic.SortedSet<float>{-l,-l+.35f,back,doorMin,doorMax,0,front,l-.35f,l};
         for(int end=-1;end<=1;end+=2)for(int k=-4;k<=4;k++)stations.Add(end*axle+arch*k*.25f);
         float Edge(float z){
@@ -48,7 +52,7 @@ namespace JunkyardGarage {
         }
         V Section(float z,int side,int k){
             float x=side*Width(z),low=Edge(z),h=Deck(z);
-            float crest=Max(h,low+.048f)+.052f*Clamp01(1-Abs(Abs(z)-axle)/arch);
+            float crest=Max(h,low+.048f)+(spider?.088f:.052f)*Clamp01(1-Abs(Abs(z)-axle)/arch);
             switch(k){
                 case 0:return P(x*.96f,low,z);
                 case 1:return P(x,Lerp(low,crest,.18f),z);
@@ -99,8 +103,10 @@ namespace JunkyardGarage {
             Box(P(side*(w+.017f),waist-.195f,doorMin+.18f),P(.046f,.038f,.18f),retro?Chrome:Black);
             V mirror=P(side*(w+(tall?.19f:.117f)),waist+.134f,doorMax-.12f);
             Line(P(side*w*.895f,waist-.04f,doorMax),mirror,.039f,Trim);
-            Box(mirror,P(.186f,heavy?.31f:.098f,.115f),tall?Trim:body);
-            Box(mirror-V.forward*.061f,P(.16f,heavy?.27f:.076f,.012f),Steel);
+            if(spider)Oval(mirror,P(.104f,.059f,.072f),body,.55f);
+            else Box(mirror,P(.186f,heavy?.31f:.098f,.115f),tall?Trim:body);
+            if(spider)Oval(mirror-V.forward*.065f,P(.084f,.042f,.012f),Steel,.5f);
+            else Box(mirror-V.forward*.061f,P(.16f,heavy?.27f:.076f,.012f),Steel);
             if(car.graphics!=0)Graphics(side,Min(doorMax,-doorMin),sill,waist);
             Part(door,begin);
             Box(P(side*w,sill+.033f,0),P(tall?.21f:.083f,.075f,(axle-arch)*2),car.kit[3]>0?body:tall?Steel:Trim);
@@ -119,6 +125,28 @@ namespace JunkyardGarage {
             Part(rear?27:26,start);
             Line(a,d,.072f,body);Line(b,c,.072f,body);Line(c,d,.066f,roof);Line(a,b,.05f,Trim);
             if(!rear)for(int k=0;k<2;k++)Line(V.Lerp(a,b,.09f+k*.44f)+V.forward*.028f,V.Lerp(a,b,.43f+k*.44f)+P(0,.05f,.02f),.017f,Black);
+        }
+        if(spider){
+            // The wind deflector occupies the rear glass service slot on the open body.
+            int screen=indices.Count;
+            Face(P(-.53f,waist,back),P(.53f,waist,back),P(.53f,1.16f,back),P(-.53f,1.16f,back),Glass,V.back);
+            Line(P(-.53f,1.16f,back),P(.53f,1.16f,back),.023f,Trim);
+            Part(27,screen);
+            Box(P(0,waist,back-.052f),P(1.36f,.091f,.17f),Trim);
+            for(int side=-1;side<=1;side+=2){
+                V foot=P(side*.41f,waist,back-.046f);
+                V last=foot-V.right*.174f;
+                for(int k=0;k<=8;k++){
+                    float t=k*PI/8;
+                    V next=foot+P(-.174f*Cos(t),.172f+.173f*Sin(t),0);
+                    Tube(last,next,.033f,Trim,8);last=next;
+                }
+                Tube(last,foot+V.right*.174f,.033f,Trim,8);
+                Oval(P(side*.414f,waist-.013f,back-.28f),P(.244f,.099f,.372f),body,.69f);
+                int trim=indices.Count;
+                Line(P(side*w*.89f,waist+.018f,back),P(side*w*.89f,waist+.018f,front),.045f,Trim);
+                Part(side<0?22:23,trim);
+            }
         }
         if(!open){
             int first=vertices.Count;
@@ -157,6 +185,34 @@ namespace JunkyardGarage {
             }
             float depth=end*(l+.036f);
             float y=h-(heavy?.264f:.166f);
+            if(spider){
+                V outward=V.forward*end;
+                int bumper=vertices.Count;
+                Oval(P(0,.344f,end*(l-.069f)),P(.849f,.17f,.203f),body,.36f);
+                Oval(P(0,.191f,end*(l-.057f)),P(.824f,.047f,.216f),Trim,.34f);
+                FinishPanel(bumper,end>0?7:8,body);
+                if(end>0){
+                    Oval(P(0,.447f,l+.081f),P(.498f,.13f,.07f),Black,.54f);
+                    for(int n=-1;n<=1;n++)
+                        Box(P(0,.444f+.054f*n,l+.153f),P(.79f-.09f*Abs(n),.018f,.012f),Trim);
+                    Box(P(0,.684f,l+.016f),P(.086f,.047f,.036f),Chrome);
+                }else{
+                    Box(P(0,.572f,-l-.02f),P(.45f,.142f,.06f),Black);
+                    Box(P(0,.572f,-l-.054f),P(.384f,.108f,.015f),White);
+                    Box(P(0,h-.017f,-l+.035f),P(1.29f,.039f,.19f),roof);
+                }
+                foreach(int side in new[]{-1,1}){
+                    V lens=P(side*.582f,end>0?.642f:.678f,l*end);
+                    Tube(lens,lens+outward*.046f,.124f,Trim,12);
+                    Tube(lens+outward*.047f,lens+outward*.062f,.102f,end>0?Chrome:Black,12);
+                    Tube(lens+outward*.063f,lens+outward*.066f,.084f,end>0?Lamp:Red,12);
+                    V small=lens+P(-side*.182f,-.015f,0);
+                    Tube(small,small+outward*.035f,.049f,Trim,10);
+                    Tube(small+outward*.036f,small+outward*.042f,.038f,Amber,10);
+                    if(end<0)Tube(P(side*.58f,.2f,-l+.12f),P(side*.58f,.2f,-l-.163f),.054f,Chrome,12,.042f);
+                }
+                continue;
+            }
             if(compact){
                 Box(P(0,y,depth),P(w*1.79f,.215f,.088f),Trim);
                 if(end>0){
