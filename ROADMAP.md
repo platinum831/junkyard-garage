@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Low-poly vehicle finishes now have softer highlights, solid paint colors and clearer views into the cabin.
+
 Fit skirts, diffuser and wing kits in Parts. Choose graphite, body or rim finish and adjust wing height.
 
 Parts now offers rim diameter and tread choices for cars. Revised wheel faces have recessed rotors and distinct spoke patterns.

@@ -19,8 +19,8 @@ Shader "Junkyard/AutoGlass" {
    float f=pow(1-saturate(dot(n,v)),3);
    float2 uv=float2(.5+atan2(r.z,r.x)*.159155,.5+asin(clamp(r.y,-1,1))*.31831);
    float3 env=tex2D(_Studio,uv).rgb;
-   float3 c=float3(.023,.058,.082)+float3(.09,.15,.21)*saturate(r.y)+env/(env+1)*(.4+.45*f);
-   return float4(c+_Focus*float3(0,.37,.26),.245+.49*f);
+   float3 c=float3(.045,.105,.15)+float3(.105,.165,.21)*smoothstep(-.1,.65,r.y)+env/(env+1)*(.14+.23*f);
+   return float4(c+_Focus*float3(0,.37,.26),.28+.34*f);
  }
  ENDCG
  }

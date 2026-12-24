@@ -38,25 +38,19 @@ Shader "Junkyard/Fleet" {
    float3 env=lerp(float3(.04,.043,.05),float3(.30,.51,.72),sky)+band*.18;
    float2 uv=float2(.5+atan2(R.z,R.x)*.159155,.5+asin(clamp(R.y,-1,1))*.31831);
    float3 studio=tex2Dbias(_Studio,float4(uv,0,k<.2?3:1.5)).rgb;
-   env=env*.38+studio/(studio+.78)*1.6;
+   env=env*.38+studio/(studio+.78)*.72;
    o.Albedo=c;
    o.Metallic=k>.7&&k<.84?.65:.17;
-   o.Smoothness=k<.2?.18:k>.56&&k<.7?.93:.65;
+   o.Smoothness=k<.2?.18:k>.56&&k<.7?.48:.44;
    o.Emission=k>.96?c*.72:k>.84?env*.21+float3(.009,.019,.028):k>.7?env*.46:k>.2?env*(k*.24+.36*f):0;
    if((k>.60 && k<.64)||(k>.546 && k<.587)){
-     float facing=saturate(dot(N,V));
-     float coat=.045+.955*pow(1-facing,5);
-     float3 reflection=tex2Dbias(_Studio,float4(uv,0,.35)).rgb;
-     reflection=reflection/(reflection+.85);
-     o.Albedo=c*(.78+.22*facing);
-     o.Metallic=.36;
-     // Object-space flakes fade before they shimmer at driving distance.
-     float3 cell=floor(IN.localPaint*630);
-     float fleck=frac(sin(dot(cell,float3(13.17,39.91,17.73)))*4193.7);
-     float closeUp=1-smoothstep(.42,1.65,distance(IN.worldPos,_WorldSpaceCameraPos));
-     o.Smoothness=.88+(fleck-.5)*.1*closeUp;
-     o.Albedo*=1+(fleck-.5)*.18*closeUp;
-     o.Emission=(.08+.43*coat)*reflection + c*env*.105;
+     // Broad planes of colour keep the body silhouette legible at driving distance.
+     float upper=smoothstep(.15,.7,N.y);
+     float edge=smoothstep(.32,.92,f);
+     o.Albedo=c*(.94+.06*upper);
+     o.Metallic=.08;
+     o.Smoothness=.48;
+     o.Emission=c*(.035+.035*upper)+env*(.018+.085*edge);
    }
    o.Emission+=_Focus*float3(.018,.22,.15)*(.32+.68*f);
    if(_PaintZone>0 && abs(k*255-_PaintZone)<.4){
