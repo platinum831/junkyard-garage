@@ -39,15 +39,15 @@ namespace JunkyardGarage {
     bool Driver=>equipped!=null&&(equipped.id=="Ratchet"||equipped.id=="Impact"||equipped.id=="Torque");
     static int TargetNm(int id)=>id<4?110:id<8?80:id<16?110:id==17?150:id==30?25:id==20||id==19?10:45;
     void DriverInput(){
-        string pick=Input.GetKeyDown(KeyCode.Alpha1)?"Ratchet":Input.GetKeyDown(KeyCode.Alpha2)?"Impact":Input.GetKeyDown(KeyCode.Alpha3)?"Torque":Input.GetKeyDown(KeyCode.Alpha4)?"GlassGrip":null;
+        string pick=GameKeys.Down(KeyCode.Alpha1)?"Ratchet":GameKeys.Down(KeyCode.Alpha2)?"Impact":GameKeys.Down(KeyCode.Alpha3)?"Torque":GameKeys.Down(KeyCode.Alpha4)?"GlassGrip":null;
         if(pick!=null){
             var found=gearRack.Find(g=>g.id==pick);
             if(found!=null)Take(found);
         }
         if(!Driver)return;
-        if(Input.GetKeyDown(KeyCode.Y)){extension=!extension;ClickPawl(.8f);}
-        if(Input.GetKeyDown(KeyCode.X)){sizeIndex=(sizeIndex+1)%socketsMM.Length;ClickPawl(1.25f);}
-        if(Input.GetKeyDown(KeyCode.V)){limitIndex=(limitIndex+1)%limits.Length;ClickPawl(1.13f);}
+        if(GameKeys.Down(KeyCode.Y)){extension=!extension;ClickPawl(.8f);}
+        if(GameKeys.Down(KeyCode.X)){sizeIndex=(sizeIndex+1)%socketsMM.Length;ClickPawl(1.25f);}
+        if(GameKeys.Down(KeyCode.V)){limitIndex=(limitIndex+1)%limits.Length;ClickPawl(1.13f);}
         extensionModel.gameObject.SetActive(extension);
     }
     void RadioTools(Transform root){

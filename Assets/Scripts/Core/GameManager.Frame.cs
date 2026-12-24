@@ -42,11 +42,11 @@ namespace JunkyardGarage {
         SaveProgress(false);
     }
     void RackInput(){
-        if(Input.GetKeyDown(KeyCode.F8)||Input.GetKeyDown(KeyCode.Escape)){frameMode=false;return;}
-        for(int i=0;i<4;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)){datum=i;rackNote="";}
-        if(Input.GetKeyDown(KeyCode.M))ProbeRail();
-        else if(Input.GetKeyDown(KeyCode.LeftArrow))PullRail(-1);
-        else if(Input.GetKeyDown(KeyCode.RightArrow))PullRail(1);
+        if(GameKeys.Down(KeyCode.F8)||GameKeys.Down(KeyCode.Escape)){frameMode=false;return;}
+        for(int i=0;i<4;i++)if(GameKeys.Down(KeyCode.Alpha1+i)){datum=i;rackNote="";}
+        if(GameKeys.Down(KeyCode.M))ProbeRail();
+        else if(GameKeys.Down(KeyCode.LeftArrow))PullRail(-1);
+        else if(GameKeys.Down(KeyCode.RightArrow))PullRail(1);
     }
     void DrawRack(){
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));

@@ -73,17 +73,17 @@ namespace JunkyardGarage {
         }
     }
     void PracticeInput(){
-        if(Input.GetKeyDown(KeyCode.Escape)){
+        if(GameKeys.Down(KeyCode.Escape)){
             if(toolBelt){toolBelt=false;return;}
             StartSelectedGame();return;
         }
-        if(lesson==Lessons.Length-1&&Input.GetKeyDown(KeyCode.Return)){StartSelectedGame();return;}
-        if(lesson==2&&Input.GetKeyDown(KeyCode.Tab)){
+        if(lesson==Lessons.Length-1&&GameKeys.Down(KeyCode.Return)){StartSelectedGame();return;}
+        if(lesson==2&&GameKeys.Down(KeyCode.Tab)){
             toolBelt=!toolBelt;SetCursorLocked(false);return;
         }
         if(toolBelt)return;
-        if(Input.GetKeyDown(KeyCode.R))ReturnGear();
-        if(lesson==6&&Input.GetKeyDown(KeyCode.O))ToggleEntrance();
+        if(GameKeys.Down(KeyCode.R))ReturnGear();
+        if(lesson==6&&GameKeys.Down(KeyCode.O))ToggleEntrance();
         SetCursorLocked(Input.GetMouseButton(1));
         MoveInShop(Input.GetMouseButton(1),Mathf.Min(.065f,Time.unscaledDeltaTime),lesson==4||lesson==5);
         PoseHand();

@@ -113,16 +113,16 @@ namespace JunkyardGarage {
         RefreshStand();SaveProgress(false);PlayShopSound();
     }
     void StandInput(){
-        if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.T)){LeaveStand();return;}
+        if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.T)){LeaveStand();return;}
         bool turn=Input.GetMouseButton(1);SetCursorLocked(turn);
         if(turn){
             spin+=Input.GetAxisRaw("Mouse X")*3;
             elevationMotor=Mathf.Clamp(elevationMotor-Input.GetAxisRaw("Mouse Y")*3,-76,76);
             PositionStand();return;
         }
-        if(Input.GetKeyDown(KeyCode.X))RollMotor();
-        if(Input.GetKeyDown(KeyCode.Q)&&onLift.toolJob==0){building=!building;RefreshStand();}
-        if(Input.GetKeyDown(KeyCode.E)||Input.GetKeyDown(KeyCode.F))StartMotorStep();
+        if(GameKeys.Down(KeyCode.X))RollMotor();
+        if(GameKeys.Down(KeyCode.Q)&&onLift.toolJob==0){building=!building;RefreshStand();}
+        if(GameKeys.Down(KeyCode.E)||GameKeys.Down(KeyCode.F))StartMotorStep();
     }
     void DrawStand(){
         TextAt(32,17,460,HasStep&&stages[CurrentStep].slot>0?"PISTON VISE":"ENGINE STAND",22,Orange);

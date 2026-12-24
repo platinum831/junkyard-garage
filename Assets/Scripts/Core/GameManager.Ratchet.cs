@@ -233,7 +233,7 @@ namespace JunkyardGarage {
         UpdateAir(0);
     }
     void UpdateAir(float dt){
-        if(Input.GetKeyDown(KeyCode.M))airPower=!airPower;
+        if(GameKeys.Down(KeyCode.M))airPower=!airPower;
         charging=airPower&&(psi<90||charging&&psi<125);
         if(charging)psi=Min(125,psi+dt*10);
         if(compressor.clip&&charging!=compressor.isPlaying){if(charging)compressor.Play();else compressor.Stop();}
@@ -268,8 +268,8 @@ namespace JunkyardGarage {
         if(b.travel>=1){latched=-1;impactGun.gameObject.SetActive(false);SaveProgress(false);}
     }
     void ToolInput(){
-        if(targetMount.mm>0&&Input.GetKeyDown(KeyCode.Y)){impact=!impact;latched=-1;swinging=false;handle.gameObject.SetActive(false);impactGun.gameObject.SetActive(false);}
-        if(Input.GetKeyDown(KeyCode.Escape)){CancelTool();return;}
+        if(targetMount.mm>0&&GameKeys.Down(KeyCode.Y)){impact=!impact;latched=-1;swinging=false;handle.gameObject.SetActive(false);impactGun.gameObject.SetActive(false);}
+        if(GameKeys.Down(KeyCode.Escape)){CancelTool();return;}
         DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
     }
     void DriveTool(Vector2 mouse,bool down,bool held){

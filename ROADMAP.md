@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Keyboard controls now show six keyboard sizes. Rebind walking, driving, machinery, workshop and general shortcuts separately. Choose Apply to save or Discard to undo.
+
 New Game now offers optional practice with a loaner car. Learn movement, the tool belt, the lift and the garage door, or skip straight to Career or Sandbox.
 
 Each bay has one tool chest and a single set of 18 usable tools. Ten repair tasks share a clear work area.

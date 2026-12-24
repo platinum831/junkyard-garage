@@ -161,12 +161,12 @@ namespace JunkyardGarage
             {
                 float horizontal = 0f;
                 float vertical = 0f;
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) horizontal += 1f;
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) horizontal -= 1f;
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) vertical += 1f;
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) vertical -= 1f;
+                if (GameKeys.Held(KeyCode.D) || GameKeys.Held(KeyCode.RightArrow)) horizontal += 1f;
+                if (GameKeys.Held(KeyCode.A) || GameKeys.Held(KeyCode.LeftArrow)) horizontal -= 1f;
+                if (GameKeys.Held(KeyCode.W) || GameKeys.Held(KeyCode.UpArrow)) vertical += 1f;
+                if (GameKeys.Held(KeyCode.S) || GameKeys.Held(KeyCode.DownArrow)) vertical -= 1f;
 
-                float speed = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) ? 6.6f : 4.4f;
+                float speed = (GameKeys.Held(KeyCode.LeftShift) || GameKeys.Held(KeyCode.RightShift)) ? 6.6f : 4.4f;
                 Vector3 wish = Quaternion.Euler(0f, cameraDirector.FootYaw, 0f) * new Vector3(horizontal, 0f, vertical);
                 if (wish.sqrMagnitude > 1f)
                 {
@@ -180,7 +180,7 @@ namespace JunkyardGarage
                     transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 1f - Mathf.Exp(-12f * dt));
                 }
 
-                if (Input.GetKeyDown(KeyCode.Space) && grounded)
+                if (GameKeys.Down(KeyCode.Space) && grounded)
                 {
                     verticalVelocity = 6.2f;
                 }

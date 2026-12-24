@@ -316,7 +316,7 @@ public sealed partial class GameManager {
             float speed=V.Dot(v,forward);
             float spring=Mathf.Clamp(((.18f-wheelTravel[i])*48000f-V.Dot(v,hit.normal)*4300f)*(4f/wheelCount),0,16000);
             float side=Mathf.Clamp(-V.Dot(v,right)*4400,-spring*.85f,spring*.85f);
-            float roll=Mathf.Clamp(-speed*(!driving||Input.GetKey(KeyCode.Space)?3300:6),-spring*.7f,spring*.7f);
+            float roll=Mathf.Clamp(-speed*(!driving||GameKeys.Held(KeyCode.Space)?3300:6),-spring*.7f,spring*.7f);
             trailerBody.AddForceAtPosition(hit.normal*spring+right*side+forward*roll,hit.point);
             spinAngle[i]+=speed*Time.fixedDeltaTime*Mathf.Rad2Deg/.37f;
         }

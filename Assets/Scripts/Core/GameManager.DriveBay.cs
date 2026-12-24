@@ -96,11 +96,11 @@ namespace JunkyardGarage {
         EnsureDriveBays();
         RoadGateTick(townBay);RoadGateTick(worksBay);
         var b=NearbyBay();if(b==null)return false;
-        if(Input.GetKeyDown(KeyCode.O)){
+        if(GameKeys.Down(KeyCode.O)){
             currentBay=b;ToggleEntrance();return true;
         }
         if(!HasVehicle||!b.Aligned(Car.transform.position))return false;
-        if(!Input.GetKeyDown(KeyCode.G))return false;
+        if(!GameKeys.Down(KeyCode.G))return false;
         StartRoadService(b);return true;
     }
     void StartRoadService(DriveBay b){

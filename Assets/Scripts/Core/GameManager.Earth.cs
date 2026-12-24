@@ -200,8 +200,8 @@ namespace JunkyardGarage {
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
         if(haul>=0){
-            float up=Input.GetKey(KeyCode.PageUp)||Input.GetKey(KeyCode.Keypad8)?1:0;
-            float down=Input.GetKey(KeyCode.PageDown)||Input.GetKey(KeyCode.Keypad2)?1:0;
+            float up=GameKeys.Held(KeyCode.PageUp)||GameKeys.Held(KeyCode.Keypad8)?1:0;
+            float down=GameKeys.Held(KeyCode.PageDown)||GameKeys.Held(KeyCode.Keypad2)?1:0;
             HaulControls(up-down,Time.deltaTime);
             return;
         }
@@ -224,7 +224,7 @@ namespace JunkyardGarage {
             hoeLoad.localScale=rig.LoadSize(true)*Pow(Clamp01(c.rearSoil/rearCap),.33333f);
         }
         rig.stroke=rig.rearStroke=0;
-        if((Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter))&&V.Distance(Car.transform.position,Pit)<22)SendTruck();
+        if((GameKeys.Down(KeyCode.Return)||GameKeys.Down(KeyCode.KeypadEnter))&&V.Distance(Car.transform.position,Pit)<22)SendTruck();
     }
     void SendTruck(){
         for(int k=0;k<2;k++)if(Y.bedSoil[k]>=2.999f&&V.Distance(trucks[k].transform.position,Pit)<22){

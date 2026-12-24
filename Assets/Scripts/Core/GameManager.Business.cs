@@ -45,12 +45,12 @@ namespace JunkyardGarage
         }
         void Page(int i){page=i;selection=0;scroll=0;paintTarget=0;}
         void PanelInput(){
-            if(tutorialOffer){if(Input.GetKeyDown(KeyCode.Escape))tutorialOffer=false;return;}
+            if(tutorialOffer){if(GameKeys.Down(KeyCode.Escape))tutorialOffer=false;return;}
             if(practicing){PracticeInput();return;}
             if(onLift!=null){ShopInput();return;}
             if(work!=null){WeldingInput();return;}
             if(Mode==GameMode.Business&&Y.Decision)return;
-            if(Input.GetKeyDown(KeyCode.Escape)||(Mode==GameMode.Business&&Input.GetKeyDown(KeyCode.B)))LeaveDesk();
+            if(GameKeys.Down(KeyCode.Escape)||(Mode==GameMode.Business&&GameKeys.Down(KeyCode.B)))LeaveDesk();
         }
         void LeaveDesk(){
             ClearPreview();
@@ -59,14 +59,14 @@ namespace JunkyardGarage
         }
         bool BusinessInput(){
             if(Y==null)return false;
-            if(haul>=0||Input.GetKeyDown(KeyCode.F)&&NearbyTruck()>=0)return false;
+            if(haul>=0||GameKeys.Down(KeyCode.F)&&NearbyTruck()>=0)return false;
             if(entrant!=null){RunStrip();return false;}
             CustomerRoadTest();
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
-            if(Input.GetKeyDown(KeyCode.B)){OpenBusiness();return true;}
-            if(driving&&Input.GetKeyDown(KeyCode.J)){Hitch();return true;}
-            if(driving&&Input.GetKeyDown(KeyCode.L)){LoadMachine();return true;}
+            if(GameKeys.Down(KeyCode.B)){OpenBusiness();return true;}
+            if(driving&&GameKeys.Down(KeyCode.J)){Hitch();return true;}
+            if(driving&&GameKeys.Down(KeyCode.L)){LoadMachine();return true;}
             return TownInput();
         }
         public void PrepareProject(ProjectCar c){
@@ -182,6 +182,7 @@ namespace JunkyardGarage
             GUI.color=color;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
         }
         void TextAt(float x,float y,float w,string text,int size=18,Color? color=null,float h=36){
+            if(!GameKeys.editing&&(onLift!=null||Mode==GameMode.Playing))text=GameKeys.Hint(text,KeyContext);
             label.fontSize=size;label.normal.textColor=color??Ivory;label.alignment=TextAnchor.MiddleLeft;
             GUI.Label(new Rect(x,y,w,h),text,label);
         }
@@ -210,7 +211,8 @@ namespace JunkyardGarage
             ClearPreview();Y.Check(Data);PlayerPrefs.Save();SaveProgress(false);PlayShopSound();
         }
         void OnGUI(){
-            if(Mode==GameMode.Playing && Input.GetKey(KeyCode.M)){CountyMap();return;}
+            if(GameKeys.editing){DrawKeyboard();return;}
+            if(Mode==GameMode.Playing && GameKeys.Held(KeyCode.M)){CountyMap();return;}
             if(Mode==GameMode.Playing){TimingBoard();SoilHud();return;}
             if(Mode!=GameMode.Business&&Mode!=GameMode.Setup)return;
             if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
@@ -293,8 +295,8 @@ namespace JunkyardGarage
             TextAt(451,24,610,"SHOWROOM    /    "+(showIndex+1).ToString("00")+"   OF   "+Catalog.cars.Length,20,Sea);
             if(Btn(1220,24,175,"Main menu")){LeaveDesk();GUIUtility.ExitGUI();}
             var e=Event.current;
-            if(e.type==EventType.KeyDown&&(e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow)){
-                PickModel(showIndex+(e.keyCode==KeyCode.LeftArrow?-1:1));e.Use();
+            if(e.type==EventType.KeyDown&&(e.keyCode==GameKeys.Bound(KeyContext,KeyCode.LeftArrow)||e.keyCode==GameKeys.Bound(KeyContext,KeyCode.RightArrow))){
+                PickModel(showIndex+(e.keyCode==GameKeys.Bound(KeyContext,KeyCode.LeftArrow)?-1:1));e.Use();
             }
             if(new Rect(38,107,1040,585).Contains(e.mousePosition)){
                 if(e.type==EventType.MouseDrag){

@@ -39,6 +39,7 @@ namespace JunkyardGarage
         private void Awake()
         {
             Instance = this;
+            GameKeys.Close();GameKeys.Reload();
             for(int i=0;i<Mix.Length;i++)Mix[i]=Mathf.Clamp01(PlayerPrefs.GetFloat(MixKeys[i],1));
             AudioListener.volume=Mix[0];
             if(PlayerPrefs.HasKey("JG.fullscreen"))SetDisplay(DisplayIndex);
@@ -153,7 +154,8 @@ namespace JunkyardGarage
         }
         private void Update()
         {
-            if(Input.GetKeyDown(KeyCode.F11))ToggleDisplay();
+            if(GameKeys.editing){ReadKeyboard();return;}
+            if(GameKeys.Down(KeyCode.F11))ToggleDisplay();
             if(Input.GetMouseButtonUp(0)&&(Mode==GameMode.Paused||Mode==GameMode.Business))PlayerPrefs.Save();
             if (Mode == GameMode.Playing)
             {
@@ -164,7 +166,7 @@ namespace JunkyardGarage
             }
 
             if(Mode==GameMode.Setup||Mode==GameMode.Business){PanelInput();return;}
-            if (!Input.GetKeyDown(KeyCode.Escape))
+            if (!GameKeys.Down(KeyCode.Escape))
             {
                 return;
             }
@@ -185,25 +187,25 @@ namespace JunkyardGarage
 
         private void UpdatePlaying()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (GameKeys.Down(KeyCode.Escape))
             {
                 OpenPause();
                 return;
             }
-            if (haul<0 && entrant==null && Input.GetKeyDown(KeyCode.Tab))
+            if (haul<0 && entrant==null && GameKeys.Down(KeyCode.Tab))
             {
                 OpenJobs();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.C) && driving)
+            if (GameKeys.Down(KeyCode.C) && driving)
             {
                 Cam.ToggleCarCamera();
             }
-            if (entrant==null && Input.GetKeyDown(KeyCode.F))
+            if (entrant==null && GameKeys.Down(KeyCode.F))
             {
                 ToggleVehicle();
             }
-            if (haul<0 && entrant==null && Input.GetKeyDown(KeyCode.E))
+            if (haul<0 && entrant==null && GameKeys.Down(KeyCode.E))
             {
                 TryInteract();
                 if (Mode != GameMode.Playing)
@@ -211,7 +213,7 @@ namespace JunkyardGarage
                     return;
                 }
             }
-            if (Input.GetKeyDown(KeyCode.F5))
+            if (GameKeys.Down(KeyCode.F5))
             {
                 SaveProgress(true);
             }

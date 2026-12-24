@@ -65,12 +65,12 @@ namespace JunkyardGarage
             {
                 return;
             }
-            if (Input.GetKeyDown(SingleKey))
+            if (GameKeys.Down(SingleKey))
             {
                 string fileName = "shot-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".png";
                 StartCoroutine(TakeSingle(fileName));
             }
-            else if (Input.GetKeyDown(TourKey))
+            else if (GameKeys.Down(TourKey))
             {
                 BeginTour();
             }

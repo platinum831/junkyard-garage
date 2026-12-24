@@ -100,7 +100,7 @@ namespace JunkyardGarage {
     }
     void RunStrip(){
         float t=Time.time-greenAt;
-        if(!driving||Y.Active!=entrant||Input.GetKeyDown(KeyCode.R)){FinishStrip("Run cancelled");return;}
+        if(!driving||Y.Active!=entrant||GameKeys.Down(KeyCode.R)){FinishStrip("Run cancelled");return;}
         if(t<0){Car.SetControlEnabled(false);return;}
         if(!Car.ControlEnabled)Car.SetControlEnabled(true);
         var p=Car.transform.position;

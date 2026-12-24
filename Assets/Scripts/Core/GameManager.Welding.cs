@@ -77,7 +77,7 @@ namespace JunkyardGarage {
         }else Y.message="Welding cancelled. No charge.";
     }
     void WeldingInput(){
-        if(Input.GetKeyDown(KeyCode.Escape)){EndWeld(false);return;}
+        if(GameKeys.Down(KeyCode.Escape)){EndWeld(false);return;}
         float scale=Min(Screen.width/1440f,Screen.height/900f);
         Vector2 m=new Vector2(720+(Input.mousePosition.x-Screen.width*.5f)/scale,450-(Input.mousePosition.y-Screen.height*.5f)/scale);
         WeldTick(m,Input.GetMouseButton(0),Input.GetMouseButton(1),Min(.06f,Time.unscaledDeltaTime));

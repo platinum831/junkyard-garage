@@ -259,23 +259,23 @@ namespace JunkyardGarage
             if (active)
             {
                 if(project&&project.hydraulics)project.hydraulics.Drive();
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+                if (GameKeys.Held(KeyCode.W) || GameKeys.Held(KeyCode.UpArrow))
                 {
                     throttle += 1f;
                 }
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
+                if (GameKeys.Held(KeyCode.S) || GameKeys.Held(KeyCode.DownArrow))
                 {
                     throttle -= 1f;
                 }
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+                if (GameKeys.Held(KeyCode.D) || GameKeys.Held(KeyCode.RightArrow))
                 {
                     steerInput += 1f;
                 }
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+                if (GameKeys.Held(KeyCode.A) || GameKeys.Held(KeyCode.LeftArrow))
                 {
                     steerInput -= 1f;
                 }
-                handbrake = Input.GetKey(KeyCode.Space);
+                handbrake = GameKeys.Held(KeyCode.Space);
             }
 
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);

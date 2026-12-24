@@ -191,7 +191,7 @@ namespace JunkyardGarage
             hudPromptPanel.gameObject.SetActive(hasPrompt);
             if (hasPrompt)
             {
-                hudPromptText.text = prompt;
+                hudPromptText.text = GameKeys.Hint(prompt,game.KeyContext);
                 hudPromptRect.anchoredPosition = new Vector2(0f, driving ? 146f : 62f);
             }
         }
@@ -290,7 +290,7 @@ namespace JunkyardGarage
             navHint=UIFactory.TopLeftText(nav.transform,"Context",22,46,348,26,"",17,Cream,TextAnchor.MiddleLeft,FontStyle.Normal,false);
             hudSpeedCard.SetActive(false);
 
-            UIFactory.Text(root, "ControlsHint", "WASD move  |  RMB look  |  F car  |  E use  |  C camera  |  Tab jobs  |  Esc menu",
+            UIFactory.Text(root, "ControlsHint", GameKeys.Hint("WASD move  |  RMB look  |  F car  |  E use  |  Tab jobs  |  Esc menu",0),
                 new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 26f), new Vector2(620f, 24f), 16, Muted, TextAnchor.LowerRight, FontStyle.Normal, false);
         }
 
@@ -344,7 +344,7 @@ namespace JunkyardGarage
             }
             UIFactory.TopLeftButton(root, "Showroom", 84f, y, 480f, 66f, "Vehicle showroom", CardLight, Cream, () => game.ShowFleet(), 28);
             y += step;
-            UIFactory.TopLeftButton(root, "HowButton", 84f, y, 480f, 66f, "How to play", CardLight, Cream, () => game.OpenHowToPlay(), 28);
+            UIFactory.TopLeftButton(root, "HowButton", 84f, y, 480f, 66f, "Controls & how to play", CardLight, Cream, () => game.OpenHowToPlay(), 28);
             y += step;
             UIFactory.TopLeftButton(root, "QuitButton", 84f, y, 480f, 66f, "Quit game", Card, Cream, () => game.QuitGame(), 28);
 
@@ -416,16 +416,18 @@ namespace JunkyardGarage
             y += step;
             UIFactory.TopLeftButton(w, "ResetButton", x, y, btnW, btnH, "Reset car to Bay 01", Card, Cream, () => game.ResetCarToBay(), 25);
             y += step;
-            UIFactory.TopLeftButton(w, "GuideButton", x, y, btnW, btnH, "How to play", Card, Cream, () => game.OpenHowToPlay(), 25);
+            UIFactory.TopLeftButton(w, "GuideButton", x, y, btnW, btnH, "Controls & how to play", Card, Cream, () => game.OpenHowToPlay(), 25);
             y += step;
             UIFactory.TopLeftButton(w, "TitleButton", x, y, btnW, btnH, "Save and return to title", Card, Cream, () => game.ReturnToTitle(), 25);
             y += step;
             UIFactory.TopLeftButton(w, "QuitButton", x, y, btnW, btnH, "Save and quit", Card, Danger, () => game.QuitGame(), 25);
 
-            UIFactory.TopLeftText(w, "PauseFoot", 48f, 813f, 464f, 24f, "Autosave is on. F5 quick-saves while you play.", 17, Muted, TextAnchor.MiddleCenter, FontStyle.Normal, false);
+            UIFactory.TopLeftText(w, "PauseFoot", 48f, 813f, 464f, 24f, GameKeys.Hint("Autosave is on. F5 quick-saves while you play.",0), 17, Muted, TextAnchor.MiddleCenter, FontStyle.Normal, false);
         }
 
         // ---------- How to play ----------
+
+        public void HideGuide(){howToRoot.SetActive(false);}
 
         private void BuildHowTo()
         {
@@ -434,22 +436,23 @@ namespace JunkyardGarage
 
             UIFactory.TopLeftText(w, "GuideLabel", 56f, 32f, 300f, 20f, "GUIDE", 16, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(w, "GuideTitle", 56f, 52f, 760f, 52f, "How to play", 46, Cream, TextAnchor.MiddleLeft, FontStyle.Bold, false);
+            UIFactory.TopLeftButton(w,"Keyboard",473f,45f,398f,56f,"Keyboard controls",Accent,AccentText,game.OpenKeys,23);
             UIFactory.TopLeftButton(w, "CloseX", 900f, 32f, 48f, 48f, "X", Card, Cream, () => game.CloseHowToPlay(), 22);
 
             float x = 56f;
             float wd = 868f;
 
             UIFactory.TopLeftText(w, "H1", x, 126f, wd, 24f, "THE LOOP", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B1", x, 152f, wd, 92f, "Repair and upgrade your ride in Bay 01. Use the Vehicles tab to buy a tow truck or a motorcycle. Take a job with Tab, drive to the pickup, then to the drop-off before time runs out. Get paid.", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B1", x, 152f, wd, 92f, GameKeys.Hint("Repair and upgrade your ride in Bay 01. Use the Vehicles tab to buy a tow truck or a motorcycle. Take a job with Tab, drive to the pickup, then to the drop-off before time runs out. Get paid.",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H2", x, 250f, wd, 24f, "ON FOOT", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, "WASD move  \u00B7  Hold RMB to look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, GameKeys.Hint("WASD move  \u00B7  Hold RMB to look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H3", x, 356f, wd, 24f, "DRIVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B3", x, 384f, wd, 80f, "W / S accelerate, brake, and reverse  \u00B7  A / D steer  \u00B7  Space handbrake\nC change camera (third person or first person)  \u00B7  F leave the car (slow down first)\nE open the garage or job board when the car is stopped", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B3", x, 384f, wd, 80f, GameKeys.Hint("W / S accelerate, brake, and reverse  \u00B7  A / D steer  \u00B7  Space handbrake\nC change camera (third person or first person)  \u00B7  F leave the car (slow down first)\nE open the garage or job board when the car is stopped",1), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H4", x, 486f, wd, 24f, "CASH AND SAVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B4", x, 514f, wd, 80f, "Repairs, upgrades, and paint cost cash and apply at once. If you crash or get stuck, press Esc and choose Reset car to Bay 01. The game saves after every job, repair, and upgrade, and every 20 seconds while you play. Press Esc and Save game at any time.", 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B4", x, 514f, wd, 80f, GameKeys.Hint("Repairs, upgrades, and paint cost cash and apply at once. If you crash or get stuck, press Esc and choose Reset car to Bay 01. The game saves after every job, repair, and upgrade, and every 20 seconds while you play. Press Esc and Save game at any time.",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftButton(w, "BackButton", 764f, 684f, 160f, 50f, "Back", Accent, AccentText, () => game.CloseHowToPlay(), 24);
         }

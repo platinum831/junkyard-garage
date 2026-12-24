@@ -169,15 +169,15 @@ namespace JunkyardGarage
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*12;if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
             int k=Place();
-            if(!driving&&Input.GetKeyDown(KeyCode.G)){
+            if(!driving&&GameKeys.Down(KeyCode.G)){
                 int bay=k>=0&&k<10?k:GameBalance.FlatDistance(Player.transform.position,GameBalance.BayZoneCenter)<=GameBalance.BayZoneRadius?Y.garage.FindIndex(c=>c!=Y.Active):-1;
                 if(bay>=0){OpenBusiness(1);selection=bay;enterFromYard=true;}
                 else UI.ShowToast("Stand by a parked project or return it to Bay 01 first.",3);
                 return true;
             }
             if(k==-1)return false;
-            if(k<10&&Input.GetKeyDown(KeyCode.F)){Dispatch(Y.garage[k],true);return true;}
-            if(!Input.GetKeyDown(KeyCode.E))return false;
+            if(k<10&&GameKeys.Down(KeyCode.F)){Dispatch(Y.garage[k],true);return true;}
+            if(!GameKeys.Down(KeyCode.E))return false;
             if(k>=20){if(k==20)Y.pipe=false;else Y.hydrant=false;Data.money+=50;Y.Check(Data);RefreshTown();SaveProgress(false);UI.ShowToast("Leak fixed   +$50",2);return true;}
             if(k>=10){OpenBusiness(StopPages[k-10]);workshop=1;return true;}
             OpenBusiness(1);selection=k;workshop=0;return true;

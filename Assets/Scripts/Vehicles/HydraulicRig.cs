@@ -245,7 +245,7 @@ namespace JunkyardGarage {
         foreach(var update in cylinders)update();
     }
     public void Drive(){
-        float Axis(KeyCode p,KeyCode n)=>(Input.GetKey(p)?1:0)-(Input.GetKey(n)?1:0);
+        float Axis(KeyCode p,KeyCode n)=>(GameKeys.Held(p)?1:0)-(GameKeys.Held(n)?1:0);
         Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime,Axis(KeyCode.Keypad9,KeyCode.Keypad7),Axis(KeyCode.Keypad3,KeyCode.Keypad1),Axis(KeyCode.Keypad5,KeyCode.Keypad0));
     }
  }

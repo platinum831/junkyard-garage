@@ -247,10 +247,10 @@ namespace JunkyardGarage {
     }
     bool ExchangeInput(){
         if(exchanging){
-            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.P))exchanging=false;
+            if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.P))exchanging=false;
             return true;
         }
-        if(!Input.GetKeyDown(KeyCode.P))return false;
+        if(!GameKeys.Down(KeyCode.P))return false;
         if(!ExchangeReady(onLift)){ShopNotice("Put a complete engine on the stand in an owned project.");return true;}
         if(Gap(studio.transform.position-room.transform.position,cart.localPosition)>3.6f){ShopNotice("Walk up to the loaded stand first.");return true;}
         ReturnGear();Highlight(null);SetCursorLocked(false);donorIndex=0;exchanging=true;
@@ -340,12 +340,12 @@ namespace JunkyardGarage {
             return true;
         }
         if(toolBelt)return false;
-        if(Input.GetKeyDown(KeyCode.G)||Input.GetKeyDown(KeyCode.V)||rolling&&Input.GetKeyDown(KeyCode.Escape)){
-            GrabRig(Input.GetKeyDown(KeyCode.V)?cart:crane,studio.transform.position-room.transform.position);return true;
+        if(GameKeys.Down(KeyCode.G)||GameKeys.Down(KeyCode.V)||rolling&&GameKeys.Down(KeyCode.Escape)){
+            GrabRig(GameKeys.Down(KeyCode.V)?cart:crane,studio.transform.position-room.transform.position);return true;
         }
         if(rolling)return false;
-        if(Input.GetKeyDown(KeyCode.L)){ToggleRig();return true;}
-        if((rigged||Suspended)&&(Input.GetKeyDown(KeyCode.T)||Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.F)&&onLift.toolJob==0)){
+        if(GameKeys.Down(KeyCode.L)){ToggleRig();return true;}
+        if((rigged||Suspended)&&(GameKeys.Down(KeyCode.T)||GameKeys.Down(KeyCode.H)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
             ShopNotice("Release the crane or set the engine on the stand first.");return true;
         }
         return false;
@@ -417,9 +417,9 @@ namespace JunkyardGarage {
         }
     }
     bool JackInput(){
-        if(Input.GetKeyDown(KeyCode.U)){ToggleSupports();return true;}
-        if(Input.GetKeyDown(KeyCode.J)||Input.GetKeyDown(KeyCode.N)){JackAction(Input.GetKeyDown(KeyCode.N));return true;}
-        if(jacking&&(Input.GetKeyDown(KeyCode.H)||Input.GetKeyDown(KeyCode.L)||Input.GetKeyDown(KeyCode.F)&&onLift.toolJob==0)){
+        if(GameKeys.Down(KeyCode.U)){ToggleSupports();return true;}
+        if(GameKeys.Down(KeyCode.J)||GameKeys.Down(KeyCode.N)){JackAction(GameKeys.Down(KeyCode.N));return true;}
+        if(jacking&&(GameKeys.Down(KeyCode.H)||GameKeys.Down(KeyCode.L)||GameKeys.Down(KeyCode.F)&&onLift.toolJob==0)){
             ShopNotice("N   Lower and stow the floor jack first.");return true;
         }
         return false;
@@ -471,15 +471,15 @@ namespace JunkyardGarage {
         SaveProgress(false);
     }
     bool FluidInput(){
-        if(Input.GetKeyDown(KeyCode.I)){
+        if(GameKeys.Down(KeyCode.I)){
             reservoir=(reservoir+2)%5-1;
             if(reservoir>=0){ReturnGear();Highlight(null);}
             notice=0;return true;
         }
         if(reservoir<0)return false;
-        if(Input.GetKeyDown(KeyCode.Escape)){reservoir=-1;return true;}
-        if(Input.GetKeyDown(KeyCode.Z))ServiceFluid(-10);
-        if(Input.GetKeyDown(KeyCode.C))ServiceFluid(10);
+        if(GameKeys.Down(KeyCode.Escape)){reservoir=-1;return true;}
+        if(GameKeys.Down(KeyCode.Z))ServiceFluid(-10);
+        if(GameKeys.Down(KeyCode.C))ServiceFluid(10);
         return true;
     }
     void DrawFluids(){
@@ -935,25 +935,25 @@ namespace JunkyardGarage {
     }
     bool PanelControls(){
         if(panelWork){
-            if(Input.GetKeyDown(KeyCode.F5)){SavePanelCheckpoint();return true;}
-            if(spraying&&Input.GetKeyDown(KeyCode.T)){CycleBlend();return true;}
-            if(spraying&&onLift.coatStep==0&&Input.GetKeyDown(KeyCode.R)){
+            if(GameKeys.Down(KeyCode.F5)){SavePanelCheckpoint();return true;}
+            if(spraying&&GameKeys.Down(KeyCode.T)){CycleBlend();return true;}
+            if(spraying&&onLift.coatStep==0&&GameKeys.Down(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
-            if(Input.GetKeyDown(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0&&onLift.coatStep==0){
+            if(GameKeys.Down(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0&&onLift.coatStep==0){
                 bool wasSpraying=spraying;onLift.blendChoice=0;
                 FinishSurface();
                 if(!ChooseZone(1)){panelWork=false;return true;}
                 if(wasSpraying){spraying=true;DeployBooth();}
                 metalPass=0;PaintSurface();return true;
             }
-            if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.B)||Input.GetKeyDown(KeyCode.F6)){
+            if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.B)||GameKeys.Down(KeyCode.F6)){
                 panelWork=false;FinishSurface();SaveProgress(false);return true;
             }
             return false;
         }
-        if(Input.GetKeyDown(KeyCode.F6)){StartSpray();return true;}
-        if(!Input.GetKeyDown(KeyCode.B))return false;
+        if(GameKeys.Down(KeyCode.F6)){StartSpray();return true;}
+        if(!GameKeys.Down(KeyCode.B))return false;
         OpenPanelWork();return true;
     }
     void DrawPatch(){
@@ -998,12 +998,12 @@ namespace JunkyardGarage {
     }
     bool MeterControls(){
         if(!testKit){
-            if(!Input.GetKeyDown(KeyCode.F7))return false;
+            if(!GameKeys.Down(KeyCode.F7))return false;
             ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;
-        }else if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.F7)){
+        }else if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.F7)){
             testKit=false;return true;
         }
-        MeterTick(Input.GetKey(KeyCode.Space),Time.unscaledDeltaTime);return true;
+        MeterTick(GameKeys.Held(KeyCode.Space),Time.unscaledDeltaTime);return true;
     }
     float Reading(int cylinder,bool bad){
         int seed=onLift.uid&0x7fffffff;
@@ -1066,10 +1066,10 @@ namespace JunkyardGarage {
         Physics.SyncTransforms();ClickPawl(1.2f);SaveProgress(false);
     }
     void GapInput(){
-        if(Input.GetKeyDown(KeyCode.F9)||Input.GetKeyDown(KeyCode.Escape)){gapMode=false;return;}
-        for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i)&&CanFit(i))gapPanel=i;
-        if(Input.GetKeyDown(KeyCode.LeftArrow))ShiftPanel(-1);
-        else if(Input.GetKeyDown(KeyCode.RightArrow))ShiftPanel(1);
+        if(GameKeys.Down(KeyCode.F9)||GameKeys.Down(KeyCode.Escape)){gapMode=false;return;}
+        for(int i=0;i<3;i++)if(GameKeys.Down(KeyCode.Alpha1+i)&&CanFit(i))gapPanel=i;
+        if(GameKeys.Down(KeyCode.LeftArrow))ShiftPanel(-1);
+        else if(GameKeys.Down(KeyCode.RightArrow))ShiftPanel(1);
     }
     void DrawGaps(){
         Block(335,445,770,368,Ink);
@@ -1092,7 +1092,7 @@ namespace JunkyardGarage {
             yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
         }
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
-        if(allowLift&&!panelWork&&Input.GetKeyDown(KeyCode.H)){
+        if(allowLift&&!panelWork&&GameKeys.Down(KeyCode.H)){
             if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
             else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
         }
@@ -1102,10 +1102,10 @@ namespace JunkyardGarage {
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
-        var direction=new V(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
+        var direction=new V((GameKeys.Held(KeyCode.D)||GameKeys.Held(KeyCode.RightArrow)?1:0)-(GameKeys.Held(KeyCode.A)||GameKeys.Held(KeyCode.LeftArrow)?1:0),0,(GameKeys.Held(KeyCode.W)||GameKeys.Held(KeyCode.UpArrow)?1:0)-(GameKeys.Held(KeyCode.S)||GameKeys.Held(KeyCode.DownArrow)?1:0));
         p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
         p=DoorMovement(priorPosition,p);
-        eyeLevel=MoveTowards(eyeLevel,Input.GetKey(KeyCode.LeftControl)?.69f:Input.GetKey(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
+        eyeLevel=MoveTowards(eyeLevel,GameKeys.Held(KeyCode.LeftControl)?.69f:GameKeys.Held(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
         p.y=eyeLevel;
         float left=spec.width*.5f+.16f,end=spec.length*.5f+.16f;
         if(Abs(p.x)<left&&Abs(p.z)<end&&eyeLevel>liftHeight){
@@ -1123,9 +1123,9 @@ namespace JunkyardGarage {
         if(detail){ToolInput();return;}
         if(stand){StandInput();return;}
         if(gapMode){GapInput();return;}
-        if(!frameMode&&!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&Input.GetKeyDown(KeyCode.F9)){OpenGaps();return;}
+        if(!frameMode&&!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&GameKeys.Down(KeyCode.F9)){OpenGaps();return;}
         if(frameMode){RackInput();return;}
-        if(!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&Input.GetKeyDown(KeyCode.F8)){OpenRack();return;}
+        if(!testKit&&selected==null&&!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&GameKeys.Down(KeyCode.F8)){OpenRack();return;}
         if(!panelWork&&!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&MeterControls())return;
         if(!exchanging&&!rolling&&!RigMoving&&!toolBelt&&reservoir<0&&PanelControls())return;
         if(!panelWork){
@@ -1135,17 +1135,17 @@ namespace JunkyardGarage {
         if(!rolling&&JackInput())return;
         toolHint=null;hoverGear=null;focusPin=null;ClearFieldAim();
         if(!rolling){
-        if(Input.GetKeyDown(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
-        if(toolBelt){if(Input.GetKeyDown(KeyCode.Escape))toolBelt=false;return;}
+        if(GameKeys.Down(KeyCode.Tab)){toolBelt=!toolBelt;SetCursorLocked(false);Highlight(null);return;}
+        if(toolBelt){if(GameKeys.Down(KeyCode.Escape))toolBelt=false;return;}
         doorHover=false;
-        if(Input.GetKeyDown(KeyCode.O))ToggleEntrance();
-        if(Input.GetKeyDown(KeyCode.R)){ReturnGear();return;}
+        if(GameKeys.Down(KeyCode.O))ToggleEntrance();
+        if(GameKeys.Down(KeyCode.R)){ReturnGear();return;}
         DriverInput();
-        if(Input.GetKeyDown(KeyCode.K)){ReturnGear();StartPit();return;}
-        if(Input.GetKeyDown(KeyCode.F)&&onLift.toolJob!=0){ReturnGear();ResumeTools();return;}
-        if(Input.GetKeyDown(KeyCode.F)){FinishDriveBay(true,false);return;}
-        if(Input.GetKeyDown(KeyCode.T)){ReturnGear();OpenStand();return;}
-        if(Input.GetKeyDown(KeyCode.Escape)){
+        if(GameKeys.Down(KeyCode.K)){ReturnGear();StartPit();return;}
+        if(GameKeys.Down(KeyCode.F)&&onLift.toolJob!=0){ReturnGear();ResumeTools();return;}
+        if(GameKeys.Down(KeyCode.F)){FinishDriveBay(true,false);return;}
+        if(GameKeys.Down(KeyCode.T)){ReturnGear();OpenStand();return;}
+        if(GameKeys.Down(KeyCode.Escape)){
             
             if(ghost>=0){ghost=-1;RefreshParts();return;}
             if(roadService)FinishDriveBay(false,false);else CloseShop();return;
@@ -1164,7 +1164,7 @@ namespace JunkyardGarage {
         }
         if(rolling)return;
         if(p.z<-10.8f){FinishDriveBay(false,true);return;}
-        if(Input.GetKeyDown(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
+        if(GameKeys.Down(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
         if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
         PoseHand();if(looking){Highlight(null);return;}
         Physics.SyncTransforms();

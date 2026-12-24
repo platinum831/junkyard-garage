@@ -169,7 +169,9 @@ namespace JunkyardGarage
                     }
                     break;
                 case 9:
-                    Row(ref y,DisplayName,"F11 cycles all three display modes","Change mode",ToggleDisplay);
+                    if(Btn(0,y,610,"Keyboard controls",true)){OpenKeys();GUIUtility.ExitGUI();}
+                    y+=54;
+                    Row(ref y,DisplayName,GameKeys.Hint("F11 cycles all three display modes",KeyContext),"Change mode",ToggleDisplay);
                     for(int channel=0;channel<Mix.Length;channel++){
                         TextAt(0,y,266,MixNames[channel]+"   "+Mathf.RoundToInt(Mix[channel]*100)+"%",18);
                         float volume=GUI.HorizontalSlider(new Rect(270,y+14,340,24),Mix[channel],0,1);
