@@ -135,7 +135,7 @@ namespace JunkyardGarage {
         t.SetParent(parent,false);t.position=transform.TransformPoint(pivot);
         var skin=new GameObject(mesh.name);skin.transform.SetParent(t,false);
         skin.transform.position=transform.position;
-        YardFleet.Attach(skin,mesh);return t;
+        GetComponent<YardFleet>().AttachOwned(skin,mesh);return t;
     }
     void Ram(Transform from,Transform to,V start,V end,float radius){
         var a=from.InverseTransformPoint(transform.TransformPoint(start));
@@ -146,7 +146,6 @@ namespace JunkyardGarage {
             obj.transform.SetParent(transform,false);
             var props=new MaterialPropertyBlock();props.SetColor("_Color",color);
             obj.GetComponent<Renderer>().SetPropertyBlock(props);
-            obj.GetComponent<MeshFilter>().sharedMesh=Instantiate(obj.GetComponent<MeshFilter>().sharedMesh);
             return obj.transform;
         }
         var tube=Shaft(radius,Color.black);var rod=Shaft(radius*.57f,Color.gray);

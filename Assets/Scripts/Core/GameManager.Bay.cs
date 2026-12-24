@@ -56,7 +56,7 @@ namespace JunkyardGarage {
         foreach(var pair in parts){
             var obj=new GameObject(ServiceParts.Name[pair.Key]);
             obj.transform.SetParent(lifted.transform,false);
-            YardFleet.Attach(obj,pair.Value);AddAssembly(pair.Key,obj);
+            lifted.AttachOwned(obj,pair.Value);AddAssembly(pair.Key,obj);
         }
         lifted.ApplyMud();
         for(int i=0;i<lifted.wheels.Length;i++)AddAssembly(i,lifted.wheels[i].gameObject);

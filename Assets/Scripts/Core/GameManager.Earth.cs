@@ -59,10 +59,6 @@ namespace JunkyardGarage {
     Transform Heap(Transform parent,V local,V size){
         var heap=GameObject.CreatePrimitive(PrimitiveType.Sphere);
         heap.name="Loose soil";
-        if(parent!=earthworks.transform){
-            // YardFleet disposes child meshes when a machine is switched.
-            var mf=heap.GetComponent<MeshFilter>();mf.sharedMesh=Instantiate(mf.sharedMesh);
-        }
         heap.GetComponent<Collider>().enabled=false;
         heap.GetComponent<Renderer>().sharedMaterial=earthMaterial;
         heap.transform.SetParent(parent,false);

@@ -90,14 +90,14 @@ namespace JunkyardGarage
             var fleet=obj.AddComponent<YardFleet>();
             fleet.source=c;
             var builder=new Coachwork(c,spec){separated=parts,buildAttachments=true};
-            Attach(obj,builder.Body());fleet.ImportedBody=builder.importedBody;
+            fleet.AttachOwned(obj,builder.Body());fleet.ImportedBody=builder.importedBody;
             if(c.siteTruck){
                 var bed=fleet.tippingBed=new GameObject("Rear hinge").transform;
                 bed.SetParent(obj.transform,false);bed.localPosition=new Vector3(0,1.41f,-3.3f);
-                Attach(bed.gameObject,builder.TipBody(false));
+                fleet.AttachOwned(bed.gameObject,builder.TipBody(false));
                 var tail=fleet.tailgate=new GameObject("Tailgate").transform;
                 tail.SetParent(bed,false);tail.localPosition=new Vector3(0,.7f,0);
-                Attach(tail.gameObject,builder.TipBody(true));
+                fleet.AttachOwned(tail.gameObject,builder.TipBody(true));
             }
             if(builder.links.Count>0){
                 fleet.hydraulics=obj.AddComponent<HydraulicRig>();
@@ -109,7 +109,7 @@ namespace JunkyardGarage
                 fleet.interior=new GameObject("Cab view");
                 fleet.interior.transform.SetParent(obj.transform,false);
                 fleet.interior.transform.localPosition=new Vector3(spec.eyeSide,spec.eyeHeight,spec.eyeForward);
-                Attach(fleet.interior,builder.Cockpit());
+                fleet.AttachOwned(fleet.interior,builder.Cockpit());
                 fleet.interior.SetActive(false);
             }
             if(c.kit[13]>0){
@@ -147,13 +147,13 @@ namespace JunkyardGarage
                     for(int k=0;k<points.Length;k++)points[k]=points[k]*.54f;
                     tire.vertices=points;tire.RecalculateBounds();
                 }
-                Attach(t.gameObject,tire);
+                fleet.AttachOwned(t.gameObject,tire);
                 if(i<2&&c.model==19&&builder.extraAxle>.01f){
                     if(fleet.steerPair==null)fleet.steerPair=new Transform[2];
                     var second=new GameObject("Second steering axle").transform;
                     second.SetParent(obj.transform,false);
                     second.localPosition=t.localPosition-Vector3.forward*1.43f;
-                    Attach(second.gameObject,Object.Instantiate(tire));
+                    fleet.AttachOwned(second.gameObject,Object.Instantiate(tire));
                     second.gameObject.SetActive(!c.Off(i));
                     fleet.steerPair[i]=second;
                 }
@@ -162,7 +162,7 @@ namespace JunkyardGarage
                     var paired=new GameObject("Tandem tire "+i).transform;
                     paired.SetParent(obj.transform,false);
                     paired.localPosition=t.localPosition+Vector3.forward*builder.extraAxle;
-                    Attach(paired.gameObject,Object.Instantiate(tire));
+                    fleet.AttachOwned(paired.gameObject,Object.Instantiate(tire));
                     paired.gameObject.SetActive(!c.Off(i));
                     fleet.tandem[i-2]=paired;
                 }
@@ -175,8 +175,16 @@ namespace JunkyardGarage
             if(parts==null)fleet.ApplyMud();
             return fleet;
         }
+        // Child props can borrow Unity primitives and cached tool meshes.
+        readonly System.Collections.Generic.HashSet<Mesh> ownedMeshes=new System.Collections.Generic.HashSet<Mesh>();
+        internal void AttachOwned(GameObject obj,Mesh mesh){
+            Attach(obj,mesh);
+            ownedMeshes.Add(mesh);
+        }
         void OnDestroy(){
-            foreach(var f in GetComponentsInChildren<MeshFilter>(true))if(f.sharedMesh&&f.sharedMesh.name!="Thread and hex head"&&!f.GetComponent<TextMesh>()&&Application.isPlaying)Destroy(f.sharedMesh);
+            if(!Application.isPlaying)return;
+            foreach(var mesh in ownedMeshes)if(mesh)Destroy(mesh);
+            ownedMeshes.Clear();
         }
     }
 }
