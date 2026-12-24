@@ -73,6 +73,7 @@ namespace JunkyardGarage
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
         }
+        public float MudResistance;
         private WheelCollider[] wheels;
         private Light[] headlights;
         private bool firstPersonVisuals;
@@ -360,15 +361,26 @@ namespace JunkyardGarage
             }
 
             // Lower rear lateral grip under handbrake so the back can step out.
+            float traction=1-MudResistance*.62f;
+            if(active&&MudResistance>0){
+                var planar=Vector3.ProjectOnPlane(Body.velocity,Vector3.up);
+                Body.AddForce(-planar*Physics.gravity.magnitude*.105f*MudResistance,ForceMode.Acceleration);
+            }
+            foreach(var wheel in wheels){
+                var curve=wheel.forwardFriction;
+                if(Mathf.Abs(curve.stiffness-traction)>.01f){curve.stiffness=traction;wheel.forwardFriction=curve;}
+            }
+            SetSidewaysStiffness(wheels[0],traction);
+            if(!bike)SetSidewaysStiffness(wheels[1],traction);
             float rearStiffness = (handbrake && active) ? (bike ? 0.8f : 0.62f) : 1f;
             if (bike)
             {
-                SetSidewaysStiffness(wheels[1], rearStiffness);
+                SetSidewaysStiffness(wheels[1], rearStiffness*traction);
             }
             else
             {
-                SetSidewaysStiffness(wheels[2], rearStiffness);
-                SetSidewaysStiffness(wheels[3], rearStiffness);
+                SetSidewaysStiffness(wheels[2], rearStiffness*traction);
+                SetSidewaysStiffness(wheels[3], rearStiffness*traction);
             }
         }
 

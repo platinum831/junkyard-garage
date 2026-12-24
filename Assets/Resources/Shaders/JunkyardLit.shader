@@ -18,7 +18,7 @@ Shader "Junkyard/Lit"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
 
-        float _Surface;
+        float _Surface, _CountyWet;
         float _GroundOverlay,_TerrainReady;
         sampler2D _CountyCuts;
         float fleck(float2 p){
@@ -55,6 +55,9 @@ Shader "Junkyard/Lit"
                 float mottling=stain(p*.21)*.62+stain(p*1.26)*.28+stain(p*9)*.1;
                 if(_Surface<1.5){
                     o.Albedo*=lerp(float3(.52,.69,.59),float3(1.37,1.24,1.08),mottling)+grain*.19;
+                    float wet=_CountyWet*smoothstep(.26,.69,mottling);
+                    o.Albedo=lerp(o.Albedo,float3(.125,.071,.036),wet*.9);
+                    o.Smoothness=lerp(o.Smoothness,.69,wet);
                 }else if(_Surface<2.5){
                     o.Albedo*=.72+.48*mottling+.24*grain;
                     o.Smoothness=.12+.13*stain(p*.57);

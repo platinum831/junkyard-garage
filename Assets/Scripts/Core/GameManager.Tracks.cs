@@ -16,6 +16,14 @@ namespace JunkyardGarage {
         if(Abs(x+144)<13&&Abs(z-39)<14||Abs(x+172)<19&&Abs(z-24)<15)return false;
         return true;
     }
+    void Soak(float dt){
+        Y.groundWet=MoveTowards(Y.groundWet,Y.rain?1:0,dt/(Y.rain?24f:90f));
+        Shader.SetGlobalFloat("_CountyWet",Y.groundWet);
+        if(earthMaterial){
+            earthMaterial.color=Color.Lerp(new Color(.37f,.195f,.083f),new Color(.166f,.092f,.048f),Y.groundWet);
+            earthMaterial.SetFloat("_Glossiness",.08f+.55f*Y.groundWet);
+        }
+    }
     void Stamp(V p,float pressure){
         int cx=RoundToInt((p.x+300)/Cell),cz=RoundToInt((p.z+260)/Cell);
         for(int z=cz-1;z<=cz+1;z++)for(int x=cx-1;x<=cx+1;x++){
@@ -24,16 +32,19 @@ namespace JunkyardGarage {
             float weight=1-((p.x-g.x)*(p.x-g.x)+(p.z-g.z)*(p.z-g.z))/.17f;
             if(weight<=0||!SoftLand(g))continue;
             float old=Depth(x,z);
-            if(old>=.045f)continue;
+            float limit=.045f+Y.groundWet*.135f;
+            if(old>=limit)continue;
             int key=Index(x,z);
             if(!cuts.TryGetValue(key,out var cut)){
                 cuts[key]=cut=new EarthCut{x=x,z=z};Y.cuts.Add(cut);
             }
-            cut.depth=Min(.045f,old+pressure*weight);MarkCut(cut);
+            cut.depth=Min(limit,old+pressure*weight*(1+Y.groundWet*3));MarkCut(cut);
         }
     }
     void TireTracks(){
-        if(!driving||!Car||!Car.Body)return;
+        if(!Car||!Car.Body)return;
+        Car.MudResistance=0;
+        if(!driving)return;
         if(trackCar!=Car||trackWheels==null){
             trackCar=Car;trackWheels=Car.GetComponentsInChildren<WheelCollider>();
             lastPrint=new V[trackWheels.Length];
@@ -45,6 +56,9 @@ namespace JunkyardGarage {
                 lastPrint[i]=V.zero;continue;
             }
             var p=hit.point;
+            bool trailTires=Y.Active?.treadStyle==2||(Y.Active?.model==34&&Y.Active.treadStyle==0);
+            float grip=trailTires?.58f:1f;
+            Car.MudResistance=Max(Car.MudResistance,Y.groundWet*grip);
             float distance=V.Distance(lastPrint[i],p);
             if(distance<.26f||Car.SpeedKmh<.9f)continue;
             int steps=distance>4?1:CeilToInt(distance/.36f);

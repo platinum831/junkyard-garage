@@ -86,7 +86,7 @@ namespace JunkyardGarage {
         earthOwner=Y;
         earthworks=new GameObject("West Works earthmoving yard");
         earthworks.transform.SetParent(transform,false);
-        if(!earthMaterial)earthMaterial=Mat.Lit(new Color(.37f,.195f,.083f),.08f);
+        if(!earthMaterial)earthMaterial=new Material(Mat.Lit(new Color(.37f,.195f,.083f),.08f));
         if(Y.bedSoil==null||Y.bedSoil.Length!=2)Y.bedSoil=new float[2];
         RestoreFleet();
         for(int k=0;k<2;k++){
@@ -194,8 +194,9 @@ namespace JunkyardGarage {
     }
     void EarthTick(){
         if(Data==null||Y==null)return;
+        Soak(Time.deltaTime);
         if(earthworks)earthworks.SetActive(Y.heavyYard);
-        if(!earthMaterial)earthMaterial=Mat.Lit(new Color(.37f,.195f,.083f),.08f);
+        if(!earthMaterial)earthMaterial=new Material(Mat.Lit(new Color(.37f,.195f,.083f),.08f));
         if(!Y.heavyYard){
             RestoreGround();TireTracks();
             if(Time.time>=nextTerrain)FlushGround();

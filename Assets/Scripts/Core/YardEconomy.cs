@@ -145,6 +145,7 @@ namespace JunkyardGarage
         public bool RoomFor(ProjectCar c)=>c.Type.c?heavyYard&&MachineCount<MachineSlots:RoadCount<slots;
         public int MachineSlots=2;
         public int trailerStyle,towPaint,towRims;
+        public float groundWet;
         public bool covered,trailer,won,dailyDone,rain,pipe,hydrant;
         public float market=1;
         public string message;

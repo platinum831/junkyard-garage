@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Storms and the Weather control soak the soil. Mud deepens ruts and reduces grip until the ground dries. Trail and all-terrain tires resist drag.
+
 Off-road wheel contacts press persistent tracks into county terrain. Paved routes and shop floors stay firm.
 
 Trail Jeep recovery: V attaches a parked vehicle, U sets a ground anchor, hold H to reel and V releases. Try recovery sites at x +/-75, z 15.
