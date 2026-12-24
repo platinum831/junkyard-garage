@@ -76,6 +76,15 @@ public static class FleetCheck {
                 }else Require(!colors.SequenceEqual(Body(rebuilt).colors32),"bike exhaust");
                 Debug.Log("EXTRA PASS "+id);
             }
+            if(id==23){
+                Require(parts[16].bounds.min.z>1.26f,"hood clear of windshield");
+                Require(parts[16].bounds.min.y>parts[19].bounds.max.y,"air cleaner clearance");
+                data.removed=1<<16;
+                int bare=Body(YardFleet.Create(data,root.transform,spec)).triangles.Length;
+                data.kit[1]=data.kit[8]=1;
+                Require(Body(YardFleet.Create(data,root.transform,spec)).triangles.Length==bare,"scoop and louvers leave with GT hood");
+                Debug.Log("GT FIT PASS");
+            }
             if(id<=1){
                 data.kit[8]=0;
                 data.removed=1<<16;

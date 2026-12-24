@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Thunderbolt GT has reshaped front arches, a new grille and headlights, and an accessible engine bay with hood-mounted vents and scoop.
+
 Revised both first cars for wheel and door clearance, enclosed engine bays and correct hood vent removal. Fixed hatch wing and roadster rack mounting.
 
 Rustbucket Roadster now has an open cockpit, twin hoops, circular lights and a removable wind deflector. Both new bodies passed 31-part checks.

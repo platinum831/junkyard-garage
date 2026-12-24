@@ -151,9 +151,14 @@ namespace JunkyardGarage
             }
             if(Kit(1)||!imported&&Is("Muscle|Hot Rod")){
                 int scoop=indices.Count;
-                float scoopBase=car.model<=1?belt-.065f:belt;
+                float scoopBase=car.model==23?.673f:car.model<=1?belt-.065f:belt;
+                if(car.model==23){
+                    Oval(P(0,.683f,1.626f),P(.244f,.085f,.235f),body,.45f);
+                    Box(P(0,.695f,1.844f),P(.342f,.044f,.018f),Black);
+                }else{
                 Oval(P(0,scoopBase+.01f,(front+l)/2),P(.266f,.095f,.332f),body,.45f);
                 Box(P(0,scoopBase+.031f,(front+l)/2+.31f),P(.372f,.05f,.019f),Black);
+                }
                 Part(16,scoop);
             }
             if(car.model==1&&(Kit(4)||Kit(9)||Kit(13))){
@@ -197,7 +202,7 @@ namespace JunkyardGarage
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
 
-                if(Kit(8)){
+                if(Kit(8)&&car.model!=23){
                     int vents=indices.Count;
                     for(int i=0;i<3;i++){
                         float dz=.12f+.088f*i;
