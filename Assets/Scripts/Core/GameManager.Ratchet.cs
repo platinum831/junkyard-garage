@@ -238,7 +238,7 @@ namespace JunkyardGarage {
         whip=Lead(room.transform,"Retractable service hose",.038f,AirBlue,new V[21]);
         migLead=Lead(room.transform,"MIG torch lead",.029f,Rubber,new V[21]);
         whip.enabled=migLead.enabled=false;
-        var tank=Node(room.transform,"Compressor gauge",new V(-7.299f,.743f,6.4375f),-90);
+        var tank=Node(room.transform,"Compressor gauge",new V(-7.329f,1.39f,8.7575f),-90);
         AirShape(tank,PrimitiveType.Cylinder,V.zero,new V(.114f,.006f,.114f),0xf3f1de).localRotation=Quaternion.Euler(90,0,0);
         gaugeNeedle=RigNode("PSI",tank);gaugeNeedle.localPosition=new V(0,0,-.009f);
         Piece(gaugeNeedle,new V(0,.021f,0),new V(.005f,.047f,.004f),0xd03322);

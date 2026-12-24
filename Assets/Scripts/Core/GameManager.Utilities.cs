@@ -37,7 +37,7 @@ namespace JunkyardGarage {
     void Electrical(Transform root){
         for(int s=-1;s<=1;s+=2){
             foreach(float z in new[]{-5.2f,1.9f,6.8f}){
-                float oz=s<0&&z>0?z-.76f:z;
+                float oz=s<0&&z>0?(z>5?8.04f:z-.76f):z;
                 Outlet(root,new V(8.2f*s,1.52f,oz),90*s,false);
                 Rod(root,new V(8.21f*s,1.65f,oz),new V(8.21f*s,3.03f,oz),.039f,Steel);
             }
@@ -48,15 +48,15 @@ namespace JunkyardGarage {
         Piece(w,new V(0,.23f,0),new V(.71f,.46f,.67f),0xcb4622);
         Piece(w,new V(0,.23f,-.342f),new V(.66f,.39f,.038f),Rubber);
         var display=Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
-        var panel=Node(root,"Compressor connections",new V(-7.42f,0,6.78f));
-        var lamp=Piece(panel,new V(-.06f,.844f,-.3425f),new V(.058f,.018f,.058f),0x52e1ba,true);
+        var panel=Node(root,"Compressor connections",new V(-7.45f,0,8.96f));
+        var lamp=Piece(panel,new V(-.06f,1.49f,-.2025f),new V(.058f,.018f,.058f),0x52e1ba,true);
         // Cable gland and storage clip fasten to the control box and tank respectively.
-        Rod(panel,new V(.06f,.67f,-.34f),new V(.18f,.67f,-.34f),.062f,Rubber);
-        Rod(panel,new V(.13f,.67f,-.34f),new V(.15f,.67f,-.34f),.072f,Brass);
-        Piece(panel,new V(.25f,.42f,-.12f),new V(.22f,.058f,.11f),Steel);
-        Piece(panel,new V(.35f,.48f,-.12f),new V(.04f,.16f,.11f),Steel);
+        Rod(panel,new V(.06f,1.31f,-.2025f),new V(.18f,1.31f,-.2025f),.062f,Rubber);
+        Rod(panel,new V(.13f,1.31f,-.2025f),new V(.15f,1.31f,-.2025f),.072f,Brass);
+        Piece(panel,new V(.25f,.95f,0),new V(.22f,.058f,.11f),Steel);
+        Piece(panel,new V(.35f,1.01f,0),new V(.04f,.16f,.11f),Steel);
         SupplyCord(currentBay,0,new V(-7.85f,1.37f,1.9f),new V(-7.3f,1.23f,1.29f),new V(-8.04f,1.591f,1.14f),display.transform);
-        SupplyCord(currentBay,1,new V(-7.24f,.67f,6.44f),new V(-6.96f,.51f,6.66f),new V(-8.04f,1.591f,6.04f),lamp.transform);
+        SupplyCord(currentBay,1,new V(-7.27f,1.31f,8.7575f),new V(-6.99f,1.04f,8.96f),new V(-8.04f,1.591f,8.04f),lamp.transform);
         for(int i=0;i<6;i++)Piece(w,new V(.18f,.13f+i*.04f,-.366f),new V(.2f,.013f,.02f),Steel);
         foreach(float x in new[]{-.21f,-.055f}){
             Rod(w,new V(x,.186f,-.35f),new V(x,.186f,-.412f),.094f,0xb4bdbe);
@@ -138,13 +138,13 @@ namespace JunkyardGarage {
             Rod(header,a,b,.064f,AirBlue);
             AirShape(header,PrimitiveType.Sphere,b,V.one*.096f,Brass);
         }
-        V feed=new V(-8.08f,3.18f,6.78f),left=new V(-8.08f,3.18f,-1.05f),right=new V(8.08f,3.18f,-1.05f);
-        var tankBend=new V(-8.08f,.8f,6.78f);
-        var port=new V(-7.72f,.42f,6.78f);
-        Rod(header,new V(-7.56f,.42f,6.78f),port,.088f,Brass);
+        V feed=new V(-8.08f,3.18f,8.96f),left=new V(-8.08f,3.18f,-1.05f),right=new V(8.08f,3.18f,-1.05f);
+        var tankBend=new V(-8.08f,.8f,8.96f);
+        var port=new V(-7.82f,.42f,8.96f);
+        Rod(header,new V(-7.56f,.42f,8.96f),port,.088f,Brass);
         Rod(header,port,port+V.right*.045f,.114f,Steel);
-        Pipe(port,new V(-7.72f,.8f,6.78f));
-        Pipe(new V(-7.72f,.8f,6.78f),tankBend);
+        Pipe(port,new V(-7.82f,.8f,8.96f));
+        Pipe(new V(-7.82f,.8f,8.96f),tankBend);
         Pipe(tankBend,feed);
         Pipe(feed,left);
         V high=new V(-8.08f,4.25f,-1.05f);

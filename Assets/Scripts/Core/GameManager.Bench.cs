@@ -57,7 +57,7 @@ namespace JunkyardGarage {
         Fixture(root,"ScoutProp96",new V(-7.51f,1.16f,-2.91f),90);
         Fixture(root,"ScoutProp84",new V(5.2f,0,6.94f));
         Fixture(root,"ScoutProp80",new V(-6.94f,0,5.23f));
-        Fixture(root,"air-compressor",new V(-7.42f,0,6.78f),90);
+        Fixture(root,"upright-compressor",new V(-7.45f,0,8.96f),90);
         Fixture(root,"tyre-changer",new V(7.32f,0,-6));
     }
     void EquipBench(Transform root){
