@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Off-road tires push up physical ridges alongside ruts. Wheelspin digs into mud even when stuck. Raised soil saves and can be excavated.
+
 Trail Jeep manual winch: exit with F, aim and click the front hook, then click a parked bumper or tree trunk within 32 m. Get back in and hold H. V stows the hook.
 
 Wet driving spatters the body and wheels. Mud saves with your project and the car wash removes it.

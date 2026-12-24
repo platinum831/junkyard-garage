@@ -198,11 +198,11 @@ namespace JunkyardGarage {
         if(earthworks)earthworks.SetActive(Y.heavyYard);
         if(!earthMaterial)earthMaterial=new Material(Mat.Lit(new Color(.37f,.195f,.083f),.08f));
         if(!Y.heavyYard){
-            RestoreGround();TireTracks();
+            RestoreGround();TireTracks(Time.deltaTime);
             if(Time.time>=nextTerrain)FlushGround();
             return;
         }
-        EnsureEarth();Fall();TireTracks();
+        EnsureEarth();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
         if(haul>=0){
@@ -257,7 +257,7 @@ namespace JunkyardGarage {
         V edge=r.Lip(false);
         if(r.Rear&&r.Lip(true).y<edge.y)edge=r.Lip(true);
         float depth=Depth(RoundToInt((edge.x+300)/Cell),RoundToInt((edge.z+260)/Cell));
-        string line=distance>22?"Ground cut  "+depth.ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
+        string line=distance>22?(depth<0?"Raised soil  ":"Ground cut  ")+Abs(depth).ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
         if(r.Rear)guide+="     Rear 5 / 0";

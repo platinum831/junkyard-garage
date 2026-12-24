@@ -6,6 +6,7 @@ using V=UnityEngine.Vector3;
 namespace JunkyardGarage {
  [System.Serializable] public sealed class EarthCut {
     public int x,z;
+    // Positive below grade, negative for displaced soil above grade.
     public float depth;
  }
  public sealed partial class GameManager {
@@ -28,7 +29,7 @@ namespace JunkyardGarage {
         int x=cut.x,z=cut.z;
         for(int a=(x-1)/DX;a<=x/DX;a++)
             for(int b=(z-1)/DZ;b<=z/DZ;b++)changed.Add(b*50+a);
-        cutMask.SetPixel(x,z,cut.depth>0?Color.white:Color.black);
+        cutMask.SetPixel(x,z,cut.depth!=0?Color.white:Color.black);
         int localX=x-RoundToInt((Pit.x+300)/Cell)+NX/2;
         int localZ=z-RoundToInt((Pit.z+260)/Cell)+NZ/2;
         if(earthOwner==Y&&soilVertices!=null&&localX>=0&&localX<NX&&localZ>=0&&localZ<NZ){
@@ -76,7 +77,7 @@ namespace JunkyardGarage {
                 int u=x+left,v=z+bottom;
                 verts.Add(GroundVertex(u,v,Depth(u,v)));
                 if(x==0||z==0)continue;
-                bool cut=Depth(u,v)+Depth(u-1,v)+Depth(u,v-1)+Depth(u-1,v-1)>0;
+                bool cut=Depth(u,v)!=0||Depth(u-1,v)!=0||Depth(u,v-1)!=0||Depth(u-1,v-1)!=0;
                 Quad(cut?dirt:grass,verts.Count-DX-3,DX+1);
             }
             if(dirt.Count==0){
@@ -113,7 +114,7 @@ namespace JunkyardGarage {
         patches.Clear();cuts.Clear();changed.Clear();
         cutMask.SetPixelData(new byte[(MapX+1)*(MapZ+1)],0);cutMask.Apply(false,false);
         if(Y.cuts==null)Y.cuts=new List<EarthCut>();
-        foreach(var cut in Y.cuts)if(Diggable(cut.x,cut.z)&&cut.depth>0){
+        foreach(var cut in Y.cuts)if(Diggable(cut.x,cut.z)&&cut.depth!=0){
             cuts[Index(cut.x,cut.z)]=cut;MarkCut(cut);
         }
         RebuildFlats();FlushGround();
@@ -148,8 +149,8 @@ namespace JunkyardGarage {
             if(!cuts.TryGetValue(key,out var c)){
                 cuts[key]=c=new EarthCut{x=x,z=z};Y.cuts.Add(c);
             }
-            c.depth=Clamp(depth+(digging?amount:-amount)/Area,0,RockDepth);
-            if(c.depth<.000001f){c.depth=0;cuts.Remove(key);Y.cuts.Remove(c);}
+            c.depth=Min(depth+(digging?amount:-amount)/Area,RockDepth);
+            if(Abs(c.depth)<.000001f){c.depth=0;cuts.Remove(key);Y.cuts.Remove(c);}
             MarkCut(c);volume+=amount;
         }
         return volume;
