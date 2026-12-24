@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Confirm the  RGB upgrade beside LIGHTS to unlock ten colors in both garages. Each garage saves its selected color.
+
 Click the LIGHTS rocker inside the garage door to switch the ceiling lights. Each shop remembers its own switch position.
 
 Use green and red push buttons on either lift post and beside the garage door. The tutorial uses these controls too.
