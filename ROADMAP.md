@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Choosing a smaller keyboard automatically moves missing controls to available keys. Heavy equipment uses the number row without a numpad.
+
 Keyboard controls now show six keyboard sizes. Rebind walking, driving, machinery, workshop and general shortcuts separately. Choose Apply to save or Discard to undo.
 
 New Game now offers optional practice with a loaner car. Learn movement, the tool belt, the lift and the garage door, or skip straight to Career or Sandbox.

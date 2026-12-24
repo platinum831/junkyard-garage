@@ -146,12 +146,15 @@ namespace JunkyardGarage {
         }
         if(Btn(886,791,208,"Discard")){LeaveKeys(false);GUIUtility.ExitGUI();}
         if(Btn(1110,791,280,"Apply & back",true)){LeaveKeys(true);GUIUtility.ExitGUI();}
-        TextAt(46,848,1340,"Layout changes the diagram only. Reassign missing keys below it. Windows and Fn are system keys.",16,Fog);
+        TextAt(46,848,1340,"Missing keys move automatically. Driving & equipment shows the new bindings. Apply to save.",16,Fog);
         GUI.enabled=true;
         if(sizesOpen){
             Block(1038,59,366,305,Ink);
             for(int i=0;i<Sizes.Length;i++)if(Btn(1050,67+i*48,342,Sizes[i],GameKeys.layout==i)){
-                GameKeys.layout=i;sizesOpen=false;GUIUtility.ExitGUI();
+                int moved=GameKeys.SelectLayout(i);
+                bindingNote=moved==0?"All preferred keys are available.":moved+" shortcuts moved to keys on this keyboard. Apply to save.";
+                if(i>=2){bindGroup=1;bindPage=GameKeys.Groups[1].FindIndex(a=>a.key==K.Keypad8)/12;}
+                sizesOpen=false;GUIUtility.ExitGUI();
             }
         }
     }
