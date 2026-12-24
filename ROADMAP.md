@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The Poly Molly compressor now has an attached power cord, a brass air outlet and a working gauge. Requires the local Repair Garage air-compressor asset.
+
 Set ceiling brightness from 10% to 100% above the switch. Each garage remembers its own setting.
 
 The garage has a clear rear wall. All ten tool stations are optional at the end of the tutorial.

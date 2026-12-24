@@ -48,10 +48,15 @@ namespace JunkyardGarage {
         Piece(w,new V(0,.23f,0),new V(.71f,.46f,.67f),0xcb4622);
         Piece(w,new V(0,.23f,-.342f),new V(.66f,.39f,.038f),Rubber);
         var display=Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
-        var lamp=Piece(root,new V(-7.43f,1.12f,6.7f),new V(.12f,.09f,.1f),0x52e1ba,true);
+        var panel=Node(root,"Compressor connections",new V(-7.42f,0,6.78f));
+        var lamp=Piece(panel,new V(-.06f,.844f,-.3425f),new V(.058f,.018f,.058f),0x52e1ba,true);
+        // Cable gland and storage clip fasten to the control box and tank respectively.
+        Rod(panel,new V(.06f,.67f,-.34f),new V(.18f,.67f,-.34f),.062f,Rubber);
+        Rod(panel,new V(.13f,.67f,-.34f),new V(.15f,.67f,-.34f),.072f,Brass);
+        Piece(panel,new V(.25f,.42f,-.12f),new V(.22f,.058f,.11f),Steel);
+        Piece(panel,new V(.35f,.48f,-.12f),new V(.04f,.16f,.11f),Steel);
         SupplyCord(currentBay,0,new V(-7.85f,1.37f,1.9f),new V(-7.3f,1.23f,1.29f),new V(-8.04f,1.591f,1.14f),display.transform);
-        Piece(root,new V(-6.82f,.72f,6.55f),new V(.12f,.22f,.18f),Steel);
-        SupplyCord(currentBay,1,new V(-6.86f,.46f,6.82f),new V(-6.68f,.72f,6.55f),new V(-8.04f,1.591f,6.04f),lamp.transform);
+        SupplyCord(currentBay,1,new V(-7.24f,.67f,6.44f),new V(-6.96f,.51f,6.66f),new V(-8.04f,1.591f,6.04f),lamp.transform);
         for(int i=0;i<6;i++)Piece(w,new V(.18f,.13f+i*.04f,-.366f),new V(.2f,.013f,.02f),Steel);
         foreach(float x in new[]{-.21f,-.055f}){
             Rod(w,new V(x,.186f,-.35f),new V(x,.186f,-.412f),.094f,0xb4bdbe);
@@ -135,7 +140,11 @@ namespace JunkyardGarage {
         }
         V feed=new V(-8.08f,3.18f,6.78f),left=new V(-8.08f,3.18f,-1.05f),right=new V(8.08f,3.18f,-1.05f);
         var tankBend=new V(-8.08f,.8f,6.78f);
-        Pipe(new V(-7.42f,.8f,6.78f),tankBend);
+        var port=new V(-7.72f,.42f,6.78f);
+        Rod(header,new V(-7.56f,.42f,6.78f),port,.088f,Brass);
+        Rod(header,port,port+V.right*.045f,.114f,Steel);
+        Pipe(port,new V(-7.72f,.8f,6.78f));
+        Pipe(new V(-7.72f,.8f,6.78f),tankBend);
         Pipe(tankBend,feed);
         Pipe(feed,left);
         V high=new V(-8.08f,4.25f,-1.05f);

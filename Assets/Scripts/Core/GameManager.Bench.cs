@@ -9,7 +9,7 @@ namespace JunkyardGarage {
         if(strip>=0)key+="-"+strip;
         if(!fixtures.TryGetValue(key,out var mesh)){
             int source=key=="garage-workbench"?72:key=="parts-shelf"?73:key=="shop-lining"?71:0;
-            if(key=="air-compressor")source=79;
+            // Use the Poly Molly Repair Garage compressor with its control box and reel.
             if(key=="oil-drum")source=127;
             if(resource.StartsWith("ScoutProp"))int.TryParse(resource.Substring(9),out source);
             var asset=source==0?null:Resources.Load<TextAsset>("ScoutProp"+source);
