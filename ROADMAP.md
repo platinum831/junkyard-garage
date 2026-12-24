@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Trail Jeep recovery: V attaches a parked vehicle, U sets a ground anchor, hold H to reel and V releases. Try recovery sites at x +/-75, z 15.
+
 Trail Jeep now has a two-door hardtop, flared arches, steel wheels and a tailgate spare. Verified 31 parts, hood clearance and independent door removal.
 
 Old Pickup now has round fenders, a split windshield, timber bed and vintage steel wheels. Checked 31 service parts, hood clearance and wheel swaps.

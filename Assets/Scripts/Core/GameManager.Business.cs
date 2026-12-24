@@ -61,7 +61,7 @@ namespace JunkyardGarage
             if(Y==null)return false;
             if(haul>=0||GameKeys.Down(KeyCode.F)&&NearbyTruck()>=0)return false;
             if(entrant!=null){RunStrip();return false;}
-            CustomerRoadTest();
+            WinchInput();CustomerRoadTest();
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
             if(GameKeys.Down(KeyCode.B)){OpenBusiness();return true;}
@@ -218,7 +218,7 @@ namespace JunkyardGarage
         void OnGUI(){
             if(GameKeys.editing){DrawKeyboard();return;}
             if(Mode==GameMode.Playing && GameKeys.Held(KeyCode.M)){CountyMap();return;}
-            if(Mode==GameMode.Playing){if(!driving&&NearbyBay()!=null)GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");TimingBoard();SoilHud();return;}
+            if(Mode==GameMode.Playing){if(!driving&&NearbyBay()!=null)GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");TimingBoard();SoilHud();WinchHud();return;}
             if(Mode!=GameMode.Business&&Mode!=GameMode.Setup)return;
             if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
             if(onLift==null&&work==null)Block(0,0,Screen.width,Screen.height,Ink);

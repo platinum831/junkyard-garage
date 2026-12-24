@@ -50,6 +50,7 @@ namespace JunkyardGarage
             }
         }
         void RefreshTown(){
+            Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
             traffic.Clear();people.Clear();
             if(Y==null)return;
@@ -64,11 +65,11 @@ namespace JunkyardGarage
                     for(int k=-1;k<=1;k+=2)Piece(root,pos+new Vector3(1.64f*k,2,3.4f),new Vector3(.1f,4,.1f),0xe39439);
                 }
                 }
-            BuildDepot(root);FreightMarker(root);
+            BuildDepot(root);FreightMarker(root);RecoverySites(root);
             for(int i=0;i<Y.garage.Count;i++){
                 if(Y.garage[i]==Y.Active||Y.garage[i]==payload)continue;
                 var pos=Stall(i);
-                var c=Y.garage[i];var f=YardFleet.Create(c,root);f.transform.position+=pos;
+                var c=Y.garage[i];var f=YardFleet.Create(c,root);f.transform.position+=pos;recoverable[f.transform]=c;parked[c]=f.transform;
 
             }
             for(int i=0;i<Stops.Length;i++){
@@ -151,7 +152,7 @@ namespace JunkyardGarage
             if(Y.pipe&&GameBalance.FlatDistance(pos,Pipe)<1.6f)return 20;
             if(Y.hydrant&&GameBalance.FlatDistance(pos,Hydrant)<2)return 21;
             for(int i=0;i<Stops.Length;i++)if(GameBalance.FlatDistance(pos,Stops[i])<2.2f)return 10+i;
-            for(int i=0;i<Y.garage.Count;i++)if(Y.garage[i]!=Y.Active&&Y.garage[i]!=payload&&GameBalance.FlatDistance(pos,Stall(i))<3.6f)return i;
+            for(int i=0;i<Y.garage.Count;i++)if(Y.garage[i]!=Y.Active&&Y.garage[i]!=payload&&GameBalance.FlatDistance(pos,parked.TryGetValue(Y.garage[i],out var parkedAt)&&parkedAt?parkedAt.position:Stall(i))<3.6f)return i;
             return -1;
         }
         bool TownInput(){
