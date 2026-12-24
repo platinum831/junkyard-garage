@@ -22,7 +22,8 @@ public sealed partial class GameManager {
     }
     void BuildDepot(Transform root){
         Piece(root,new V(-144,.012f,25),new V(34,.025f,39),0x655e54);
-        Sign(new V(-144,1,7),Y.heavyYard?"WEST WORKS    /    L   LOAD":"HEAVY YARD    /    $3500    /    B");
+        if(Y.heavyYard)Sign(new V(-149,0,7),"L   /   LOAD");
+        else Plaque(root,new V(-144,6.57f,33.3f),0,14,.83f,"WEST WORKS    /    HEAVY YARD    /    $3500    /    B");
         if(!Y.heavyYard){
         var shed=Piece(root,new V(-144,3.6f,39),new V(31,7.2f,11),0x363e43);
         shed.AddComponent<BoxCollider>();

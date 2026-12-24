@@ -1,6 +1,8 @@
 # Junkyard Garage | Development roadmap
 
-**Unity 2022.3 · Windows · December 22, 2026**  
+Garage and West Works names are mounted on the walls. Service stops use fixed signs and workshop lettering stays behind walls.
+
+**Unity 2022.3 · Windows · December 23, 2026**  
 [Workshop controls](West-Works.txt) · [Interactive roadmap](Roadmap.html)
 
 The JCB, mini excavator and skid steer can now dig below grade. Both dump trucks carry soil across the county, and you can backfill cuts or leave piles for later. Terrain changes survive a save and reload.

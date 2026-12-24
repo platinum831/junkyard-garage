@@ -100,6 +100,7 @@ namespace JunkyardGarage {
         sign.fontSize=80;sign.characterSize=.062f;sign.anchor=TextAnchor.MiddleCenter;
         sign.fontStyle=FontStyle.Bold;
         sign.text=heavy?"HEAVY   /   DIESEL":"JUNKYARD   /   GARAGE";
+        WallText.Fit(sign,8,1.05f);
         for(int j=-3;j<=3;j++){
             float z=j*2.52f+1.26f;
             Cube(0,5.62f,z,16.9f,.27f,.12f,black);

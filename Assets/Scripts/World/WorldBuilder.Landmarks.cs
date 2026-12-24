@@ -73,8 +73,8 @@ namespace JunkyardGarage
             // Sign board near the top of the facade.
             float charSize = 0.12f * signScale;
             float signWidth = Mathf.Min(along - 1.4f, sign.Length * 0.42f * signScale + 1.2f);
-            float signY = height - 0.60f;
-            Sign(g, name + "_Sign", sign, FacePos(front, center, size, 0f, signY, 0.14f), faceRotation, signWidth, 0.9f, charSize, Mat.Hex(signHex), dark);
+            float signY = height - 1.03f;
+            Sign(g, name + "_Sign", sign, FacePos(front, center, size, 0f, signY, 0.06f), faceRotation, signWidth, 0.9f, charSize, Mat.Hex(signHex), dark);
         }
 
         private static Vector3 FacePos(Face front, Vector3 center, Vector3 size, float u, float y, float outOffset)

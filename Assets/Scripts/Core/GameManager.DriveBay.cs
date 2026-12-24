@@ -52,7 +52,9 @@ namespace JunkyardGarage {
         label.transform.SetParent(b.root,false);label.transform.localPosition=new V(0,5.24f,-10.23f);
         label.text=heavy?"WEST WORKS    /    HEAVY":"JUNKYARD GARAGE    /    01";
         label.fontSize=80;label.characterSize=.078f;label.anchor=TextAnchor.MiddleCenter;label.color=Orange;
-        label.transform.localScale=V.one*(9.8f/Max(.1f,label.GetComponent<Renderer>().bounds.size.x));
+        WallText.Fit(label,9.8f,.74f);
+        for(int side=-1;side<=1;side+=2)
+            Plaque(b.root,new V(side*8.6f,4.18f,0),-90*side,10,1.18f,heavy?"WEST WORKS":"JUNKYARD GARAGE");
         for(int i=-2;i<=2;i++)
             Piece(b.root,new V(i*.65f,.012f,0),new V(.46f,.014f,.11f),0xfac350);
         // Keep the apron clear and show the lane through the open door.

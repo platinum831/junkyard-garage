@@ -240,7 +240,7 @@ namespace JunkyardGarage
             }
         }
 
-        private static void Text3D(Transform parent, string name, string text, Vector3 pos, Quaternion rotation, float charSize, Color color)
+        private static void Text3D(Transform parent, string name, string text, Vector3 pos, Quaternion rotation, float charSize, Color color, float width, float height)
         {
             if (UIFactory.Font == null)
             {
@@ -265,7 +265,7 @@ namespace JunkyardGarage
             MeshRenderer renderer = go.GetComponent<MeshRenderer>();
             if (renderer != null)
             {
-                renderer.sharedMaterial = UIFactory.Font.material;
+                WallText.Fit(mesh,width*.9f,height*.75f);
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
             }
@@ -275,7 +275,7 @@ namespace JunkyardGarage
         {
             BoxRot(parent, name + "_Board", boardCenter, new Vector3(boardWidth, boardHeight, 0.12f), rotation.eulerAngles, boardMaterial, false, false);
             Vector3 textPos = boardCenter + rotation * new Vector3(0f, 0f, -0.085f);
-            Text3D(parent, name + "_Text", text, textPos, rotation, charSize, textColor);
+            Text3D(parent, name + "_Text", text, textPos, rotation, charSize, textColor, boardWidth, boardHeight);
         }
 
         private static void TireStack(string name, Vector3 pos, int count)

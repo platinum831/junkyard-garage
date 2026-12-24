@@ -276,7 +276,7 @@ namespace JunkyardGarage {
             text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;
             text.fontSize=60;text.characterSize=.021f;text.color=Orange;
             text.text=tasks[i]+"\n"+jobs[i];
-            text.transform.localScale=V.one*Min(1,1.04f/Max(.01f,text.GetComponent<Renderer>().bounds.size.x));
+            WallText.Fit(text,1.04f,.26f);
         }
     }
     void UpdateJob(int i){

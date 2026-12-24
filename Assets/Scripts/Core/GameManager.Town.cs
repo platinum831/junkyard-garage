@@ -24,10 +24,30 @@ namespace JunkyardGarage
             o.GetComponent<Renderer>().sharedMaterial=bright?Mat.Unlit(YardFleet.Tint(color)):Mat.Lit(YardFleet.Tint(color));
             return o;
         }
+        void Plaque(Transform parent,Vector3 center,float yaw,float width,float height,string title){
+            var mount=new GameObject(title+" plate").transform;
+            mount.SetParent(parent,false);
+            mount.localPosition=center;
+            mount.localRotation=Quaternion.Euler(0,yaw,0);
+            Piece(mount,Vector3.zero,new Vector3(width,height,.1f),0x17222b);
+            Piece(mount,new Vector3(0,-height*.44f,-.054f),new Vector3(width,.045f,.012f),0xf39c35,true);
+            var label=new GameObject("Lettering").AddComponent<TextMesh>();
+            label.transform.SetParent(mount,false);
+            label.transform.localPosition=new Vector3(0,height*.03f,-.058f);
+            label.anchor=TextAnchor.MiddleCenter;
+            label.fontSize=72;label.text=title;label.color=Orange;
+            WallText.Fit(label,width*.91f,height*.72f);
+        }
+        // A service point without a building gets a fixed, two-sided street sign.
         void Sign(Vector3 p,string text){
-            var o=new GameObject(text);o.transform.SetParent(yardObjects.transform,false);o.transform.position=p+Vector3.up*2.5f;
-            var t=o.AddComponent<TextMesh>();t.text=text;t.fontSize=48;t.characterSize=.046f;t.anchor=TextAnchor.MiddleCenter;t.color=Orange;
-            o.AddComponent<YardSign>().eye=camComponent.transform;
+            var parent=yardObjects.transform;
+            float width=Mathf.Clamp(text.Length*.19f,1.45f,5.8f);
+            float yaw=Mathf.Abs(p.x)>Mathf.Abs(p.z)?90:0;
+            Piece(parent,p+Vector3.up*.94f,new Vector3(.11f,1.88f,.11f),0x47515b);
+            foreach(int side in new[]{0,180}){
+                var offset=Quaternion.Euler(0,yaw+side,0)*Vector3.back*.05f;
+                Plaque(parent,p+Vector3.up*2.1f+offset,yaw+side,width,.5f,text);
+            }
         }
         void RefreshTown(){
             if(yardObjects)Destroy(yardObjects);
@@ -49,10 +69,10 @@ namespace JunkyardGarage
                 if(Y.garage[i]==Y.Active||Y.garage[i]==payload)continue;
                 var pos=Stall(i);
                 var c=Y.garage[i];var f=YardFleet.Create(c,root);f.transform.position+=pos;
-                Sign(pos+Vector3.forward*2,c.Name);
+
             }
             for(int i=0;i<Stops.Length;i++){
-                Piece(root,Stops[i]+Vector3.up*1.05f,new Vector3(.22f,2,.22f),0xe99533);
+
                 Sign(Stops[i],StopNames[i]);
             }
             if(Y.pipe){Piece(root,Pipe+Vector3.up*.7f,new Vector3(.15f,1.4f,.15f),0x39aeef,true);Sign(Pipe,"LEAK");}
@@ -81,7 +101,7 @@ namespace JunkyardGarage
             if(Has(1))for(int i=0;i<20;i++)Piece(r,new Vector3(-20+i,4-.35f*Mathf.Sin(i*.5f),0),Vector3.one*.15f,Catalog.paints[i%6].c,true);
             if(Has(2))for(int i=0;i<12;i++)Piece(r,new Vector3(-15+i*.7f,3.7f,.05f),new Vector3(.7f,.16f,2),i%2==0?0xde532e:0xece2bd);
             if(Has(3))for(int i=0;i<24;i++)Piece(r,new Vector3(-21,.38f,-14+i*.9f),new Vector3(.48f,.76f,.58f),Catalog.paints[i%6].c);
-            if(Has(4))Sign(new Vector3(-11,3,0),"JUNKYARD   /   GARAGE");
+            if(Has(4))Plaque(r,TownLift+new Vector3(0,4.75f,10.1f),180,10,1,"JUNKYARD   /   GARAGE");
             if(Has(5))for(int i=0;i<8;i++)Piece(r,new Vector3(-21,1,4+i),new Vector3(.15f,2,1),Catalog.paints[i%6].c);
             if(Has(6))for(int i=0;i<5;i++)Piece(r,new Vector3(-15+i*2,6.16f,6),new Vector3(1.9f,.12f,3),0x21375b);
             if(Has(7)){Piece(r,new Vector3(-11,5,-21),new Vector3(10,.6f,.6f),0xe39128);foreach(int x in new[]{-16,-6})Piece(r,new Vector3(x,2.5f,-21),new Vector3(.4f,5,.4f),0x3e4954);}
@@ -162,10 +182,6 @@ namespace JunkyardGarage
             if(k>=10){OpenBusiness(StopPages[k-10]);workshop=1;return true;}
             OpenBusiness(1);selection=k;workshop=0;return true;
         }
-    }
-    public class YardSign:MonoBehaviour {
-        public Transform eye;
-        void LateUpdate(){if(eye)transform.rotation=eye.rotation;}
     }
 }
 

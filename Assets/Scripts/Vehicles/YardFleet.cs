@@ -99,6 +99,7 @@ namespace JunkyardGarage
                 sign.text=string.IsNullOrWhiteSpace(c.sign)?"GARAGE":c.sign;sign.anchor=TextAnchor.MiddleCenter;
                 sign.fontSize=56;sign.characterSize=.036f;sign.color=Color.white;
                 sign.transform.localRotation=Quaternion.Euler(0,180,0);
+                WallText.Fit(sign,1.45f,.25f);
             }
             fleet.wheels=new Transform[spec.twoWheeler?2:4];
             for(int i=0;i<fleet.wheels.Length;i++){
