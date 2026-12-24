@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Click the LIGHTS rocker inside the garage door to switch the ceiling lights. Each shop remembers its own switch position.
+
 Use green and red push buttons on either lift post and beside the garage door. The tutorial uses these controls too.
 
 Pick up each orange power plug and click its wall outlet. Both the MIG welder and compressor require power.

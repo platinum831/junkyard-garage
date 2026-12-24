@@ -8,6 +8,9 @@ namespace JunkyardGarage {
         public readonly Supply[] supplies=new Supply[2];
         public readonly Transform[] panels=new Transform[14],lights=new Transform[2];
         public Light daylight;
+        public Transform rocker;
+        public readonly System.Collections.Generic.List<Light> ceiling=new System.Collections.Generic.List<Light>();
+        public readonly System.Collections.Generic.List<Renderer> bulbs=new System.Collections.Generic.List<Renderer>();
         public BoxCollider gate;
         public float travel;
         public bool open,heavy;
@@ -64,7 +67,7 @@ namespace JunkyardGarage {
         if(Blocking(b))b.open=true;
         b.travel=b.open?travelMax:0;
         PoseEntrance(b);
-        currentBay=previous;
+        InstallSwitch(b);currentBay=previous;
         return b;
     }
     bool Blocking(DriveBay b){
@@ -81,7 +84,7 @@ namespace JunkyardGarage {
         return Abs(local.x)<8.5f&&local.z>=-22&&local.z<10?b:null;
     }
     void RestoreDoor(DriveBay b,bool savedOpen){
-        b.open=savedOpen||Blocking(b);
+        RefreshLights(b);b.open=savedOpen||Blocking(b);
         b.travel=b.open?travelMax:0;
         PoseEntrance(b);
     }
@@ -100,7 +103,7 @@ namespace JunkyardGarage {
         if(!driving&&Input.GetMouseButtonDown(0)){
             currentBay=b;
             var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
-            if(DoorControl(ray,true))return true;
+            if(LightControl(ray,true)||DoorControl(ray,true))return true;
             if(LiftControl(ray,false)){
                 if(!HasVehicle||!b.Aligned(Car.transform.position))UI.ShowToast("Park on the lift first.",2);
                 else {StartRoadService(b);if(onLift!=null)LiftControl(ray,true);}

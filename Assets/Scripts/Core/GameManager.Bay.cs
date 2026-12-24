@@ -129,7 +129,7 @@ namespace JunkyardGarage {
                 Cube(s*8.38f,4.17f,j*2.52f,.09f,1.4f,2.29f,0xb2d1da,true);
                 Cube(s*8.3f,4.17f,j*2.52f,.09f,1.4f,.063f,grey);
                 Cube(s*8.3f,4.17f,j*2.52f,.09f,.064f,2.29f,grey);
-                Cube(s*3.2f,5.77f,j*2.5f,3.2f,.09f,.23f,0xf7f2dd,true);
+                CeilingFixture(currentBay,s*3.2f,j*2.5f);
             }
             // One chest for the powered tools. Keep the counter footprints aligned with the wall colliders.
             if(s>0&&!Fixture(root,"tool-chest",new V(7.61f,0,1.8f),-90)){
@@ -144,7 +144,7 @@ namespace JunkyardGarage {
             for(int k=-1;k<=1;k+=2){
                 var o=new GameObject("Bay lamp");o.transform.SetParent(root,false);
                 o.transform.localPosition=new V(s*2.8f,4.6f,k*3.3f);
-                var light=o.AddComponent<Light>();light.range=8;light.intensity=1.06f;
+                var light=o.AddComponent<Light>();light.range=8;light.intensity=1.06f;currentBay.ceiling.Add(light);
             }
         }
         Cube(0,4.08f,-1.05f,4.72f,.18f,.43f,blue);
@@ -1164,7 +1164,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
-        if(CordControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(CordControl(ray,Input.GetMouseButtonDown(0))||LightControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);
