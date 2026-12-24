@@ -68,8 +68,6 @@ namespace JunkyardGarage {
         studio.transform.SetPositionAndRotation(room.transform.position+new V(-2.4f,eyeLevel,spec.length*.5f+1.54f),Quaternion.Euler(pitch,yaw,0));
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
         Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();
-        shopScissor=Fixture(room.transform,"ScoutProp78",V.zero,0);
-        if(shopScissor)shopScissor.localScale=new V(.64f,.035f,1);
         BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
@@ -142,14 +140,7 @@ namespace JunkyardGarage {
             foreach(int end in new[]{-1,1})
                 Cube(s*7.75f,.52f,end*3.8f,1.12f,1.04f,.09f,grey);
             if(s>0)Cube(8.224f,1.64f,3.1f,.068f,.78f,1.55f,black);
-            for(int h=0;h<8;h++)Cube(s*2.23f,.31f+h*.18f,-1.29f,.285f,.064f,.063f,h%2==0?yellow:black);
-            Cube(s*2.029f,2.18f,-.94f,.078f,3.56f,.088f,0xc6ced0);
-            Cube(s*2.029f,.9f,-.94f,.126f,1.51f,.14f,black);
-            Cube(s*2.23f,2.02f,-1.05f,.29f,4.04f,.43f,blue);
-            Cube(s*2.23f,.07f,-1.05f,.68f,.14f,.74f,black);
-            Cube(s*2.055f,2.01f,-1.05f,.063f,3.96f,.31f,grey);
-            Cube(s*2.23f,1.27f,-.79f,.31f,.48f,.135f,yellow);
-            Cube(s*2.23f,1.33f,-.711f,.115f,.1f,.031f,0x34ce88,true);
+            TwoPost(root,s);
             for(int k=-1;k<=1;k+=2){
                 var o=new GameObject("Bay lamp");o.transform.SetParent(root,false);
                 o.transform.localPosition=new V(s*2.8f,4.6f,k*3.3f);
@@ -161,15 +152,6 @@ namespace JunkyardGarage {
         for(int j=-1;j<=1;j+=2){
             Cube(j*4.1f,1.3f,-9.5f,.18f,2.6f,.22f,yellow);
             for(int k=0;k<6;k++)Cube(j*4.1f,.21f+k*.4f,-9.5f,.19f,.17f,.24f,black);
-        }
-    }
-    void InstallLift(VehicleSpec spec){
-        const int black=0x172129,yellow=0xe9a32c;
-        var root=room.transform;
-        carriage=new GameObject("Lift arms").transform;carriage.SetParent(root,false);
-        for(int s=-1;s<=1;s+=2){
-            Piece(carriage,new V(1.57f*s,.101f,-1.05f),new V(1.33f,.105f,.29f),yellow);
-            Piece(carriage,new V(s*spec.width*.34f,.091f,-.14f),new V(.17f,.12f,spec.wheelBase*.73f),yellow);
         }
     }
     Transform crane,chain,loadRoot;
@@ -360,7 +342,7 @@ namespace JunkyardGarage {
         if(onLift.Off(17)&&Gap(crane.localPosition,cart.localPosition)<=1.1f)return Suspended?"L   Lower onto stand":"L   Lift from stand";
         return HoodInPlace?"Remove hood before crane":"L   Hook over bay    /    "+Gap(crane.localPosition,engineSeat).ToString("F1")+" m";
     }
-    Transform jack,jackHandle,jackArm,jackPad,jackInsert,shopScissor;
+    Transform jack,jackHandle,jackArm,jackPad,jackInsert;
     bool jacking;
     float pumpTime;
     void BuildJack(){
@@ -1094,13 +1076,9 @@ namespace JunkyardGarage {
             yaw+=Input.GetAxisRaw("Mouse X")*2.1f;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.1f,-75,86);
         }
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
-        if(allowLift&&!panelWork&&GameKeys.Down(KeyCode.H)){
-            if(liftGoal>0&&assemblies.Any(a=>a.id<4&&onLift.Off(a.id)))ShopNotice("Fit the wheels before lowering.");
-            else {liftGoal=liftGoal==0?1.27f:0;if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}}
-        }
+        if(allowLift&&!panelWork&&GameKeys.Down(KeyCode.H))CycleLift();
         liftHeight=MoveTowards(liftHeight,liftGoal,dt*1.32f);
         lifted.transform.localPosition=V.up*liftHeight;
-        if(shopScissor)shopScissor.localScale=new V(.64f,jacking?.035f:liftHeight+.035f,1);
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
@@ -1175,7 +1153,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
-        if(DoorControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(DoorControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);

@@ -66,5 +66,51 @@ namespace JunkyardGarage {
         if(click)OpenPanelWork();
         return true;
     }
+    void TwoPost(Transform root,int side){
+        var post=Node(root,"Two-post column",new V(side*2.23f,0,-1.05f));
+        Piece(post,new V(0,.053f,0),new V(.64f,.106f,.71f),Steel);
+        foreach(int x in new[]{-1,1})foreach(int z in new[]{-1,1})
+            Rod(post,new V(.25f*x,.101f,.28f*z),new V(.25f*x,.142f,.28f*z),.072f,0xacb7ba);
+        Piece(post,new V(0,2,0),new V(.33f,4,.43f),0x185489);
+        for(int s=-1;s<=1;s+=2)
+            Piece(post,new V(-side*.165f,2,.19f*s),new V(.084f,3.9f,.061f),0xa4b7c5);
+        Rod(post,new V(-side*.197f,.17f,0),new V(-side*.197f,3.94f,0),.082f,Steel);
+        for(int n=0;n<12;n++)Piece(post,new V(0,.41f+.16f*n,-.22f),new V(.22f,.052f,.026f),0xf1a21e);
+        var control=Node(post,"Lift controls",new V(0,1.35f,.27f));
+        Piece(control,V.zero,new V(.27f,.48f,.13f),0xe5a62c);
+        for(int k=-1;k<=1;k+=2)
+            Rod(control,new V(0,k*.09f,.06f),new V(0,k*.09f,.11f),.095f,k>0?0x31bb76:0xd74c2c);
+    }
+    void InstallLift(VehicleSpec spec){
+        carriage=Node(room.transform,"Hydraulic carriages",V.zero);
+        for(int side=-1;side<=1;side+=2){
+            Piece(carriage,new V(side*1.97f,.43f,-1.05f),new V(.21f,.72f,.58f),0x2866a9);
+            for(int end=-1;end<=1;end+=2){
+                V pivot=new V(side*1.92f,.095f,-1.05f+end*.21f);
+                V pad=new V(side*Min(1.42f,spec.width*.345f),.095f,end*spec.wheelBase*.32f);
+                Strut(carriage,pivot,V.Lerp(pivot,pad,.69f),.129f,0xf0ac26);
+                Strut(carriage,V.Lerp(pivot,pad,.65f),pad,.093f,Steel);
+                Rod(carriage,pivot-V.up*.07f,pivot+V.up*.12f,.163f,Brass);
+                Rod(carriage,pad,pad+V.up*.06f,.115f,0xbbc6cc);
+                Rod(carriage,pad+V.up*.06f,pad+V.up*.097f,.22f,Rubber).name="Lift pad";
+            }
+        }
+    }
+    void CycleLift(){
+        if(jacking||standsSet||rigged||Suspended||rolling||RigMoving){ShopNotice("Clear the jack, stands and engine rig first.");return;}
+        if(liftGoal>0&&assemblies.Exists(a=>a.id<4&&onLift.Off(a.id))){ShopNotice("Fit the wheels before lowering.");return;}
+        liftGoal=liftGoal==0?1.27f:0;
+        if(hydraulic){shopAudio.pitch=1;shopAudio.PlayOneShot(hydraulic,.28f);}
+    }
+    bool LiftControl(Ray ray,bool click){
+        foreach(int side in new[]{-1,1}){
+            var bounds=new Bounds(room.transform.position+new V(side*2.23f,1.35f,-.78f),new V(.34f,.54f,.24f));
+            if(!bounds.IntersectRay(ray,out float d)||d>2.65f)continue;
+            toolHint=liftGoal==0?"Click to raise lift":"Click to lower lift";
+            if(click)CycleLift();
+            return true;
+        }
+        return false;
+    }
  }
 }

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Use H or click a post control to raise or lower the two-post lift. Four support pads move with the vehicle.
+
 Both garages have six interior and four weatherproof exterior outlets. Click the bench MIG welder to enter panel repair.
 
 The first-person workshop, garage tutorial and welding view fill the screen. Tool targeting follows the camera across the full display.
