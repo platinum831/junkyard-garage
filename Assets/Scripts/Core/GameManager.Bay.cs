@@ -92,6 +92,11 @@ namespace JunkyardGarage {
         var concrete=Mat.Lit(new Color(.28f,.305f,.32f),.42f);
         concrete.SetFloat("_Surface",3);
         floor.GetComponent<Renderer>().sharedMaterial=concrete;
+        // Continuous rear liner inside the collision wall, behind the service sign.
+        Cube(0,3,9.87f,16.94f,6,.12f,grey);
+        Cube(0,.72f,9.79f,16.94f,1.44f,.06f,blue);
+        Cube(0,1.48f,9.79f,16.94f,.08f,.06f,yellow);
+        Cube(0,.1f,9.74f,16.94f,.2f,.08f,black);
         Cube(0,3.78f,9.77f,8.6f,1.42f,.17f,black);
         Cube(0,3.13f,9.66f,8.6f,.065f,.05f,yellow);
         var sign=new GameObject("Service department").AddComponent<TextMesh>();

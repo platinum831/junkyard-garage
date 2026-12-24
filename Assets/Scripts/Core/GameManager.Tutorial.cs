@@ -13,7 +13,7 @@ namespace JunkyardGarage {
         "Click the green lift button to raise the car. Wait until the lift reaches the top.",
         "Click the red lift button to bring the car back down.",
         "Click the green button beside the door to open the garage door. Watch the shutters rise.",
-        "You've finished the basics. Press Enter to start your game."
+        "Optional: try the ten stations at the back wall. Tab selects tools. Enter starts your game."
     };
     void OfferPractice(int difficulty,int target){
         practiceDifficulty=difficulty;
@@ -78,7 +78,7 @@ namespace JunkyardGarage {
             StartSelectedGame();return;
         }
         if(lesson==Lessons.Length-1&&GameKeys.Down(KeyCode.Return)){StartSelectedGame();return;}
-        if(lesson==2&&GameKeys.Down(KeyCode.Tab)){
+        if((lesson==2||lesson==Lessons.Length-1)&&GameKeys.Down(KeyCode.Tab)){
             toolBelt=!toolBelt;SetCursorLocked(false);return;
         }
         if(toolBelt)return;
@@ -91,6 +91,13 @@ namespace JunkyardGarage {
             if(lesson==4||lesson==5)LiftControl(ray,true);
             if(lesson==6)DoorControl(ray,true);
         }
+        if(lesson==Lessons.Length-1){
+            toolHint=null;
+            if(!Input.GetMouseButton(1)){
+                var ray=studio.ViewportPointToRay(BayViewport(BayMouse()));
+                PracticeStation(ray,Input.GetMouseButtonDown(0)&&BayMouse().y>80&&BayMouse().y<807);
+            }
+        }
         PoseHand();
         CheckLesson();
     }
@@ -102,7 +109,7 @@ namespace JunkyardGarage {
         if(Btn(1186,14,226,done?"Start my game":"Skip tutorial",done,true,48)){StartSelectedGame();GUIUtility.ExitGUI();}
         Block(0,75,1440f*lesson/(Lessons.Length-1),4,Sea);
 
-        string tip=done?"Buy a wreck in Junkyard, then open My bays. Press B to return to the business desk.":
+        string tip=done?(toolHint??"Move close and click a test piece with the matching tool. R returns your tool."):
             lesson==2&&equipped!=null?"Holding "+equipped.Label+". Press Tab and choose Ratchet in the first slot.":
             lesson==4||lesson==5?"Lift height   "+liftHeight.ToString("0.00")+" m":
             "Practice car only    /    No money spent    /    Esc skips practice and starts your game";

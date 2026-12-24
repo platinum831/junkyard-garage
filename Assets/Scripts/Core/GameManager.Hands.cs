@@ -123,7 +123,8 @@ namespace JunkyardGarage {
         for(int i=0;i<4;i++)Round(new V(-.02f,.033f-i*.023f,-.023f),new V(.092f,.028f,.06f),0xb2682e);
         Round(new V(.018f,.026f,-.053f),new V(.044f,.078f,.05f),0xd28b47);
         arm.gameObject.SetActive(false);
-        RadioTools(root);MakeTasks(root);
+        RadioTools(root);
+        if(practicing)MakeTasks(root);
         spray=new GameObject("Dry powder").transform;spray.SetParent(root,false);
         for(int i=0;i<18;i++){
             var foam=GameObject.CreatePrimitive(PrimitiveType.Sphere);foam.GetComponent<Collider>().enabled=false;
@@ -219,6 +220,10 @@ namespace JunkyardGarage {
         return j>=0?ToolPlaces[j]+". Tab for tools.":"";
     }
     void MakeTasks(Transform root){
+        // A continuous bench under the seven tabletop tasks, clear of the floor tasks.
+        Piece(root,new V(-1.89f,.91f,9.27f),new V(8.82f,.12f,.94f),0x644735);
+        for(int i=0;i<4;i++)
+            Piece(root,new V(-6.18f+i*2.86f,.425f,9.27f),new V(.11f,.85f,.84f),0x28363b);
         if(Y.choreDay!=Y.day+1||Y.choreSteps==null||Y.choreSteps.Length!=jobs.Length){
             Y.choreDay=Y.day+1;Y.choreSteps=new int[jobs.Length];
         }
@@ -298,8 +303,7 @@ namespace JunkyardGarage {
         if(i==9&&hydraulic){shopAudio.pitch=1.4f;shopAudio.PlayOneShot(hydraulic,.28f);}
         else ClickPawl(i==5||i==7?.48f:.96f);
         Y.choreSteps[i]++;UpdateJob(i);
-        if(Y.choreSteps[i]==j.steps){Data.money+=30;ShopNotice(j.title+" complete   +$30");}
-        SaveProgress(false);
+        toolHint=j.title+"  /  "+(Y.choreSteps[i]==j.steps?"Complete":Y.choreSteps[i]+" of "+j.steps);
     }
     V swingPoint,driverAxis,driverTip;
     bool workingBolt,driverFit;
@@ -325,13 +329,7 @@ namespace JunkyardGarage {
             CommitAssembly();
         }else SaveProgress(false);
     }
-    bool GearInput(Ray ray,bool click){
-        hoverGear=FindGear(ray);
-        if(hoverGear!=null){
-            toolHint="Pick up "+hoverGear.Label;
-            if(click)Take(hoverGear);
-            return true;
-        }
+    bool PracticeStation(Ray ray,bool click){
         for(int i=0;i<chores.Count;i++){
             var j=chores[i];
             if(!j.zone.IntersectRay(ray,out float d)||d>2.55f)continue;
@@ -343,6 +341,16 @@ namespace JunkyardGarage {
             }
             return true;
         }
+        return false;
+    }
+    bool GearInput(Ray ray,bool click){
+        hoverGear=FindGear(ray);
+        if(hoverGear!=null){
+            toolHint="Pick up "+hoverGear.Label;
+            if(click)Take(hoverGear);
+            return true;
+        }
+        if(PracticeStation(ray,click))return true;
         if(equipped==null)return false;
         if(!equipped.Spanner&&TryFieldAction(ray,click,Input.GetMouseButton(0)))return true;
         if(equipped.Spanner){
@@ -386,7 +394,7 @@ namespace JunkyardGarage {
         DrawFieldWork();
         if(equipped!=null&&!equipped.Spanner&&equipped.id!="GlassGrip"){
             int job=System.Array.IndexOf(jobs,equipped.id);
-            if(job>=0&&aimPart<0){
+            if(job>=0&&job<chores.Count&&aimPart<0){
                 var pos=studio.WorldToViewportPoint(chores[job].zone.center);
                 if(pos.z>0&&pos.x>.07f&&pos.x<.93f&&pos.y>.14f&&pos.y<.89f){
                     var marker=BayPoint(pos);float xx=marker.x,yy=marker.y;

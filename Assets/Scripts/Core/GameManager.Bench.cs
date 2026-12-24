@@ -59,10 +59,6 @@ namespace JunkyardGarage {
         Fixture(root,"ScoutProp80",new V(-6.94f,0,5.23f));
         Fixture(root,"air-compressor",new V(-7.42f,0,6.78f),90);
         Fixture(root,"tyre-changer",new V(7.32f,0,-6));
-        // A continuous bench under the seven tabletop tasks, clear of the floor tasks.
-        Piece(root,new V(-1.89f,.91f,9.27f),new V(8.82f,.12f,.94f),0x644735);
-        for(int i=0;i<4;i++)
-            Piece(root,new V(-6.18f+i*2.86f,.425f,9.27f),new V(.11f,.85f,.84f),0x28363b);
     }
     void EquipBench(Transform root){
         var atlas=Resources.Load<Texture2D>("WorkshopTools/BaseColorColormap");

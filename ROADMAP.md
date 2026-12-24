@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The garage has a clear rear wall. All ten tool stations are optional at the end of the tutorial.
+
 Click a color on the RGB dial or click the center to cycle through ten settings.
 
 The orange compressor plug docks on the tank. Blue pipes supply air and the welder uses a red plug.
