@@ -195,8 +195,13 @@ namespace JunkyardGarage {
     void EarthTick(){
         if(Data==null||Y==null)return;
         if(earthworks)earthworks.SetActive(Y.heavyYard);
-        if(!Y.heavyYard){if(flats&&terrainOwner!=Y)RestoreGround();return;}
-        EnsureEarth();Fall();
+        if(!earthMaterial)earthMaterial=Mat.Lit(new Color(.37f,.195f,.083f),.08f);
+        if(!Y.heavyYard){
+            RestoreGround();TireTracks();
+            if(Time.time>=nextTerrain)FlushGround();
+            return;
+        }
+        EnsureEarth();Fall();TireTracks();
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
         if(haul>=0){

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Off-road wheel contacts press persistent tracks into county terrain. Paved routes and shop floors stay firm.
+
 Trail Jeep recovery: V attaches a parked vehicle, U sets a ground anchor, hold H to reel and V releases. Try recovery sites at x +/-75, z 15.
 
 Trail Jeep now has a two-door hardtop, flared arches, steel wheels and a tailgate spare. Verified 31 parts, hood clearance and independent door removal.

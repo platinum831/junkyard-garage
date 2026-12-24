@@ -31,7 +31,7 @@ namespace JunkyardGarage {
         cutMask.SetPixel(x,z,cut.depth>0?Color.white:Color.black);
         int localX=x-RoundToInt((Pit.x+300)/Cell)+NX/2;
         int localZ=z-RoundToInt((Pit.z+260)/Cell)+NZ/2;
-        if(soilVertices!=null&&localX>=0&&localX<NX&&localZ>=0&&localZ<NZ){
+        if(earthOwner==Y&&soilVertices!=null&&localX>=0&&localX<NX&&localZ>=0&&localZ<NZ){
             int i=localZ*NX+localX;
             soilVertices[i].y=Y.soil[i]-cut.depth;
             dirtySoil=true;
