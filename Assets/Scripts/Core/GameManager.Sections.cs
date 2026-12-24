@@ -321,7 +321,7 @@ namespace JunkyardGarage
             if(c.Job||c.Type.m){Note(ref y,"Body kits require a privately owned car.");return;}
             if(YardFleet.Class(c)==0){
                 Row(ref y,"Rim diameter",new[]{"Factory","Touring / tall sidewall","Sport / low profile"}[c.rimProfile],"Cycle",()=>c.rimProfile=(c.rimProfile+1)%3);
-                Row(ref y,"Tread pattern",new[]{"Street","Track slick","All terrain"}[c.treadStyle],"Cycle",()=>c.treadStyle=(c.treadStyle+1)%3);
+                Row(ref y,"Tread pattern",(c.model==34?new[]{"Trail","Track slick","All terrain","Street"}:new[]{"Street","Track slick","All terrain"})[c.treadStyle],"Cycle",()=>c.treadStyle=(c.treadStyle+1)%(c.model==34?4:3));
             }
             if(c.kit[0]>0||c.kit[12]>0)
                 Row(ref y,"Wing mounts",new[]{"Standard","Low","Raised"}[c.wingHeight],"Cycle",()=>c.wingHeight=(c.wingHeight+1)%3);

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Trail Jeep now has a two-door hardtop, flared arches, steel wheels and a tailgate spare. Verified 31 parts, hood clearance and independent door removal.
+
 Old Pickup now has round fenders, a split windshield, timber bed and vintage steel wheels. Checked 31 service parts, hood clearance and wheel swaps.
 
 Thunderbolt GT has reshaped front arches, a new grille and headlights, and an accessible engine bay with hood-mounted vents and scoop.

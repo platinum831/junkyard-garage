@@ -43,6 +43,14 @@ namespace JunkyardGarage
                 }
                 Tube(x*h*.48f,x*h*.51f,barrel*.77f,Chrome,48,barrel*.746f);
             }
+            bool jeepWheel=car.model==34&&car.kit[2]==0;
+            if(jeepWheel){
+                Tube(x*h*.73f,x*h*.91f,barrel*.96f,car.rims<0?Steel:rim,28);
+                for(int i=0;i<7;i++){
+                    V hole=Rad(i*PI*2/7)*barrel*.665f+x*h*.915f;
+                    Tube(hole,hole+x*.004f,.035f,Black,9);
+                }
+            }
             bool vintage=car.model==5&&car.kit[2]==0;
             if(vintage){
                 Tube(x*h*.74f,x*h*.91f,barrel*.94f,car.rims<0?0xe2d8bf:rim,32);
@@ -52,7 +60,7 @@ namespace JunkyardGarage
                 }
                 Oval(x*h*.95f,P(.045f,barrel*.56f,barrel*.56f),Chrome,.8f);
             }
-            int n=vintage?0:car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
+            int n=vintage||jeepWheel?0:car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
             for(int i=0;i<n;i++){
                 float a=i*2*PI/n;
                 V start=x*h*1.01f+Rad(a)*barrel*.17f;
@@ -84,9 +92,10 @@ namespace JunkyardGarage
             Tube(x*(h*.985f),x*(h*1.01f),barrel*.95f,Chrome,60,barrel*.928f);
             Tube(Rad(1.74f)*barrel*.885f+x*h*.82f,Rad(1.74f)*barrel*.885f+x*h*1.08f,.006f,Rubber,10);
             if(car.treadStyle==1)return;
-            if(car.treadStyle==2){
-                for(int i=0;i<22;i++){
-                    var turn=Quaternion.AngleAxis(i*360f/22,x);
+            if(car.treadStyle==2||car.model==34&&car.treadStyle==0){
+                int blocks=car.treadStyle==0?28:22;
+                for(int i=0;i<blocks;i++){
+                    var turn=Quaternion.AngleAxis(i*360f/blocks,x);
                     for(int k=-1;k<=1;k+=2){
                         var lug=turn*Quaternion.Euler(0,k*24,0);
                         Box(turn*P(k*h*.45f,r-.009f,0),P(h*.99f,.032f,r*.176f),0x272a2d,lug);
@@ -100,7 +109,7 @@ namespace JunkyardGarage
                 var q=Quaternion.AngleAxis(i*360f/count,x);
                 for(int s=-1;s<=1;s+=2){
                     var tilt=Quaternion.Euler(0,s*(heavy?23:14),0);
-                    Box(q*P(s*h*.47f,r-.005f,0),P(h*.43f,.012f,r*3.15f/count),0x222629,q*tilt);
+                    Box(q*P(s*h*.47f,r-.005f,0),P(h*.43f,car.model==34?.032f:.012f,r*3.15f/count),0x222629,q*tilt);
                 }
                 foreach(int k in new[]{-1,1}){
                     Box(q*V.up*(r-.003f)+x*k*h*.36f,P(h*.59f,.011f,r*4.9f/count),0x191c21,q*Quaternion.Euler(0,k*13,0));

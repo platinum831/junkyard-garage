@@ -27,7 +27,8 @@ namespace JunkyardGarage {
         }
         for(int s=-1;s<=1;s+=2){
             float x=side*s;int panel=indices.Count;
-            if(exterior&&(car.model==0||car.model==1)){
+            if(exterior&&car.model==34)Box(C(x,-.604f,.161f),P(.063f,.75f,1.289f),dash);
+            else if(exterior&&(car.model==0||car.model==1)){
                 // Match the inner card to the door cut, not the full cabin length.
                 float lo=car.model==0?-.602f:-.613f,hi=car.model==0?.795f:.85f;
                 Box(C(x,-.604f,(lo+hi)*.5f),P(.063f,.75f,hi-lo),dash);

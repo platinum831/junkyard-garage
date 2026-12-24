@@ -26,12 +26,12 @@ public static class FleetCheck {
         try{
             var assembled=YardFleet.Create(data,root.transform,spec);
             if(redesigned){
-                Require((id<=1||id==5)?!assembled.ImportedBody:assembled.ImportedBody,"body source");
+                Require((id<=1||id==5||id==34)?!assembled.ImportedBody:assembled.ImportedBody,"body source");
             }
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;
             Require(parts.ContainsKey(17),"engine");
-            if(id<=1||id==5)foreach(int slot in new[]{24,25,26,27})Require(parts.ContainsKey(slot),"seat or glass "+slot);
+            if(id<=1||id==5||id==34)foreach(int slot in new[]{24,25,26,27})Require(parts.ContainsKey(slot),"seat or glass "+slot);
             if(machine){
                 Require(assembled.ImportedBody&&assembled.hydraulics&&assembled.hydraulics.Tool,"hydraulic model");
                 foreach(int k in new[]{16,22,23,26,27})Require(parts.ContainsKey(k),"machine panel "+k);
@@ -75,6 +75,12 @@ public static class FleetCheck {
                     Require(colors.Any(c=>c.a==228),"windows");
                 }else Require(!colors.SequenceEqual(Body(rebuilt).colors32),"bike exhaust");
                 Debug.Log("EXTRA PASS "+id);
+            }
+            if(id==34){
+                Require(parts[16].bounds.min.y>parts[19].bounds.max.y,"trail hood clearance");
+                Require(Body(service).colors32.Any(c=>c.a==228),"fixed rear quarter windows");
+                Require(parts[23].bounds.min.z>-.81f,"front door separate from cargo area");
+                Debug.Log("TRAIL PASS hood and doors");
             }
             if(id==5){
                 data.kit[2]=3;

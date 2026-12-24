@@ -197,7 +197,10 @@ namespace JunkyardGarage
                         }
                     }
                 }
-                if(Kit(5)||!imported&&Is("Jeep|Plow|Offroad")){
+                if(Kit(5)&&car.model==34){
+                    Tube(P(j*.416f,.414f,l+.21f),P(j*.416f,.814f,l+.21f),.034f,Trim,10);
+                    if(j>0)Tube(P(-.416f,.814f,l+.21f),P(.416f,.814f,l+.21f),.034f,Trim,10);
+                }else if(Kit(5)||!imported&&Is("Jeep|Plow|Offroad")){
                     Tube(P(j*.48f,.38f,l+.16f),P(j*.48f,.94f,l+.16f),.055f,Steel);
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
@@ -206,11 +209,11 @@ namespace JunkyardGarage
                     int vents=indices.Count;
                     for(int i=0;i<3;i++){
                         float dz=.12f+.088f*i;
-                        float y=belt+.016f;
+                        float y=car.model==34?belt+.03f-.033f*dz/(l-front):belt+.016f;
                         if(car.model==0||car.model==1)y=belt+.032f-(car.model==0?.152f:.137f)*dz/(l-front);
                         Box(P(j*.45f,y,front+dz),P(.24f,.028f,.038f),Trim);
                     }
-                    if(car.model==0||car.model==1)Part(16,vents);
+                    if(car.model==0||car.model==1||car.model==34)Part(16,vents);
                 }
                 if(Kit(10))Box(P(j*spec.track*.5f,.26f,-axle-r-.075f),P(.27f,.32f,.03f),Rubber);
                 if(Kit(11))Tube(P(j*.42f,.24f,l+.1f),P(j*.42f,.24f,l+.145f),.079f,Red,12,.04f);

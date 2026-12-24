@@ -49,7 +49,7 @@ namespace JunkyardGarage {
             V p=vertices[i];float dy=p.y+.223f;
             float k=dy<0?sy:upper;
             vertices[i]=P(center+(p.x+spec.eyeSide)*sx,belt+dy*k,rear+(p.z-back)*sz);
-            if(car.model==0||car.model==1){
+            if(car.model==0||car.model==1||car.model==34){
                 V pt=vertices[i];
                 if(pt.y<.79f&&Abs(pt.z)>axle-r-.08f)
                     vertices[i]=P(Clamp(pt.x,-.572f,.572f),pt.y,pt.z);
