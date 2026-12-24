@@ -39,33 +39,24 @@ namespace JunkyardGarage
 
         private static void BuildRoads()
         {
-            Material asphalt = Lit("#353940", 0.12f);asphalt.SetFloat("_Surface",2);
             Material concrete = Lit("#98958d", 0.10f);concrete.SetFloat("_Surface",3);
-            Material line = Lit("#d8b24a", 0.05f);
+            PaveDistrict();
 
-            // Ring road. The surface sits 2 cm above the physics ground.
-            Box(root, "Road_South", new Vector3(0f, 0.009f, -28f), new Vector3(68f, 0.018f, 12f), asphalt, false, false);
-            Box(root, "Road_North", new Vector3(0f, 0.009f, 28f), new Vector3(68f, 0.018f, 12f), asphalt, false, false);
-            Box(root, "Road_West", new Vector3(-28f, 0.009f, 0f), new Vector3(12f, 0.018f, 44f), asphalt, false, false);
-            Box(root, "Road_East", new Vector3(28f, 0.009f, 0f), new Vector3(12f, 0.018f, 44f), asphalt, false, false);
-
-            // Dashed center lines.
-            for (float x = -30f; x <= 30.01f; x += 5f)
-            {
-                Box(root, "Dash", new Vector3(x, 0.021f, -28f), new Vector3(2.6f, 0.006f, 0.18f), line, false, false);
-                Box(root, "Dash", new Vector3(x, 0.021f, 28f), new Vector3(2.6f, 0.006f, 0.18f), line, false, false);
+            // Leave twelve metres clear across each county access road.
+            void Walk(string name,float axis,bool east,float start,float end){
+                float mid=(start+end)*.5f;
+                var p=east?new Vector3(mid,.017f,axis):new Vector3(axis,.017f,mid);
+                var size=east?new Vector3(end-start,.036f,2.6f):new Vector3(2.6f,.036f,end-start);
+                Box(root,name,p,size,concrete,false,false);
             }
-            for (float z = -18f; z <= 18.01f; z += 5f)
-            {
-                Box(root, "Dash", new Vector3(-28f, 0.021f, z), new Vector3(0.18f, 0.006f, 2.6f), line, false, false);
-                Box(root, "Dash", new Vector3(28f, 0.021f, z), new Vector3(0.18f, 0.006f, 2.6f), line, false, false);
+            Walk("Sidewalk_North",35.5f,true,-58,-34);
+            Walk("Sidewalk_North",35.5f,true,-22,58);
+            Walk("Sidewalk_South",-35.5f,true,-58,-6);
+            Walk("Sidewalk_South",-35.5f,true,6,58);
+            foreach(int side in new[]{-1,1}){
+                Walk("Sidewalk",35.5f*side,false,-34.2f,-4);
+                Walk("Sidewalk",35.5f*side,false,8,34.2f);
             }
-
-            // Outer sidewalks: a thin frame around the outside of the loop.
-            Box(root, "Sidewalk_North", new Vector3(0f, 0.017f, 35.5f), new Vector3(116f, 0.036f, 2.6f), concrete, false, false);
-            Box(root, "Sidewalk_South", new Vector3(0f, 0.017f, -35.5f), new Vector3(116f, 0.036f, 2.6f), concrete, false, false);
-            Box(root, "Sidewalk_East", new Vector3(35.5f, 0.017f, 0f), new Vector3(2.6f, 0.036f, 68.4f), concrete, false, false);
-            Box(root, "Sidewalk_West", new Vector3(-35.5f, 0.017f, 0f), new Vector3(2.6f, 0.036f, 68.4f), concrete, false, false);
 
             // Inner block edge strips, with a gap for the garage driveway.
             Material border = Lit("#7f7c75", 0.10f);

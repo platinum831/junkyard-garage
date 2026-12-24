@@ -132,16 +132,15 @@ namespace JunkyardGarage {
         Box(root,"East bank",new V(222,-2,0),new V(156,4,520),grass,true,false);
         var water=new Material(Resources.Load<Shader>("Shaders/River"));
         Box(root,"Mill River",new V(126,-2.25f,0),new V(36,.5f,660),water,false,false);
-        void Road(float x,float z,float length,bool east){
+        void GuidePosts(float x,float z,float length,bool east){
             V Size(float a,float h,float b)=>east?new V(a,h,b):new V(b,h,a);
             var pos=new V(x,.008f,z);
-            Box(root,"County road",pos,Size(length,.016f,12),road,false,false);
+
             for(int side=-1;side<=1;side+=2){
-                Box(root,"Gravel verge",pos+Size(0,-.005f,side*6.5f),Size(length,.011f,1.06f),stone,false,false);
                 for(float t=-length/2+6;t<length/2;t+=12){
                     V edge=pos+Size(t,.013f,5.56f*side);
                     if(Mathf.Abs(edge.x-126)<21||Mathf.Abs(Mathf.Abs(edge.x)-96)<11||Mathf.Abs(edge.x-162)<11||Mathf.Abs(edge.z-2)<10&&!east)continue;
-                    Box(root,"Edge paint",edge,Size(11.98f,.004f,.092f),Lit("#cdc6a9"),false,false);
+                    if(Mathf.Abs(edge.x)>209&&Mathf.Abs(edge.z)>149)continue;
                     if(t+24<length/2&&Mathf.Abs(edge.x)>48&&Mathf.Abs(edge.z)>46){
                         V post=edge+Size(0,.36f,side*1.46f);
                         Box(root,"Guide post",post,Size(.105f,.77f,.105f),rail,false,false);
@@ -149,18 +148,13 @@ namespace JunkyardGarage {
                     }
                 }
             }
-            for(float t=-length/2+4;t<length/2-3;t+=9){
-                var p=pos+Size(t,.015f,0);
-                if(Mathf.Abs(p.z-2)<8&&Mathf.Abs(p.x-126)>30&&Mathf.Abs(p.x)<95)continue;
-                Box(root,"Stripe",p,Size(4,.006f,.15f),line,false,false);
-            }
         }
         foreach(int sign in new[]{-1,1}){
-            Road(0,sign*180,492,true);Road(sign*240,0,360,false);
-            Road(sign*96,0,360,false);
+            GuidePosts(0,sign*180,492,true);GuidePosts(sign*240,0,360,false);
+            GuidePosts(sign*96,0,360,false);
         }
-        Road(137,2,206,true);Road(-137,2,206,true);
-        Road(162,0,360,false);Road(-28,107,146,false);Road(0,-107,146,false);
+        GuidePosts(137,2,206,true);GuidePosts(-137,2,206,true);
+        GuidePosts(162,0,360,false);GuidePosts(-28,107,146,false);GuidePosts(0,-107,146,false);
         foreach(float z in new[]{-180,2,180}){
             Box(root,"Bridge deck",new V(126,-.36f,z),new V(36,.72f,13),stone,true);
             for(int s=-1;s<=1;s+=2){
