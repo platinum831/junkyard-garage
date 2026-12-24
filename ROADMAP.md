@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Parts now offers rim diameter and tread choices for cars. Revised wheel faces have recessed rotors and distinct spoke patterns.
+
 Confirm the  RGB upgrade beside LIGHTS to unlock ten colors in both garages. Each garage saves its selected color.
 
 Click the LIGHTS rocker inside the garage door to switch the ceiling lights. Each shop remembers its own switch position.

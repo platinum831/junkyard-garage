@@ -49,6 +49,7 @@ namespace JunkyardGarage
         public int Value=>value>0?value:Type.v;
         public int model,uid,buy,spent,fee,due,tip,bonus,wishEngine,engine;
         public int paint=-1,roof=-1,glow=-1,wishPaint=-1,graphics,graphicColor=0xffffff,rims=-1;
+        public int rimProfile,treadStyle;
         public bool clean,materials,custom;
         public float rust;
         public float frontSoil,rearSoil;

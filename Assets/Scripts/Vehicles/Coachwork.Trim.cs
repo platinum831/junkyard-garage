@@ -9,6 +9,7 @@ namespace JunkyardGarage
         void RollingStock(int side){
             float h=spec.wheelWidth*.5f*(1+.14f*car.widthKit);
             float barrel=r*(bike?.73f:heavy?.568f:car.kit[2]>0?.764f:.684f);
+            if(car.rimProfile!=0)barrel=r*(car.rimProfile==1?.585f:.786f);
             V x=V.right*side;
             V Rad(float a)=>P(0,Cos(a),Sin(a));
             // Revolve a continuous sidewall and shoulder, then cut longitudinal grooves into the tread.
@@ -25,14 +26,14 @@ namespace JunkyardGarage
                 Tube(x*(h*.98f*k),x*(h*.994f*k),barrel+.024f,0x282a2c,40,barrel+.018f);
             }
             Tube(-x*h*.78f,x*h*.78f,barrel-.018f,0x2c3239,44,barrel-.026f);
-            Tube(-x*h*.5f,x*h*.5f,barrel*.75f,0x555b60,36,barrel*.26f);
+            Tube(-x*h*.5f,x*h*.5f,barrel*.765f,0x81888d,36,barrel*.26f);
             Tube(-x*h*.72f,x*h*.72f,barrel*.32f,Trim,28);
             for(int i=0;i<22;i++){
                 V a=Rad(i*2*PI/22)*barrel*.62f;
                 Tube(a+x*h*.5f,a+x*h*.52f,.008f,Black,6);
             }
             if(!bike){
-                V hub=x*h*.72f;
+                V hub=x*h*.51f;
                 for(int ring=0;ring<2;ring++){
                     float rr=barrel*(.59f+.094f*ring);
                     for(int j=0;j<18;j++){
@@ -40,19 +41,21 @@ namespace JunkyardGarage
                         Tube(hole,hole+x*.002f,.0048f,Black,6);
                     }
                 }
-                Tube(x*h*.717f,x*h*.724f,barrel*.77f,Chrome,48,barrel*.746f);
+                Tube(x*h*.48f,x*h*.51f,barrel*.77f,Chrome,48,barrel*.746f);
             }
             int n=car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
             for(int i=0;i<n;i++){
                 float a=i*2*PI/n;
                 V start=x*h*1.01f+Rad(a)*barrel*.17f;
-                foreach(int j in new[]{-1,1}){
-                    float fan=car.kit[2]>0?.188f:.087f;
+                bool split=car.kit[2]==0||n==5||n==7;
+                for(int j=split?-1:1;j<=1;j+=2){
+                    float fan=split?(car.kit[2]>0?.188f:.087f):n%2==0?0:.16f;
                     V end=x*h*.852f+Rad(a+fan*j)*barrel*.958f;
                     V tangent=Rad(a+PI*.5f);
-                    float thick=bike?.009f:.019f;
+                    float thick=bike?.009f:Min(.024f,barrel*.72f/n);
                     V p=start-tangent*thick,q=start+tangent*thick,b=end-tangent*thick*.62f,d=end+tangent*thick*.62f;
-                    Face(p,q,d,b,rim,x);Face(p,b,b-x*.022f,p-x*.022f,Steel,-tangent);
+                    Face(p,q,d,b,rim,x);
+                    Face(p-x*.022f,q-x*.022f,d-x*.022f,b-x*.022f,Trim,-x);Face(p,b,b-x*.022f,p-x*.022f,Steel,-tangent);
                     Face(q,d,d-x*.022f,q-x*.022f,Steel,tangent);
                 }
             }
@@ -71,6 +74,18 @@ namespace JunkyardGarage
             }
             Tube(x*(h*.985f),x*(h*1.01f),barrel*.95f,Chrome,60,barrel*.928f);
             Tube(Rad(1.74f)*barrel*.885f+x*h*.82f,Rad(1.74f)*barrel*.885f+x*h*1.08f,.006f,Rubber,10);
+            if(car.treadStyle==1)return;
+            if(car.treadStyle==2){
+                for(int i=0;i<22;i++){
+                    var turn=Quaternion.AngleAxis(i*360f/22,x);
+                    for(int k=-1;k<=1;k+=2){
+                        var lug=turn*Quaternion.Euler(0,k*24,0);
+                        Box(turn*P(k*h*.45f,r-.009f,0),P(h*.99f,.032f,r*.176f),0x272a2d,lug);
+                        Box(turn*P(k*h*.81f,r-.03f,0),P(h*.29f,.052f,r*.12f),Rubber,turn);
+                    }
+                }
+                return;
+            }
             int count=heavy||Is("Dirt|Dune|Jeep|Monster")?24:32;
             for(int i=0;i<count;i++){
                 var q=Quaternion.AngleAxis(i*360f/count,x);
