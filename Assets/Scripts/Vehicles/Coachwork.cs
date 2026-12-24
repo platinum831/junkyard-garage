@@ -111,7 +111,8 @@ namespace JunkyardGarage
         }
         public Mesh Body(){
             if(!Machine()){
-                if(!DownloadedShell()&&!ModelShell()){
+                if(car.model==0&&!car.siteTruck)Automobile();
+                else if(!DownloadedShell()&&!ModelShell()){
                     if(bike)Motorcycle();
                     else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();
                     else if(!StoreShell())Automobile();

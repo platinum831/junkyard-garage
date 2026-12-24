@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Scrap Compact has a new hatchback shell, two-tone roof, framed lamps and wraparound bumpers. Unity verified removal and refitting.
+
 Low-poly vehicle finishes now have softer highlights, solid paint colors and clearer views into the cabin.
 
 Fit skirts, diffuser and wing kits in Parts. Choose graphite, body or rim finish and adjust wing height.

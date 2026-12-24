@@ -4,7 +4,17 @@ using V=UnityEngine.Vector3;
 namespace JunkyardGarage {
  internal sealed partial class Coachwork {
     // Cross sections run from the rocker to the center seam. Keep the axle stations fixed.
+    void CityBumper(int end,float height,int finish){
+        int first=vertices.Count;
+        Box(P(0,height,end*(l+.038f)),P(w*1.86f,.184f,.218f),finish);
+        for(int side=-1;side<=1;side+=2){
+            Box(P(side*w*.914f,height,end*(l-.057f)),P(.14f,.184f,.363f),finish,Quaternion.Euler(0,-side*end*12,0));
+            Box(P(side*w*.66f,height,end*(l+.15f)),P(.167f,.052f,.019f),end>0?Amber:Red);
+        }
+        FinishPanel(first,end>0?7:8,finish);
+    }
     void Automobile(){
+        bool compact=car.model==0;
         bool bed=Is("Pickup|Truck|Hauler|Mule|Semi|Carrier|Logger|Flatbed|Plow|Sweeper|Mixer|Van")&&!Is("Panel Van|Camper");
         bool open=Is("Roadster|Convertible|Dune");
         bool rally=Is("Rally|Rocket|Stock Car|Track Car");
@@ -21,11 +31,15 @@ namespace JunkyardGarage {
         float front=Min(l-.49f,Shape.front*l+(forward?.19f:performance?-.06f:.105f));
         float rb=back+Min((front-back)*.46f,Shape.rake*(longRoof?.52f:performance?1.13f:.81f));
         float rf=Max(rb+.26f,front-Shape.slope*(forward?.58f:performance?1.12f:.88f));
+        if(compact){
+            waist=1.035f;top=1.525f;back=-1.93f;rb=-1.64f;front=.85f;rf=.14f;
+            sill=.195f;
+        }
         float arch=r+(trail?.108f:.055f);
         float doorMin=Max(back,-axle+arch+.02f),doorMax=Min(front,axle-arch-.02f);
-        float slope=forward?.018f:performance?.184f:retro?.06f:.107f;
+        float slope=compact?.152f:forward?.018f:performance?.184f:retro?.06f:.107f;
         float Deck(float z)=>waist-slope*Clamp01((z-front)/(l-front))-(longRoof?0:.045f)*Clamp01((back-z)/(l+back));
-        float Width(float z)=>w*(1-(tall?.086f:retro?.14f:.19f)*Clamp01((Abs(z)-l+.35f)/.35f));
+        float Width(float z)=>w*(1-(compact?.09f:tall?.086f:retro?.14f:.19f)*Clamp01((Abs(z)-l+.35f)/.35f));
         var stations=new System.Collections.Generic.SortedSet<float>{-l,-l+.35f,back,doorMin,doorMax,0,front,l-.35f,l};
         for(int end=-1;end<=1;end+=2)for(int k=-4;k<=4;k++)stations.Add(end*axle+arch*k*.25f);
         float Edge(float z){
@@ -94,7 +108,7 @@ namespace JunkyardGarage {
                 Box(P(side*(w+.023f),waist-.26f,-axle+.09f*j),P(.043f,.11f,.036f),Black,Quaternion.Euler(25,0,0));
         }
         // Planar glass and a chamfered roof, with panes owned by their service assemblies.
-        float half=w*(tall?.836f:retro?.74f:.69f);
+        float half=w*(compact?.768f:tall?.836f:retro?.74f:.69f);
         V GlassPoint(int s,bool rear,bool high)=>P(s*(high?half:w*.9f),high?top:waist+.012f,rear?(high?rb:back):(high?rf:front));
         foreach(int s in new[]{-1,1}){
             bool rear=s<0;
@@ -108,7 +122,17 @@ namespace JunkyardGarage {
         }
         if(!open){
             int first=vertices.Count;
-            Box(P(0,top+.018f,(rb+rf)*.5f),P(half*2+.064f,.074f,rf-rb+.04f),roof);
+            if(compact){
+                foreach(int side in new[]{-1,1}){
+                    V A(float x,float y,float z)=>P(side*x,top+y,z);
+                    Face(A(0,.075f,rb),A(half-.08f,.061f,rb),A(half-.08f,.061f,rf),A(0,.075f,rf),roof,V.up);
+                    Face(A(half-.08f,.061f,rb),A(half+.018f,0,rb),A(half+.018f,0,rf),A(half-.08f,.061f,rf),roof,V.up);
+                    foreach(float z in new[]{rb,rf})
+                        Face(A(0,0,z),A(0,.075f,z),A(half-.08f,.061f,z),A(half+.018f,0,z),roof,V.forward*(z==rb?-1:1));
+                }
+                Box(P(0,top+.012f,rb-.062f),P(half*2.07f,.052f,.168f),roof);
+                Box(P(0,top-.02f,rb-.141f),P(.41f,.032f,.02f),Red);
+            }else Box(P(0,top+.018f,(rb+rf)*.5f),P(half*2+.064f,.074f,rf-rb+.04f),roof);
             FinishPanel(first,9,roof);
             foreach(int s in new[]{-1,1}){
                 V a=GlassPoint(s,true,false),b=GlassPoint(s,false,false),c=GlassPoint(s,false,true),d=GlassPoint(s,true,true);
@@ -116,7 +140,12 @@ namespace JunkyardGarage {
                 Face(a,b,c,d,Glass,V.right*s);
                 Line(a,b,.043f,Trim);Line(d,c,.052f,roof);
                 if(longRoof||!performance&&!bed)Line(V.Lerp(a,b,.45f),V.Lerp(d,c,.45f),.083f,Trim);
-                if(longRoof)Line(V.Lerp(a,b,.21f),V.Lerp(d,c,.19f),.064f,body);
+                if(compact){
+                    int pillar=indices.Count;
+                    Face(a+V.right*s*.013f,V.Lerp(a,b,.116f)+V.right*s*.013f,V.Lerp(d,c,.107f)+V.right*s*.013f,d+V.right*s*.013f,body,V.right*s);
+                    Part(s<0?22:23,pillar);
+                }
+                else if(longRoof)Line(V.Lerp(a,b,.21f),V.Lerp(d,c,.19f),.064f,body);
                 Part(s<0?22:23,start);
             }
         }
@@ -128,6 +157,28 @@ namespace JunkyardGarage {
             }
             float depth=end*(l+.036f);
             float y=h-(heavy?.264f:.166f);
+            if(compact){
+                Box(P(0,y,depth),P(w*1.79f,.215f,.088f),Trim);
+                if(end>0){
+                    for(int i=-1;i<=1;i++)Box(P(0,y+i*.049f,l+.085f),P(.77f,.022f,.02f),Black);
+                    Box(P(0,y,l+.109f),P(.088f,.072f,.027f),Chrome,Quaternion.Euler(0,0,45));
+                    Box(P(0,.477f,l+.045f),P(1.33f,.133f,.105f),Trim);
+                }else{
+                    Box(P(0,y,-l-.089f),P(.46f,.133f,.022f),White);
+                    Box(P(0,y+.103f,-l-.093f),P(.17f,.036f,.041f),Black);
+                }
+                foreach(int side in new[]{-1,1}){
+                    V lamp=P(side*.584f,y,depth+end*.048f);
+                    Box(lamp,P(.354f,.177f,.041f),Black);
+                    Box(lamp+V.forward*end*.023f,P(.312f,.14f,.026f),end>0?Lamp:Red);
+                    Box(lamp+P(side*.134f,0,end*.04f),P(.054f,.135f,.018f),Amber);
+                    Box(lamp+P(-side*.109f,0,end*.04f),P(.017f,.144f,.015f),Trim);
+                    if(end<0&&side==-1)Tube(P(-.57f,.2f,-l+.09f),P(-.57f,.2f,-l-.16f),.044f,Steel,10,.035f);
+                }
+                CityBumper(end,.324f,Trim);
+                if(end>0)Box(P(0,.33f,l+.16f),P(.39f,.114f,.022f),White);
+                continue;
+            }
             Box(P(0,y,depth),P(w*1.62f,heavy?.4f:.207f,.078f),Trim);
             if(end>0){
                 bool bars=tall||retro;

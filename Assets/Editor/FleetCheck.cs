@@ -26,7 +26,7 @@ public static class FleetCheck {
         try{
             var assembled=YardFleet.Create(data,root.transform,spec);
             if(redesigned){
-                Require(assembled.ImportedBody,"online GLB shell");
+                Require(id==0?!assembled.ImportedBody:assembled.ImportedBody,"body source");
             }
             var service=YardFleet.Create(data,root.transform,null,parts);
             int triangles=Body(assembled).triangles.Length;
