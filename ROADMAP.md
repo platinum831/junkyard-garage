@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Fit skirts, diffuser and wing kits in Parts. Choose graphite, body or rim finish and adjust wing height.
+
 Parts now offers rim diameter and tread choices for cars. Revised wheel faces have recessed rotors and distinct spoke patterns.
 
 Confirm the  RGB upgrade beside LIGHTS to unlock ten colors in both garages. Each garage saves its selected color.

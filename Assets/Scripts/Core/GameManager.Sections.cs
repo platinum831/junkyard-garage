@@ -323,6 +323,10 @@ namespace JunkyardGarage
                 Row(ref y,"Rim diameter",new[]{"Factory","Touring / tall sidewall","Sport / low profile"}[c.rimProfile],"Cycle",()=>c.rimProfile=(c.rimProfile+1)%3);
                 Row(ref y,"Tread pattern",new[]{"Street","Track slick","All terrain"}[c.treadStyle],"Cycle",()=>c.treadStyle=(c.treadStyle+1)%3);
             }
+            if(c.kit[0]>0||c.kit[12]>0)
+                Row(ref y,"Wing mounts",new[]{"Standard","Low","Raised"}[c.wingHeight],"Cycle",()=>c.wingHeight=(c.wingHeight+1)%3);
+            if(c.kit[0]>0||c.kit[12]>0||c.kit[3]>0||c.kit[6]>0)
+                Row(ref y,"Aero finish",new[]{"Graphite","Body match","Rim match"}[c.aeroFinish],"Cycle",()=>c.aeroFinish=(c.aeroFinish+1)%3);
             if(!c.custom)Note(ref y,"Build in the Custom shop for additional body and interior options.");
             if(c.custom&&c.kit[13]>0){
                 TextAt(0,y,212,"Roof sign text");

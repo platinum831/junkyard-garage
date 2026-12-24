@@ -114,11 +114,38 @@ namespace JunkyardGarage
                     if(Is("Fire"))for(int j=0;j<11;j++)Box(P(0,belt+height+.08f,-l+.16f+j*.27f),P(.79f,.05f,.04f),Chrome);
                 }
             }
+            int aero=car.aeroFinish==1?body:car.aeroFinish==2?rim:Trim;
             if(Kit(0)||Kit(12)||!imported&&Is("Super GT|Stock Car|Rally Rocket")){
-                float y=belt+(Kit(12)?.39f:.21f);
-                for(int i=-1;i<=1;i+=2)Line(P(i*.52f,belt,-l+.2f),P(i*.52f,y,-l+.1f),.057f,Trim);
-                Box(P(0,y,-l+.1f),P(w*1.94f,.072f,.26f),Trim);
-                if(Kit(12))for(int i=-1;i<=1;i+=2)Box(P(i*w,y,-l+.1f),P(.043f,.19f,.39f),body);
+                float y=belt+(Kit(12)?.39f:.21f)+(car.wingHeight==1?-.09f:car.wingHeight==2?.12f:0);
+                float span=w*(Kit(12)?.99f:.88f);
+                V center=P(0,y,-l+.1f);
+                // A closed, tapered wing section with a rolled leading edge.
+                Oval(center,P(span,.035f,.137f),aero,.33f);
+                for(int i=-1;i<=1;i+=2){
+                    V foot=P(i*span*.57f,belt,-l+.23f);
+                    Box(foot,P(.104f,.042f,.2f),Trim);
+                    Line(foot-V.up*.04f,center+V.right*foot.x,.046f,Steel);
+                    Line(foot-V.forward*.08f,center+V.right*foot.x-V.forward*.058f,.029f,Trim);
+                    if(Kit(12)){
+                        Oval(center+V.right*i*span,P(.017f,.098f,.18f),aero,.38f);
+                        Tube(center+V.right*i*span,center+V.right*i*(span+.023f),.012f,Chrome,8);
+                    }
+                }
+            }
+            if(Kit(3)){
+                float half=Max(.15f,axle-r-.105f);
+                for(int side=-1;side<=1;side+=2){
+                    V sill=P(side*(w-.036f),r*.86f,0);
+                    Oval(sill,P(.11f,.091f,half),aero,.24f);
+                    Box(sill-V.up*.076f,P(.228f,.024f,1.94f*half),Black);
+                    Line(sill+P(.083f*side,-.07f,-half*.82f),sill+P(.076f*side,.061f,-half*.96f),.037f,body);
+                }
+            }
+            if(Kit(6)){
+                V tray=P(0,r*.71f,-l+.12f);
+                Box(tray,P(w*1.53f,.048f,.5f),aero,Quaternion.Euler(10,0,0));
+                for(int j=-3;j<=3;j++)
+                    Box(tray+P(j*w*.235f,-.045f,0),P(.022f,.124f,.47f),Trim,Quaternion.Euler(10,0,0));
             }
             if(Kit(1)||!imported&&Is("Muscle|Hot Rod")){
                 int scoop=indices.Count;
@@ -152,7 +179,7 @@ namespace JunkyardGarage
                     Tube(P(j*.48f,.38f,l+.16f),P(j*.48f,.94f,l+.16f),.055f,Steel);
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
-                if(Kit(6))Box(P(j*.34f,.15f,-l),P(.048f,.14f,.32f),Trim);
+
                 if(Kit(8))for(int i=0;i<3;i++)Box(P(j*.45f,belt+.016f,front+.12f+.088f*i),P(.24f,.028f,.038f),Trim);
                 if(Kit(10))Box(P(j*spec.track*.5f,.26f,-axle-r-.075f),P(.27f,.32f,.03f),Rubber);
                 if(Kit(11))Tube(P(j*.42f,.24f,l+.1f),P(j*.42f,.24f,l+.145f),.079f,Red,12,.04f);
