@@ -32,7 +32,7 @@ namespace JunkyardGarage
                         case 8:if(j%3!=0)continue;h=.123f;break;
                         case 9:y+=.088f*Sin(t*PI*2);break;
                     }
-                    Box(P(side*(w+.009f+.002f*k),y,z),P(.019f,h,2*half/15),color);
+                    Box(P(side*((car.model==5?.754f:w)+.009f+.002f*k),y,z),P(.019f,h,2*half/15),color);
                 }
             }
         }
@@ -202,7 +202,7 @@ namespace JunkyardGarage
                     Tube(P(-.68f,.76f,l+.16f),P(.68f,.76f,l+.16f),.052f,Steel);
                 }
 
-                if(Kit(8)&&car.model!=23){
+                if(Kit(8)&&car.model!=23&&car.model!=5){
                     int vents=indices.Count;
                     for(int i=0;i<3;i++){
                         float dz=.12f+.088f*i;

@@ -13,6 +13,123 @@ namespace JunkyardGarage {
         }
         FinishPanel(first,end>0?7:8,finish);
     }
+    // Short stepside body on the existing pickup chassis.
+    void OldPickup(){
+        const float rear=-.636f,front=.696f,belt=1.075f,top=1.644f;
+        int first=vertices.Count;
+        Oval(P(0,top,-.063f),P(.789f,.113f,.667f),roof,.35f);
+        Face(P(-.06f,top+.112f,-.123f),P(.06f,top+.112f,-.123f),P(.06f,top+.112f,-.003f),P(-.06f,top+.112f,-.003f),roof,V.up);
+        FinishPanel(first,9,roof);
+        Box(P(0,.32f,0),P(1.22f,.14f,3.95f),Trim);
+        Box(P(0,.713f,rear),P(1.477f,.819f,.073f),body);
+        Box(P(0,.697f,front),P(1.39f,.77f,.049f),body);
+        // Recess the boards between the rear fenders.
+        for(int k=-5;k<=5;k++){
+            Box(P(k*.104f,.526f,-1.354f),P(.099f,.054f,1.275f),k%2==0?0x875536:0xa57145);
+            if(k<5)Box(P(k*.104f+.052f,.553f,-1.354f),P(.012f,.008f,1.26f),Steel);
+        }
+        Box(P(0,.784f,-.733f),P(1.2f,.484f,.074f),body);
+        Box(P(0,.733f,-2.008f),P(1.223f,.565f,.079f),body);
+        for(int k=-1;k<=1;k++)Box(P(0,.74f+k*.119f,-2.053f),P(.912f,.042f,.025f),body);
+        first=vertices.Count;
+        Box(P(0,.332f,-2.076f),P(1.704f,.124f,.128f),Steel);
+        FinishPanel(first,8,Steel);
+        Box(P(0,.349f,-2.148f),P(.368f,.12f,.022f),White);
+        first=vertices.Count;
+        Oval(P(0,.597f,1.906f),P(.589f,.369f,.159f),body,.37f);
+        FinishPanel(first,7,body);
+        Box(P(0,.329f,2.093f),P(1.796f,.137f,.114f),Steel);
+        Oval(P(0,.649f,2.051f),P(.518f,.263f,.048f),Black,.39f);
+        for(int i=-2;i<=2;i++)
+            Box(P(0,.647f+i*.089f,2.099f),P(.987f-.044f*Abs(i),.035f,.029f),Chrome);
+        Box(P(0,.65f,2.116f),P(.055f,.483f,.034f),Chrome);
+        int start=indices.Count;
+        first=vertices.Count;
+        Oval(P(0,.984f,1.354f),P(.601f,.139f,.711f),body,.33f);
+        FinishPanel(first,2,body);
+        Line(P(0,1.126f,.788f),P(0,1.126f,1.929f),.017f,Chrome);
+        Box(P(0,.985f,2.069f),P(.141f,.045f,.024f),Chrome);
+        if(car.kit[8]>0)for(int side=-1;side<=1;side+=2)
+            for(int k=0;k<3;k++)Box(P(.377f*side,1.119f,1.145f+k*.076f),P(.173f,.025f,.042f),Trim);
+        Part(16,start);
+        foreach(int side in new[]{-1,1}){
+            V X=V.right*side;
+            V Q(float x,float y,float z)=>P(side*x,y,z);
+            foreach(int end in new[]{-1,1}){
+                Box(Q(.473f,.303f,end*1.988f),P(.076f,.082f,.287f),Trim);
+                Box(Q(.664f,.344f,end*2.153f),P(.058f,.208f,.042f),Chrome);
+            }
+            Box(Q(.486f,.948f,-2.065f),P(.095f,.099f,.045f),Steel);
+            Box(Q(.736f,.739f,-.605f),P(.043f,.69f,.048f),Trim);
+            for(int i=0;i<5;i++)Box(Q(.632f,.865f,.837f+i*.064f),P(.011f,.106f,.027f),Trim,Quaternion.Euler(-16,0,0));
+            Box(Q(.541f,.722f,-axle),P(.113f,.371f,.456f),body);
+            Box(Q(.591f,.744f,-1.365f),P(.059f,.559f,1.364f),body);
+            Tube(Q(.592f,1.029f,-2.059f),Q(.592f,1.029f,-.689f),.043f,body,12);
+            Box(Q(.599f,.635f,1.334f),P(.053f,.546f,1.246f),body);
+            foreach(int end in new[]{-1,1}){
+                first=vertices.Count;
+                // Sweep a rounded shoulder around an open wheel well.
+                V Section(int k,int j){
+                    float a=PI*k/16;
+                    float radius=j==0?.411f:j==1?.463f:j==2?.513f:.524f;
+                    float x=j==0?.963f:j==1?.988f:j==2?.908f:.58f;
+                    return Q(x,r+radius*Sin(a),end*axle-radius*Cos(a));
+                }
+                for(int k=0;k<16;k++){
+                    for(int j=0;j<3;j++){
+                        V outward=j==0?X:Q(j==1?.6f:0,Sin((k+.5f)*PI/16),-Cos((k+.5f)*PI/16));
+                        Face(Section(k,j),Section(k+1,j),Section(k+1,j+1),Section(k,j+1),body,outward);
+                    }
+                }
+                FinishPanel(first,(end<0?3:5)+(side<0?0:1),body);
+                for(int k=0;k<16;k++){
+                    V a=Section(k,0),b=Section(k+1,0);
+                    Face(a,b,b-X*.38f,a-X*.38f,Black,V.down);
+                }
+            }
+            Oval(Q(.749f,.621f,1.754f),P(.202f,.207f,.232f),body,.69f);
+            V head=Q(.749f,.667f,1.956f);
+            Tube(head,head+V.forward*.042f,.142f,Chrome,16);
+            Tube(head+V.forward*.043f,head+V.forward*.059f,.115f,Lamp,16);
+            Box(Q(.755f,.447f,1.89f),P(.062f,.088f,.073f),Trim);
+            Tube(Q(.755f,.442f,1.914f),Q(.755f,.442f,1.979f),.041f,Amber,10);
+            Box(Q(.72f,.545f,-1.922f),P(.226f,.041f,.153f),Trim);
+            Tube(Q(.731f,.632f,-1.916f),Q(.731f,.632f,-2.004f),.086f,Trim,12);
+            Tube(Q(.731f,.632f,-2.005f),Q(.731f,.632f,-2.021f),.067f,Red,12);
+            Box(Q(.805f,.308f,0),P(.354f,.072f,1.61f),Trim);
+            for(int j=0;j<3;j++)Box(Q(.812f+j*.065f,.351f,0),P(.019f,.014f,1.49f),Steel);
+            Line(Q(.744f,belt,rear),Q(.698f,top,-.558f),.117f,body);
+            Line(Q(.744f,belt,front),Q(.7f,top,.491f),.079f,body);
+            start=indices.Count;first=vertices.Count;
+            Box(Q(.696f,.704f,.029f),P(.116f,.731f,1.227f),body);
+            FinishPanel(first,side<0?0:1,body);
+            Line(Q(.759f,1.039f,-.576f),Q(.759f,1.039f,.641f),.026f,Chrome);
+            Box(Q(.772f,.966f,-.388f),P(.054f,.032f,.158f),Chrome);
+            Face(Q(.742f,belt,rear),Q(.742f,belt,front),Q(.7f,top,.491f),Q(.698f,top,-.558f),Glass,X);
+            Line(Q(.744f,belt,.394f),Q(.7f,top,.32f),.026f,Steel);
+            Line(Q(.751f,1.051f,.519f),Q(.969f,1.273f,.548f),.024f,Chrome);
+            Tube(Q(.97f,1.273f,.521f),Q(.97f,1.273f,.567f),.093f,Steel,12);
+            if(car.graphics!=0)Graphics(side,.545f,.35f,belt);
+            Part(side<0?22:23,start);
+        }
+        foreach(int end in new[]{-1,1}){
+            float bottom=end>0?front:rear,upper=end>0?.491f:-.558f;
+            start=indices.Count;
+            Face(P(-.744f,belt,bottom),P(.744f,belt,bottom),P(.7f,top,upper),P(-.7f,top,upper),Glass,V.forward*end);
+            Part(end>0?26:27,start);
+            Line(P(-.742f,belt,bottom),P(.742f,belt,bottom),.044f,Trim);
+        }
+        Line(P(0,belt,front),P(0,top,.491f),.034f,body);
+        Powertrain(front,.86f,.279f);
+        OutsideCab(rear,front,belt,.333f,top,0,.59f);
+        Cage(rear,front,-.558f,.491f,belt,top);
+        if(car.kit[14]>0)Box(P(0,.83f,-1.02f),P(1.08f,.54f,.49f),Steel);
+        if(car.kit[15]>0||car.kit[16]>0){
+            for(int s=-1;s<=1;s+=2)Line(P(s*.59f,1,-.748f),P(s*.59f,1.88f,-.748f),.055f,Trim);
+            Box(P(0,1.88f,-.748f),P(1.26f,.079f,.079f),car.kit[16]>0?Lamp:Trim);
+        }
+        Details(rear,front,-.558f,.491f,belt,top,false,false,false);
+    }
     void Automobile(){
         bool compact=car.model==0,spider=car.model==1;
         bool bed=Is("Pickup|Truck|Hauler|Mule|Semi|Carrier|Logger|Flatbed|Plow|Sweeper|Mixer|Van")&&!Is("Panel Van|Camper");

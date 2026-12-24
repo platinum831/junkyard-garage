@@ -43,7 +43,16 @@ namespace JunkyardGarage
                 }
                 Tube(x*h*.48f,x*h*.51f,barrel*.77f,Chrome,48,barrel*.746f);
             }
-            int n=car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
+            bool vintage=car.model==5&&car.kit[2]==0;
+            if(vintage){
+                Tube(x*h*.74f,x*h*.91f,barrel*.94f,car.rims<0?0xe2d8bf:rim,32);
+                for(int i=0;i<8;i++){
+                    V hole=Rad(i*PI/4)*barrel*.738f+x*h*.914f;
+                    Tube(hole,hole+x*.003f,.019f,Trim,8);
+                }
+                Oval(x*h*.95f,P(.045f,barrel*.56f,barrel*.56f),Chrome,.8f);
+            }
+            int n=vintage?0:car.kit[2]==0?Shape.spokes:new[]{0,5,10,6,14,9,7,8,12,16,11}[car.kit[2]];
             for(int i=0;i<n;i++){
                 float a=i*2*PI/n;
                 V start=x*h*1.01f+Rad(a)*barrel*.17f;

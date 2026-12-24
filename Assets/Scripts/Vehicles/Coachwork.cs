@@ -82,7 +82,7 @@ namespace JunkyardGarage
             car=c;spec=s;name=c.Name;heavy=s.dualRearWheels;bike=s.twoWheeler;
             int[] paint={0x267c83,0xc5392d,0xe89025,0x3f6783,0x658157,0x97332b,0xd7be8e,0x344058,0x90b3bf,0xf5aa23,0x33639b,0xd39024};
             body=c.paint>=0?c.paint:Is("Fire Truck")?0xb22022:Is("Taxi|School|Excavator|Backhoe|Skid Steer")?0xf6ad24:paint[c.model%paint.Length];
-            roof=c.roof>=0?c.roof:Is("Compact|Copper|Camper|Classic|Retro|Cruiser|Taxi")?0xf6e5c1:body;
+            roof=c.roof>=0?c.roof:Is("Old Pickup|Compact|Copper|Camper|Classic|Retro|Cruiser|Taxi")?0xf6e5c1:body;
             rim=c.rims>=0?c.rims:new[]{Chrome,Trim,Chrome,Black,Steel,0xce9956,Chrome,White,0x947347,Steel,Chrome}[c.kit[2]];accent=c.graphicColor;
             r=s.wheelRadius;w=s.width*.5f;l=s.length*.5f;axle=s.wheelBase*.5f;
         }
@@ -111,7 +111,8 @@ namespace JunkyardGarage
         }
         public Mesh Body(){
             if(!Machine()){
-                if((car.model==0||car.model==1)&&!car.siteTruck)Automobile();
+                if(car.model==5&&!car.siteTruck)OldPickup();
+                else if((car.model==0||car.model==1)&&!car.siteTruck)Automobile();
                 else if(!DownloadedShell()&&!ModelShell()){
                     if(bike)Motorcycle();
                     else if(Is("Excavator|Backhoe|Skid Steer|Gravel Gobbler"))Equipment();
