@@ -1175,7 +1175,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
-        if(DoorControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(DoorControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);

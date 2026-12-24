@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Both garages have six interior and four weatherproof exterior outlets. Click the bench MIG welder to enter panel repair.
+
 The first-person workshop, garage tutorial and welding view fill the screen. Tool targeting follows the camera across the full display.
 
 Choosing a smaller keyboard automatically moves missing controls to available keys. Heavy equipment uses the number row without a numpad.
