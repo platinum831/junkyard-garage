@@ -52,7 +52,8 @@ namespace JunkyardGarage
         public int rimProfile,treadStyle,wingHeight,aeroFinish;
         public bool clean,materials,custom;
         public float rust;
-        public float frontSoil,rearSoil;
+        public float frontSoil,rearSoil,mud;
+        public void WashBody(){mud=0;clean=true;}
         [NonSerialized] public bool siteTruck;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors,edgePaint;

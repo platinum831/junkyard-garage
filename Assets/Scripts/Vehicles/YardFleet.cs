@@ -8,6 +8,26 @@ namespace JunkyardGarage
         public Transform tippingBed,tailgate;
         public GameObject interior;
         ProjectCar source;
+        MaterialPropertyBlock mudBlock;
+        Renderer[] mudSurfaces;
+        float displayedMud;
+        public void Splash(float amount){
+            source.mud=Mathf.Clamp01(source.mud+amount);
+            source.clean=false;
+            if(displayedMud==0||source.mud-displayedMud>=.01f||source.mud==1&&displayedMud<1)ApplyMud();
+        }
+        public void ApplyMud(){
+            displayedMud=source.mud;
+            if(displayedMud==0&&mudBlock==null)return;
+            if(mudBlock==null) mudBlock=new MaterialPropertyBlock();
+            if(mudSurfaces==null) mudSurfaces=GetComponentsInChildren<Renderer>(true);
+            foreach(var skin in mudSurfaces){
+                if(!skin||skin.sharedMaterial!=finish||(interior&&skin.transform.IsChildOf(interior.transform)))continue;
+                skin.GetPropertyBlock(mudBlock);
+                mudBlock.SetFloat("_BodyMud",displayedMud);
+                skin.SetPropertyBlock(mudBlock);
+            }
+        }
         public HydraulicRig hydraulics;
         public bool ImportedBody{get;private set;}
         Transform[] tandem,steerPair;
@@ -152,6 +172,7 @@ namespace JunkyardGarage
                 var light=new GameObject("Underglow").AddComponent<Light>();light.transform.SetParent(obj.transform,false);
                 light.transform.localPosition=new Vector3(0,.14f,0);light.color=Tint(YardCatalog.Get.glows[c.glow].c);light.range=3;light.intensity=4;
             }
+            if(parts==null)fleet.ApplyMud();
             return fleet;
         }
         void OnDestroy(){

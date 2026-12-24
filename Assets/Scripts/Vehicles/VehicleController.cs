@@ -64,6 +64,7 @@ namespace JunkyardGarage
         private CarState state;
         private CarVisual visual;
         private YardFleet project;
+        public YardFleet CurrentFleet=>project;
         private ProjectCar tuning;
         public void FitProject(ProjectCar car)
         {

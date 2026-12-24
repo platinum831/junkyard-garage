@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Wet driving spatters the body and wheels. Mud saves with your project and the car wash removes it.
+
 Storms and the Weather control soak the soil. Mud deepens ruts and reduces grip until the ground dries. Trail and all-terrain tires resist drag.
 
 Off-road wheel contacts press persistent tracks into county terrain. Paved routes and shop floors stay firm.

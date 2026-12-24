@@ -281,7 +281,7 @@ namespace JunkyardGarage
         }
         void Paint(ref float y,ProjectCar c){
             int wash=Mathf.RoundToInt((60+c.Value*.004f)*Y.Growth);
-            Row(ref y,"Car wash","Clean vehicles sell for 5% more.",c.clean?"Washed":"Wash   $"+wash,()=>{if(Y.Pay(Data,wash,c))c.clean=true;},!c.clean&&Data.money>=wash);
+            Row(ref y,"Car wash",c.mud>0?"Mud coverage "+Mathf.CeilToInt(c.mud*100)+"%":"Clean vehicles sell for 5% more.",c.clean?"Washed":"Wash   $"+wash,()=>{if(Y.Pay(Data,wash,c))c.WashBody();},!c.clean&&Data.money>=wash);
             for(int i=0;i<4;i++)if(Btn(158*i,y,151,new[]{"Base","Roof","Graphics","Rims"}[i],paintTarget==i))paintTarget=i;
             y+=62;
             for(int i=0;i<Catalog.paints.Length;i++){

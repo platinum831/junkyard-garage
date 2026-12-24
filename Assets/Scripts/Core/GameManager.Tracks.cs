@@ -61,6 +61,10 @@ namespace JunkyardGarage {
             Car.MudResistance=Max(Car.MudResistance,Y.groundWet*grip);
             float distance=V.Distance(lastPrint[i],p);
             if(distance<.26f||Car.SpeedKmh<.9f)continue;
+            if(Y.groundWet>.15f&&Car.CurrentFleet){
+                float travel=lastPrint[i]==V.zero||distance>4?.26f:distance;
+                Car.CurrentFleet.Splash(travel*Y.groundWet/(trackWheels.Length*65f));
+            }
             int steps=distance>4?1:CeilToInt(distance/.36f);
             for(int k=1;k<=steps;k++)Stamp(V.Lerp(lastPrint[i],p,k/(float)steps),.009f);
             lastPrint[i]=p;

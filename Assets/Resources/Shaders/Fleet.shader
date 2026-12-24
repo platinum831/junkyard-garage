@@ -6,7 +6,7 @@ Shader "Junkyard/Fleet" {
  #pragma surface surf Standard fullforwardshadows vertex:panelVert addshadow
  #pragma target 3.0
  sampler2D _Studio; float _Focus; float4 _Panel; float _Step, _Top, _PaintZone, _CoatStep; float4 _PaintMix;
- float _Dent;float4 _DentAxis;
+ float _BodyMud; float _Dent;float4 _DentAxis;
  struct Input { float4 color : COLOR; float3 worldNormal; float3 worldPos; float3 localPaint; };
  void panelVert(inout appdata_full v, out Input o){
    UNITY_INITIALIZE_OUTPUT(Input,o);
@@ -99,6 +99,19 @@ Shader "Junkyard/Fleet" {
          }
        }
      }
+   }
+   if(_BodyMud>0 && k<.96){
+     // Object space keeps splashes fixed on moving panels and rotating wheels.
+     float3 p=IN.localPaint;
+     float3 cell=floor(p*float3(38,49,38));
+     float grain=frac(sin(dot(cell,float3(12.9898,78.233,39.425)))*43758.5453);
+     float spray=.15*sin(p.z*13+p.x*9)+.082*sin(p.z*27-p.y*22);
+     float coverage=smoothstep(.04,.24,_BodyMud*1.29+.16+spray+grain*.44-max(0,p.y));
+     float dirt=coverage*saturate(_BodyMud*4)*(.57+grain*.41);
+     o.Albedo=lerp(o.Albedo,float3(.164,.081,.033)*(.64+.58*grain),dirt);
+     o.Metallic*=1-dirt;
+     o.Smoothness=lerp(o.Smoothness,.22,dirt);
+     o.Emission*=1-dirt;
    }
    o.Alpha=1;
  }

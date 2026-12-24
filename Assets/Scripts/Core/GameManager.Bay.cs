@@ -58,6 +58,7 @@ namespace JunkyardGarage {
             obj.transform.SetParent(lifted.transform,false);
             YardFleet.Attach(obj,pair.Value);AddAssembly(pair.Key,obj);
         }
+        lifted.ApplyMud();
         for(int i=0;i<lifted.wheels.Length;i++)AddAssembly(i,lifted.wheels[i].gameObject);
         if(!outline)outline=new Material(Resources.Load<Shader>("Shaders/Fit"));
         c.EnsureFit();liftHeight=liftGoal=0;eyeLevel=1.64f;
