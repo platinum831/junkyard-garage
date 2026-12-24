@@ -37,17 +37,20 @@ namespace JunkyardGarage {
     void Electrical(Transform root){
         for(int s=-1;s<=1;s+=2){
             foreach(float z in new[]{-5.2f,1.9f,6.8f}){
-                Outlet(root,new V(8.2f*s,1.52f,z),90*s,false);
-                Rod(root,new V(8.21f*s,1.65f,z),new V(8.21f*s,3.03f,z),.039f,Steel);
+                float oz=s<0&&z>0?z-.76f:z;
+                Outlet(root,new V(8.2f*s,1.52f,oz),90*s,false);
+                Rod(root,new V(8.21f*s,1.65f,oz),new V(8.21f*s,3.03f,oz),.039f,Steel);
             }
             Outlet(root,new V(5.12f*s,1.18f,-10.2f),0,true);
             Outlet(root,new V(8.61f*s,1.18f,-4.5f),-90*s,true);
         }
-        Lead(root,"Compressor power",.028f,Rubber,new V(-8.13f,1.59f,6.8f),new V(-8,1.59f,6.8f),new V(-7.94f,.36f,6.8f),new V(-7.46f,.48f,6.8f));
         var w=Node(root,"Bench MIG welder",new V(-7.54f,1.16f,1.9f),-90);
         Piece(w,new V(0,.23f,0),new V(.71f,.46f,.67f),0xcb4622);
         Piece(w,new V(0,.23f,-.342f),new V(.66f,.39f,.038f),Rubber);
-        Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
+        var display=Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
+        var lamp=Piece(root,new V(-7.43f,1.12f,6.7f),new V(.12f,.09f,.1f),0x52e1ba,true);
+        SupplyCord(currentBay,0,new V(-7.85f,1.37f,1.9f),new V(-7.3f,1.23f,1.29f),new V(-8.04f,1.591f,1.14f),display.transform);
+        SupplyCord(currentBay,1,new V(-7.42f,.48f,6.8f),new V(-6.95f,.72f,6.11f),new V(-8.04f,1.591f,6.04f),lamp.transform);
         for(int i=0;i<6;i++)Piece(w,new V(.18f,.13f+i*.04f,-.366f),new V(.2f,.013f,.02f),Steel);
         foreach(float x in new[]{-.21f,-.055f}){
             Rod(w,new V(x,.186f,-.35f),new V(x,.186f,-.412f),.094f,0xb4bdbe);
@@ -55,7 +58,6 @@ namespace JunkyardGarage {
             Piece(w,new V(x,.51f,0),new V(.04f,.12f,.046f),Rubber);
         }
         Piece(w,new V(-.132f,.57f,0),new V(.2f,.04f,.046f),Rubber);
-        Lead(w,"Welder plug",.036f,Rubber,new V(0,.17f,.3f),new V(0,.18f,.47f),new V(0,.431f,.47f),new V(0,.431f,.6f));
         Lead(w,"Ground clamp",.034f,Rubber,new V(-.055f,.08f,-.42f),new V(.1f,-.34f,-.57f),new V(.47f,-.55f,-.57f),new V(.7f,0,-.59f));
         Piece(w,new V(.7f,0,-.59f),new V(.09f,.08f,.24f),0xb5bec4);
     }
@@ -63,6 +65,7 @@ namespace JunkyardGarage {
         var box=new Bounds(room.transform.position+new V(-7.54f,1.43f,1.9f),new V(.87f,.6f,.79f));
         if(!box.IntersectRay(ray,out float distance)||distance>2.6f)return false;
         toolHint="Bench MIG   /   Click to start or resume panel work";
+        if(!MigLive){toolHint=NeedMigPower;if(click)ShopNotice(toolHint);return true;}
         if(click)OpenPanelWork();
         return true;
     }
@@ -120,8 +123,8 @@ namespace JunkyardGarage {
     int airSocket=-1;
     LineRenderer whip,migLead;
     bool Connected=>airSocket>=0&&whip;
-    bool AirReady=>Connected&&psi>=45;
-    string ConnectHint=>GameKeys.Name(GameKeys.Bound(2,KeyCode.Alpha0))+" near a blue reel to connect air";
+    bool AirReady=>CompressorLive&&Connected&&psi>=45;
+    string ConnectHint=>!CompressorLive?NeedAirPower:GameKeys.Name(GameKeys.Bound(2,KeyCode.Alpha0))+" near a blue reel to connect air";
     void AirNetwork(Transform root){
         var header=Node(root,"Compressor manifold",V.zero);
         void Pipe(V a,V b){
@@ -194,8 +197,9 @@ namespace JunkyardGarage {
     }
     void UpdateLeads(){
         if(!whip||!room)return;
+        CarryCord();
         bool metal=panelWork&&!pulling&&bodyTool&&bodyTool.gameObject.activeInHierarchy;
-        migLead.enabled=metal&&!spraying&&PanelPhase==3;
+        migLead.enabled=MigLive&&metal&&!spraying&&PanelPhase==3;
         if(migLead.enabled)Drape(migLead,new V(-7.117f,1.24f,1.69f),bodyTool.position-room.transform.position);
         whip.enabled=Connected;
         if(!Connected)return;

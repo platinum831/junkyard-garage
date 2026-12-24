@@ -5,6 +5,7 @@ namespace JunkyardGarage {
  public sealed partial class GameManager {
     sealed class DriveBay {
         public Transform root;
+        public readonly Supply[] supplies=new Supply[2];
         public readonly Transform[] panels=new Transform[14],lights=new Transform[2];
         public Light daylight;
         public BoxCollider gate;
@@ -132,6 +133,7 @@ namespace JunkyardGarage {
     bool hiddenCar,hiddenPlayer;
     void BeginBayScene(ProjectCar c){
         EnsureDriveBays();currentBay=c.Type.c?worksBay:townBay;
+        for(int i=0;i<2;i++)PresentCord(currentBay,i);
         room.transform.position=currentBay.Center;
         studioBackdrop=studio.backgroundColor;
         studio.backgroundColor=new Color(.52f,.74f,.86f);

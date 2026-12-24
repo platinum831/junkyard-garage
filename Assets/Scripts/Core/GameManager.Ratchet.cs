@@ -223,8 +223,8 @@ namespace JunkyardGarage {
     }
 
     Vector2 prevTool;
-    float psi=85;
-    bool airPower=true,charging,impact;
+    float psi;
+    bool airPower,charging,impact;
     Transform impactGun,gaugeNeedle;
     Transform AirShape(Transform parent,PrimitiveType kind,V pos,V dims,int color){
         var obj=GameObject.CreatePrimitive(kind);
@@ -234,7 +234,7 @@ namespace JunkyardGarage {
         return obj.transform;
     }
     void BuildAir(){
-        airSocket=-1;
+        airSocket=-1;psi=0;charging=airPower=false;
         whip=Lead(room.transform,"Retractable service hose",.038f,AirBlue,new V[21]);
         migLead=Lead(room.transform,"MIG torch lead",.029f,Rubber,new V[21]);
         whip.enabled=migLead.enabled=false;
@@ -245,7 +245,8 @@ namespace JunkyardGarage {
         UpdateAir(0);
     }
     void UpdateAir(float dt){
-        if(GameKeys.Down(KeyCode.M))airPower=!airPower;
+        if(GameKeys.Down(KeyCode.M)){if(CompressorLive)airPower=!airPower;else ShopNotice(NeedAirPower);}
+        if(!CompressorLive)airPower=false;
         charging=airPower&&(psi<90||charging&&psi<125);
         if(charging)psi=Min(125,psi+dt*10);
         if(compressor.clip&&charging!=compressor.isPlaying){if(charging)compressor.Play();else compressor.Stop();}
@@ -255,7 +256,7 @@ namespace JunkyardGarage {
         Block(990,159,425,46,Ink);
         Block(990,307,425,46,Ink);
         TextAt(1002,310,405,Connected?"Hose connected   /   "+(airSocket<2?"Lift":"Wall"):ConnectHint,17,Connected?Sea:Orange);
-        TextAt(1002,162,405,"M   Air "+(!airPower?"off":charging?"charging":"ready")+"    /    "+FloorToInt(psi)+" PSI",18,psi<45?Orange:Sea);
+        TextAt(1002,162,405,!CompressorLive?"Compressor unplugged   /   Back left":"M   Air "+(!airPower?"off":charging?"charging":"ready")+"    /    "+FloorToInt(psi)+" PSI",18,psi<45?Orange:Sea);
     }
     void BuildImpact(){
         impact=false;
@@ -335,7 +336,7 @@ namespace JunkyardGarage {
         }
         string help=threaded?"Click a bolt, then drag "+(installing?"RIGHT":"LEFT")+". Release and repeat.":"Click a grip and drag down to pull.";
         AirPanel();
-        if(threaded)help=impact?(!Connected?"Esc to leave, then "+ConnectHint:psi<45?"Low pressure. M powers compressor. Y selects hand tool.":"Hold each bolt to run the impact wrench. Y selects hand tool."):"Y   Impact    /    "+help;
+        if(threaded)help=impact?(!CompressorLive?NeedAirPower:!Connected?"Esc to leave, then "+ConnectHint:psi<45?"Low pressure. M powers compressor. Y selects hand tool.":"Hold each bolt to run the impact wrench. Y selects hand tool."):"Y   Impact    /    "+help;
         TextAt(30,819,1000,left==0?"All fasteners complete":help,20,Sea);
         TextAt(30,857,967,"Esc   Put tool away    /    F   Resume saved work    /    Return strokes do not reverse the fastener",16,Fog);
         if(left==0&&Btn(1020,834,382,installing?"Install part":"Remove to rack",true)){

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Pick up each orange power plug and click its wall outlet. Both the MIG welder and compressor require power.
+
 Click a blue reel or press 0 beside it to connect or retract the hose. Impact, grinding, cutting, sanding and spraying require a connected line and 45 PSI. Automated saves use isolated folders.
 
 Use H or click a post control to raise or lower the two-post lift. Four support pads move with the vehicle.

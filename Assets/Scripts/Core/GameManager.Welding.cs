@@ -27,6 +27,8 @@ namespace JunkyardGarage {
         Destroy(booth);booth=null;
     }
     void StartWeld(ProjectCar c){
+        EnsureDriveBays();currentBay=c.Type.c?worksBay:townBay;
+        if(!MigLive){Y.message="Open first-person service and plug in the bench MIG first.";UI.ShowToast(Y.message,4);return;}
         ClearPreview();
         FullBayCamera(true);
         work=c;sideIndex=0;NewJoint();
@@ -84,6 +86,7 @@ namespace JunkyardGarage {
         WeldTick(m,Input.GetMouseButton(0),Input.GetMouseButton(1),Min(.06f,Time.unscaledDeltaTime));
     }
     void WeldTick(Vector2 m,bool pressed,bool look,float dt){
+        if(!MigLive){EndWeld(false);return;}
         if(!pressed)waitRelease=false;
         inspect=look;
         var rot=gun.transform.rotation;

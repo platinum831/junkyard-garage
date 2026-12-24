@@ -120,6 +120,7 @@ namespace JunkyardGarage
 
     [Serializable] public class YardEconomy
     {
+        public int shopPlugs;
         public int goal,slots,points,earned,rank,day,serial,daily,eventId=-1,active=-1;
         public int sold,repairs,painted,bikesSold,contracts,wishes,goals,decor;
         public int[] cores=new int[14],spares=new int[14];
