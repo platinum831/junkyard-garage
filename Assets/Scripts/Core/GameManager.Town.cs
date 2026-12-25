@@ -8,7 +8,6 @@ namespace JunkyardGarage
         readonly List<Transform> traffic=new List<Transform>(),people=new List<Transform>();
         Vector3 Stall(int i)=>Y.garage[i].Type.c?MachineStall(Y.garage.GetRange(0,i).FindAll(c=>c.Type.c).Count):RoadStall(Y.garage.GetRange(0,i).FindAll(c=>!c.Type.c).Count);
         static Vector3 RoadStall(int i)=>new Vector3(i%2==0?-4f:-17f,.04f,i<2?-4.7f:-16.5f);
-        static Vector3 Pipe=>new Vector3(-6.1f,0,2);
         static Vector3 Hydrant=>new Vector3(8,0,35);
         static readonly Vector3[] Stops={new Vector3(-3,0,-11),new Vector3(-19,0,-20),new Vector3(-10,0,35),new Vector3(35,0,9),new Vector3(35,0,-9),new Vector3(10,0,-35)};
         static readonly string[] StopNames={"PAINT BOOTH","CAR WASH","PARTS","CUSTOM SHOP","CREW","JUNKYARD"};
@@ -76,7 +75,6 @@ namespace JunkyardGarage
 
                 Sign(Stops[i],StopNames[i]);
             }
-            if(Y.pipe){Piece(root,Pipe+Vector3.up*.7f,new Vector3(.15f,1.4f,.15f),0x39aeef,true);Sign(Pipe,"LEAK");}
             if(Y.hydrant){Piece(root,Hydrant+Vector3.up*.5f,new Vector3(.42f,1,.42f),0xff4422);Sign(Hydrant,"BURST HYDRANT");}
             if(Y.rain){
                 shower=new GameObject("Rain").transform;shower.SetParent(root,false);
@@ -149,7 +147,6 @@ namespace JunkyardGarage
         int Place(){
             if(driving||Y==null)return -1;
             var pos=Player.transform.position;
-            if(Y.pipe&&GameBalance.FlatDistance(pos,Pipe)<1.6f)return 20;
             if(Y.hydrant&&GameBalance.FlatDistance(pos,Hydrant)<2)return 21;
             for(int i=0;i<Stops.Length;i++)if(GameBalance.FlatDistance(pos,Stops[i])<2.2f)return 10+i;
             for(int i=0;i<Y.garage.Count;i++)if(Y.garage[i]!=Y.Active&&Y.garage[i]!=payload&&GameBalance.FlatDistance(pos,parked.TryGetValue(Y.garage[i],out var parkedAt)&&parkedAt?parkedAt.position:Stall(i))<3.6f)return i;
@@ -180,7 +177,7 @@ namespace JunkyardGarage
             if(k==-1)return false;
             if(k<10&&GameKeys.Down(KeyCode.F)){Dispatch(Y.garage[k],true);return true;}
             if(!GameKeys.Down(KeyCode.E))return false;
-            if(k>=20){if(k==20)Y.pipe=false;else Y.hydrant=false;Data.money+=50;Y.Check(Data);RefreshTown();SaveProgress(false);UI.ShowToast("Leak fixed   +$50",2);return true;}
+            if(k==21){Y.hydrant=false;Data.money+=50;Y.Check(Data);RefreshTown();SaveProgress(false);UI.ShowToast("Leak fixed   +$50",2);return true;}
             if(k>=10){OpenBusiness(StopPages[k-10]);workshop=1;return true;}
             OpenBusiness(1);selection=k;workshop=0;return true;
         }

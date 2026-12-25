@@ -148,7 +148,7 @@ namespace JunkyardGarage
         public int MachineSlots=2;
         public int trailerStyle,towPaint,towRims;
         public float groundWet;
-        public bool covered,trailer,won,dailyDone,rain,pipe,hydrant;
+        public bool covered,trailer,won,dailyDone,rain,hydrant;
         public float market=1;
         public string message;
         public List<ProjectCar> lot=new List<ProjectCar>(),garage=new List<ProjectCar>(),offers=new List<ProjectCar>();
@@ -241,7 +241,7 @@ namespace JunkyardGarage
             if(garage.Exists(c=>c.Job)||RoadCount<slots)possible.Add(7);
             if(tools[4]>0&&garage.Exists(c=>!c.Type.m&&c.engine<4))possible.Add(8);
             daily=possible.Count==0?7:possible[Rng.Range(0,possible.Count)];
-            pipe=hydrant=true;
+            hydrant=true;
         }
         ProjectCar Generate(int model,int count)
         {

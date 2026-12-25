@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Removed the daily leak marker and repair prompt outside Bay 01. The burst hydrant remains available in town.
+
 Aim at the green or red door button from either side in first or third person. The camera distance no longer reduces your reach.
 
 The roadmap now separates build order, playable features, proposals and update history. Search by tool or control and filter by area.
