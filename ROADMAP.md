@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Hardware now has a timber canopy, lumber stacks and a crossed hammer emblem.
+
 Warehouse now has paired loading doors, clerestory glass and dock bumpers.
 
 Library now has a stone portico, book relief and tall mullioned windows.
