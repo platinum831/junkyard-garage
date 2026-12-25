@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Village warehouse now has a sliding barn door and overhead lifting rail.
+
 Village mill now has a timber mill tower with a braced four-sail rotor.
 
 West Works depot now has three shuttered bays and steel trusses before the yard purchase.
