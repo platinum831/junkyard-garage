@@ -8,6 +8,9 @@ namespace JunkyardGarage {
         public readonly Supply[] supplies=new Supply[2];
         public readonly Transform[] panels=new Transform[14],lights=new Transform[2];
         public Light daylight;
+        public float pressure;
+        public bool pump,charging;
+        public Transform needle;
         public Transform dimmer,compressorRocker,runLamp;
         public TextMesh percentage;
         public Transform rocker,offer,palette,marker;
@@ -39,6 +42,7 @@ namespace JunkyardGarage {
         b.root.SetParent(transform,false);b.root.position=heavy?WorksLift:TownLift;
         var previous=currentBay;currentBay=b;
         WorkshopRoom(b.root,heavy);
+        BuildGauge(b);
         BoxCollider Wall(float x,float y,float z,float w,float h,float d){
             var o=new GameObject("Shop collision");o.transform.SetParent(b.root,false);
             o.transform.localPosition=new V(x,y,z);var c=o.AddComponent<BoxCollider>();c.size=new V(w,h,d);return c;
@@ -100,7 +104,9 @@ namespace JunkyardGarage {
     bool BayControls(){
         EnsureDriveBays();
         RoadGateTick(townBay);RoadGateTick(worksBay);
-        var b=NearbyBay();if(b==null)return false;
+        var b=NearbyBay();
+        if(RoadPower(b))return true;
+        if(b==null)return false;
         if(!driving&&Input.GetMouseButtonDown(0)){
             currentBay=b;
             var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
@@ -132,6 +138,7 @@ namespace JunkyardGarage {
         roadService=true;EnterShop(c);
     }
     string DriveHint(){
+        if(!driving&&powerHint!=null)return powerHint;
         var b=NearbyBay();if(b==null)return null;
         if(HasVehicle&&b.Aligned(Car.transform.position)){
             if(driving&&Car.SpeedKmh>2)return "Stop on the lift";
@@ -143,6 +150,7 @@ namespace JunkyardGarage {
     }
     bool hiddenCar,hiddenPlayer;
     void BeginBayScene(ProjectCar c){
+        ReleaseCord();
         EnsureDriveBays();currentBay=c.Type.c?worksBay:townBay;
         for(int i=0;i<2;i++)PresentCord(currentBay,i);
         room.transform.position=currentBay.Center;

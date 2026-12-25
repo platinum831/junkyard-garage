@@ -223,9 +223,11 @@ namespace JunkyardGarage {
     }
 
     Vector2 prevTool;
-    float psi;
-    bool airPower,charging,impact;
-    Transform impactGun,gaugeNeedle;
+    float psi {get=>currentBay.pressure;set=>currentBay.pressure=value;}
+    bool impact;
+    bool airPower {get=>currentBay.pump;set=>currentBay.pump=value;}
+    bool charging {get=>currentBay.charging;set=>currentBay.charging=value;}
+    Transform impactGun;
     Transform AirShape(Transform parent,PrimitiveType kind,V pos,V dims,int color){
         var obj=GameObject.CreatePrimitive(kind);
         obj.GetComponent<Collider>().enabled=false;
@@ -234,22 +236,25 @@ namespace JunkyardGarage {
         return obj.transform;
     }
     void BuildAir(){
-        airSocket=-1;psi=0;charging=airPower=false;ShowAirSwitch();
+        airSocket=-1;ShowAirSwitch();
         whip=Lead(room.transform,"Retractable service hose",.038f,AirBlue,new V[21]);
         migLead=Lead(room.transform,"MIG torch lead",.029f,Rubber,new V[21]);
         whip.enabled=migLead.enabled=false;
-        var tank=Node(room.transform,"Compressor gauge",new V(-7.329f,1.39f,8.7575f),-90);
-        AirShape(tank,PrimitiveType.Cylinder,V.zero,new V(.114f,.006f,.114f),0xf3f1de).localRotation=Quaternion.Euler(90,0,0);
-        gaugeNeedle=RigNode("PSI",tank);gaugeNeedle.localPosition=new V(0,0,-.009f);
-        Piece(gaugeNeedle,new V(0,.021f,0),new V(.005f,.047f,.004f),0xd03322);
         UpdateAir(0);
+    }
+    void BuildGauge(DriveBay b){
+        var tank=Node(b.root,"Compressor gauge",new V(-7.329f,1.39f,8.7575f),-90);
+        AirShape(tank,PrimitiveType.Cylinder,V.zero,new V(.114f,.006f,.114f),0xf3f1de).localRotation=Quaternion.Euler(90,0,0);
+        var gaugeNeedle=b.needle=RigNode("PSI",tank);gaugeNeedle.localPosition=new V(0,0,-.009f);
+        Piece(gaugeNeedle,new V(0,.021f,0),new V(.005f,.047f,.004f),0xd03322);
+        gaugeNeedle.localRotation=Quaternion.Euler(0,0,120);
     }
     void UpdateAir(float dt){
         if(!CompressorLive)airPower=false;
         charging=airPower&&(psi<90||charging&&psi<125);
         if(charging)psi=Min(125,psi+dt*10);
-        if(compressor.clip&&charging!=compressor.isPlaying){if(charging)compressor.Play();else compressor.Stop();}
-        gaugeNeedle.localRotation=Quaternion.Euler(0,0,120-psi*1.92f);
+        if(compressor&&compressor.clip&&charging!=compressor.isPlaying){if(charging)compressor.Play();else compressor.Stop();}
+        currentBay.needle.localRotation=Quaternion.Euler(0,0,120-psi*1.92f);
     }
     void AirPanel(){
         Block(990,159,425,46,Ink);

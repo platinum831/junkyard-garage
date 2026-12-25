@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Pick up either machine plug on foot and click the nearby outlet. The pressure gauge works before service and each bay keeps its own pressure during the session.
+
 Both workshops have pitched steel roofs, framed industrial windows, striped door tracks and new siding. The original roll-up doors and service controls remain functional.
 
 Move the mouse to look around. In first-person service, aim with the center dot or right-click to toggle the pointer.

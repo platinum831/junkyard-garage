@@ -526,7 +526,7 @@ namespace JunkyardGarage {
         ReleaseCord();airSocket=-1;
         FullBayCamera(false);
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
-        ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;airPower=charging=false;ShowAirSwitch();compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
+        ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
         if(!practicing){Y.message="Workshop saved.";Changed();}

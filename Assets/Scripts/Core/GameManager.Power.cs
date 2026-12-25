@@ -46,7 +46,7 @@ namespace JunkyardGarage {
             if(compressor)compressor.Stop();
             if(!connected)psi=0;
         }
-        ShopNotice(currentBay.supplies[i].name+(connected?(i==1?" connected. Click the compressor switch.":" connected."):" unplugged."));
+        LightingNotice(currentBay.supplies[i].name+(connected?(i==1?" connected. Click the compressor switch.":" connected."):" unplugged."));
         SaveProgress(false);
     }
     void ShowAirSwitch(){
@@ -59,11 +59,11 @@ namespace JunkyardGarage {
         if(!box.IntersectRay(ray,out float distance)||distance>2.65f)return false;
         toolHint=!CompressorLive?NeedAirPower:airPower?"Click to stop compressor":"Click to start compressor";
         if(click){
-            if(!CompressorLive){ShopNotice(NeedAirPower);return true;}
+            if(!CompressorLive){LightingNotice(NeedAirPower);return true;}
             airPower=!airPower;
             ShowAirSwitch();
             UpdateAir(0);
-            ShopNotice(airPower?"Compressor on":"Compressor off");
+            LightingNotice(airPower?"Compressor on":"Compressor off");
         }
         return true;
     }
@@ -73,8 +73,11 @@ namespace JunkyardGarage {
             if(carriedPlug>=0){
                 if(i!=carriedPlug)continue;
                 toolHint="Click the wall outlet beside the "+s.name+"   /   R to return plug";
-                var socket=new Bounds(currentBay.Center+s.socket,new V(.3f,.45f,.36f));
-                if(click&&socket.IntersectRay(ray,out float depth)&&depth<2.75f)SwitchCord(i,true);
+                var socket=new Bounds(currentBay.Center+s.socket,new V(.44f,.62f,.56f));
+                if(socket.IntersectRay(ray,out float depth)&&depth<3f){
+                    toolHint="Click to connect "+s.name;
+                    if(click)SwitchCord(i,true);
+                }else if(click)LightingNotice("Aim at the wall outlet beside the "+s.name+".");
                 return true;
             }
             var hit=new Bounds(s.plug.position,new V(.33f,.31f,.33f));
@@ -83,17 +86,42 @@ namespace JunkyardGarage {
             toolHint=(live?"Click to unplug ":"Click to pick up plug   /   ")+s.name;
             if(click){
                 if(live)SwitchCord(i,false);
-                else {ReturnGear();carriedPlug=i;ShopNotice("Click the outlet beside the "+s.name+".");}
+                else {if(onLift!=null)ReturnGear();carriedPlug=i;LightingNotice("Click the outlet beside the "+s.name+".");}
             }
             return true;
         }
         return false;
     }
+    string powerHint;
+    bool RoadPower(DriveBay b){
+        powerHint=null;
+        if(carriedPlug>=0&&(b!=currentBay||driving||GameKeys.Down(KeyCode.R)))ReleaseCord();
+        if(b==null||driving||!b.Inside(Player.transform.position)){
+            if(carriedPlug>=0)ReleaseCord();
+            if(compressor&&compressor.isPlaying)compressor.Stop();
+            return false;
+        }
+        currentBay=b;
+        UpdateAir(Time.deltaTime);
+        var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
+        var eye=Player.transform.position+V.up*1.59f;
+        ray.origin=ray.GetPoint(Mathf.Max(0,V.Dot(eye-ray.origin,ray.direction)));
+        bool click=Input.GetMouseButtonDown(0);
+        bool handled=WalkPower(ray,click);
+        if(carriedPlug>=0)CarryCord();
+        return handled&&click;
+    }
+    bool WalkPower(Ray ray,bool click){
+        if(!CompressorControl(ray,click)&&!CordControl(ray,click))return false;
+        powerHint=toolHint;return true;
+    }
     void CarryCord(){
         if(carriedPlug<0)return;
         var s=currentBay.supplies[carriedPlug];
-        if(V.Distance(studio.transform.position,currentBay.Center+s.source)>3.4f){ReleaseCord();ShopNotice("End of cable. Plug returned.");return;}
-        s.plug.position=studio.transform.TransformPoint(new V(.23f,-.16f,.52f));
+        var origin=onLift!=null?studio.transform.position:Player.transform.position+V.up*1.59f;
+        var rotation=onLift!=null?studio.transform.rotation:camComponent.transform.rotation;
+        if(V.Distance(origin,currentBay.Center+s.source)>3.4f){ReleaseCord();LightingNotice("End of cable. Plug returned.");return;}
+        s.plug.position=origin+rotation*new V(.23f,-.16f,.52f);
         Drape(s.lead,s.source,s.plug.localPosition+V.right*.08f);
     }
  }
