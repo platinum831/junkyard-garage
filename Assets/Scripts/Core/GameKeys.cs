@@ -36,7 +36,7 @@ namespace JunkyardGarage {
             Add(i,K.RightArrow,i==2?"Right / adjust right":"Right alternate");
             if(i!=2){Add(i,K.UpArrow,"Forward alternate");Add(i,K.DownArrow,"Reverse alternate");}
         }
-        Add(0,K.LeftShift,"Sprint");Add(0,K.RightShift,"Sprint alternate");
+        Add(0,K.C,"Change camera");Add(0,K.LeftShift,"Sprint");Add(0,K.RightShift,"Sprint alternate");
         Add(0,K.V,"Stow cable");Add(1,K.V,"Release winch");Add(1,K.H,"Reel winch");
         Add(1,K.C,"Change camera");Add(1,K.J,"Hitch trailer");Add(1,K.L,"Load / deliver");Add(1,K.R,"Cancel race");
         Add(1,K.PageUp,"Raise dump bed");Add(1,K.PageDown,"Lower dump bed");

@@ -22,6 +22,12 @@ namespace JunkyardGarage
 
         private CameraMode mode = CameraMode.Menu;
         public bool RecoveryView;
+        bool? footChoice;
+        public bool FootFirst=>footChoice??RecoveryView;
+        public void ToggleFootCamera(){
+            footChoice=!FootFirst;
+            snapNext=true;
+        }
         Transform footVisual;
         private float footYaw;
         private float footPitch = 12f;
@@ -181,8 +187,9 @@ namespace JunkyardGarage
             float dt = Time.deltaTime;
             Quaternion rotation = Quaternion.Euler(footPitch, footYaw, 0f);
             if(!footVisual)footVisual=player.transform.Find("Visual");
-            if(footVisual&&footVisual.gameObject.activeSelf==RecoveryView)footVisual.gameObject.SetActive(!RecoveryView);
-            if(RecoveryView){
+            if(footVisual&&footVisual.gameObject.activeSelf==FootFirst)footVisual.gameObject.SetActive(!FootFirst);
+            if(FootFirst){
+                cam.fieldOfView=75f;
                 transform.SetPositionAndRotation(player.transform.position+Vector3.up*1.59f,rotation);
                 smoothVelocity=Vector3.zero;
                 return;

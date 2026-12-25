@@ -168,7 +168,12 @@ namespace JunkyardGarage {
             if((carrying||stake||towTarget)&&GameKeys.Down(KeyCode.V)){Unhook();return true;}
             if(carrying&&GameKeys.Down(KeyCode.F)){UI.ShowToast("Attach or stow the cable first.",2);return true;}
             bool click=Input.GetMouseButtonDown(0);
-            if(CableAim(camComponent.ViewportPointToRay(new V(.5f,.5f,0)),click)&&click)return true;
+            var aim=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
+            if(!Cam.FootFirst){
+                var eye=Player.transform.position+V.up*1.59f;
+                aim.origin=aim.GetPoint(Mathf.Max(0,V.Dot(eye-aim.origin,aim.direction)));
+            }
+            if(CableAim(aim,click)&&click)return true;
         }
         if(rope&&rope.enabled&&(carrying||stake||towTarget))DrawCable();
         return false;

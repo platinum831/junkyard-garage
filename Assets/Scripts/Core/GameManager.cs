@@ -197,9 +197,13 @@ namespace JunkyardGarage
                 OpenJobs();
                 return;
             }
-            if (GameKeys.Down(KeyCode.C) && driving)
+            if (GameKeys.Down(KeyCode.C))
             {
-                Cam.ToggleCarCamera();
+                if(driving)Cam.ToggleCarCamera();
+                else {
+                    Cam.ToggleFootCamera();
+                    UI.ShowToast(Cam.FootFirst?"First person":"Third person",2);
+                }
             }
             if (entrant==null && GameKeys.Down(KeyCode.F))
             {
