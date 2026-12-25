@@ -38,64 +38,57 @@ namespace JunkyardGarage
                 Part(e,PrimitiveType.Sphere,"Hand",new Vector3(0,-.27f,0),Vector3.one*.175f,skin);
             }
         }
-        // Bind rotations are measured in character space. The imported bones use
-        // different local axes from the procedural fallback.
-        readonly Quaternion[,] rest=new Quaternion[2,5];
-        bool skinned;
+        // Tools/Fleet/build_mechanic.py exports joint origins in metres, followed
+        // by flat-shaded triangles with one rigid bone, RGB and millimetre coordinates.
+        Mesh mechanicMesh;
+        Material mechanicMaterial;
+        void OnDestroy(){
+            if(mechanicMesh)Destroy(mechanicMesh);
+            if(mechanicMaterial)Destroy(mechanicMaterial);
+        }
         bool BuildMechanic(Transform visual){
-            var prefab=Resources.Load<GameObject>("LocalFleet/Mechanic/male03_1");
-            if(!prefab)return false;
-            var actor=Instantiate(prefab,visual,false);
-            actor.name="Workshop mechanic";
-            var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
-            if(!skin){Destroy(actor);return false;}
-            var mats=skin.sharedMaterials;
-            for(int j=0;j<mats.Length;j++){
-                string color;
-                switch(mats[j]?mats[j].name:""){
-                    case "cardigan":color="#c45127";break;
-                    case "pants":color="#304457";break;
-                    case "skin":color="#b67b57";break;
-                    case "eyes_white":color="#f4e7cf";break;
-                    case "mouth":color="#643531";break;
-                    case "shoes":color="#24292c";break;
-                    default:color="#30221d";break;
-                }
-                mats[j]=Mat.Lit(Mat.Hex(color),.16f,0);
+            var asset=Resources.Load<TextAsset>("YardMechanic");
+            if(!asset)return false;
+            using var packed=new System.IO.MemoryStream(System.Convert.FromBase64String(asset.text));
+            using var gzip=new System.IO.Compression.GZipStream(packed,System.IO.Compression.CompressionMode.Decompress);
+            using var data=new System.IO.MemoryStream();
+            gzip.CopyTo(data);data.Position=0;
+            using var input=new System.IO.BinaryReader(data);
+            string[] names={"spine","thigh.L","shin.L","foot.L","upper_arm.L","forearm.L","hand.L",
+                            "thigh.R","shin.R","foot.R","upper_arm.R","forearm.R","hand.R"};
+            int[] parents={-1,0,1,2,0,4,5,0,7,8,0,10,11};
+            var bones=new Transform[names.Length];
+            var bind=new Matrix4x4[names.Length];
+            for(int j=0;j<bones.Length;j++){
+                var t=bones[j]=new GameObject(names[j]).transform;
+                t.SetParent(j==0?visual:bones[parents[j]],false);
+                t.position=visual.TransformPoint(new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle()));
+                bind[j]=t.worldToLocalMatrix*visual.localToWorldMatrix;
             }
-            skin.sharedMaterials=mats;
-            Transform Bone(string name)=>System.Array.Find(skin.bones,b=>b&&b.name==name);
             for(int i=0;i<2;i++){
-                string side=i==0?".L":".R";
-                var thigh=hips[i]=Bone("thigh"+side);
-                var shin=knees[i]=Bone("shin"+side);
-                var foot=ankles[i]=Bone("foot"+side);
-                var arm=shoulders[i]=Bone("upper_arm"+side);
-                var elbow=elbows[i]=Bone("forearm"+side);
-                var hand=Bone("hand"+side);
-                if(!thigh||!shin||!foot||!arm||!elbow||!hand){Destroy(actor);return false;}
-                var inv=Quaternion.Inverse(visual.rotation);
-                Quaternion Align(Transform a,Transform b)=>Quaternion.FromToRotation(inv*(b.position-a.position),Vector3.down)*inv*a.rotation;
-                rest[i,0]=Align(thigh,shin);rest[i,1]=Align(shin,foot);
-                rest[i,2]=inv*foot.rotation;
-                rest[i,3]=Align(arm,elbow);rest[i,4]=Align(elbow,hand);
+                int k=1+6*i;
+                hips[i]=bones[k];knees[i]=bones[k+1];ankles[i]=bones[k+2];
+                shoulders[i]=bones[k+3];elbows[i]=bones[k+4];
             }
-            model=visual;skinned=true;Animate(0,true,0);
-            // Measure the posed vertices in player space, including FBX axis conversion.
-            var mesh=new Mesh();
-            skin.BakeMesh(mesh);
-            // BakeMesh already includes scale. Apply just world rotation and translation.
-            var toPlayer=visual.worldToLocalMatrix*Matrix4x4.TRS(skin.transform.position,skin.transform.rotation,Vector3.one);
-            float low=float.PositiveInfinity,high=float.NegativeInfinity;
-            foreach(var vertex in mesh.vertices){
-                float y=toPlayer.MultiplyPoint3x4(vertex).y;
-                low=Mathf.Min(low,y);high=Mathf.Max(high,y);
+            int count=(int)((data.Length-data.Position)/22)*3;
+            var points=new Vector3[count];var colors=new Color32[count];
+            var weights=new BoneWeight[count];var indices=new int[count];
+            for(int j=0;j<count;){
+                var weight=new BoneWeight{boneIndex0=input.ReadByte(),weight0=1};
+                var color=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),111);
+                for(int v=0;v<3;v++,j++){
+                    points[j]=new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*.001f;
+                    indices[j]=j;weights[j]=weight;colors[j]=color;
+                }
             }
-            Destroy(mesh);
-            if(!(high-low>.01f)){skinned=false;Destroy(actor);return false;}
-            float scale=1.8f/(high-low);
-            actor.transform.localScale*=scale;
-            actor.transform.localPosition=Vector3.up*((actor.transform.localPosition.y-low)*scale);
+            mechanicMesh=new Mesh{name="Yard mechanic",vertices=points,colors32=colors,triangles=indices,bindposes=bind,boneWeights=weights};
+            mechanicMesh.RecalculateNormals();
+            var skin=visual.gameObject.AddComponent<SkinnedMeshRenderer>();
+            skin.sharedMesh=mechanicMesh;skin.bones=bones;skin.rootBone=visual;
+            skin.localBounds=new Bounds(Vector3.up*.94f,new Vector3(2,2.15f,2.2f));
+            mechanicMaterial=new Material(Resources.Load<Shader>("Shaders/Fleet"));
+            skin.sharedMaterial=mechanicMaterial;
+            model=visual;Animate(0,true,0);
             return true;
         }
         void Animate(float speed,bool grounded,float dt){
@@ -110,16 +103,6 @@ namespace JunkyardGarage
                 float lift=Mathf.Max(0,Mathf.Cos(p));
                 float hip=-(swing*42+lift*21)*action-air*(s==1?43:8);
                 float knee=(6+lift*57)*action+air*48;
-                if(skinned){
-                    var basis=model.rotation;
-                    hips[i].rotation=basis*Quaternion.Euler(hip,0,0)*rest[i,0];
-                    knees[i].rotation=basis*Quaternion.Euler(hip+knee,0,0)*rest[i,1];
-                    ankles[i].rotation=basis*Quaternion.Euler(lift*21*action,0,0)*rest[i,2];
-                    var arm=basis*Quaternion.Euler(6+action*(43*swing+19)-air*32,0,s*(8+air*46));
-                    shoulders[i].rotation=arm*rest[i,3];
-                    elbows[i].rotation=arm*Quaternion.Euler(-12-action*(28+18*lift)-air*15,0,0)*rest[i,4];
-                    continue;
-                }
                 hips[i].localRotation=Quaternion.Euler(hip,0,0);
                 knees[i].localRotation=Quaternion.Euler(knee,0,0);
                 ankles[i].localRotation=Quaternion.Euler(-hip-knee+lift*21*action,0,0);

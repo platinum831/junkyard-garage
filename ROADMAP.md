@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The new Blender mechanic wears a canvas tool pack, work jacket and knee guards. Press C on foot to see the character in third person.
+
 The new mechanic wears an orange work jacket and dark trousers. Walking, sprinting and jumping animate the imported skeleton. Use Tools/Fleet/import_mechanic.py with the Floreswa pack for a fresh checkout.
 
 Press C to switch between first and third person on foot. Hold right mouse to look around. Driving keeps its separate camera toggle.
