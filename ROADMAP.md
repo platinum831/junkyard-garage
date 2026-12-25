@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The brightness percentage stays on the indoor dial and is hidden by the garage wall when viewed from outside.
+
 Removed the daily leak marker and repair prompt outside Bay 01. The burst hydrant remains available in town.
 
 Aim at the green or red door button from either side in first or third person. The camera distance no longer reduces your reach.

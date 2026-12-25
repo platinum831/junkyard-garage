@@ -22,7 +22,10 @@ namespace JunkyardGarage {
         Piece(b.dimmer,new V(0,.147f,.054f),new V(.025f,.08f,.018f),0xffb037,true);
         b.percentage=Node(b.root,"Brightness readout",DimCenter+V.forward*.065f,180).gameObject.AddComponent<TextMesh>();
         b.percentage.anchor=TextAnchor.MiddleCenter;
-        b.percentage.fontSize=64;b.percentage.characterSize=.016f;
+        // Fit once at the widest reading. WallText depth-tests against the garage.
+        b.percentage.fontSize=64;
+        b.percentage.text="100%";
+        WallText.Fit(b.percentage,.22f,.085f);
         b.offer=new GameObject("RGB upgrade").transform;
         b.offer.SetParent(b.root,false);
         Plaque(b.offer,new V(5.48f,1.35f,-9.62f),180,1.16f,.45f,"RGB  $"+RgbPrice);
