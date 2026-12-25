@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Hillside Homes now has twin porches, shuttered windows and brick chimneys.
+
 Apartments now has stacked balconies, steel railings and a rooftop water tank.
 
 Hardware now has a timber canopy, lumber stacks and a crossed hammer emblem.
