@@ -206,7 +206,7 @@ namespace JunkyardGarage {
         if(driving)msg=linked?(stake?"Tree":"Vehicle")+"   "+paidOut.ToString("0.0")+" m   /   Hold H to reel   /   V release":"F   Exit and grab the front winch hook";
         else{
             GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");
-            msg=hookHint??(linked?"F   Get in the Jeep to reel":"Hold right mouse to look   /   Click the front winch");
+            msg=hookHint??(linked?"F   Get in the Jeep to reel":"Move mouse to look   /   Click the front winch");
             if(carrying)msg=paidOut.ToString("0.0")+" / 32 m    "+msg;
         }
         GUI.Box(new Rect((Screen.width-480)/2,54,480,26),GameKeys.Hint(msg,driving?1:0));

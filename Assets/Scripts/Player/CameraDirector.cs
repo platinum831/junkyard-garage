@@ -33,7 +33,7 @@ namespace JunkyardGarage
         private float footPitch = 12f;
         private float followYaw;
         private float orbitYaw,orbitPitch;
-        private static bool Looking => Time.timeScale>0 && Cursor.lockState==CursorLockMode.Locked && Input.GetMouseButton(1);
+        private static bool Looking => Time.timeScale>0 && Cursor.lockState==CursorLockMode.Locked;
         private static float LookAxis(string axis)=>Input.GetAxisRaw(axis)*PlayerPrefs.GetFloat("JG.look",1);
         private Vector3 smoothVelocity;
         private bool snapNext = true;

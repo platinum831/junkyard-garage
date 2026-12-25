@@ -7,7 +7,7 @@ namespace JunkyardGarage {
     Quaternion initialView;
     static readonly string[] Lessons={
         "Walk a few steps with W, A, S or D.",
-        "Hold the right mouse button and move the mouse to look around.",
+        "Move the mouse to look around. Right-click toggles the cursor.",
         "Press Tab to open the tool belt, then click Ratchet.",
         "Press R to put the ratchet back on its hook.",
         "Click the green lift button to raise the car. Wait until the lift reaches the top.",
@@ -84,17 +84,17 @@ namespace JunkyardGarage {
         if(toolBelt)return;
         if(GameKeys.Down(KeyCode.R))ReturnGear();
 
-        SetCursorLocked(Input.GetMouseButton(1));
-        MoveInShop(Input.GetMouseButton(1),Mathf.Min(.065f,Time.unscaledDeltaTime));
-        if(!Input.GetMouseButton(1)&&Input.GetMouseButtonDown(0)&&BayMouse().y>80&&BayMouse().y<807){
-            var ray=studio.ViewportPointToRay(BayViewport(BayMouse()));
+        bool look=FreeShopLook();SetCursorLocked(look);
+        MoveInShop(look,Mathf.Min(.065f,Time.unscaledDeltaTime));
+        if(Input.GetMouseButtonDown(0)&&BayMouse().y>80&&BayMouse().y<807){
+            var ray=studio.ViewportPointToRay(BayViewport(look?new Vector2(720,450):BayMouse()));
             if(lesson==4||lesson==5)LiftControl(ray,true);
             if(lesson==6)DoorControl(ray,true);
         }
         if(lesson==Lessons.Length-1){
             toolHint=null;
-            if(!Input.GetMouseButton(1)){
-                var ray=studio.ViewportPointToRay(BayViewport(BayMouse()));
+            {
+                var ray=studio.ViewportPointToRay(BayViewport(look?new Vector2(720,450):BayMouse()));
                 PracticeStation(ray,Input.GetMouseButtonDown(0)&&BayMouse().y>80&&BayMouse().y<807);
             }
         }
@@ -102,6 +102,7 @@ namespace JunkyardGarage {
         CheckLesson();
     }
     void DrawPractice(){
+        if(!toolBelt)DrawShopAim();
 
         bool done=lesson==Lessons.Length-1;
         TextAt(28,17,300,done?"TUTORIAL COMPLETE":"GARAGE  /  "+(lesson+1)+" OF "+(Lessons.Length-1),21,Sea);

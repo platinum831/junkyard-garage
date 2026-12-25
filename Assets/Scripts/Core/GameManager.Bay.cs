@@ -42,6 +42,7 @@ namespace JunkyardGarage {
         assemblies.Add(new Assembly{id=i,renderer=r,original=r.sharedMaterials,hit=mc});
     }
     void EnterShop(ProjectCar c){
+        shopPointer=false;
         if(c.Type.c&&!Y.heavyYard){Y.message="Purchase the heavy yard in Business.";return;}
         AudioSetup();
         ClearPreview();
@@ -682,7 +683,7 @@ namespace JunkyardGarage {
         Block(22,84,600,46,Ink);
         TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
         TextAt(30,818,1350,!Connected?ConnectHint:psi<45?"Use the compressor switch":metalHint??"Move to the highlighted panel.",19,Sea);
-        TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Look    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
+        TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Cursor    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
     bool panelWork,heatLock,pulling;
     bool Dented=>onLift.issues.Contains(5)&&!onLift.done.Contains(5);
@@ -956,7 +957,7 @@ namespace JunkyardGarage {
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
         TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase==5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
-        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Look   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
+        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Cursor   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
     }
     bool testKit;
     int testMode;
@@ -1107,13 +1108,23 @@ namespace JunkyardGarage {
         studio.transform.SetPositionAndRotation(room.transform.position+p,Quaternion.Euler(pitch,yaw,0));
         return p;
     }
+    bool shopPointer;
+    bool FreeShopLook(){
+        if(Input.GetMouseButtonDown(1))shopPointer=!shopPointer;
+        return !shopPointer;
+    }
+    void DrawShopAim(){
+        if(Cursor.lockState!=CursorLockMode.Locked)return;
+        Block(717,447,6,6,Ink);
+        Block(718,448,4,4,Ivory);
+    }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
         if(carriedPlug>=0){
             if(GameKeys.Down(KeyCode.R)||GameKeys.Down(KeyCode.Escape)){ReleaseCord();return;}
-            bool look=Input.GetMouseButton(1);
+            bool look=FreeShopLook();
             SetCursorLocked(look);MoveInShop(look,Min(.065f,Time.unscaledDeltaTime));
-            if(!look)CordControl(studio.ViewportPointToRay(BayViewport(BayMouse())),Input.GetMouseButtonDown(0));
+            CordControl(studio.ViewportPointToRay(BayViewport(look?new Vector2(720,450):BayMouse())),Input.GetMouseButtonDown(0));
             return;
         }
         if(!detail&&!stand&&!toolBelt&&GameKeys.Down(KeyCode.Alpha0)){NearestReel();return;}
@@ -1149,25 +1160,26 @@ namespace JunkyardGarage {
         }
         }
         }
-        if(selected!=null)return;
-        bool looking=Input.GetMouseButton(1);
+        if(selected!=null){SetCursorLocked(false);return;}
+        bool looking=FreeShopLook();
         SetCursorLocked(looking);
         float dt=Min(.065f,Time.unscaledDeltaTime);
         var p=MoveInShop(looking,dt);
         if(panelWork){
             var cursor=looking?new Vector2(720,450):BayMouse();
-            WorkRay(studio.ViewportPointToRay(BayViewport(cursor)),Input.GetMouseButton(0)&&!looking,dt);
+            WorkRay(studio.ViewportPointToRay(BayViewport(cursor)),Input.GetMouseButton(0),dt);
             return;
         }
         if(rolling)return;
         if(p.z<-10.8f){FinishDriveBay(false,true);return;}
         if(GameKeys.Down(KeyCode.Q)){if(ghost>=0){ghost=-1;RefreshParts();}else CycleShelf(1);}
         if(Input.mouseScrollDelta.y!=0)CycleShelf(Input.mouseScrollDelta.y>0?1:-1);
-        PoseHand();if(looking){Highlight(null);return;}
+        PoseHand();
         Physics.SyncTransforms();
         var mouse=Input.mousePosition;
         float scale=Min(Screen.width/1440f,Screen.height/900f);
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
+        if(looking){x=720;y=450;}
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
         if(CompressorControl(ray,Input.GetMouseButtonDown(0))||CordControl(ray,Input.GetMouseButtonDown(0))||LightControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
@@ -1201,6 +1213,7 @@ namespace JunkyardGarage {
         Highlight(null);ghost=-1;selected=null;RefreshParts();SaveProgress(false);PlayShopSound();
     }
     void DrawShop(){
+        if(!stand&&!detail&&!toolBelt)DrawShopAim();
 
         if(detail){
             DrawTools();
@@ -1248,7 +1261,7 @@ namespace JunkyardGarage {
         }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
-        TextAt(29,854,1390,"F   Drive   /   Tab   Tools    /    WASD   Walk    /    RMB   Look    /    Ctrl   Crouch    /    Shift   Reach    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
+        TextAt(29,854,1390,"F   Drive   /   Tab   Tools    /    WASD   Walk    /    RMB   Cursor    /    Ctrl   Crouch    /    Shift   Reach    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){
             int fault=ServiceParts.Fault(ghost);
             if(onLift.issues.Contains(fault)&&!onLift.done.Contains(fault)){
