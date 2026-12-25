@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Watchtower now has a four-post watchtower with cross bracing and an enclosed lookout.
+
 Village house 5 now has a red-trimmed cottage with a dormer and log rack.
 
 Village house 4 now has a timber cabin with exposed beams and a roof lantern.
