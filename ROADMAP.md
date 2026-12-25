@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Grandstand now has a cantilevered race canopy, stepped seating and safety rails.
+
 Watchtower now has a four-post watchtower with cross bracing and an enclosed lookout.
 
 Village house 5 now has a red-trimmed cottage with a dormer and log rack.
