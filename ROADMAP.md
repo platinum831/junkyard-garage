@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Race shop now has a checker fascia, pit doors and trackside timing tower.
+
 Freight now has five loading docks with dock seals and warning stripes.
 
 Sawmill now has timber framing, log stacks and twin exhaust stacks.
