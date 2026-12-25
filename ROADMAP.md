@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Sawmill now has timber framing, log stacks and twin exhaust stacks.
+
 Marina now has a nautical canopy, life rings and a navigation beacon.
 
 Southside Homes now has a boarded veranda, contrasting twin entries and roof vents.
