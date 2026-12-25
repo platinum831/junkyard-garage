@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Village house 3 now has a blue cottage with a broad awning and window boxes.
+
 Village house 2 now has red siding, a tall brick chimney and shutters.
 
 Village house 1 now has sage clapboard, a covered porch and a stove pipe.
