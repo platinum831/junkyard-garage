@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Apartments now has stacked balconies, steel railings and a rooftop water tank.
+
 Hardware now has a timber canopy, lumber stacks and a crossed hammer emblem.
 
 Warehouse now has paired loading doors, clerestory glass and dock bumpers.
