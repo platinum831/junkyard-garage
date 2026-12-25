@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+River Inn now has a timber balcony, river-blue awnings and chimney.
+
 Race shop now has a checker fascia, pit doors and trackside timing tower.
 
 Freight now has five loading docks with dock seals and warning stripes.
