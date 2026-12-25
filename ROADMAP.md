@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Village house 1 now has sage clapboard, a covered porch and a stove pipe.
+
 Village warehouse now has a sliding barn door and overhead lifting rail.
 
 Village mill now has a timber mill tower with a braced four-sail rotor.
