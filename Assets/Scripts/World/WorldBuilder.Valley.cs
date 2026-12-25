@@ -5,6 +5,12 @@ namespace JunkyardGarage {
     // Keep the road plane at y=0 across both abutments so WheelColliders cross without a step.
     // Align imported art using its rendered bounds, independent of the author's pivot.
     static GameObject Landmark(string path,V basePoint,float span,float yaw,bool solid=true){
+        string key=System.IO.Path.GetFileName(path).Trim().Replace(" ","");
+        string id=key=="Mill"?"VillageMill":key=="Warehouse01"?"VillageStore":key=="WatchTower"?"Lookout":key;
+        if(id.StartsWith("House")||id=="VillageMill"||id=="VillageStore"||id=="Lookout"||id=="Grandstand"){
+            var custom=CountyBuilding(id,root,basePoint,Quaternion.Euler(0,yaw,0));
+            if(custom)return custom;
+        }
         var asset=Resources.Load<GameObject>("LocalFleet/"+path);
         if(!asset)return null;
         var group=new GameObject(asset.name);

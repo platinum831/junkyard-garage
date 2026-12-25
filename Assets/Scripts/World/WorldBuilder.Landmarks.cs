@@ -21,6 +21,12 @@ namespace JunkyardGarage
         private static void Building(string name, float x, float z, float width, float depth, float height, Face front,
             string wallHex, string trimHex, string sign, string signHex, int windowRows, float signScale)
         {
+            var exterior=CountyBuilding(name,root,new Vector3(x,0,z),FaceRot(front));
+            if(exterior){
+                Sign(exterior.transform,name+"_Sign",sign,new Vector3(0,height-1,-(front==Face.South?depth:width)*.5f-.24f),
+                    Quaternion.identity,Mathf.Min((front==Face.South?width:depth)-1,sign.Length*.51f+1.52f),.98f,.12f*signScale,Mat.Hex(signHex),Lit("#263139",.2f));
+                return;
+            }
             Transform g = new GameObject(name).transform;
             g.SetParent(root, false);
 

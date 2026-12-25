@@ -24,7 +24,7 @@ public sealed partial class GameManager {
         Piece(root,new V(-144,.012f,25),new V(34,.025f,39),0x655e54);
         if(Y.heavyYard)Sign(new V(-149,0,7),"L   /   LOAD");
         else Plaque(root,new V(-144,6.57f,33.3f),0,14,.83f,"WEST WORKS    /    HEAVY YARD    /    $3500    /    B");
-        if(!Y.heavyYard){
+        if(!Y.heavyYard&&!WorldBuilder.CountyBuilding("WestDepot",root,new V(-144,0,39),Quaternion.identity)){
         var shed=Piece(root,new V(-144,3.6f,39),new V(31,7.2f,11),0x363e43);
         shed.AddComponent<BoxCollider>();
         Piece(root,new V(-144,7.25f,39),new V(32,.24f,12),0xc3511c);
