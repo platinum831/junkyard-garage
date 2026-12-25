@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The roadmap now separates build order, playable features, proposals and update history. Search by tool or control and filter by area.
+
 New oak worktops, steel cabinets, parts bins and recessed handles follow the existing tool layout.
 
 Pick up either machine plug on foot and click the nearby outlet. The pressure gauge works before service and each bay keeps its own pressure during the session.
