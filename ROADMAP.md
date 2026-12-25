@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Village house 5 now has a red-trimmed cottage with a dormer and log rack.
+
 Village house 4 now has a timber cabin with exposed beams and a roof lantern.
 
 Village house 3 now has a blue cottage with a broad awning and window boxes.
