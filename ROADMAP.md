@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Southside Homes now has a boarded veranda, contrasting twin entries and roof vents.
+
 Auto Parts now has a steel storefront, tire displays and a wheel emblem.
 
 Hillside Homes now has twin porches, shuttered windows and brick chimneys.
