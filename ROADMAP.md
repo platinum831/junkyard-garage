@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Village mill now has a timber mill tower with a braced four-sail rotor.
+
 West Works depot now has three shuttered bays and steel trusses before the yard purchase.
 
 River Inn now has a timber balcony, river-blue awnings and chimney.
