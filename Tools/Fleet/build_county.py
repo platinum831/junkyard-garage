@@ -208,6 +208,175 @@ if name=='Diner':
     box('Handle',1,-Y+.92,H+1,.19,.21,.75,pale)
     for z in [.72,1.31]:box('Handle',.83,-Y+.92,H+z,.45,.21,.18,pale)
     for x in [-.33,0,.33]:box('Steam',x,-Y+.92,H+2.23,.085,.07,.67,pale,ry=.27)
+elif name=='Motel':
+    for x in [-8.1,-2.7,2.7,8.1]:
+        entry(x-1.23);pane(x+1.07,2.05,2.03,1.55)
+        front('Room number plate',x-2.27,1.72,.23,.31,accent,.16)
+        front('Veranda post',x+2.54,1.74,.12,3.48,accent,1.07,.12)
+    canopy(0,W,3.47,1.15)
+    front('Arrow',-6,H-.93,3.24,.21,accent,.18)
+    for s in [-1,1]:front('Arrowhead',-4.68,H-.93+s*.24,.84,.19,accent,.18,.1,s*.64)
+elif name=='Library':
+    entry(0)
+    for s in [-1,1]:
+        for x in [4.5,7,9.5]:pane(s*x,3.74,1.78,4.89)
+        for x in [1.51,2.79]:
+            front('Stone column',s*x,2.6,.45,5.2,accent,.99,.46)
+            for z in [.47,4.97]:front('Capital',s*x,z,.68,.47,pale,.99,.66)
+        front('Open book',s*.57,4.02,1.14,1.02,pale,.24,.16,-s*.23)
+        front('Binding',s*.57,3.5,1.2,.084,wood,.32,.17,-s*.23)
+    canopy(0,6.89,5.29,1.53)
+elif name=='Hardware':
+    entry(0)
+    for s in [-1,1]:
+        for x in [3.31,7.94]:pane(s*x,2.12,3.84,1.76)
+        for x in [1.46,6,10.26]:front('Timber',s*x,1.72,.17,3.44,pine,.97,.17)
+        front('Hammer shaft',s*6.52,4.9,.13,1.44,pine,.27,.12,.78)
+        front('Hammer shaft',s*6.52,4.9,.13,1.44,pine,.24,.12,-.78)
+        for k in [-1,1]:front('Hammer head',s*6.52+k*.43,5.33,.66,.27,iron,.3,.16,k*.78)
+        for k in range(4):front('Planks',s*5.71,.11+k*.22,6.8,.19,pine if k%2 else wood,.39,.48)
+    canopy(0,21,3.49,1.14,wood)
+elif name in ('Apartments','Riverside'):
+    entry(0)
+    for x in [-X*.71,-X*.32,X*.32,X*.71]:
+        for h in [2,4.7,7.15] if name=='Apartments' else [2,5.69]:pane(x,h,1.86,1.61)
+    if name=='Apartments':
+        for s in [-1,1]:
+            for z in [3.47,5.98]:balcony(s*4.04,6.04,z)
+        form('Water tower',3,1,[(H+.31,1.03,1.03),(H+2.34,1.03,1.03),(H+2.82,.14,.14)],wood,12)
+        for z in [.73,2.26]:form('Band',3,1,[(H+z,1.07,1.07),(H+z+.12,1.07,1.07)],iron,12)
+    else:
+        balcony(0,W-.94,4.27)
+        for s in [-1,1]:
+            hood(5.7*s,8.2,3.36);front('Support',s*1.5,2.09,.22,4.18,wood,1,.22)
+        chimney(-6,3,2.1)
+    canopy(0,3,3.2)
+elif home:
+    pair=W>12
+    for center in ([-4,4] if pair else [0]):
+        entry(center)
+        for s in [-1,1]:
+            x=center+s*2.46
+            pane(x,2,1.48,1.55,name!='House3')
+            if name in ['House3','SouthsideHomes','House1']:
+                front('Planter',x,1.02,1.83,.32,wood,.37,.43)
+                for j in range(6):front('Leaves',x-.71+j*.27,1.23,.28,.21,'66824C',.4,.31,j*.18)
+        if pair or name in ['House2','House5']:
+            pane(center,H-1.29 if not pair else 4.38,1.57,1.12)
+        if name=='House3':hood(center,7.65,3.32)
+        else:
+            canopy(center,7.36,3.2,1.12,paint if name=='House2' else accent)
+            for s in [-1,1]:
+                front('Porch post',center+s*3.47,1.56,.15,3.12,wood,1.05,.16)
+                railing(center+s*2.36,-Y-1.05,0,2.27)
+        if name in ['HillsideHomes','House2']:chimney(center+2.9,1.5,1.44)
+        if name in ['House4','SouthsideHomes']:
+            for k in range(5):front('Gable stud',center+(k-2)*1.34,H+.35,.13,.7,wood,.08)
+            for s in [-1,1]:front('Beam',center+s*3.55,H/2,.14,H,wood,.08)
+    if name=='House1':form('Stove pipe',-2,2,[(H,.16,.16),(H+2.3,.16,.16),(H+2.4,.23,.23)],iron)
+    if name in ['House4','House5']:
+        y=0 if name=='House4' else -Y*.68
+        z=H+2.46
+        box('Roof lantern',0,y,z,1.91,1.78,1.23,paint)
+        box('Gable light',0,y-.91,z,1.37,.073,.71,glass)
+        box('Cap',0,y,z+.66,2.33,2.13,.21,iron)
+    if name=='House5':logs(-2.6,4)
+elif name in ['AutoParts','Marina']:
+    entry(0)
+    for s in [-1,1]:
+        x=X*.59*s
+        pane(x,2.29,X*.66,2.09)
+        hood(x,X*.78,3.89)
+        disc('Wheel' if name=='AutoParts' else 'Life ring',x,H-1.21,.89,black if name=='AutoParts' else rust)
+        disc('Hub',x,H-1.21,.54,zinc if name=='AutoParts' else paint,.34)
+        if name=='AutoParts':
+            disc('Hubcap',x,H-1.21,.19,black,.36)
+            for k in range(4):
+                z=.16+.31*k
+                form('Tires',x,-Y-.63,[(z-.14,.49,.49),(z+.14,.49,.49)],black,12)
+        else:
+            for k in range(4):
+                t=k*pi/2
+                front('Rescue tape',x+.7*cos(t),H-1.21+.7*sin(t),.35,.24,pale,.37,.05,t)
+    canopy(0,2.7,3.22)
+    if name=='Marina':
+        form('Beacon',0,0,[(H+1,1,1),(H+3.6,.73,.73),(H+4.65,.73,.73)],pale)
+        form('Beacon band',0,0,[(H+3.56,.78,.78),(H+4.48,.78,.78)],glass)
+        form('Beacon cap',0,0,[(H+4.54,1,1),(H+5.23,.11,.11)],rust)
+elif factory:
+    count={'Warehouse':2,'Speedway':3,'VillageStore':1,'Freight':5,'WestDepot':3,'Sawmill':3}[name]
+    span=W/count
+    for i in range(count):
+        x=-X+span*(i+.5)
+        dock(x,min(span*.73,7),min(H-2.16,5.2))
+        if H>8:pane(x,H-2.78,span*.71,.91)
+        if name=='Freight':
+            for s in [-1,1]:
+                for j in range(5):front('Safety stripe',x+s*3.91,.41+j*.53,.33,.23,gold,.18,.15,.3)
+    if name=='Sawmill':
+        logs(-11.3,8)
+        for s in [-1,1]:
+            x=s*7.1
+            form('Stack',x,5,[(H,.87,.87),(H+5.51,.56,.56)],iron,12)
+            for k in range(2):form('Stack band',x,5,[(H+4+k,.67,.67),(H+4.28+k,.67,.67)],accent,12)
+    if name=='VillageStore':
+        front('Rail',0,3.61,W*.76,.18,iron,.67,.24)
+        for s in [-1,1]:front('Sliding panel',s*4.64,1.53,1.78,3.06,wood,.19,.19)
+    for i in range(count+1):
+        x=-X+.28+i*(W-.56)/count
+        front('Girder',x,H/2,.23,H,wood if name=='Sawmill' else edge,.15,.21)
+    if name=='Speedway':
+        for i in range(48):
+            for j in range(2):front('Checks',i*.5-X+.25,H-.25+.25*j,.5,.25,iron if (i+j)%2 else pale,.28,.035)
+        box('Timing booth',0,-Y+3,H+1.55,8,4.82,2.5,paint)
+        box('Race control',0,-Y+.53,H+1.87,7.64,.22,1.31,glass)
+        box('Control roof',0,-Y+3,H+2.9,8.7,5.48,.2,iron)
+        for i in range(-3,4):box('Frame',i,-Y+.40,H+1.87,.07,.09,1.32,iron)
+    if name=='WestDepot':
+        for i in [-1,0,1]:
+            for s in [-1,1]:front('Rafter',i*9+s*1.6,H+.55,3.4,.17,iron,.18,.14,s*.25)
+elif name=='VillageMill':
+    entry(0)
+    for s in [-1,1]:
+        pane(s*3.25,2,2,1.59)
+        front('Mill beam',s*4.8,H/2,.32,H,wood,.16,.26)
+    for i in range(4):
+        t=i*pi/2+.51
+        front('Rotor arm',2.16*cos(t),5.62+2.16*sin(t),4.39,.19,wood,.67,.22,-t)
+        front('Sail',2.75*cos(t)-.46*sin(t),5.62+2.75*sin(t)+.46*cos(t),3.1,.77,accent,.66,.09,-t)
+    disc('Rotor hub',0,5.62,.47,iron,.83)
+elif name=='Lookout':
+    for s in [-1,1]:
+        for t in [-1,1]:
+            box('Leg',s*2.37,t*2.37,4,.37,.37,8,wood)
+            box('Foot',s*2.37,t*2.37,.36,.61,.61,.72,base)
+            for z in [2.05,6.05]:
+                box('Brace',0,s*2.36,z,6.14,.17,.18,pine,ry=t*.69)
+                box('Brace',s*2.36,0,z,.17,6.14,.18,pine,rx=t*.69)
+        box('Ladder rail',s*.42,-2.78,4,.08,.08,8,iron)
+    for k in range(23):box('Rung',0,-2.78,.24+.34*k,.84,.08,.08,zinc)
+    box('Platform',0,0,8,6,6,.25,iron)
+    box('Cab',0,0,9.56,4.5,4.5,3,paint)
+    box('Wraparound glass',0,0,9.95,4.55,4.55,1.41,glass)
+    for s in [-1,1]:
+        railing(0,s*2.9,8,5.85)
+        for t in [-1,1]:box('Post',s*2.26,t*2.26,9.58,.17,.17,3,iron)
+    roof(6,6,11,1.37,edge)
+elif name=='Grandstand':
+    for k in range(9):
+        y=-4+k
+        box('Tier',0,y,.21+k*.216,30,1,.42+k*.432,base)
+        for i in [-1,0,1]:
+            x=i*9.88
+            box('Seat',x,y,.59+k*.432,8.96,.55,.14,paint if k%3 else accent)
+            box('Seat back',x,y+.26,.81+k*.432,8.96,.11,.5,paint if k%3 else accent)
+    for x in [-14.6,-5,5,14.6]:
+        box('Support',x,4.18,4,.28,.28,8,iron)
+        box('Cantilever',x,.15,7.76,.21,8.96,.24,edge)
+        box('Brace',x,2.5,6.34,.18,4.35,.22,iron,rx=-.67)
+    box('Canopy',0,0,8.07,31,9.65,.29,edge)
+    box('Fascia',0,-4.8,7.99,31,.2,.59,paint)
+    railing(0,-4.42,0,30)
 export(name)
 if sign:
     b.ops.object.text_add(location=(0,-Y-.312,H-1),rotation=(pi/2,0,0))

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Motel now has four guest entrances, a covered walkway and an arrow sign.
+
 Diner now has striped awnings, checker tiles and a rooftop coffee cup.
 
 The brightness percentage stays on the indoor dial and is hidden by the garage wall when viewed from outside.
