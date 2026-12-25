@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Auto Parts now has a steel storefront, tire displays and a wheel emblem.
+
 Hillside Homes now has twin porches, shuttered windows and brick chimneys.
 
 Apartments now has stacked balconies, steel railings and a rooftop water tank.
