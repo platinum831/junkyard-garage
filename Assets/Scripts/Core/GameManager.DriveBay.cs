@@ -101,15 +101,26 @@ namespace JunkyardGarage {
         b.travel=MoveTowards(before,b.open?travelMax:0,Time.deltaTime*2.18f);
         if(before!=b.travel)PoseEntrance(b);
     }
+    // Keep the camera crosshair on target, but measure reach at player depth.
+    Ray BayAim(){
+        var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
+        var eye=Player.transform.position+V.up*1.59f;
+        ray.origin=ray.GetPoint(Mathf.Max(0,V.Dot(eye-ray.origin,ray.direction)));
+        return ray;
+    }
     bool BayControls(){
         EnsureDriveBays();
         RoadGateTick(townBay);RoadGateTick(worksBay);
         var b=NearbyBay();
         if(RoadPower(b))return true;
         if(b==null)return false;
-        if(!driving&&Input.GetMouseButtonDown(0)){
+        if(!driving){
             currentBay=b;
-            var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
+            var ray=BayAim();
+            if(carriedPlug<0&&DoorControl(ray,false))powerHint=toolHint;
+        }
+        if(!driving&&carriedPlug<0&&Input.GetMouseButtonDown(0)){
+            var ray=BayAim();
             if(LightControl(ray,true)||DoorControl(ray,true))return true;
             if(LiftControl(ray,false)){
                 if(!HasVehicle||!b.Aligned(Car.transform.position))UI.ShowToast("Park on the lift first.",2);

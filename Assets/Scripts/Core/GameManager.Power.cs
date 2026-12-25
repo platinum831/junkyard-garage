@@ -103,9 +103,7 @@ namespace JunkyardGarage {
         }
         currentBay=b;
         UpdateAir(Time.deltaTime);
-        var ray=camComponent.ViewportPointToRay(new V(.5f,.5f,0));
-        var eye=Player.transform.position+V.up*1.59f;
-        ray.origin=ray.GetPoint(Mathf.Max(0,V.Dot(eye-ray.origin,ray.direction)));
+        var ray=BayAim();
         bool click=Input.GetMouseButtonDown(0);
         bool handled=WalkPower(ray,click);
         if(carriedPlug>=0)CarryCord();

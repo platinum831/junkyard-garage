@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Aim at the green or red door button from either side in first or third person. The camera distance no longer reduces your reach.
+
 The roadmap now separates build order, playable features, proposals and update history. Search by tool or control and filter by area.
 
 New oak worktops, steel cabinets, parts bins and recessed handles follow the existing tool layout.
