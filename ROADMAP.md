@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+The new mechanic wears an orange work jacket and dark trousers. Walking, sprinting and jumping animate the imported skeleton. Use Tools/Fleet/import_mechanic.py with the Floreswa pack for a fresh checkout.
+
 Press C to switch between first and third person on foot. Hold right mouse to look around. Driving keeps its separate camera toggle.
 
 Click the red and green switch above the compressor gauge to start or stop the pump. M is still available for frame measurements.
