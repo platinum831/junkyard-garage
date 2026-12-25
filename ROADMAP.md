@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Marina now has a nautical canopy, life rings and a navigation beacon.
+
 Southside Homes now has a boarded veranda, contrasting twin entries and roof vents.
 
 Auto Parts now has a steel storefront, tire displays and a wheel emblem.
