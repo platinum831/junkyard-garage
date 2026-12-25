@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Library now has a stone portico, book relief and tall mullioned windows.
+
 Motel now has four guest entrances, a covered walkway and an arrow sign.
 
 Diner now has striped awnings, checker tiles and a rooftop coffee cup.
