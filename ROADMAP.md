@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Click the red and green switch above the compressor gauge to start or stop the pump. M is still available for frame measurements.
+
 The upright HD compressor replaces the horizontal tank in the back-left corner. Import its Poly Molly GLB with Tools/Fleet/import_upright.py.
 
 The Poly Molly compressor now has an attached power cord, a brass air outlet and a working gauge. Requires the local Repair Garage air-compressor asset.

@@ -30,7 +30,7 @@ namespace JunkyardGarage {
             Add(i,K.Space,i==2?"Diagnostic test":i==1?"Handbrake":"Jump");
             Add(i,K.G,i==2?"Move engine hoist":"Service bay");
             Add(i,K.B,i==2?"Body repair":"Business desk");
-            Add(i,K.M,i==2?"Air compressor / measure":"County map");
+            Add(i,K.M,i==2?"Measure frame":"County map");
             Add(i,K.F5,i==2?"Save panel progress":"Quick save");
             Add(i,K.LeftArrow,i==2?"Left / adjust left":"Left alternate");
             Add(i,K.RightArrow,i==2?"Right / adjust right":"Right alternate");

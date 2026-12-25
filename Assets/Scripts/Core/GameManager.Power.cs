@@ -8,7 +8,7 @@ namespace JunkyardGarage {
         public V source,rest,socket;
         public string name;
     }
-    const string NeedAirPower="Plug in the compressor at the back left, then press M.";
+    const string NeedAirPower="Plug in the compressor at the back left, then click its switch.";
     const string NeedMigPower="Plug in the MIG on the left bench before welding.";
     int carriedPlug=-1;
     bool Live(DriveBay b,int i)=>b!=null&&Y!=null&&(Y.shopPlugs&(1<<(i+(b.heavy?2:0))))!=0;
@@ -42,12 +42,30 @@ namespace JunkyardGarage {
         if(connected)Y.shopPlugs|=mask;else Y.shopPlugs&=~mask;
         carriedPlug=-1;PresentCord(currentBay,i);
         if(i==1){
-            airPower=false;charging=false;
+            airPower=false;charging=false;ShowAirSwitch();
             if(compressor)compressor.Stop();
             if(!connected)psi=0;
         }
-        ShopNotice(currentBay.supplies[i].name+(connected?(i==1?" connected. Press M to charge.":" connected."):" unplugged."));
+        ShopNotice(currentBay.supplies[i].name+(connected?(i==1?" connected. Click the compressor switch.":" connected."):" unplugged."));
         SaveProgress(false);
+    }
+    void ShowAirSwitch(){
+        currentBay.compressorRocker.localRotation=Quaternion.Euler(0,0,airPower?20:-20);
+        currentBay.runLamp.gameObject.SetActive(airPower);
+    }
+    bool CompressorControl(Ray ray,bool click){
+        if(carriedPlug>=0)return false;
+        var box=new Bounds(currentBay.compressorRocker.position,new V(.19f,.23f,.23f));
+        if(!box.IntersectRay(ray,out float distance)||distance>2.65f)return false;
+        toolHint=!CompressorLive?NeedAirPower:airPower?"Click to stop compressor":"Click to start compressor";
+        if(click){
+            if(!CompressorLive){ShopNotice(NeedAirPower);return true;}
+            airPower=!airPower;
+            ShowAirSwitch();
+            UpdateAir(0);
+            ShopNotice(airPower?"Compressor on":"Compressor off");
+        }
+        return true;
     }
     bool CordControl(Ray ray,bool click){
         for(int i=0;i<2;i++){

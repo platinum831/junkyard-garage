@@ -531,7 +531,7 @@ namespace JunkyardGarage {
         ReleaseCord();airSocket=-1;
         FullBayCamera(false);
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
-        ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
+        ReturnGear();gearRack.Clear();chores.Clear();hoverGear=null;focusPin=null;airPower=charging=false;ShowAirSwitch();compressor.Stop();if(workshopAtlas)Destroy(workshopAtlas);
         SetCursorLocked(false);onLift=null;selected=pointed=null;assemblies.Clear();
         room.SetActive(false);Destroy(room);studio.enabled=false;studio.nearClipPlane=.3f;
         if(!practicing){Y.message="Workshop saved.";Changed();}
@@ -681,7 +681,7 @@ namespace JunkyardGarage {
         Block(0,68,30*onLift.coatStep,4,Sea);
         Block(22,84,600,46,Ink);
         TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
-        TextAt(30,818,1350,!Connected?ConnectHint:psi<45?"M   Recharge compressor":metalHint??"Move to the highlighted panel.",19,Sea);
+        TextAt(30,818,1350,!Connected?ConnectHint:psi<45?"Use the compressor switch":metalHint??"Move to the highlighted panel.",19,Sea);
         TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Look    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
     bool panelWork,heatLock,pulling;
@@ -912,7 +912,7 @@ namespace JunkyardGarage {
                 s.localPosition=v*u;s.rotation=Quaternion.LookRotation(v);
             }
         }
-        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. M   Compressor":"Hold LMB on the amber ring and follow it along the panel";
+        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. Use the compressor switch.":"Hold LMB on the amber ring and follow it along the panel";
         TracePanel(PanelPoint(n),held&&correct,dt);
         if(Zone==9&&ray.origin.y<=WorkCenter.y+.15f)metalHint="Hold Shift to reach above the roof.";
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
@@ -956,7 +956,7 @@ namespace JunkyardGarage {
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
         TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase==5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
-        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Look   /   Ctrl   Crouch   /   M   Air   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
+        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Look   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
     }
     bool testKit;
     int testMode;
@@ -1170,7 +1170,7 @@ namespace JunkyardGarage {
         float x=720+(mouse.x-Screen.width*.5f)/scale,y=450-(mouse.y-Screen.height*.5f)/scale;
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
-        if(CordControl(ray,Input.GetMouseButtonDown(0))||LightControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
+        if(CompressorControl(ray,Input.GetMouseButtonDown(0))||CordControl(ray,Input.GetMouseButtonDown(0))||LightControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
             var error=Blocked(pointed.id,ghost>=0);

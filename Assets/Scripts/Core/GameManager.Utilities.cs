@@ -50,6 +50,12 @@ namespace JunkyardGarage {
         var display=Piece(w,new V(-.12f,.32f,-.365f),new V(.29f,.104f,.02f),0x52e1ba,true);
         var panel=Node(root,"Compressor connections",new V(-7.45f,0,8.96f));
         var lamp=Piece(panel,new V(-.06f,1.49f,-.2025f),new V(.058f,.018f,.058f),0x52e1ba,true);
+        Piece(panel,new V(.037f,1.54f,-.2025f),new V(.16f,.19f,.145f),Steel);
+        currentBay.compressorRocker=Node(panel,"Compressor rocker",new V(.125f,1.54f,-.2025f));
+        Piece(currentBay.compressorRocker,V.up*.035f,new V(.04f,.068f,.096f),0x23b875);
+        Piece(currentBay.compressorRocker,V.down*.035f,new V(.04f,.068f,.096f),0xcd4334);
+        currentBay.runLamp=Piece(panel,new V(.12f,1.624f,-.2025f),new V(.022f,.018f,.095f),0x57ff99,true).transform;
+        currentBay.runLamp.gameObject.SetActive(false);
         // Cable gland and storage clip fasten to the control box and tank respectively.
         Rod(panel,new V(.06f,1.31f,-.2025f),new V(.18f,1.31f,-.2025f),.062f,Rubber);
         Rod(panel,new V(.13f,1.31f,-.2025f),new V(.15f,1.31f,-.2025f),.072f,Brass);

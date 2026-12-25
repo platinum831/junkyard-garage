@@ -85,7 +85,7 @@ namespace JunkyardGarage {
         }
     }
     string FitError(Assembly a,bool fit){
-        if(equipped!=null&&equipped.id=="Impact"&&!AirReady)return !CompressorLive?NeedAirPower:Connected?"Low pressure. M powers compressor.":ConnectHint;
+        if(equipped!=null&&equipped.id=="Impact"&&!AirReady)return !CompressorLive?NeedAirPower:Connected?"Low pressure. Use the compressor switch.":ConnectHint;
         if(a.id==30&&(!Driver||!extension||equipped.id=="Impact"))return "Plug socket needs ratchet or torque wrench + Y extension.";
         if(!Driver)return null;
         if(sizeIndex!=0&&socketsMM[sizeIndex]!=a.mount.mm)return "Wrong socket. X cycles sizes. Need "+a.mount.mm+" mm.";
