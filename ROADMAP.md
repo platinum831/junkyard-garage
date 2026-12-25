@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Warehouse now has paired loading doors, clerestory glass and dock bumpers.
+
 Library now has a stone portico, book relief and tall mullioned windows.
 
 Motel now has four guest entrances, a covered walkway and an arrow sign.

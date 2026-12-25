@@ -138,7 +138,7 @@ def hood(x,w,z):
         box('Canvas',x-w*.5+w*(i+.5)/9,-Y-.55,z+.16,w/9,1.18,.062,col,rx=.25)
         front('Valance',x-w*.5+w*(i+.5)/9,z-.1,w/9,.23,col,1.13,.063)
 def dock(x,w,h):
-    front('Dock seal',x,h/2,w+.42,h+.32,black,.14,.24)
+    front('Dock seal',x,h/2+.08,w+.42,h+.16,black,.14,.24)
     for k in range(12):front('Roll door',x,(k+.5)*h/12,w,h/12-.023,zinc if k!=8 else glass,.273,.065)
     canopy(x,w+.54,h+.36,.77,accent)
     for s in [-1,1]:
@@ -324,7 +324,7 @@ elif factory:
         for s in [-1,1]:front('Sliding panel',s*4.64,1.53,1.78,3.06,wood,.19,.19)
     for i in range(count+1):
         x=-X+.28+i*(W-.56)/count
-        front('Girder',x,H/2,.23,H,wood if name=='Sawmill' else edge,.15,.21)
+        front('Girder',x,(H-1.67)/2,.23,H-1.67,wood if name=='Sawmill' else edge,.15,.21)
     if name=='Speedway':
         for i in range(48):
             for j in range(2):front('Checks',i*.5-X+.25,H-.25+.25*j,.5,.25,iron if (i+j)%2 else pale,.28,.035)
