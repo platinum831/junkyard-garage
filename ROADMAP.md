@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Both workshops have pitched steel roofs, framed industrial windows, striped door tracks and new siding. The original roll-up doors and service controls remain functional.
+
 Move the mouse to look around. In first-person service, aim with the center dot or right-click to toggle the pointer.
 
 The new Blender mechanic wears a canvas tool pack, work jacket and knee guards. Press C on foot to see the character in third person.

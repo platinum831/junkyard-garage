@@ -75,6 +75,7 @@ namespace JunkyardGarage {
     }
     void WorkshopRoom(Transform root,bool heavy){
         const int grey=0x525b63,yellow=0xe9a32c,black=0x172129;
+        WorkshopMesh(root,"FoundryBay",heavy);
         FurnishBay(root);
         int blue=heavy?0xa64819:0x163c49;
         if(heavy){
@@ -123,14 +124,7 @@ namespace JunkyardGarage {
             Cube(side*5.18f,5.22f,0,.052f,.052f,19,0xb13e1e);
             Cube(side*5.32f,5.22f,0,.065f,.065f,19,grey);
         }
-        Cube(0,6,0,17,.1f,20,grey);
         for(int s=-1;s<=1;s+=2){
-            if(s>0)Cube(0,3,10*s,17,6,.1f,0x666f72);
-            Cube(8.5f*s,3,0,.1f,6,20,0x666f72);
-            Cube(8.41f*s,1,0,.12f,2,20,blue);
-            Cube(8.4f*s,2,0,.16f,.12f,20,yellow);
-            if(s>0)Cube(0,1,9.92f*s,17,2,.1f,blue);
-            if(s>0)Cube(0,2,9.91f*s,17,.1f,.1f,yellow);
             Cube(1.8f*s,.009f,0,.045f,.01f,10,yellow);
             for(int j=-3;j<=3;j++){
                 Cube(s*8.38f,4.17f,j*2.52f,.09f,1.4f,2.29f,0xb2d1da,true);

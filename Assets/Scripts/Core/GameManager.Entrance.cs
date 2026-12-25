@@ -13,7 +13,6 @@ namespace JunkyardGarage {
         Transform Box(float x,float y,float z,float w,float h,float d,int c,bool glow=false)=>
             Piece(root,new V(x,y,z),new V(w,h,d),c,glow).transform;
         const int metal=0x303b42,amber=0xf4a224;
-        Box(0,5.18f,-10,6.2f,1.66f,.14f,0x899397);
         Box(0,4.48f,-9.77f,6.55f,.28f,.27f,metal);
         Box(0,4.58f,-10.19f,7,.11f,.55f,metal);
         Box(0,4.47f,-10.22f,4,.06f,.2f,0xfff3d3,true);
@@ -29,9 +28,6 @@ namespace JunkyardGarage {
             }
         }
         for(int s=-1;s<=1;s+=2){
-            Box(s*5.8f,3,-10,5.4f,6,.13f,0x899397);
-            Box(s*5.8f,1,-9.92f,5.4f,2,.1f,stripe);
-            Box(s*5.8f,2,-9.91f,5.4f,.1f,.1f,amber);
             Box(s*3.128f,2.22f,-9.78f,.14f,4.46f,.29f,metal);
             Box(s*3.13f,4.97f,-7.08f,.106f,.11f,4.4f,metal);
             for(int k=0;k<7;k++){
