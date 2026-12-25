@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+West Works depot now has three shuttered bays and steel trusses before the yard purchase.
+
 River Inn now has a timber balcony, river-blue awnings and chimney.
 
 Race shop now has a checker fascia, pit doors and trackside timing tower.
