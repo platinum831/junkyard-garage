@@ -76,6 +76,7 @@ namespace JunkyardGarage {
     void WorkshopRoom(Transform root,bool heavy){
         const int grey=0x525b63,yellow=0xe9a32c,black=0x172129;
         WorkshopMesh(root,"FoundryBay",heavy);
+        WorkshopMesh(root,"FoundryBenches",heavy);
         FurnishBay(root);
         int blue=heavy?0xa64819:0x163c49;
         if(heavy){
@@ -132,14 +133,6 @@ namespace JunkyardGarage {
                 Cube(s*8.3f,4.17f,j*2.52f,.09f,.064f,2.29f,grey);
                 CeilingFixture(currentBay,s*3.2f,j*2.5f);
             }
-            // One chest for the powered tools. Keep the counter footprints aligned with the wall colliders.
-            if(s>0&&!Fixture(root,"tool-chest",new V(7.61f,0,1.8f),-90)){
-                Cube(7.75f,.52f,1.8f,1,1.04f,1.49f,0x932f22);
-                for(int i=0;i<5;i++)Cube(7.22f,.2f+i*.17f,1.8f,.052f,.041f,1.26f,black);
-            }
-            Cube(s*7.75f,1.1f,0,1.24f,.113f,7.89f,black);
-            foreach(int end in new[]{-1,1})
-                Cube(s*7.75f,.52f,end*3.8f,1.12f,1.04f,.09f,grey);
             if(s>0)Cube(8.224f,1.64f,3.1f,.068f,.78f,1.55f,black);
             TwoPost(root,s);
             for(int k=-1;k<=1;k+=2){

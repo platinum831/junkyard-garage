@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+New oak worktops, steel cabinets, parts bins and recessed handles follow the existing tool layout.
+
 Pick up either machine plug on foot and click the nearby outlet. The pressure gauge works before service and each bay keeps its own pressure during the session.
 
 Both workshops have pitched steel roofs, framed industrial windows, striped door tracks and new siding. The original roll-up doors and service controls remain functional.

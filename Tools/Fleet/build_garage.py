@@ -125,6 +125,39 @@ box('Rear trim',0,10.09,1.9,16.8,.14,.1,gold)
 box('Sign border',0,-10.15,5.22,11.27,.2,1.15,rust)
 box('Face',0,-10.25,5.22,11,.1,.96,iron)
 export('FoundryBay')
+# Bench tops line up with the first-person tool rack at 1.16 metres.
+for s in (-1,1):
+    x=7.75*s
+    box('Counter rail',x,0,1.055,1.23,7.9,.09,iron)
+    for j in range(4):
+        box('Oak plank',x+s*(j-1.5)*.31,0,1.126,.305,7.9,.059,['976139','A87044','98653F','B57E50'][j])
+    box('Steel nosing',s*7.125,0,1.095,.042,7.92,.117,edge)
+    box('Skirting',s*8.32,0,1.235,.065,7.92,.154,edge)
+    for y in [-3.84,-1.87,0,1.87,3.84]:
+        for a in [-1,1]:
+            box('Angle leg',x+a*.49,y,.54,.097,.11,1.06,iron)
+            box('Leveling foot',x+a*.49,y,.047,.15,.16,.09,base)
+        box('Stretcher',x,y,.18,1.05,.1,.1,edge)
+    box('Shelf',x,0,.19,1.05,7.74,.068,edge)
+    for j in [-3,-1,1,3]:
+        y=j*.955
+        if (s,j) in [(-1,-1),(1,-3)]:
+            for k in range(-1,2):
+                box('Parts bin',x,y+k*.5,.374,.92,.447,.3,blue)
+                box('Rim',x,y+k*.5,.526,.94,.46,.032,edge)
+                box('Label',s*7.282,y+k*.5,.4,.025,.23,.071,pale)
+            continue
+        box('Drawer case',x,y,.613,1.04,1.73,.788,iron)
+        for k in range(4):
+            z=.329+.19*k
+            box('Drawer',s*7.204,y,z,.062,1.63,.17,rust if j==1 else blue)
+            box('Recess',s*7.169,y,z+.029,.023,1.31,.068,iron)
+            box('Pull',s*7.147,y,z+.051,.039,1.29,.025,'B7BDB3')
+            box('Tag',s*7.166,y-.55,z-.045,.02,.18,.047,pale)
+    for y in [-3.8,3.8]:
+        box('Corner guard',s*7.095,y,1.094,.028,.26,.122,gold)
+# Replace the old freestanding test fixtures with clear counters and built-in drawers.
+export('FoundryBenches')
 # Studio preview substitutes for the game's animated shutter and dynamic lettering.
 box('Door',0,-9.78,2.17,6.19,.1,4.34,edge)
 for j in range(14):box('Slat',0,-9.85,.15+j*.31,6.19,.055,.26,edge if j!=3 else gold)
