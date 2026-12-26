@@ -243,6 +243,11 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(5);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("VillageMill",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Read the field guide";
+                if(use){OpenHowToPlay();}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();

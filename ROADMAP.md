@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+VillageMill interior complete. Read the field guide at the mill office with E.
+
 WestDepot interior complete. Review the heavy yard offer at the sales desk with E.
 
 Riverside interior complete. Rest until 07:00 at the inn reception with E.
