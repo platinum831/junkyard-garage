@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -228,6 +228,21 @@ def lounge(x,y,c):
     for k in [-1,1]:box('Leg',x+k*.71,y-1.65,.28,.1,.61,.5,wood)
     box('Magazine',x+.35,y-1.65,.6,.4,.54,.04,blue)
 
+def residence(x,c):
+    service_desk(x,1)
+    box('Rug',x,-1.4,.06,3,3,.018,c)
+    for side in [-1,1]:box('Rug border',x+side*1.36,-1.4,.073,.08,3,.011,pale)
+    lounge(x+1.95,Y-1.28,c)
+    box('Bookcase',x-2.31,Y-.75,1.37,2,.31,2.66,wood)
+    for k in range(4):
+        z=.34+k*.58
+        box('Shelf',x-2.31,Y-1,z,2,.42,.08,pine)
+        for j in range(7):
+            box('Binder',x-3.06+j*.25,Y-1,z+.25,.189,.31,.41,[c,blue,brick,iron][(j+k)%4])
+    box('Kitchen',x+2.96,-Y+.98,.56,1.12,1.24,1.06,wood)
+    box('Block',x+2.96,-Y+.98,1.13,1.18,1.31,.1,pale)
+    form('Kettle',x+2.96,-Y+.98,[(1.2,.21,.21),(1.52,.21,.21),(1.6,.12,.12)],zinc)
+
 def fit_out():
     if name=='Warehouse':
         service_desk(5.5,1)
@@ -262,6 +277,11 @@ def fit_out():
                     box('Number',x,9.17,.92+j*.5,.29,.04,.12,pale)
         box('Directory',0,9.56,1.93,3,.17,2,blue)
         for k in range(6):box('Resident',0,9.44,2.6-k*.26,2.4,.05,.084,pale)
+    elif name=='HillsideHomes':
+        box('Shared wall',0,0,1.8,.21,D-.44,3.6,wall)
+        for s in [-1,1]:
+            residence(s*4,blue if s<0 else brick)
+            lounge(s*5.6,-4,pine)
 
 def diner():
     for x in range(-10,10):

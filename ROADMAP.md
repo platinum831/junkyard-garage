@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+HillsideHomes interior complete. Review customer repairs at the home offices with E.
+
 Apartments interior complete. Review customer requests at the leasing office with E.
 
 Hardware interior complete. Buy workshop tools at the tool counter with E.
