@@ -23,7 +23,7 @@ namespace JunkyardGarage {
     YardEconomy terrainOwner;
     static int Index(int x,int z)=>z*(MapX+1)+x;
     static bool Diggable(int x,int z)=>z>0&&z<MapZ&&x>0&&x<MapX&&(x<816||x>888);
-    static V GroundVertex(int x,int z,float depth)=>new V(x*Cell-300,-depth,z*Cell-260);
+    static V GroundVertex(int x,int z,float depth)=>new V(x*Cell-300,WorldBuilder.Grade(x*Cell-300,z*Cell-260)-depth,z*Cell-260);
     float Depth(int x,int z)=>cuts.TryGetValue(Index(x,z),out var c)?c.depth:0;
     void MarkCut(EarthCut cut){
         int x=cut.x,z=cut.z;
@@ -61,6 +61,13 @@ namespace JunkyardGarage {
         for(int b=0;b<MapZ/DZ;b++)for(int a=0;a<MapX/DX;a++){
             if(a>=34&&a<37||patches.ContainsKey(b*50+a))continue;
             int x=a*DX,z=b*DZ;
+            if(a<4||a>=46||b<2||b>=24){
+                for(int j=0;j<=DZ;j+=10)for(int i=0;i<=DX;i+=8){
+                    verts.Add(GroundVertex(x+i,z+j,0));
+                    if(i>0&&j>0)Quad(faces,verts.Count-6,4);
+                }
+                continue;
+            }
             Quad(faces,verts.Count,2);
             verts.Add(GroundVertex(x,z,0));verts.Add(GroundVertex(x+DX,z,0));
             verts.Add(GroundVertex(x,z+DZ,0));verts.Add(GroundVertex(x+DX,z+DZ,0));

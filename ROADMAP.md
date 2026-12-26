@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Rolling off-road terrain shares the excavator grid. Tested hillside cuts, tree placement and all building entrances.
+
 Wet tracks compact under load with raised shoulders. Excavation slopes settle and exposed earth darkens with depth.
 
 County roads rebuilt with shoulders, painted lanes, crossings and wet asphalt. Checked all eight outer curve joins.

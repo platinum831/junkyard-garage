@@ -57,7 +57,7 @@ namespace JunkyardGarage {
         Landmark(p+"Tent 1 ",new V(184,0,121),4,15);
         Landmark(p+"Tent 2 ",new V(190,0,118),4,-50);
         for(int side=-1;side<=1;side+=2)for(int i=-3;i<=3;i++)
-            Landmark(p+"Mountain 1",new V(i*85,-11,side*323),91+15*Mathf.Sin(i*5),i*53,false);
+            Landmark(p+"Mountain 1",new V(i*85,-17,side*345),58+12*Mathf.Sin(i*5),i*53,false);
     }
     static void SouthPaddock(){
         const string road="BrokenVector/LowPolyRoadPack/Prefabs/";
@@ -125,6 +125,28 @@ namespace JunkyardGarage {
             Landmark(nature+"Flowers_01",new V(x+2.9f,0,-197.6f),.65f,i*19,false);
             for(int j=0;j<3;j++)Landmark(wind+"LPW_Grass_A1_50cm_01",new V(x+j*.49f,0,-197),.48f,i*17+j*25,false);
         }
+    }
+    // Interpolate on the same diagonals as the ground collider. Excavated tiles
+    // sample this surface at half-metre intervals without changing its perimeter.
+    static readonly float[,] heights=BuildHeights();
+    static float[,] BuildHeights(){
+        var h=new float[153,107];
+        for(int u=0;u<153;u++)for(int v=0;v<107;v++){
+            float x=u*4-300,z=v*5-260;
+            float margin=Mathf.Max(Mathf.Abs(x)-252,Mathf.Abs(z)-220);
+            if(margin<=0)continue;
+            float river=Mathf.Clamp01((Mathf.Abs(x-126)-24)/20);
+            float rise=Mathf.SmoothStep(0,1,margin/39)*river;
+            h[u,v]=rise*(1.45f+5.8f*Mathf.PerlinNoise(u*.17f,v*.19f)+1.25f*Mathf.Sin(u*.38f+v*.4f));
+        }
+        return h;
+    }
+    internal static float Grade(float x,float z){
+        float a=Mathf.Clamp((x+300)/4,0,150),b=Mathf.Clamp((z+260)/5,0,104);
+        int u=(int)a,v=(int)b;a-=u;b-=v;
+        float e=heights[u+1,v],n=heights[u,v+1];
+        return a+b<=1?heights[u,v]*(1-a-b)+a*e+b*n:
+            heights[u+1,v+1]*(a+b-1)+(1-a)*n+(1-b)*e;
     }
     static void Valley(){
         MillVillage();
@@ -212,7 +234,27 @@ namespace JunkyardGarage {
             if(Mathf.Abs(x)<76&&Mathf.Abs(z)<75||x>88&&x<172||Mathf.Abs(z-2)<13||Mathf.Abs(Mathf.Abs(z)-180)<13
                ||Mathf.Abs(Mathf.Abs(x)-240)<13||Mathf.Abs(x+96)<13||Mathf.Abs(x+28)<12||Mathf.Abs(x)<12
                ||x>170&&x<236&&Mathf.Abs(z)<150||x<-108&&x>-224&&Mathf.Abs(z)<152||x>22&&x<84&&z>100&&z<158)continue;
-            Tree("Valley pine",new V(x,0,z),1.15f+(i%7)*.21f,true,trunk,i%3==0?sage:pine);
+            Tree("Valley pine",new V(x,Grade(x,z),z),1.15f+(i%7)*.21f,true,trunk,i%3==0?sage:pine);
+        }
+        var trees=new System.Collections.Generic.List<V>();
+        foreach(Transform t in root)if(t.name=="Valley pine")trees.Add(t.localPosition);
+        // Leave open lanes between groves for trucks and off-road recovery.
+        foreach(int side in new[]{-1,1})for(int i=0;i<22;i++){
+            bool east=i<10;
+            float centre=east?-213+i*47:-259+(i-10)*47;
+            for(int k=0;k<9;k++){
+                float along=centre+rng.Next(-15,16);
+                float outwards=side*((east?266:229)+rng.Next(-7,21));
+                float x=east?outwards:along,z=east?along:outwards;
+                if(Mathf.Abs(x-126)<29||Mathf.Abs(x)>292||Mathf.Abs(z)>253)continue;
+                bool clear=true;
+                foreach(var t in trees){
+                    float dx=t.x-x,dz=t.z-z;
+                    if(dx*dx+dz*dz<18){clear=false;break;}
+                }
+                if(clear)trees.Add(new V(x,0,z));
+                if(clear)Tree("Valley pine",new V(x,Grade(x,z),z),1.2f+.22f*(k%6),true,trunk,pine);
+            }
         }
         foreach(int s in new[]{-1,1}){
             AddBoundary("County edge",new V(s*299,5,0),new V(2,12,520));
@@ -220,7 +262,7 @@ namespace JunkyardGarage {
             for(int i=-5;i<=5;i++){
                 void Crag(V at,float yaw){
                     var peak=CountyBuilding("Crag",root,at,Quaternion.Euler(0,yaw,0),true);
-                    if(peak)peak.transform.localScale=new V(57,27+5*Mathf.Sin(i*21+s),34);
+                    if(peak)peak.transform.localScale=new V(56,21+5*Mathf.Sin(i*21+s),32);
                 }
                 Crag(new V(i*75,-5,s*318),i*7);
                 Crag(new V(s*362,-5,i*65),90+i*5);
@@ -249,7 +291,7 @@ namespace JunkyardGarage {
             if(Mathf.Abs(z-2)<13||Mathf.Abs(Mathf.Abs(z)-180)<13)continue;
             float x=s<0?86:174;
             if(s>0&&z>24&&z<80)continue;
-            if(i%4!=0)Tree("Riverside",new V(x,0,z),1.17f+.25f*(i%5),true,trunk,i%3==0?sage:pine);
+            if(i%4!=0)Tree("Riverside",new V(x,Grade(x,z),z),1.17f+.25f*(i%5),true,trunk,i%3==0?sage:pine);
             for(int j=0;j<3;j++)
                 Sphere(root,"Reeds",new V(126+s*(16.5f+.37f*j),-1.38f,z+1.1f*j),new V(1.8f,2.35f,2.5f),j==1?pine:sage,false);
         }
