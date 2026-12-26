@@ -152,7 +152,21 @@ namespace JunkyardGarage
             for(int i=0;i<Y.garage.Count;i++)if(Y.garage[i]!=Y.Active&&Y.garage[i]!=payload&&GameBalance.FlatDistance(pos,parked.TryGetValue(Y.garage[i],out var parkedAt)&&parkedAt?parkedAt.position:Stall(i))<3.6f)return i;
             return -1;
         }
+        bool InteriorAction(bool use){
+            if(driving||haul>=0||entrant!=null||!Player||Mode!=GameMode.Playing)return false;
+            Vector3 at=Player.transform.position;
+            bool Near(Transform room,float x,float z,float radius){
+                return room&&(room.InverseTransformPoint(at)-new Vector3(x,0,z)).sqrMagnitude<radius*radius;
+            }
+            if(Near(WorldBuilder.diner,0,3,2.35f)){
+                PromptText="E   Browse local jobs at the diner register";
+                if(use)OpenJobs();
+                return true;
+            }
+            return false;
+        }
         bool TownInput(){
+            if(GameKeys.Down(KeyCode.E)&&InteriorAction(true))return true;
             AudioSetup();if(!yardObjects||builtDay!=Y.day)RefreshTown();
             for(int i=0;i<traffic.Count;i++)Loop(traffic[i],Time.time*7+i*39,29);
             for(int i=0;i<people.Count;i++){

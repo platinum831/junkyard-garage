@@ -917,6 +917,7 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            if(InteriorAction(false))return;
             if(haul>=0){PromptText="Page Up / Page Down   Tip bed     F   Park";return;}
             int truck=NearbyTruck();
             if(truck>=0){PromptText="F   Drive "+TruckName(truck);return;}

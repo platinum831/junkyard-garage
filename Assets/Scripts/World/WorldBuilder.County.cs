@@ -5,7 +5,22 @@ using UnityEngine;
 
 namespace JunkyardGarage {
  public static partial class WorldBuilder {
+    internal static Transform diner;
     static readonly Dictionary<string,Mesh> countyMeshes=new Dictionary<string,Mesh>();
+    static GameObject Furnish(GameObject obj,Mesh mesh){
+        obj.AddComponent<MeshCollider>().sharedMesh=mesh;
+        foreach(float x in new[]{-6f,0f,6f}){
+            var lamp=new GameObject("Interior light").AddComponent<Light>();
+            lamp.transform.SetParent(obj.transform,false);
+            lamp.transform.localPosition=new Vector3(x,2.93f,0);
+            lamp.type=LightType.Point;
+            lamp.range=7.5f;
+            lamp.color=new Color(1,.83f,.63f);
+            lamp.intensity=1.3f;
+            lamp.renderMode=LightRenderMode.ForceVertex;
+        }
+        return obj;
+    }
     // build_county.py writes the original collision dimensions followed by colored triangles.
     internal static GameObject CountyBuilding(string id,Transform parent,Vector3 position,Quaternion facing){
         var asset=Resources.Load<TextAsset>("County"+id);
@@ -42,6 +57,10 @@ namespace JunkyardGarage {
         if(mesh.subMeshCount==2){
             var renderer=obj.GetComponent<Renderer>();
             renderer.sharedMaterials=new[]{renderer.sharedMaterial,windowMat};
+        }
+        if(id=="Diner"){
+            diner=obj.transform;
+            return Furnish(obj,mesh);
         }
         var col=obj.AddComponent<BoxCollider>();
         col.size=size;col.center=Vector3.up*size.y*.5f;

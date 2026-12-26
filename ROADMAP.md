@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Diner interior complete. Walk past the booths and use E at the register to browse jobs.
+
 Grandstand now has a cantilevered race canopy, stepped seating and safety rails.
 
 Watchtower now has a four-post watchtower with cross bracing and an enclosed lookout.

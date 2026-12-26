@@ -110,6 +110,11 @@ def pane(x,z,w,h,shutters=False):
             front('Shutter',a,z,.31,h,paint,.19)
             for k in [-1,1]:front('Strap',a,z+k*h*.31,.33,.069,iron,.25,.03)
 def entry(x):
+    if x in openings:
+        for side in [-1,1]:front('Jamb',x+side*.88,1.33,.1,2.66,iron)
+        front('Lintel',x,2.71,1.88,.13,iron)
+        front('Lamp',x,2.90,.61,.14,light,.215,.27)
+        return
     front('Frame',x,1.38,1.78,2.76,iron,.115,.15)
     front('Entry',x,1.3,1.49,2.58,paint,.206,.06)
     front('Door glass',x,1.78,1.17,1.23,glass,.25,.04)
@@ -163,11 +168,67 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
+doors={'Diner':[0]}
+openings=doors.get(name,[])
+def walkable_shell():
+    # Keep the old footprint. Each gap is a true opening through all trim.
+    for label,z,h,extra,color in [('Wall',H/2,H,0,paint),('Plinth',.27,.54,.11,base),
+            ('Wainscot',.78,.65,.0525,edge),('Belt',1.1,.093,.075,accent)]:
+        for s in [-1,1]:box(label,s*(X-.11+extra),0,z,.22,D+2*extra,h,color)
+        box(label,0,Y-.11+extra,z,W,.22,h,color)
+        left=-X
+        for right in [x-.84 for x in openings]+[X]:
+            box(label,(left+right)/2,-Y+.11-extra,z,right-left,.22,h,color)
+            left=right+1.68
+    for x in openings:
+        box('Header',x,-Y+.11,(H+2.65)/2,1.68,.22,H-2.65,paint)
+    box('Floor',0,0,.018,W-.42,D-.42,.06,'A68B6D')
+    box('Ceiling',0,0,3.62,W-.42,D-.42,.14,pale)
+    for x in [-8,-4,0,4,8]:
+        box('Rafter',x,0,3.47,.16,D-.43,.17,wood)
+        for y in [-4,0,4]:
+            box('Pendant',x,y,3.24,.065,.065,.34,iron)
+            form('Shade',x,y,[(3,.44,.44),(3.18,.13,.13)],paint,10)
+            box('Lamp',x,y,2.99,.37,.37,.06,light)
+    for s in [-1,1]:
+        box('Panelling',s*(X-.25),0,.63,.09,D-.44,1.25,wood)
+        box('Rail',s*(X-.26),0,1.28,.12,D-.44,.09,pine)
+
+def diner():
+    for x in range(-10,10):
+        for y in range(-7,7):
+            if (x+y)%2:box('Tile',x+.5,y+.5,.049,.996,.996,.005,'574E46')
+    for s in [-1,1]:
+        for y in [-4.6,-.6,3.4]:
+            x=s*8.4
+            for t in [-1,1]:
+                box('Vinyl seat',x,y+t*1.12,.33,3,.72,.58,paint)
+                box('Backrest',x,y+t*1.48,.81,3,.2,1.3,paint)
+                box('Piping',x,y+t*1.48,1.47,3,.22,.06,pale)
+            box('Pedestal',x,y,.48,.32,.42,.9,zinc)
+            box('Table',x,y,.96,2.8,1.05,.1,pale)
+            for j in [0,1]:form('Condiment',x+s*.94,y+.16*j,[(1.01,.06,.06),(1.21,.06,.06),(1.26,.03,.03)],gold if j else paint)
+    box('Service bar',0,3,.61,10,1,1.15,paint)
+    box('Chrome trim',0,3,1.18,10.3,1.24,.11,zinc)
+    box('Counter',0,3,1.26,10.32,1.25,.08,pale)
+    for x in [-4,-3,-2,2,3,4]:
+        form('Stool',x,1.56,[(.05,.34,.34),(.14,.11,.11),(.72,.11,.11)],iron)
+        form('Cushion',x,1.56,[(.72,.34,.34),(.85,.34,.34)],paint)
+    box('Till',0,3,1.51,.83,.56,.42,iron)
+    box('Display',0,2.71,1.56,.59,.03,.16,'74BA99')
+    box('Cupboards',0,6.8,.59,12,1.3,1.1,wood)
+    box('Prep',0,6.8,1.2,12.2,1.36,.12,zinc)
+    for x in [-4,0,4]:
+        box('Menu',x,7.62,2.35,3.45,.12,1.7,iron)
+        for k in range(5):box('Special',x,7.54,2.87-k*.25,2.6-.21*(k%3),.04,.055,pale)
+
 if name not in ('Grandstand','Lookout'):
-    box('Shell',0,0,H/2,W,D,H,wall if factory else paint)
-    box('Plinth',0,0,.27,W+.22,D+.22,.54,base)
-    box('Wainscot',0,0,.78,W+.105,D+.105,.65,paint if factory else edge)
-    box('Belt course',0,0,1.1,W+.15,D+.15,.093,accent)
+    if openings:walkable_shell()
+    else:
+        box('Shell',0,0,H/2,W,D,H,wall if factory else paint)
+        box('Plinth',0,0,.27,W+.22,D+.22,.54,base)
+        box('Wainscot',0,0,.78,W+.105,D+.105,.65,paint if factory else edge)
+        box('Belt course',0,0,1.1,W+.15,D+.15,.093,accent)
     box('Cornice',0,0,H-.11,W+.22,D+.22,.23,iron)
     for s in [-1,1]:
         for t in [-1,1]:
@@ -195,6 +256,7 @@ if name not in ('Grandstand','Lookout'):
         front('Sign trim',0,H-1,min(W-1,len(sign)*.51+1.74),1.21,accent,.125,.155)
 
 if name=='Diner':
+    diner()
     entry(0)
     for s in [-1,1]:
         for j in range(3):pane(s*(2.7+j*3.07),2.18,2.73,1.88)
