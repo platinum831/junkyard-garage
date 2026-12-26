@@ -65,13 +65,8 @@ namespace JunkyardGarage {
         const string works="Low Poly Heavy Machinery Pack Demo/Prefabs/";
         const string nature="SimpleNaturePack/Prefabs/";
         const string wind="Nicrom/Shaders/Wind/Prefabs/";
-        // Visual tiles ride over the continuous ground collider. Flatten deep tile foundations.
-        for(int i=0;i<6;i++){
-            var tile=Landmark(road+"Road Straight 2",new V(-134,0,-171+6*i),9,0,false);
-            if(!tile)continue;
-            var size=tile.transform.localScale;size.y=.055f;tile.transform.localScale=size;
-            tile.transform.position+=V.up*(.035f-tile.GetComponentInChildren<Renderer>().bounds.max.y);
-        }
+        for(int i=0;i<4;i++)
+            Street(root,"Blacktop",-134,-171+6*i,0,9,6);
         var asphalt=Lit("#41454c");asphalt.SetFloat("_Surface",2);
         Box(root,"Pit apron",new V(-152,.009f,-142),70*V.right+.018f*V.up+28*V.forward,asphalt,false,false);
         for(int i=0;i<6;i++)Box(root,"Pit line",new V(-182+i*6,.023f,-135),new V(.11f,.005f,10),Lit("#ece8da"),false,false);

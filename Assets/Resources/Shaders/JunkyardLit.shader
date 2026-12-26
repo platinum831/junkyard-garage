@@ -36,6 +36,7 @@ Shader "Junkyard/Lit"
         struct Input
         {
             float3 worldPos;
+            float4 tint : COLOR;
         };
 
         void surf (Input IN, inout SurfaceOutputStandard o)
@@ -53,7 +54,15 @@ Shader "Junkyard/Lit"
                 float nearFade=1-smoothstep(5,45,distance(_WorldSpaceCameraPos,IN.worldPos));
                 float grain=(fleck(floor(p*93))-.5)*nearFade;
                 float mottling=stain(p*.21)*.62+stain(p*1.26)*.28+stain(p*9)*.1;
-                if(_Surface<1.5){
+                if(_Surface>3.5){
+                    float wet=_CountyWet*smoothstep(.2,.77,mottling);
+                    float3 paint=IN.tint.rgb;
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                    paint=GammaToLinearSpace(paint);
+                    #endif
+                    o.Albedo=paint*(.8+.36*mottling+.21*grain)*(1-.29*wet);
+                    o.Smoothness=.16+.6*wet;
+                }else if(_Surface<1.5){
                     o.Albedo*=lerp(float3(.52,.69,.59),float3(1.37,1.24,1.08),mottling)+grain*.19;
                     float wet=_CountyWet*smoothstep(.26,.69,mottling);
                     o.Albedo=lerp(o.Albedo,float3(.125,.071,.036),wet*.9);

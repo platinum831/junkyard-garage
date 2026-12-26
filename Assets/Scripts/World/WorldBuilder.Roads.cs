@@ -2,36 +2,27 @@ using UnityEngine;
 using V=UnityEngine.Vector3;
 namespace JunkyardGarage {
  public static partial class WorldBuilder {
-    // Low Poly Road Pack pivots sit at a corner. Measure each prefab before turning it.
-    // Only the existing ground and bridge decks participate in wheel collision.
+    static Material streetFinish;
+    static void Street(Transform parent,string id,float x,float z,float yaw,float width,float length){
+        var obj=CountyBuilding(id,parent,new V(x,0,z),Quaternion.Euler(0,yaw,0),true);
+        if(!obj)return;
+        float unit=id=="Sweep"?32:12;
+        obj.transform.localScale=new V(width/unit,1,length/(id=="Blacktop"?8:unit));
+        if(!streetFinish){
+            streetFinish=new Material(Lit("#ffffff"));
+            streetFinish.SetFloat("_Surface",4);
+            streetFinish.SetFloat("_GroundOverlay",1);
+        }
+        var r=obj.GetComponent<Renderer>();
+        r.sharedMaterial=streetFinish;
+        r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
     static void PaveDistrict(){
-        const string path="LocalFleet/BrokenVector/LowPolyRoadPack/Prefabs/Road ";
-        var straight=Resources.Load<GameObject>(path+"Straight 2");
-        var cross=Resources.Load<GameObject>(path+"Cross Road");
-        var tee=Resources.Load<GameObject>(path+"Join Road");
-        var bend=Resources.Load<GameObject>(path+"Curve");
-        var network=new GameObject("Broken Vector streets").transform;
+        const string straight="Blacktop",cross="Junction",tee="Turnoff",bend="Sweep";
+        var network=new GameObject("County asphalt").transform;
         network.SetParent(root,false);
-        void Tile(GameObject asset,float x,float z,float yaw,float width=12,float length=12){
-            if(!asset){
-                // Licensed prefabs are local to each developer's Unity installation.
-                BoxRot(network,"Road surface",new V(x,.009f,z),new V(width,.018f,length),
-                    new V(0,yaw,0),Lit("#353940"),false,false);
-                return;
-            }
-            var tile=new GameObject(asset.name).transform;
-            tile.SetParent(network,false);
-            var model=Object.Instantiate(asset,tile,false);
-            foreach(var c in model.GetComponentsInChildren<Collider>())c.enabled=false;
-            var r=model.GetComponentInChildren<Renderer>();
-            r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            var b=r.bounds;
-            model.transform.localPosition-=tile.InverseTransformPoint(b.center);
-            // Road deck at 18 mm, raised curbs below the timing stripe.
-            var scale=new V(width/b.size.x,.08f,length/b.size.z);
-            tile.localScale=scale;
-            tile.localRotation=Quaternion.Euler(0,yaw,0);
-            tile.localPosition=new V(x,.018f+b.center.y*scale.y,z);
+        void Tile(string asset,float x,float z,float yaw,float width=12,float length=12){
+            Street(network,asset,x,z,yaw,width,length);
         }
         void Run(bool east,float fixedAxis,float from,float to){
             int count=Mathf.Max(1,Mathf.RoundToInt((to-from)/8));

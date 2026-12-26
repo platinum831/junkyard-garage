@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+County roads rebuilt with shoulders, painted lanes, crossings and wet asphalt. Checked all eight outer curve joins.
+
 Five tree species and rocky ridges. Winch anchors and all 29 pedestrian routes tested.
 
 Grandstand interior complete. Review race setup at the race pavilion with E.
