@@ -80,6 +80,7 @@ namespace JunkyardGarage {
             case "VillageMill":
             case "VillageStore":
             case "House1":
+            case "House2":
             case "Warehouse":
                 rooms[id]=obj.transform;
                 return Furnish(obj,mesh);
