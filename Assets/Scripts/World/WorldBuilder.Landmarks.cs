@@ -245,6 +245,22 @@ namespace JunkyardGarage
             g.SetParent(root, false);
             g.localPosition = pos;
 
+            // Keep the anchor on the parent. The crown must never catch a winch ray.
+            int seed=Mathf.Abs(Mathf.RoundToInt(pos.x*113+pos.z*47));
+            bool wild=name=="Valley pine"||name=="Riverside";
+            string kind=wild?(seed%5==0?"Birch":seed%2==0?"Fir":"Spruce"):
+                (seed%9==0?"Maple":seed%3==0?"Birch":"Oak");
+            var crown=CountyBuilding(kind,g,Vector3.zero,Quaternion.Euler(0,seed%360,0),true);
+            if(crown){
+                float s=scale*(wild?.76f:.91f);
+                crown.transform.localScale=new Vector3(s,s*(.94f+.025f*(seed%7)),s);
+                if(collider){
+                    var bark=g.gameObject.AddComponent<CapsuleCollider>();
+                    bark.height=3.2f*s;bark.center=Vector3.up*bark.height*.5f;
+                    bark.radius=(kind=="Birch"?.17f:.225f)*s;
+                }
+                return;
+            }
             if(name=="ParkTree"||name=="SideTree"||name=="TreeLine"){
                 var tree=NatureModel(Mathf.Sin(pos.x*5+pos.z)>0?"Tree Type1 04":"Tree Type3 04");
                 if(tree){

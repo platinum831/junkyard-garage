@@ -29,7 +29,7 @@ namespace JunkyardGarage {
         return obj;
     }
     // build_county.py writes the original collision dimensions followed by colored triangles.
-    internal static GameObject CountyBuilding(string id,Transform parent,Vector3 position,Quaternion facing){
+    internal static GameObject CountyBuilding(string id,Transform parent,Vector3 position,Quaternion facing,bool scenery=false){
         var asset=Resources.Load<TextAsset>("County"+id);
         if(!asset)return null;
         using var raw=new MemoryStream(System.Convert.FromBase64String(asset.text));
@@ -65,6 +65,7 @@ namespace JunkyardGarage {
             var renderer=obj.GetComponent<Renderer>();
             renderer.sharedMaterials=new[]{renderer.sharedMaterial,windowMat};
         }
+        if(scenery)return obj;
         switch(id){
             case "Hardware":
             case "Apartments":

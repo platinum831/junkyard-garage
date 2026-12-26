@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Five tree species and rocky ridges. Winch anchors and all 29 pedestrian routes tested.
+
 Grandstand interior complete. Review race setup at the race pavilion with E.
 
 Lookout interior complete. Check the daily freight route at the ranger station with E.

@@ -123,8 +123,9 @@ namespace JunkyardGarage {
             float x=-213+i*8;
             if(Mathf.Abs(x+134)<9)continue;
             // Keep the landscaping in the gaps between the store, mill and cottage porches.
-            if(i==1||i==4||i==7||i==11)x-=6;
-            Landmark(wind+"LPW_Tree_A1_6.5m_01",new V(x,0,-199-i%3),2.6f,i*79);
+            if(i==1||i==4)continue;
+            if(i==7||i==11)x-=6;
+            Tree("SideTree",new V(x,0,-199-i%3),1.1f,true,Lit("#604132"),Lit("#65874c"));
             Landmark(nature+"Bush_01",new V(x+2,0,-198),1.3f,i*38,false);
             Landmark(nature+"Flowers_01",new V(x+2.9f,0,-197.6f),.65f,i*19,false);
             for(int j=0;j<3;j++)Landmark(wind+"LPW_Grass_A1_50cm_01",new V(x+j*.49f,0,-197),.48f,i*17+j*25,false);
@@ -222,8 +223,12 @@ namespace JunkyardGarage {
             AddBoundary("County edge",new V(s*299,5,0),new V(2,12,520));
             AddBoundary("County edge",new V(0,5,s*259),new V(600,12,2));
             for(int i=-5;i<=5;i++){
-                Sphere(root,"Ridge",new V(i*75,-12,s*318),new V(130,78+i*5,104),pine,false);
-                Sphere(root,"Ridge",new V(s*357,-12,i*65),new V(111,88-i*7,120),grass,false);
+                void Crag(V at,float yaw){
+                    var peak=CountyBuilding("Crag",root,at,Quaternion.Euler(0,yaw,0),true);
+                    if(peak)peak.transform.localScale=new V(57,27+5*Mathf.Sin(i*21+s),34);
+                }
+                Crag(new V(i*75,-5,s*318),i*7);
+                Crag(new V(s*362,-5,i*65),90+i*5);
             }
         }
         foreach(float x in new[]{-214f,188.336f}){
