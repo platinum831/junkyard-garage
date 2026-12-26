@@ -213,6 +213,11 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(4);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("Marina",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Check waterfront jobs";
+                if(use){OpenJobs();}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();

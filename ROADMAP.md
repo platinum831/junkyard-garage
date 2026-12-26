@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Marina interior complete. Check waterfront jobs at the harbour office with E.
+
 SouthsideHomes interior complete. Manage your crew at the contractor offices with E.
 
 AutoParts interior complete. Browse vehicle parts at the parts desk with E.

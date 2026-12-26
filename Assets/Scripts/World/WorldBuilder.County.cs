@@ -10,10 +10,16 @@ namespace JunkyardGarage {
     static readonly Dictionary<string,Mesh> countyMeshes=new Dictionary<string,Mesh>();
     static GameObject Furnish(GameObject obj,Mesh mesh){
         obj.AddComponent<MeshCollider>().sharedMesh=mesh;
-        foreach(float x in new[]{-6f,0f,6f}){
+        float width=mesh.bounds.size.x;
+        float depth=mesh.bounds.size.z;
+        int nx=Mathf.Max(1,Mathf.RoundToInt(width/7));
+        int nz=Mathf.Max(1,Mathf.RoundToInt(depth/8));
+        for(int row=0;row<nz;row++)for(int col=0;col<nx;col++){
+            float x=width*((col+.5f)/nx-.5f);
+            float z=depth*((row+.5f)/nz-.5f);
             var lamp=new GameObject("Interior light").AddComponent<Light>();
             lamp.transform.SetParent(obj.transform,false);
-            lamp.transform.localPosition=new Vector3(x,2.93f,0);
+            lamp.transform.localPosition=new Vector3(x,2.93f,z);
             lamp.type=LightType.Point;
             lamp.range=7.5f;
             lamp.color=new Color(1,.83f,.63f);
@@ -65,6 +71,7 @@ namespace JunkyardGarage {
             case "HillsideHomes":
             case "AutoParts":
             case "SouthsideHomes":
+            case "Marina":
             case "Warehouse":
                 rooms[id]=obj.transform;
                 return Furnish(obj,mesh);
