@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Speedway interior complete. Review race setup at the race control with E.
+
 Freight interior complete. Check the daily freight route at the dispatch terminal with E.
 
 Sawmill interior complete. Recruit mill workers at the timber office with E.

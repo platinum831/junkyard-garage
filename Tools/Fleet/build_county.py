@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -343,6 +343,22 @@ def fit_out():
                             box('Waybill',a,b-.94,1.56,.57,.04,.36,pale)
             box('Forklift lane',s*2,-1,.055,.12,30,.009,gold)
         for x in [-1,1]:box('Noticeboard',x,15.99,1.75,1.98,.17,2,iron)
+    elif name=='Speedway':
+        service_desk(0,1)
+        for s in [-1,1]:
+            for k in range(30):
+                box('Checks',s*1.9,-20.5+k*.68,.052,.66,.68,.008,iron if k%2 else pale)
+            for y in [-17,-9,-1,7,15]:
+                x=s*7
+                box('Tool chest',x,y,.66,3.6,1.24,1.2,paint)
+                for j in range(5):
+                    box('Slide',x,y-.65,.26+j*.21,3.3,.09,.16,black)
+                    box('Grip',x,y-.72,.3+j*.21,2.9,.06,.03,zinc)
+                box('Counter',x,y,1.32,3.8,1.37,.13,zinc)
+                for k in [-1,1]:
+                    form('Slick',x+k*.91,y,[(1.39,.59,.59),(1.91,.59,.59)],black,12)
+                    form('Wheel',x+k*.91,y,[(1.91,.42,.42),(1.95,.42,.42)],zinc,12)
+        for y in [9,16]:lounge(0,y,paint)
 
 def diner():
     for x in range(-10,10):
