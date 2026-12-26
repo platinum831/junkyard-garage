@@ -231,9 +231,9 @@ The order is a suggestion. Each row describes an end-to-end test for a future re
 | **02 · Diagnose and get paid** | New customer jobs can include intermittent charging or cooling problems. F7 records the baseline, stress result and required post-repair check. Save an estimate in My bays, adjust the proposed fee in 5% steps and send the quote before finishing repairs. Accept a counteroffer or keep the agreed fee. Compare the original and agreed fees on the receipt. | Select Charging or Cooling in F7. Hold Space for the baseline, release and repeat under load. Repair the fault, then pass the same test before handover. |
 | **03 · Build a drivetrain** | In progress. Gearbox swaps are available in My bays > Service. Next, save race results by gearbox and final drive, then add clutch capacity, suspension, boost and dyno tuning. | Swap a drivetrain and compare two saved quarter-mile runs with different gearing. |
 | **04 · Recover a barn find** | Introduce an abandoned vehicle, a winch, lowboy ramps, tie-downs and vehicle auctions. | Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction. |
-| **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
+| **05 · Give the county consequences** | Add fuel stops, breakdowns, collision damage, changing grip, mud and a dirt circuit. | Save and reload seasonal weather with fog and snow. Run a wet dirt event, damage a vehicle, recover it and repair the damage at the shop. |
 | **06 · Put West Works to work** | In progress. Excavation, truck loading, driving, dumping and backfilling are available. Next, add measured contracts and grading. | Dig a marked trench to the requested depth, save and reload, deliver the soil and receive one payment for the accepted volume. |
-| **07 · Grow the business** | Add staffed bays, delivery routes, rental properties, payroll and a profit ledger. | Assign two jobs to different employees and reconcile income, wages and supplies after a day. |
+| **07 · Grow the business** | Buy land and design custom shops and facilities. Purchase every part, collect it or pay for delivery, then build in stages. Add staffed bays, delivery routes, rental properties, payroll and a profit ledger. | Build a shop with one pickup and one delivery. Reload midway and check supplies. Assign two jobs to different employees and reconcile income, wages and supplies after a day. |
 
 ## Feature inventory
 
@@ -249,7 +249,7 @@ The middle column reflects current project code and controls. The right column d
 | **Shop air** | M controls the compressor. Y switches threaded fasteners to the impact wrench in close-up. | Add hose reels and quick couplers that fit multiple air tools. |
 | **Engine teardown** | Remove the hood where fitted. Use the mobile crane and rotating stand to reach pistons and crankshaft. | Add compression tests, bearing measurements and machining. |
 | **Engine exchange** | Owned projects can exchange complete engines of the same vehicle category with P at a loaded stand. Faults follow the engine. | Replace the exchange menu with physical transfers between adjacent bays and check mount fit. |
-| **Body repair** | H raises the lift. F8 opens the frame rack for cars and trucks. Select 1-4, press M to measure, then use the arrow keys to pull left or right. Recheck after each pull. All four points must be within 2 mm. B starts dent pulling or rust repair. Use N before starting to choose an installed door, hood, front fender, rear quarter, bumper or fixed roof. Grind, cut, clamp, weld, fill and sand on the car. F5 saves completed steps without leaving the panel. Resume with B for repairs or F6 for paint. T cycles through installed neighbors before the first pass. Clear coat finishes the fade. | Check the fade on a door, front fender and rear quarter after reloading. |
+| **Body repair** | Replace front and rear glass and water-test the seals.  H raises the lift. F8 opens the frame rack for cars and trucks. Select 1-4, press M to measure, then use the arrow keys to pull left or right. Recheck after each pull. All four points must be within 2 mm. B starts dent pulling or rust repair. Use N before starting to choose an installed door, hood, front fender, rear quarter, bumper or fixed roof. Grind, cut, clamp, weld, fill and sand on the car. F5 saves completed steps without leaving the panel. Resume with B for repairs or F6 for paint. T cycles through installed neighbors before the first pass. Clear coat finishes the fade. | Check the fade on a door, front fender and rear quarter after reloading. |
 | **Fluid service** | I selects four fluids. Z drains and C fills in 10% increments. | Add physical drain plugs, catch pans, dipsticks, bleeding and spill cleanup. |
 
 ### Vehicles
@@ -288,7 +288,7 @@ The middle column reflects current project code and controls. The right column d
 
 | System | In the game | Ideas to add |
 |---|---|---|
-| **Customers** | Customer symptoms and saved findings, simulated F7 compression, charging and cooling tests, estimates, customer approval of revised quotes, counteroffers, optional road tests and the ten most recent itemized receipts. | Add warranty returns. |
+| **Customers** | Customer symptoms and saved findings, simulated F7 compression, charging and cooling tests, estimates, customer approval of revised quotes, counteroffers, optional road tests and the ten most recent itemized receipts. | Check warranty eligibility against the original receipt. |
 | **Economy** | Rebuild parts, manage spares, repair and resell projects, expand covered bays and hire crew for bonuses. | Track parts, hours and net profit per job. Assign mechanics and delivery drivers. Rent or buy property. |
 
 ### Settings
@@ -297,16 +297,14 @@ The middle column reflects current project code and controls. The right column d
 |---|---|---|
 | **Player controls** | Hold right mouse to look around on foot or in the cab, or orbit a chase camera that recenters on release. Driving HUD with RPM, gear, compass and on-foot vehicle directions, Esc settings, saved Windowed, Fullscreen windowed and Exclusive fullscreen modes on F11, plus separate volume sliders. | Add remappable controls, gamepad prompts, accessibility options and wheel support. |
 
-## 24 additional proposals
+## 27 additional proposals
 
 These ideas are optional. Each entry includes a way to test the finished feature.
 
 | Area | Feature | What to build | Playtest |
 |---|---|---|---|
 | Workshop | **Magnetic parts trays** | Label hardware by assembly and carry trays between bays. | Reassemble a door using its original fasteners after a reload. |
-| Workshop | **Glass replacement** | Cut adhesive, lift cracked glass and lay a fresh seal. | Run a water test and find a missed corner. |
 | Workshop | **Paint matching** | Read a paint code and compare a test card in daylight. | Blend a replacement door into faded factory paint. |
-| Workshop | **Frame straightening** | Measure diagonals and pull a bent chassis on a frame rack. | Restore alignment before the new panels fit. |
 | Workshop | **Fabrication bench** | Measure, bend and notch tubing for custom bumpers. | Bolt a hand-built bumper onto two compatible models. |
 | Workshop | **Detailing** | Pressure wash, clay, polish and vacuum auction vehicles. | Photograph before and after condition for a listing. |
 | Vehicles | **Tire machine** | Break beads, mount tires and balance each wheel. | Eliminate a speed-dependent steering vibration. |
@@ -315,7 +313,12 @@ These ideas are optional. Each entry includes a way to test the finished feature
 | Vehicles | **Alignment rack** | Measure toe and camber on turn plates. | Correct uneven tire wear and road pull. |
 | Vehicles | **Custom exhaust** | Route pipes around the suspension and choose mufflers. | Compare sound and ground clearance on the same route. |
 | Vehicles | **Build notebook** | Save tune sheets, receipts, paint codes and photos per vehicle. | Revert a track setup to its previous street settings. |
-| County | **Parts delivery routes** | Choose between same-day pickup and scheduled shipping. | Collect an urgent order before a customer deadline. |
+| County | **Seasonal weather** | Cycle through clear skies, rain, fog and snow. Save the weather and time of day with the world. | Reload in fog and check visibility. Compare braking on the same route in dry weather, rain and mud. |
+| Career | **Buy land** | Compare parcel prices and boundaries. Purchase land or an existing property and build only within your lot. | Buy a lot, reload and try placing a foundation across the property line. |
+| Career | **Custom shops and facilities** | Plan a garage, storage shed, warehouse or paint booth. Set the footprint, bay count, doors and interior layout. | Design a two-bay shop and a separate shed. Check that a truck can reach both. |
+| Career | **Construction shopping list** | Price every component of each build and upgrade. Buy foundations, framing, roofing, walls, doors, fasteners, wiring, plumbing and equipment yourself. | Add a bay and check that the quantities and total cost change before placing the order. |
+| County | **Parts delivery routes** | Choose supplier pickup or paid delivery for each parts or materials order. Load your truck or trailer yourself, or choose a delivery address, fee and arrival time. Unload supplies on site. | Collect an urgent order before a customer deadline. Have roofing delivered to a second property and check the fee. |
+| Career | **Build in stages** | Use only purchased parts physically on site. Show shortages and save unfinished buildings, stock and pending deliveries. | Leave out one door hinge, reload and receive the missing part. Finish the installation without a second charge. |
 | County | **Swap meets** | Trade rare trim and discontinued components at weekend markets. | Finish a restoration using a part found at a meet. |
 | County | **Inspection station** | Test brakes, lights, steering and emissions. | Pass a retest after addressing the failure report. |
 | County | **Night navigation** | Use working roadside signs, map pins and trip distance. | Complete a delivery after dark without the full map. |
@@ -323,7 +326,7 @@ These ideas are optional. Each entry includes a way to test the finished feature
 | Heavy equipment | **Hydraulic service** | Diagnose worn seals, leaking lines and weak cylinders. | Restore bucket lift capacity after rebuilding a ram. |
 | Heavy equipment | **Interchangeable attachments** | Fit buckets, forks and grapples to compatible quick couplers. | Complete two contract types with one loader. |
 | Heavy equipment | **Mobile service truck** | Stock a truck with a compressor, tools and spares. | Repair a stranded excavator without hauling it home. |
-| Career | **Warranty history** | Track prior work by vehicle and part serial number. | Identify whether a repeat fault qualifies for free service. |
+| Career | **Supplier warranty history** | Track prior work by vehicle and part serial number. | Identify whether a repeat fault qualifies for free service. |
 | Career | **Specialist reputation** | Earn referrals for restorations, race builds or fleet work. | Unlock a specialist order by completing related jobs. |
 | Career | **Parts supplier accounts** | Compare brands, lead times, core deposits and bulk discounts. | Return a used starter for credit on a replacement. |
 | Career | **Fleet maintenance** | Schedule recurring inspections for local businesses. | Keep a fleet operating while rotating vehicles through service. |
