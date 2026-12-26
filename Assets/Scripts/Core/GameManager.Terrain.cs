@@ -126,8 +126,42 @@ namespace JunkyardGarage {
         Shader.SetGlobalFloat("_TerrainReady",0);
         if(cutMask)Destroy(cutMask);
     }
+    void SetDepth(int x,int z,float value){
+        int key=Index(x,z);
+        if(!cuts.TryGetValue(key,out var sample)){
+            if(Abs(value)<.000001f)return;
+            cuts[key]=sample=new EarthCut{x=x,z=z};
+            Y.cuts.Add(sample);
+        }
+        sample.depth=Clamp(value,-.095f,RockDepth);
+        if(Abs(sample.depth)<.000001f){
+            sample.depth=0;cuts.Remove(key);Y.cuts.Remove(sample);
+        }
+        MarkCut(sample);
+    }
+    // Pairwise transfers conserve bucket volume. Reverse sweep direction to avoid a
+    // favoured bank, and never transfer soil across the channel or into a tire berm.
+    void SettleBanks(int cx,int cz,int radius){
+        float repose=Cell*Lerp(1.12f,.67f,Clamp01(Y.groundWet));
+        for(int pass=0;pass<4;pass++){
+            int step=pass%2==0?1:-1;
+            for(int j=-radius;j<=radius;j++)for(int i=-radius;i<=radius;i++){
+                int x=cx+i*step,z=cz+j*step;
+                if(!Diggable(x,z))continue;
+                for(int axis=0;axis<2;axis++){
+                    int u=x+(axis==0?step:0),v=z+(axis==1?step:0);
+                    if(!Diggable(u,v))continue;
+                    float a=Depth(x,z),b=Depth(u,v);
+                    if(a<0||b<0||Abs(a-b)<=repose)continue;
+                    float flow=Mathf.Sign(a-b)*(Abs(a-b)-repose)*.44f;
+                    SetDepth(x,z,a-flow);
+                    SetDepth(u,v,b+flow);
+                }
+            }
+        }
+    }
     float ShapeLand(V lip,float request,float radius,bool digging){
-        if(request<=0)return 0;
+        if(request<=0||radius<=0)return 0;
         int cx=RoundToInt((lip.x+300)/Cell),cz=RoundToInt((lip.z+260)/Cell);
         if(!Diggable(cx,cz))return 0;
         int reach=CeilToInt(radius/Cell);
@@ -145,14 +179,10 @@ namespace JunkyardGarage {
             float w=shape*limit;
             if(pass==0){total+=w;continue;}
             float amount=Min(limit*Area,request*w/total);
-            int key=Index(x,z);
-            if(!cuts.TryGetValue(key,out var c)){
-                cuts[key]=c=new EarthCut{x=x,z=z};Y.cuts.Add(c);
-            }
-            c.depth=Min(depth+(digging?amount:-amount)/Area,RockDepth);
-            if(Abs(c.depth)<.000001f){c.depth=0;cuts.Remove(key);Y.cuts.Remove(c);}
-            MarkCut(c);volume+=amount;
+            SetDepth(x,z,depth+(digging?amount:-amount)/Area);
+            volume+=amount;
         }
+        if(volume>0)SettleBanks(cx,cz,reach+2);
         return volume;
     }
  }

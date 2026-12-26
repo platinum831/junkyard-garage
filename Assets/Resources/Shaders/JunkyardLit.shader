@@ -54,7 +54,16 @@ Shader "Junkyard/Lit"
                 float nearFade=1-smoothstep(5,45,distance(_WorldSpaceCameraPos,IN.worldPos));
                 float grain=(fleck(floor(p*93))-.5)*nearFade;
                 float mottling=stain(p*.21)*.62+stain(p*1.26)*.28+stain(p*9)*.1;
-                if(_Surface>3.5){
+                if(_Surface>4.5){
+                    // Bank layers follow the real excavation. Damp low spots stay darker.
+                    float depth=max(0,-IN.worldPos.y);
+                    float layer=smoothstep(.25,.6,depth+.26*(mottling-.5));
+                    float pool=smoothstep(.045,.19,depth)*_CountyWet;
+                    float strata=sin(21*depth+stain(p*.83)*3);
+                    o.Albedo*=lerp(float3(1,1,1),float3(1.22,1.48,1.62),layer);
+                    o.Albedo*=(.67+.65*mottling+.26*grain+.07*layer*strata)*(1-.34*pool);
+                    o.Smoothness=lerp(o.Smoothness,.86,pool);
+                }else if(_Surface>3.5){
                     float wet=_CountyWet*smoothstep(.2,.77,mottling);
                     float3 paint=IN.tint.rgb;
                     #ifndef UNITY_COLORSPACE_GAMMA

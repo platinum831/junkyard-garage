@@ -21,6 +21,7 @@ namespace JunkyardGarage {
         Y.groundWet=MoveTowards(Y.groundWet,Y.rain?1:0,dt/(Y.rain?24f:90f));
         Shader.SetGlobalFloat("_CountyWet",Y.groundWet);
         if(earthMaterial){
+            earthMaterial.SetFloat("_Surface",5);
             earthMaterial.color=Color.Lerp(new Color(.37f,.195f,.083f),new Color(.166f,.092f,.048f),Y.groundWet);
             earthMaterial.SetFloat("_Glossiness",.08f+.55f*Y.groundWet);
         }
@@ -38,27 +39,44 @@ namespace JunkyardGarage {
         cut.depth=Max(-.095f,depth-amount);
         MarkCut(cut);
     }
+    void Bank(V point,float amount){
+        // Spread displaced material between samples, including diagonal tracks.
+        float gx=(point.x+300)/Cell,gz=(point.z+260)/Cell;
+        int x=FloorToInt(gx),z=FloorToInt(gz);
+        float u=gx-x,v=gz-z;
+        for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+            float delta=amount*(i==0?1-u:u)*(j==0?1-v:v);
+            if(delta>.00001f)Shoulder(x+i,z+j,delta);
+        }
+    }
     void Stamp(V p,float pressure,V side){
+        if(pressure<=0||!SoftLand(p))return;
+        side.y=0;
+        side=side.sqrMagnitude<.001f?V.right:side.normalized;
         int cx=RoundToInt((p.x+300)/Cell),cz=RoundToInt((p.z+260)/Cell);
+        float wet=Clamp01(Y.groundWet);
+        float width=.38f+.085f*wet;
+        float limit=.045f+.18f*wet;
+        float raised=0;
         for(int z=cz-1;z<=cz+1;z++)for(int x=cx-1;x<=cx+1;x++){
             if(!Diggable(x,z))continue;
-            V g=GroundVertex(x,z,0);
-            float weight=1-((p.x-g.x)*(p.x-g.x)+(p.z-g.z)*(p.z-g.z))/.17f;
+            V g=GroundVertex(x,z,0),d=g-p;
+            float across=V.Dot(d,side)/width;
+            float along=(d.z*side.x-d.x*side.z)/.57f;
+            float weight=1-across*across-along*along;
             if(weight<=0||!SoftLand(g))continue;
             float old=Depth(x,z);
-            float limit=.045f+Y.groundWet*.135f;
             if(old>=limit)continue;
-            int key=Index(x,z);
-            if(!cuts.TryGetValue(key,out var cut)){
-                cuts[key]=cut=new EarthCut{x=x,z=z};Y.cuts.Add(cut);
-            }
-            cut.depth=Min(limit,old+pressure*weight*(1+Y.groundWet*3));
-            MarkCut(cut);
-            float displaced=(cut.depth-old)*(.22f+.22f*Y.groundWet);
-            int dx=RoundToInt(side.x),dz=RoundToInt(side.z);
-            if(dx==0&&dz==0)continue;
-            Shoulder(x+dx,z+dz,displaced);
-            Shoulder(x-dx,z-dz,displaced);
+            // Compacted soil resists repeated passes instead of sinking linearly.
+            float drag=1-.79f*Clamp01(old/limit);
+            float next=Min(limit,old+pressure*weight*drag*(1+wet*3));
+            SetDepth(x,z,next);
+            raised+=(next-old)*(.17f+.27f*wet);
+        }
+        if(raised>0){
+            V margin=side*(width+.18f);
+            Bank(p+margin,raised);
+            Bank(p-margin,raised);
         }
     }
     void TireTracks(float dt){
@@ -78,7 +96,8 @@ namespace JunkyardGarage {
             var p=hit.point;
             bool trailTires=Y.Active?.treadStyle==2||(Y.Active?.model==34&&Y.Active.treadStyle==0);
             float grip=trailTires?.58f:1f;
-            Car.MudResistance=Max(Car.MudResistance,Y.groundWet*grip);
+            float sunk=Clamp01(Depth(RoundToInt((p.x+300)/Cell),RoundToInt((p.z+260)/Cell))/.225f);
+            Car.MudResistance=Max(Car.MudResistance,Clamp01(Y.groundWet*grip*(.8f+.4f*sunk)));
             float distance=V.Distance(lastPrint[i],p);
             float speed=Car.Body.GetPointVelocity(p).magnitude;
             float slip=Max(0,Abs(wheel.rpm)*wheel.radius*PI/30f-speed-.35f);

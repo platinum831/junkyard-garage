@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Wet tracks compact under load with raised shoulders. Excavation slopes settle and exposed earth darkens with depth.
+
 County roads rebuilt with shoulders, painted lanes, crossings and wet asphalt. Checked all eight outer curve joins.
 
 Five tree species and rocky ridges. Winch anchors and all 29 pedestrian routes tested.
