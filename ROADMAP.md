@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+House3 interior complete. Read the field guide at the study with E.
+
 House2 interior complete. Check customer requests at the repair office with E.
 
 House1 interior complete. Browse local jobs at the dispatch desk with E.
