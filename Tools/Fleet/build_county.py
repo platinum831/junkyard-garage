@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Diner':[0]}
+doors={'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -271,6 +271,28 @@ if name=='Diner':
     for z in [.72,1.31]:box('Handle',.83,-Y+.92,H+z,.45,.21,.18,pale)
     for x in [-.33,0,.33]:box('Steam',x,-Y+.92,H+2.23,.085,.07,.67,pale,ry=.27)
 elif name=='Motel':
+    for x in [-5.4,0,5.4]:box('Party wall',x,0,1.8,.18,15.6,3.6,wall)
+    for x,c in zip([-8.1,-2.7,2.7,8.1],[paint,brick,blue,wood]):
+        box('Rug',x,-2,.058,3.84,4.5,.02,c)
+        for k in [-1,1]:box('Border',x,-2+k*2.05,.072,3.64,.09,.01,pale)
+        box('Headboard',x+2.31,0,.87,.15,2.54,1.65,wood)
+        box('Bed',x+1.1,0,.38,2.32,2.28,.62,wood)
+        box('Mattress',x+1.1,0,.79,2.32,2.31,.26,pale)
+        box('Quilt',x+.77,0,.84,1.69,2.35,.23,c)
+        for k in [-1,1]:
+            box('Pillow',x+1.91,k*.51,.98,.5,.88,.18,light)
+            box('Nightstand',x+1.87,k*1.72,.45,.79,.8,.8,pine)
+            form('Lamp',x+1.87,k*1.72,[(.85,.16,.16),(1.19,.06,.06)],iron)
+            form('Linen',x+1.87,k*1.72,[(1.19,.27,.27),(1.51,.16,.16)],light)
+        box('Cabinet',x+1.85,-5,.59,1,2.72,1.11,wood)
+        box('TV',x+1.91,-5,1.8,.21,2.11,1.32,iron)
+        box('Screen',x+1.79,-5,1.8,.04,1.98,1.19,blue)
+        box('Wardrobe',x-1.94,4,1.29,1,2,2.55,wood)
+        for k in [-1,1]:box('Handle',x-1.39,4+k*.12,1.29,.12,.055,.4,gold)
+        box('Desk',x,6.98,.96,3.8,.97,.14,pine)
+        for k in [-1,1]:box('Leg',x+k*1.73,6.98,.48,.16,.81,.94,iron)
+        box('Frame',x,7.61,2.35,2.67,.14,1.6,wood)
+        box('Print',x,7.51,2.35,2.45,.07,1.38,c)
     for x in [-8.1,-2.7,2.7,8.1]:
         entry(x-1.23);pane(x+1.07,2.05,2.03,1.55)
         front('Room number plate',x-2.27,1.72,.23,.31,accent,.16)

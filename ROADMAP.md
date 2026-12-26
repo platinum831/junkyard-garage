@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Motel rooms complete. Use E beside a bed twice to rest until 07:00. Customer deadlines still apply.
+
 Diner interior complete. Walk past the booths and use E at the register to browse jobs.
 
 Grandstand now has a cantilevered race canopy, stepped seating and safety rails.
