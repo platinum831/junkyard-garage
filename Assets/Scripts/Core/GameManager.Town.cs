@@ -181,6 +181,8 @@ namespace JunkyardGarage
             }
             if(WorldBuilder.rooms.TryGetValue("Riverside",out var inn)&&Near(inn,0,1,2.15f))
                 return Rest(4,"River Inn");
+            if(WorldBuilder.rooms.TryGetValue("House5",out var cottage)&&Near(cottage,0,1,2.15f))
+                return Rest(5,"Guest cottage");
             if(WorldBuilder.motel){
                 for(int i=0;i<4;i++){
                     if(!Near(WorldBuilder.motel,-8.1f+i*5.4f,0,2.08f))continue;

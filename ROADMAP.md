@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+House5 interior complete. Rest until 07:00 at the guest cottage with E.
+
 House4 interior complete. Manage your crew at the crew office with E.
 
 House3 interior complete. Read the field guide at the study with E.
