@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+SouthsideHomes interior complete. Manage your crew at the contractor offices with E.
+
 AutoParts interior complete. Browse vehicle parts at the parts desk with E.
 
 HillsideHomes interior complete. Review customer repairs at the home offices with E.
