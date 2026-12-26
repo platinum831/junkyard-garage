@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -301,6 +301,37 @@ elif name=='Motel':
     front('Arrow',-6,H-.93,3.24,.21,accent,.18)
     for s in [-1,1]:front('Arrowhead',-4.68,H-.93+s*.24,.84,.19,accent,.18,.1,s*.64)
 elif name=='Library':
+    box('Runner',0,-2.5,.06,3.7,9.4,.022,brick)
+    for s in [-1,1]:
+        box('Gold braid',s*1.73,-2.5,.074,.056,9.4,.012,gold)
+        for y in [-4,-.5,3,6.4]:
+            x=s*6.94
+            box('Backing',x,y+.26,1.31,5.9,.1,2.52,wood)
+            for k in [-1,0,1]:box('Upright',x+k*2.91,y,1.31,.12,.64,2.52,wood)
+            for k in range(6):
+                h=.21+.45*k
+                box('Shelf',x,y,h,6,.68,.09,pine)
+                if k==5:continue
+                for j in range(20):
+                    height=.26+.04*((j*7+k)%4)
+                    c=[blue,paint,iron,brick,wall,wood,gold][(j*3+k+int(y))%7]
+                    box('Manual',x+(j-9.5)*.28,y-.04,h+.045+height*.5,.24,.42,height,c)
+        box('Study table',s*2.8,-3,.97,1.25,3,.12,wood)
+        for k in [-1,1]:
+            box('Support',s*2.8,-3+k*1.31,.51,1,.1,.92,pine)
+            box('Notebook',s*2.8,-3+k*.84,1.07,.61,.42,.08,pale)
+    box('Help desk',0,2.9,.56,5,1,1,wood)
+    box('Desktop',0,2.9,1.13,5.22,1.21,.16,pine)
+    for k in [-1,1]:
+        box('Reference book',k*.23,2.6,1.28,.46,.55,.13,pale,ry=-k*.14)
+        box('Cover',k*.23,2.6,1.225,.5,.6,.05,brick,ry=-k*.14)
+        form('Lamp base',k*1.97,2.87,[(1.21,.23,.23),(1.28,.06,.06),(1.71,.04,.04)],gold)
+        box('Green shade',k*1.97,2.87,1.73,.66,.34,.19,'407961')
+    box('File cabinet',0,6.61,1.14,5,1,2.2,wood)
+    for j in range(7):
+        for k in range(6):
+            box('Drawer',(j-3)*.69,6.08,.29+.35*k,.65,.1,.31,pine)
+            box('Pull',(j-3)*.69,6,.29+.35*k,.18,.09,.06,gold)
     entry(0)
     for s in [-1,1]:
         for x in [4.5,7,9.5]:pane(s*x,3.74,1.78,4.89)

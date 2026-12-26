@@ -183,6 +183,11 @@ namespace JunkyardGarage
                 }
             }
             restRoom=-1;
+            if(Near(WorldBuilder.library,0,2.6f,2.2f)){
+                PromptText="E   Read the field guide";
+                if(use)OpenHowToPlay();
+                return true;
+            }
             if(Near(WorldBuilder.diner,0,3,2.35f)){
                 PromptText="E   Browse local jobs at the diner register";
                 if(use)OpenJobs();

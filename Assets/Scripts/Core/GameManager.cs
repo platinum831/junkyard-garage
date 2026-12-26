@@ -455,6 +455,11 @@ namespace JunkyardGarage
                 return;
             }
 
+            if (howToReturn == GameMode.Playing)
+            {
+                ResumeGameplay();
+                return;
+            }
             if (howToReturn == GameMode.Paused)
             {
                 Mode = GameMode.Paused;

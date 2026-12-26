@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace JunkyardGarage {
  public static partial class WorldBuilder {
-    internal static Transform diner,motel;
+    internal static Transform diner,motel,library;
     static readonly Dictionary<string,Mesh> countyMeshes=new Dictionary<string,Mesh>();
     static GameObject Furnish(GameObject obj,Mesh mesh){
         obj.AddComponent<MeshCollider>().sharedMesh=mesh;
@@ -57,6 +57,10 @@ namespace JunkyardGarage {
         if(mesh.subMeshCount==2){
             var renderer=obj.GetComponent<Renderer>();
             renderer.sharedMaterials=new[]{renderer.sharedMaterial,windowMat};
+        }
+        if(id=="Library"){
+            library=obj.transform;
+            return Furnish(obj,mesh);
         }
         if(id=="Motel"){
             motel=obj.transform;
