@@ -1,0 +1,74 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Junkyard Garage · County map</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121d22;color:#f4f4e7;font:15px system-ui;height:100dvh;display:grid;grid-template-columns:338px auto;overflow:hidden}aside{padding:24px 20px 10px;display:flex;flex-direction:column;min-height:0}b,small{font:bold 12px monospace;color:#ffb558;letter-spacing:1px}h1{margin:6px 0 20px;font-size:30px;letter-spacing:-1px}button,input,select{font:inherit;color:inherit;cursor:pointer;background:#23343c;border:1px solid #41535b;border-radius:6px;padding:10px}button:hover,button:focus-visible{border-color:#ffb558}input,select{width:100%;margin:6px 0 14px}input{cursor:text}nav{display:flex;gap:4px;margin-bottom:12px}nav button{font-size:12px;padding:7px;flex:1}.on{background:#ffb558;color:#131e24}#list{overflow:auto;flex:1}#list button{display:flex;align-items:center;gap:9px;border:none;background:none;text-align:left;width:100%;border-bottom:1px solid #304047;border-radius:0;padding:11px 5px}#list button:hover,#list .active{background:#294148}#list span{font-size:12px;color:#adbec6;margin-left:auto}main{position:relative;overflow:hidden;touch-action:none;background:#243637;cursor:grab;user-select:none}main:active{cursor:grabbing}
+#world{position:absolute;transform-origin:0 0;background:url("Atlas.jpg") center/100% 100% no-repeat}svg{position:absolute;width:100%;height:100%;overflow:visible;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border-radius:50%;font:700 12px monospace;background:#14222a;border:2px solid var(--c);box-shadow:0 2px 5px #0008;color:white}.pin:hover,.pin.active{background:#ffb558;color:#111;border-color:white;z-index:4}.pin:hover:after,.pin.active:after{content:attr(aria-label);position:absolute;bottom:28px;left:50%;transform:translateX(-50%);padding:6px;background:#112027;color:white;border-radius:4px;white-space:nowrap}.pin:hover{z-index:8}
+#tools{position:absolute;right:15px;top:15px;display:grid;gap:5px}#tools button{background:#122027;font-weight:bold;font-size:19px}#info,#scale{position:absolute;left:14px;background:#101d23f5;padding:14px;border-radius:8px;box-shadow:0 6px 16px #0003}#info{bottom:14px;width:min(355px,calc(100% - 28px));cursor:default}#scale{top:14px;font:12px monospace;padding:9px}#bar{height:6px;border:solid white;border-width:0 1px 1px;margin:5px 0}h2{margin:5px 0;font-size:22px}p{margin:5px 0;color:#cedadb;font-size:13px}a{color:#ffb558}#info button{float:right;padding:4px 9px}#route{color:#ffcc78}footer{padding:10px 0;font-size:13px}label{display:block}
+@media(max-width:730px){body{grid-template-columns:1fr;grid-template-rows:56% 44%}main{grid-row:1}aside{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}aside>b,h1,footer{display:none}nav,#list{grid-column:1/3;margin:0}aside{grid-template-rows:auto auto 1fr}input,select{margin:4px 0}#info{padding:9px;bottom:6px}h2{font-size:16px}p{font-size:12px}#tools button{padding:7px}}
+</style>
+<aside><b>JUNKYARD GARAGE &nbsp; / &nbsp; UNITY</b><h1>County road map</h1>
+<label><small>START FROM</small><select id="start"></select></label><label><small>DESTINATION</small><input id="search" type="search" placeholder="Find a building or service"></label>
+<nav></nav><div id="list"></div><footer><a href="Roadmap.html">Development roadmap</a></footer></aside>
+<main tabindex="0" aria-label="County map. Drag to pan or use arrow keys."><div id="world"><svg viewBox="0 0 600 520"></svg></div><div id="scale">↑ N &nbsp; <span></span><div id="bar"></div></div><div id="tools"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Fit county">⤢</button></div><div id="info"></div></main>
+<script>
+const places=[["Bay 01",-11,13.5,"Garage","Main workshop and vehicle lift"],["West Works",-144,39,"Garage","Heavy equipment yard and sales office"],["Junkyard",10,-35,"Garage","Browse salvage vehicles"],["Paint booth",-3,-11,"Garage","Vehicle paint and finishes"],["Car wash",-19,-20,"Garage","Wash a muddy vehicle"],["Parts counter",-10,35,"Garage","Tools and supplies"],["Custom shop",35,9,"Garage","Vehicle customization"],["Crew",35,-9,"Garage","Manage your mechanics"],["Diner",48,-16,"Town","Browse local jobs"],["Motel",-48,-18,"Town","Rest until morning"],["Library",20,49,"Town","Read the field guide"],["Warehouse",-48,23,"Town","Browse hauling jobs"],["Hardware",48,21,"Town","Buy workshop tools"],["Apartments",48,52,"Town","Review customer requests"],["Hillside homes",-48,53,"Town","Review customer repairs"],["Auto parts",48,-52,"Town","Browse vehicle parts"],["Southside homes",-48,-53,"Town","Manage your crew"],["Marina",194,53,"County","Check waterfront jobs"],["Sawmill",205,-99,"County","Recruit mill workers"],["Freight depot",-187,116,"County","Check the daily freight route"],["Race shop",-164,-107,"County","Review race setup"],["River Inn",52,135,"County","Rest until 07:00"],["Village mill",-182,-207,"Village","Read the field guide"],["Village store",-206,-203,"Village","Browse tools and supplies"],["Cottage 1",-158,-204,"Village","Browse local jobs"],["Cottage 2",-142,-209,"Village","Check customer requests"],["Cottage 3",-126,-204,"Village","Read the field guide"],["Cottage 4",-110,-209,"Village","Manage your crew"],["Cottage 5",-94,-204,"Village","Rest until 07:00"],["Lookout",193,131,"County","Check the daily freight route"],["Grandstand",-179,-163,"County","Review race setup"],["Practice pad",-167,-58,"County","Slalom and handling practice"],["Pit apron",-152,-142,"County","South paddock"]],$=s=>document.querySelector(s),map=$('main'),world=$('#world'),info=$('#info'),start=$('#start'),search=$('#search'),list=$('#list'),svg=$('svg')
+const groups={All:'',Garage:'#ffb558',Town:'#fff5cd',County:'#65ebdf',Village:'#d8b2ff'},number=i=>String(i+1).padStart(2,'0')
+let group='All',dest=-1,x=0,y=0,k=1,base=1
+const pins=places.map(([name,u,v,g],i)=>{
+ start.add(new Option(name,i));let p=document.createElement('button');p.className='pin';p.textContent=number(i);p.setAttribute('aria-label',name);p.style.setProperty('--c',groups[g]);p.onclick=()=>select(i);world.append(p);return p
+})
+for(let g in groups){let b=document.createElement('button');b.textContent=g;b.onclick=()=>{group=g;filter()};$('nav').append(b)}
+function filter(){
+ list.replaceChildren();for(let b of document.querySelectorAll('nav button'))b.className=b.textContent==group?'on':''
+ pins.forEach((pin,i)=>{let [name,u,v,g,desc]=places[i],ok=(group=='All'||g==group)&&(name+' '+desc).toLowerCase().includes(search.value.toLowerCase().trim())
+ pin.hidden=!ok&&i!=dest&&i!=+start.value;pin.classList.toggle('active',i==dest)
+ if(ok){let b=document.createElement('button');b.innerHTML='<b style="color:'+groups[g]+'">'+number(i)+'</b>'+name+'<span>'+g+'</span>';if(i==dest)b.className='active';b.onclick=()=>select(i);list.append(b)}})
+ if(!list.children.length)list.textContent='No matches. Try All or another search.'
+}
+function paint(){world.style.cssText='width:'+600*k+'px;height:'+520*k+'px;transform:translate('+x+'px,'+y+'px)'
+ pins.forEach((p,i)=>{p.style.left=(300+places[i][1])*k+'px';p.style.top=(260-places[i][2])*k+'px';let hide=i!=dest&&i!=+start.value&&pins.some((q,j)=>j!=i&&!q.hidden&&(j<i||j==dest||j==+start.value)&&Math.hypot(places[i][1]-places[j][1],places[i][2]-places[j][2])*k<27);p.style.visibility=hide?'hidden':''})
+ let m=k<1.8?50:k<5?20:10;$('#bar').style.width=m*k+'px';$('#scale span').textContent=m+' m'}
+function fit(){base=Math.min(map.clientWidth/600,map.clientHeight/520);k=base;x=(map.clientWidth-600*k)/2;y=(map.clientHeight-520*k)/2;paint()}
+function zoom(f,u=map.clientWidth/2,v=map.clientHeight/2){let n=Math.max(base,Math.min(16,k*f));x=u-(u-x)*n/k;y=v-(v-y)*n/k;k=n;paint()}
+function select(i){dest=i;draw();let [path]=route(places[start.value],places[i]);let pts=path.concat([places[i].slice(1),places[start.value].slice(1)]),xs=pts.map(q=>q[0]),zs=pts.map(q=>q[1]);let l=Math.min(...xs),r=Math.max(...xs),t=Math.max(...zs),b=Math.min(...zs);let h=map.clientHeight-info.offsetHeight-25;k=Math.max(base,Math.min(6,(map.clientWidth-106)/(r-l||1),(h-80)/(t-b||1)));x=map.clientWidth/2-(300+(l+r)/2)*k;y=h*.52-(260-(t+b)/2)*k;paint()}
+search.oninput=()=>{filter();paint()};search.onkeydown=e=>{if(e.key=='Enter')list.querySelector('button')?.click()};start.onchange=()=>dest<0?draw():select(dest)
+let drag
+map.onpointerdown=e=>{if(e.target.closest('button,#info'))return;drag=[e.clientX-x,e.clientY-y];map.setPointerCapture(e.pointerId)}
+map.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];paint()}}
+map.onpointerup=map.onpointercancel=()=>drag=null
+map.onwheel=e=>{e.preventDefault();let r=map.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)}
+map.onkeydown=e=>{let a={ArrowUp:[0,40],ArrowDown:[0,-40],ArrowLeft:[40,0],ArrowRight:[-40,0]}[e.key];if(a){e.preventDefault();x+=a[0];y+=a[1];paint()}}
+let controls=document.querySelectorAll('#tools button');controls[0].onclick=()=>zoom(1.45);controls[1].onclick=()=>zoom(1/1.45);controls[2].onclick=fit;window.onresize=fit
+
+// Centre lines in Unity X/Z metres. One node per metre plus bend samples.
+let edges=new Map(),points=[]
+function node(x,z){let id=Math.round(x*100)+','+Math.round(z*100);if(!edges.has(id)){edges.set(id,[]);points.push([x,z,id])}return id}
+function line(fn,n){let last;for(let i=0;i<=n;i++){let [a,b]=fn(i),id=node(a,b);if(last){let w=Math.hypot(a-last[0],b-last[1]);edges.get(id).push([last[2],w]);edges.get(last[2]).push([id,w])}last=[a,b,id]}}
+for(let s of [-1,1]){
+ line(i=>[s*240,i-154],308);line(i=>[i-214,s*180],428)
+ line(i=>[s*(28+i),2],212);line(i=>[s*28,i-28],56);line(i=>[i-28,s*28],56)
+ for(let t of [-1,1])line(i=>[s*(214+26*Math.cos(i*Math.PI/80)),t*(154+26*Math.sin(i*Math.PI/80))],40)
+}
+for(let a of [-96,96,162])line(i=>[a,i-180],360)
+line(i=>[-28,i+28],152);line(i=>[0,i-180],152)
+const coords=new Map(points.map(p=>[p[2],p]))
+function route(a,b){
+ function nearest(p){if(p===places[0])return '-1100,-2800';let score=Infinity,res;for(let q of points){
+ if((p[1]<108&&q[0]>108)||(p[1]>144&&q[0]<144))continue
+ let d=Math.hypot(p[1]-q[0],p[2]-q[1]);if(d<score){score=d;res=q[2]}}return res}
+ let from=nearest(a),to=nearest(b),dist=new Map([[from,0]]),prev=new Map(),queue=new Set([from])
+ while(queue.size){let u;for(let j of queue)if(!u||dist.get(j)<dist.get(u))u=j;queue.delete(u);if(u==to)break
+ for(let [v,w] of edges.get(u)){let n=dist.get(u)+w;if(n<(dist.get(v)??Infinity)){prev.set(v,u);dist.set(v,n);queue.add(v)}}}
+ let path=[];for(let n=to;n;n=prev.get(n))path.unshift(coords.get(n))
+ return [path,Math.round(dist.get(to))]
+}
+function draw(){
+ filter();paint();svg.innerHTML=''
+ if(dest<0){info.innerHTML='<small>COUNTY GUIDE &nbsp; / &nbsp; 33 STOPS</small><h2>Where are you headed?</h2><p>Choose a stop for a route. Drag to pan and zoom in for more markers.</p>';return}
+ let a=places[start.value],b=places[dest], [path,m]=route(a,b)
+ function stroke(arr,color,width,dash=''){let pts=arr.map(([x,z])=>(300+x)+','+(260-z)).join(' ');svg.innerHTML+='<polyline points="'+pts+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'}
+ if(a!=b){stroke(path,'#11232c',8);stroke(path,'#ffbe46',4);stroke([a.slice(1),path[0]],'white',3,'4 4');stroke([path.at(-1),b.slice(1)],'white',3,'4 4')}
+ info.innerHTML='<button aria-label="Clear route">×</button><small>'+b[3].toUpperCase()+' &nbsp; / &nbsp; X '+b[1]+' &nbsp; Z '+b[2]+'</small><h2>'+b[0]+'</h2><p>'+b[4]+'</p><p id=route>'+(a==b?'Starting point':a[0]+' · '+m+' m on road')+'</p>'+(a==b?'':'<p>Dashed lines show offsets to the road. Check access on site.</p>')
+ info.querySelector('button').onclick=()=>{dest=-1;draw();fit()}
+}
+fit();draw()
+</script></html>

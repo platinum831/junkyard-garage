@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+County driving map available with 33 searchable locations, route distances and three river crossings.
+
 Rolling off-road terrain shares the excavator grid. Tested hillside cuts, tree placement and all building entrances.
 
 Wet tracks compact under load with raised shoulders. Excavation slopes settle and exposed earth darkens with depth.
