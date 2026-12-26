@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Riverside':[0],'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -359,6 +359,19 @@ def fit_out():
                     form('Slick',x+k*.91,y,[(1.39,.59,.59),(1.91,.59,.59)],black,12)
                     form('Wheel',x+k*.91,y,[(1.91,.42,.42),(1.95,.42,.42)],zinc,12)
         for y in [9,16]:lounge(0,y,paint)
+    elif name=='Riverside':
+        service_desk(0,1)
+        for s in [-1,1]:
+            for y in [-12,-5,5,13]:
+                lounge(s*6.5,y,brick if y<0 else blue)
+                x=s*8.76
+                form('Pot',x,y,[(.05,.36,.36),(.71,.49,.49)],wood)
+                form('Foliage',x,y,[(.68,.12,.12),(1.56,.61,.61),(2.46,.11,.11)],'528459')
+        box('Runner',0,-8,.057,3.4,18,.015,paint)
+        box('Hearth',0,16.86,1.64,6,1.45,3.18,brick)
+        box('Mantle',0,16.1,2.14,6.45,.75,.2,wood)
+        box('Fireplace',0,16.1,.97,3,.18,1.7,black)
+        for j in range(8):box('Log',j*.34-1.17,15.79,.31,.27,.62,.36,wood)
 
 def diner():
     for x in range(-10,10):

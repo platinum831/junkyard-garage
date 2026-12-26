@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Riverside interior complete. Rest until 07:00 at the inn reception with E.
+
 Speedway interior complete. Review race setup at the race control with E.
 
 Freight interior complete. Check the daily freight route at the dispatch terminal with E.

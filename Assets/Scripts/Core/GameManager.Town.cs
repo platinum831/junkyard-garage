@@ -160,26 +160,31 @@ namespace JunkyardGarage
             bool Near(Transform room,float x,float z,float radius){
                 return room&&(room.InverseTransformPoint(at)-new Vector3(x,0,z)).sqrMagnitude<radius*radius;
             }
+            bool Rest(int i,string label){
+            if(Data.job.active){
+                PromptText="Finish your active driving job before sleeping";
+                if(use)restRoom=-1;
+                return true;
+            }
+            bool confirm=restRoom==i&&Time.unscaledTime<restUntil;
+            PromptText=confirm?"E   Confirm rest until 07:00   /   Deadlines still apply":"E   Rest until 07:00   /   "+label;
+            if(use){
+                if(!confirm){restRoom=i;restUntil=Time.unscaledTime+5;return true;}
+                restRoom=-1;
+                float hours=7-Data.hour;
+                if(hours<=0)hours+=24;
+                AdvanceClock(hours*GameBalance.DayLengthSeconds/24f);
+                SaveProgress(false);
+                UI.ShowToast("Rested until 07:00",2);
+            }
+            return true;
+            }
+            if(WorldBuilder.rooms.TryGetValue("Riverside",out var inn)&&Near(inn,0,1,2.15f))
+                return Rest(4,"River Inn");
             if(WorldBuilder.motel){
                 for(int i=0;i<4;i++){
                     if(!Near(WorldBuilder.motel,-8.1f+i*5.4f,0,2.08f))continue;
-                    if(Data.job.active){
-                        PromptText="Finish your active driving job before sleeping";
-                        if(use)restRoom=-1;
-                        return true;
-                    }
-                    bool confirm=restRoom==i&&Time.unscaledTime<restUntil;
-                    PromptText=confirm?"E   Confirm rest until 07:00   /   Deadlines still apply":"E   Rest until 07:00   /   Room "+(i+1);
-                    if(use){
-                        if(!confirm){restRoom=i;restUntil=Time.unscaledTime+5;return true;}
-                        restRoom=-1;
-                        float hours=7-Data.hour;
-                        if(hours<=0)hours+=24;
-                        AdvanceClock(hours*GameBalance.DayLengthSeconds/24f);
-                        SaveProgress(false);
-                        UI.ShowToast("Rested until 07:00",2);
-                    }
-                    return true;
+                    return Rest(i,"Room "+(i+1));
                 }
             }
             restRoom=-1;
