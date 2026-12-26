@@ -275,6 +275,20 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(4);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("Lookout",out var tower)&&tower){
+                var local=tower.InverseTransformPoint(at);
+                bool up=local.y>7.9f&&Mathf.Abs(local.x)<2.3f&&Mathf.Abs(local.z)<2.3f;
+                if(up||Near(tower,-2,-1.1f,1.12f)){
+                    PromptText=up?"E   Descend to the ranger station":"E   Climb to the lookout";
+                    if(use)Player.Teleport(tower.TransformPoint(up?new Vector3(-1.26f,.12f,-1.1f):new Vector3(0,8.22f,0)),tower.eulerAngles.y+180);
+                    return true;
+                }
+            }
+            if(WorldBuilder.rooms.TryGetValue("Lookout",out room)&&Near(room,0f,1,1.77f)){
+                PromptText="E   Check the daily freight route";
+                if(use){UI.ShowToast(FreightOpen?FreightSite+"   /   $"+FreightPay+"   /   Load at West Works":"Delivery complete today",5);}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();
