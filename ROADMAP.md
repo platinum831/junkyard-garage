@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Warehouse interior complete. Browse hauling jobs at the dispatch counter with E.
+
 Library interior complete. Use E at the central desk to read the field guide and return to the library.
 
 Motel rooms complete. Use E beside a bed twice to rest until 07:00. Customer deadlines still apply.

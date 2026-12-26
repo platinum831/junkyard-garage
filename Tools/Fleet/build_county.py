@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -193,6 +193,38 @@ def walkable_shell():
     for s in [-1,1]:
         box('Panelling',s*(X-.25),0,.63,.09,D-.44,1.25,wood)
         box('Rail',s*(X-.26),0,1.28,.12,D-.44,.09,pine)
+
+def service_desk(x,y):
+    box('Front desk',x,y,.59,2.55,.84,1.08,paint)
+    box('Kickplate',x,y-.43,.18,2.46,.04,.13,iron)
+    box('Worktop',x,y,1.16,2.72,.96,.1,pine)
+    box('Terminal stand',x,y,1.35,.13,.12,.3,iron)
+    box('Monitor',x,y,1.64,.85,.14,.53,iron)
+    box('Display',x,y-.08,1.64,.76,.03,.43,blue)
+    for j in range(3):box('Text',x-.04,y-.1,1.75-j*.1,.51-.08*j,.01,.028,light)
+    box('Keyboard',x,y-.26,1.24,.64,.21,.05,black)
+    box('Ledger',x+.86,y,1.27,.47,.56,.11,pale)
+    box('Spine',x+.64,y,1.27,.06,.57,.12,accent)
+
+def rack(x,y):
+    for s in [-1,1]:
+        for t in [-1,1]:box('Upright',x+s*1.87,y+t*.55,1.47,.13,.13,2.84,blue)
+    for k in range(3):
+        z=.22+k*.91
+        box('Steel shelf',x,y,z,3.86,1.22,.12,rust)
+        for j in range(3):
+            a=x+(j-1)*1.19
+            box('Carton',a,y,z+.42,1.1,1,.7,wood if (j+k)%2 else pine)
+            box('Strap',a,y,z+.42,.14,1.02,.72,pale)
+            box('Label',a+.28,y-.512,z+.49,.25,.014,.17,light)
+
+def fit_out():
+    if name=='Warehouse':
+        service_desk(5.5,1)
+        for x in [-7.5,-2.5]:
+            for y in [-5,-1,3,6.4]:rack(x,y)
+        for x in [3,8]:rack(x,6.4)
+        for x in [4,7]:box('Safety line',x,-4,.052,.09,7,.007,gold)
 
 def diner():
     for x in range(-10,10):
@@ -223,7 +255,7 @@ def diner():
         for k in range(5):box('Special',x,7.54,2.87-k*.25,2.6-.21*(k%3),.04,.055,pale)
 
 if name not in ('Grandstand','Lookout'):
-    if openings:walkable_shell()
+    if openings:walkable_shell();fit_out()
     else:
         box('Shell',0,0,H/2,W,D,H,wall if factory else paint)
         box('Plinth',0,0,.27,W+.22,D+.22,.54,base)
@@ -423,6 +455,10 @@ elif factory:
     span=W/count
     for i in range(count):
         x=-X+span*(i+.5)
+        if x in openings:
+            entry(x)
+            canopy(x,2.8,3.1)
+            continue
         dock(x,min(span*.73,7),min(H-2.16,5.2))
         if H>8:pane(x,H-2.78,span*.71,.91)
         if name=='Freight':
@@ -439,6 +475,7 @@ elif factory:
         for s in [-1,1]:front('Sliding panel',s*4.64,1.53,1.78,3.06,wood,.19,.19)
     for i in range(count+1):
         x=-X+.28+i*(W-.56)/count
+        if any(abs(x-door)<1.04 for door in openings):continue
         front('Girder',x,(H-1.67)/2,.23,H-1.67,wood if name=='Sawmill' else edge,.15,.21)
     if name=='Speedway':
         for i in range(48):

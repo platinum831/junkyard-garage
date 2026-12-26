@@ -183,6 +183,11 @@ namespace JunkyardGarage
                 }
             }
             restRoom=-1;
+            if(WorldBuilder.rooms.TryGetValue("Warehouse",out var room)&&Near(room,5.5f,1,2.15f)){
+                PromptText="E   Browse hauling jobs";
+                if(use){OpenJobs();}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();
