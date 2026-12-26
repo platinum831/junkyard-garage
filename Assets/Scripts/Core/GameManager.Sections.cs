@@ -113,6 +113,18 @@ namespace JunkyardGarage
                             if(Btn(206,y,190,"Older",false,receiptIndex+1<Y.receipts.Count))receiptIndex++;
                             y+=58;
                             foreach(var line in receipt.lines)Note(ref y,line);
+                            var prior=receipt.delivered;
+                            if(prior!=null&&receipt.returnId==0){
+                                if(Y.day>receipt.warrantyThrough)Note(ref y,"Warranty expired on day "+receipt.warrantyThrough);
+                                else{
+                                    Note(ref y,"One repeat repair covered through day "+receipt.warrantyThrough+". Customer pays $0.");
+                                    foreach(int fault in prior.done){
+                                        int id=fault;
+                                        var cost=Y.FixCost(prior,id);
+                                        Row(ref y,Catalog.problems[id].l,Y.RoomFor(prior)?"Shop estimate $"+cost+"    /    Due in 3 days":"Free a suitable bay first.","Book return",()=>Y.ReturnJob(receipt,id),Y.RoomFor(prior));
+                                    }
+                                }
+                            }
                             break;
                         }
                     }
@@ -228,7 +240,8 @@ namespace JunkyardGarage
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
             if(c.Job&&c.Full)Note(ref y,c.roadVerified?"ROAD TEST    /    Passed":"Optional road test    /    Drive 100 m, reach 30 km/h and stop.");
             if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");
-            if(c.Job){
+            if(c.warrantyOf>0)Note(ref y,"Warranty for #"+c.warrantyOf+"    /    Shop spent $"+c.spent+"    /    Customer $0");
+            if(c.Job&&c.warrantyOf==0){
                 bool identified=c.issues.All(i=>KnownFault(c,i));
                 int projected=Y.JobEstimate(c);
                 Row(ref y,c.quoted?"Saved estimate    /    $"+c.estimate:"Shop cost estimate",

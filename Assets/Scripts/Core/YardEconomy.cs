@@ -114,7 +114,8 @@ namespace JunkyardGarage
         public int transmission,ownedBoxes;
         public int[] kit=new int[20],bike=new int[3];
         public List<int> issues=new List<int>(),done=new List<int>();
-        public bool Job => fee>0;
+        public int warrantyOf;
+        public bool Job => fee>0||warrantyOf>0;
         public bool Full => done.Count==issues.Count;
         public YardCatalog.Item Type => YardCatalog.Get.cars[model];
         public bool Wish => (wishEngine>0 && engine>=wishEngine)||(wishPaint>=0 && paint==wishPaint);
@@ -259,6 +260,7 @@ namespace JunkyardGarage
         }
         public int Price(ProjectCar c)
         {
+            if(c.warrantyOf>0)return 0;
             if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);
             float mods=c.glow>=0?.04f:0,kit=0,bike=0;
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;
@@ -322,6 +324,16 @@ namespace JunkyardGarage
         }
         [Serializable] public class Receipt {
             public string heading;
+            public int warrantyThrough,returnId;
+            public string deliveredJson;
+            [NonSerialized] ProjectCar snapshot;
+            public ProjectCar delivered {
+                get {
+                    if(snapshot==null&&!string.IsNullOrEmpty(deliveredJson))
+                        snapshot=JsonUtility.FromJson<ProjectCar>(deliveredJson);
+                    return snapshot;
+                }
+            }
             public List<string> lines=new List<string>();
         }
         public List<Receipt> receipts=new List<Receipt>();
@@ -332,7 +344,7 @@ namespace JunkyardGarage
             message="Estimated shop cost $"+c.estimate+"   /   Expected net $"+(Price(c)-c.estimate);
         }
         public void SubmitRevision(ProjectCar c,bool acceptCounter=false){
-            if(!c.Job||!garage.Contains(c)||!c.quoted||c.Full||
+            if(c.warrantyOf>0||!c.Job||!garage.Contains(c)||!c.quoted||c.Full||
                c.issues.Any(i=>!c.done.Contains(i)&&(c.diagnosed&(1<<i))==0))return;
             int offer=acceptCounter?c.counterFee:c.ProposedFee;
             if(offer<=0||offer==c.AgreedFee)return;
@@ -349,10 +361,36 @@ namespace JunkyardGarage
             message=c.owner+" approved $"+offer+". Payment due at handover.";
         }
         public int RepairSpend(ProjectCar c,int id)=>c.jobCosts!=null&&id<c.jobCosts.Length?c.jobCosts[id]:0;
+        public bool ReturnJob(Receipt original,int fault){
+            if(original==null||!receipts.Contains(original)||original.returnId!=0||day>original.warrantyThrough)return false;
+            var car=original.delivered;
+            if(car==null||car.uid<=0||!car.done.Contains(fault)||!RoomFor(car))return false;
+            var c=JsonUtility.FromJson<ProjectCar>(original.deliveredJson);
+            c.warrantyOf=car.uid;c.uid=++serial;c.kind="Warranty";c.due=day+3;
+            c.issues=new List<int>{fault};c.done.Clear();
+            c.buy=c.spent=c.fee=c.tip=c.bonus=c.approvedFee=c.counterFee=c.lastOffer=c.quoteAttempts=c.estimate=0;
+            c.jobCosts=null;c.quoted=c.roadVerified=false;
+            c.inspections=c.diagnosed=c.baseline=c.verified=c.meterChecks=c.meterFailed=0;
+            c.intermittent&=1<<fault;c.fieldWork=null;c.wishPaint=-1;c.wishEngine=0;
+            if(fault==5){c.railMm=null;c.glassReplaced=0;}
+            garage.Add(c);original.returnId=c.uid;
+            original.lines.Add("Warranty #"+c.uid+"    /    "+C.problems[fault].l+"    /    Customer $0");
+            message="Warranty #"+c.uid+" in My bays. Shop covers repairs. Due day "+c.due;
+            return true;
+        }
         void FileReceipt(ProjectCar c,int total,int profit){
             if(receipts==null)receipts=new List<Receipt>();
             var receipt=new Receipt{heading="Day "+day+"    /    "+c.owner+"    /    "+c.Name+"    /    #"+c.uid};
             var lines=receipt.lines;
+            if(c.warrantyOf>0){
+                lines.Add("Warranty for #"+c.warrantyOf+"    /    Customer $0    /    Shop paid $"+c.spent);
+            }else{
+                receipt.warrantyThrough=day+3;
+                // Prepaid materials were consumed on the original order.
+                var delivered=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(c));
+                delivered.materials=false;
+                receipt.deliveredJson=JsonUtility.ToJson(delivered);
+            }
             if(c.quoteAttempts>0){
                 lines.Add("Original $"+c.fee+"    /    Agreed $"+c.AgreedFee+"    /    Proposals "+c.quoteAttempts);
                 if(c.lastOffer>c.CustomerLimit)lines.Add("Declined $"+c.lastOffer+"    /    Prior fee retained");
@@ -377,6 +415,7 @@ namespace JunkyardGarage
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
             if(c.Job)FileReceipt(c,price,profit);
             garage.Remove(c);s.money+=price;points+=gain;earned+=gain;today[5]+=Math.Max(0,profit);
+            if(c.warrantyOf>0){message="Warranty #"+c.uid+" closed. Shop paid $"+c.spent;return;}
             if(c.Job){if(c.tip>0)Award(43);contracts++;today[7]++;if(c.Wish)wishes++;}
             else{sold++;today[3]++;if(c.Type.m)bikesSold++;if(price>=10000)Award(12);if(profit>0)Award(3);}
             message=c.Name+"   /   $"+price+" received   /   $"+profit+" net   /   +"+gain+" pts";
