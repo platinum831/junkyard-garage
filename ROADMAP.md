@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Development roadmap updated. Open Overview to track active work, playtests, suggested priorities and completed features. Status changes stay on this device.
+
 County driving map available with 33 searchable locations, route distances and three river crossings.
 
 Rolling off-road terrain shares the excavator grid. Tested hillside cuts, tree placement and all building entrances.
