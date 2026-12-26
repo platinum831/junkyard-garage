@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Hardware interior complete. Buy workshop tools at the tool counter with E.
+
 Warehouse interior complete. Browse hauling jobs at the dispatch counter with E.
 
 Library interior complete. Use E at the central desk to read the field guide and return to the library.

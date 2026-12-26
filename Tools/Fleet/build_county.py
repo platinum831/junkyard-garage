@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -225,6 +225,19 @@ def fit_out():
             for y in [-5,-1,3,6.4]:rack(x,y)
         for x in [3,8]:rack(x,6.4)
         for x in [4,7]:box('Safety line',x,-4,.052,.09,7,.007,gold)
+    elif name=='Hardware':
+        service_desk(0,1)
+        for x in [-7,-3,3,7]:
+            for y in [-4,4]:
+                box('Pegboard',x,y,1.32,3.21,.15,2.54,wood)
+                box('Bin',x,y,.29,3.4,.91,.48,edge)
+                for k in range(6):
+                    a=x-1.24+.5*k
+                    box('Handle',a,y-.17,1.52,.09,.09,1.09,pine)
+                    box('Head',a,y-.17,2.09,.41,.16,.17,iron)
+                    box('Grip',a,y-.17,1.08,.1,.1,.28,rust)
+                    box('Price',a,y-.1,.81,.27,.06,.14,pale)
+        for x in [-6,0,6]:rack(x,6.68)
 
 def diner():
     for x in range(-10,10):

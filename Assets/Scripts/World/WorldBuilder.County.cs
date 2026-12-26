@@ -60,6 +60,7 @@ namespace JunkyardGarage {
             renderer.sharedMaterials=new[]{renderer.sharedMaterial,windowMat};
         }
         switch(id){
+            case "Hardware":
             case "Warehouse":
                 rooms[id]=obj.transform;
                 return Furnish(obj,mesh);
