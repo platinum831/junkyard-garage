@@ -248,6 +248,11 @@ namespace JunkyardGarage
                 if(use){OpenHowToPlay();}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("VillageStore",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Browse tools and supplies";
+                if(use){OpenBusiness(3);}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();

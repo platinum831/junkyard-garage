@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+VillageStore interior complete. Browse tools and supplies at the supply counter with E.
+
 VillageMill interior complete. Read the field guide at the mill office with E.
 
 WestDepot interior complete. Review the heavy yard offer at the sales desk with E.

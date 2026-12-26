@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'VillageMill':[0],'WestDepot':[0],'Riverside':[0],'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'VillageStore':[0],'VillageMill':[0],'WestDepot':[0],'Riverside':[0],'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -395,6 +395,15 @@ def fit_out():
                 a=x+k*.62-.95
                 form('Sack',a,3.58,[(.05,.23,.26),(.65,.36,.43),(1,.12,.13),(1.14,.17,.19)],pale)
         box('Beam',0,-1,3.18,10.5,.4,.45,wood)
+    elif name=='VillageStore':
+        service_desk(0,1)
+        for s in [-1,1]:
+            rack(s*4.26,3.3)
+            rack(s*4.26,-2.91)
+            for j in range(4):
+                x=s*(2.41+j*1.11)
+                form('Drum',x,0,[(.06,.48,.48),(1.36,.48,.48)],blue if j%2 else rust,12)
+                for z in [.26,1.14]:form('Hoop',x,0,[(z,.49,.49),(z+.08,.49,.49)],iron,12)
 
 def diner():
     for x in range(-10,10):
