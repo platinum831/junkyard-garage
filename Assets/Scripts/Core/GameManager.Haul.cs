@@ -18,6 +18,11 @@ public sealed partial class GameManager {
     }
     void BuyYard(){
         if(Y.heavyYard||!Y.Pay(Data,3500))return;
+        // The sales desk is replaced by the vehicle lift on purchase.
+        if(!driving&&Player&&WorldBuilder.rooms.TryGetValue("WestDepot",out var office)&&office){
+            var local=office.InverseTransformPoint(Player.transform.position);
+            if(Mathf.Abs(local.x)<16&&Mathf.Abs(local.z)<6)Player.Teleport(new V(-144,.13f,30),0);
+        }
         Y.heavyYard=true;Y.message="West Works opened. Follow the west road and turn north at the orange gate.";RefreshTown();
     }
     void BuildDepot(Transform root){
@@ -43,7 +48,7 @@ public sealed partial class GameManager {
             Piece(root,new V(-144+s*11,1,6),new V(10,2,.18f),0x424751);
             Piece(root,new V(-144+s*16,1,25),new V(.18f,2,38),0x424751);
         }
-        if(!Y.heavyYard)Piece(root,new V(-144,1,6),new V(12,.22f,.23f),0xe45128);
+        if(!Y.heavyYard)Piece(root,new V(-144.84f,1,6),new V(10.32f,.22f,.23f),0xe45128);
     }
     void StoreTrailer(){
         if(trailerBody){trailerBody.gameObject.SetActive(false);Destroy(trailerBody.gameObject);}

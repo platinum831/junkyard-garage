@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+WestDepot interior complete. Review the heavy yard offer at the sales desk with E.
+
 Riverside interior complete. Rest until 07:00 at the inn reception with E.
 
 Speedway interior complete. Review race setup at the race control with E.
