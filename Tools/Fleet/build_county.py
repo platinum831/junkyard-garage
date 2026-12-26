@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Lookout':[0],'House5':[0],'House4':[0],'House3':[0],'House2':[0],'House1':[0],'VillageStore':[0],'VillageMill':[0],'WestDepot':[0],'Riverside':[0],'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Grandstand':[0],'Lookout':[0],'House5':[0],'House4':[0],'House3':[0],'House2':[0],'House1':[0],'VillageStore':[0],'VillageMill':[0],'WestDepot':[0],'Riverside':[0],'Speedway':[0],'Freight':[0],'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -448,6 +448,26 @@ def fit_out():
         box('Hatch',-1.49,-1.1,8.15,.98,1.06,.05,iron)
         box('Map table',0,1.44,8.68,2,.89,1.1,wood)
         box('Map',0,1.44,9.25,1.77,.71,.04,pale)
+    elif name=='Grandstand':
+        service_desk(0,1)
+        box('Pavilion floor',0,0,.02,9,9,.06,base)
+        box('Ceiling',0,0,3.38,9,9,.16,iron)
+        box('Rear',0,4.36,1.7,9,.2,3.4,paint)
+        for s in [-1,1]:
+            box('Side',s*4.37,0,1.7,.18,9,3.4,wall)
+            box('Front',s*2.76,-4.36,1.7,3.48,.2,3.4,paint)
+            box('Window trim',s*2.76,-4.49,1.79,2.74,.1,1.53,iron)
+            box('Ticket window',s*2.76,-4.56,1.79,2.56,.06,1.32,glass)
+            box('Service ledge',s*2.76,-4.7,1.08,2.84,.62,.09,pale)
+            box('Trophy case',s*3.79,0,.61,.85,5,1.12,wood)
+            for k in range(5):
+                x=s*3.79
+                form('Cup',x,k-2,[(1.17,.24,.24),(1.29,.1,.1),(1.61,.08,.08),(1.88,.29,.29),(2.03,.32,.32)],gold if k%2 else zinc)
+        box('Lintel',0,-4.36,3,2.06,.2,.8,paint)
+        for k in range(18):
+            for j in range(2):
+                box('Grid',k*.5-4.25,4.21,2.14+j*.47,.5,.06,.47,iron if (j+k)%2 else pale)
+        for x in [-2,2]:box('Light',x,0,3.24,.34,5,.09,light)
 
 def diner():
     for x in range(-10,10):
@@ -735,10 +755,11 @@ elif name=='Lookout':
         for t in [-1,1]:box('Post',s*2.26,t*2.26,9.58,.17,.17,3,iron)
     roof(6,6,11,1.37,edge)
 elif name=='Grandstand':
+    fit_out()
     for k in range(9):
         y=-4+k
-        box('Tier',0,y,.21+k*.216,30,1,.42+k*.432,base)
-        for i in [-1,0,1]:
+        for i in [-1,1]:
+            box('Tier',i*9.88,y,.21+k*.216,10.24,1,.42+k*.432,base)
             x=i*9.88
             box('Seat',x,y,.59+k*.432,8.96,.55,.14,paint if k%3 else accent)
             box('Seat back',x,y+.26,.81+k*.432,8.96,.11,.5,paint if k%3 else accent)
@@ -748,7 +769,7 @@ elif name=='Grandstand':
         box('Brace',x,2.5,6.34,.18,4.35,.22,iron,rx=-.67)
     box('Canopy',0,0,8.07,31,9.65,.29,edge)
     box('Fascia',0,-4.8,7.99,31,.2,.59,paint)
-    railing(0,-4.42,0,30)
+    for side in [-1,1]:railing(side*9.88,-4.42,0,10.24)
 export(name)
 if sign:
     b.ops.object.text_add(location=(0,-Y-.312,H-1),rotation=(pi/2,0,0))

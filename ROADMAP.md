@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Grandstand interior complete. Review race setup at the race pavilion with E.
+
 Lookout interior complete. Check the daily freight route at the ranger station with E.
 
 House5 interior complete. Rest until 07:00 at the guest cottage with E.
