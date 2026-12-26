@@ -223,6 +223,11 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(4);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("Freight",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Check the daily freight route";
+                if(use){UI.ShowToast(FreightOpen?FreightSite+"   /   $"+FreightPay+"   /   Load at West Works":"Delivery complete today",5);}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();
