@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Mobile roadmap supports touch controls, work status filters and a compact view selector.
+
 Development roadmap updated. Open Overview to track active work, playtests, suggested priorities and completed features. Status changes stay on this device.
 
 County driving map available with 33 searchable locations, route distances and three river crossings.
