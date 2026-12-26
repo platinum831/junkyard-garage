@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Glass replacement is available in the workshop. Press E while aiming at a pane. Both panes passed the save, leak and reseal checks.
+
 Wet braking tuned. At 23 km/h the Trail Jeep stopped in 2.41 m on dry pavement, 3.27 m on wet pavement and 4.00 m in saturated mud. Unity physics tests averaged three runs per condition.
 
 Mobile roadmap supports touch controls, work status filters and a compact view selector.

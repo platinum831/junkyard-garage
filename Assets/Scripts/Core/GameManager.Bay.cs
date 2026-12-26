@@ -42,7 +42,7 @@ namespace JunkyardGarage {
         assemblies.Add(new Assembly{id=i,renderer=r,original=r.sharedMaterials,hit=mc});
     }
     void EnterShop(ProjectCar c){
-        shopPointer=false;
+        glazing=null;shopPointer=false;
         if(c.Type.c&&!Y.heavyYard){Y.message="Purchase the heavy yard in Business.";return;}
         AudioSetup();
         ClearPreview();
@@ -71,6 +71,7 @@ namespace JunkyardGarage {
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
         Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();
         BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        ShowGlassDamage();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
     void WorkshopRoom(Transform root,bool heavy){
@@ -483,6 +484,7 @@ namespace JunkyardGarage {
         return ServiceParts.Name[i];
     }
     string Blocked(int id,bool fit){
+        if(onLift.glassPart==id)return "E   Resume glass replacement";
         if(onLift.toolJob!=0)return "Press F to resume your unfinished part.";
         if(id==17&&HoodInPlace)return "Remove the hood before moving the engine.";
         if(id==16&&fit&&rigged)return "Release the crane with L before fitting the hood.";
@@ -1107,6 +1109,7 @@ namespace JunkyardGarage {
     }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
+        if(glazing!=null){GlassInput();return;}
         if(carriedPlug>=0){
             if(GameKeys.Down(KeyCode.R)||GameKeys.Down(KeyCode.Escape)){ReleaseCord();return;}
             bool look=FreeShopLook();
@@ -1134,6 +1137,9 @@ namespace JunkyardGarage {
         if(toolBelt){if(GameKeys.Down(KeyCode.Escape))toolBelt=false;return;}
         doorHover=false;
 
+        if(onLift.glassPart!=0&&GameKeys.Down(KeyCode.E)){
+            OpenGlass(assemblies.Find(a=>a.id==onLift.glassPart));return;
+        }
         if(GameKeys.Down(KeyCode.R)){ReturnGear();return;}
         DriverInput();
         if(GameKeys.Down(KeyCode.K)){ReturnGear();StartPit();return;}
@@ -1169,6 +1175,10 @@ namespace JunkyardGarage {
         if(looking){x=720;y=450;}
         if(ghost>=0&&x>=994&&x<=1440&&y>=0&&y<145){Highlight(null);return;}
         Ray ray=studio.ViewportPointToRay(BayViewport(new Vector2(x,y)));
+        if(!rolling&&ghost<0&&GameKeys.Down(KeyCode.E)){
+            var window=PickAssembly(ray);
+            if(window!=null&&(window.id==26||window.id==27)){OpenGlass(window);return;}
+        }
         if(CompressorControl(ray,Input.GetMouseButtonDown(0))||CordControl(ray,Input.GetMouseButtonDown(0))||LightControl(ray,Input.GetMouseButtonDown(0))||DoorControl(ray,Input.GetMouseButtonDown(0))||ReelControl(ray,Input.GetMouseButtonDown(0))||LiftControl(ray,Input.GetMouseButtonDown(0))||WelderControl(ray,Input.GetMouseButtonDown(0))||GearInput(ray,Input.GetMouseButtonDown(0))){Highlight(null);return;}
         Highlight(PickAssembly(ray));
         if(pointed!=null&&Input.GetMouseButtonDown(0)&&Abs(liftGoal-liftHeight)<.01f){
@@ -1201,6 +1211,7 @@ namespace JunkyardGarage {
     }
     void DrawShop(){
         if(!stand&&!detail&&!toolBelt)DrawShopAim();
+        if(glazing!=null){DrawGlass();return;}
 
         if(detail){
             DrawTools();
@@ -1247,6 +1258,8 @@ namespace JunkyardGarage {
             TextAt(45,749,443,"Door buttons    Green up / red down    /    "+RoundToInt(shutterTravel*100/travelMax)+"%",18,Sea);
         }
         string hint=pointed!=null?PartLabel(pointed.id)+"    /    "+(Blocked(pointed.id,ghost>=0)??"Click to work on part"):"Point at a vehicle part";
+        if(onLift.glassPart!=0)hint="E   Resume "+PartLabel(onLift.glassPart)+" replacement";
+        else if(ghost<0&&pointed!=null&&(pointed.id==26||pointed.id==27))hint=PartLabel(pointed.id)+"   /   E   Replace and seal    /    Click   Remove";
         TextAt(29,817,1280,Time.unscaledTime<notice?instruction:(toolHint??hint),20,Sea);
         TextAt(29,854,1390,"F   Drive   /   Tab   Tools    /    WASD   Walk    /    RMB   Cursor    /    Ctrl   Crouch    /    Shift   Reach    /    Q   Fit    /    Scroll   Rack    /    T   Stand    /    Esc   Back",17,Fog);
         if(ghost>=0){

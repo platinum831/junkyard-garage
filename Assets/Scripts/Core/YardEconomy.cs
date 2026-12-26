@@ -55,6 +55,7 @@ namespace JunkyardGarage
         public float frontSoil,rearSoil,mud;
         public void WashBody(){mud=0;clean=true;}
         [NonSerialized] public bool siteTruck;
+        public int glassPart,glassStage,glassBits,glassReplaced;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors,edgePaint;
         public int blendChoice;
@@ -91,7 +92,7 @@ namespace JunkyardGarage
         public bool toolFit,placed,onHook;
         public Vector3 craneSpot,cartSpot;
         public float[] turns;
-        public bool Incomplete=>coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
+        public bool Incomplete=>glassPart!=0||coatStep>0||panelStep>16||fluidDeficit!=0||removed!=0||toolJob!=0||motorDepth!=0;
         public bool Off(int i)=>(removed&(1<<i))!=0;
         public bool roadVerified;
         public bool quoted;
