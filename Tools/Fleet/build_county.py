@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Sawmill':[0],'Marina':[0],'SouthsideHomes':[-4,4],'AutoParts':[0],'HillsideHomes':[-4,4],'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -316,6 +316,17 @@ def fit_out():
                 x=s*3.6
                 form('Coiled rope',x,-10,[(.08+j*.13,.64,.64),(.18+j*.13,.64,.64)],pale,16)
             lounge(s*3.1,11,paint)
+    elif name=='Sawmill':
+        service_desk(0,1)
+        for s in [-1,1]:
+            for x in [5,12]:
+                for y in [-14,-6,3,12]:
+                    for k in [-1,1]:box('Trestle',s*x,y+k*2,.46,3,.44,.85,iron)
+                    for j in range(5):
+                        for k in range(3):
+                            box('Lumber',s*x+k*.82-.82,y,.98+j*.23,.78,5.94,.21,wood if j%2 else pine)
+                    for k in [-1,1]:box('Band',s*x,y+k*1.7,1.41,2.52,.1,1.19,black)
+        rack(0,16)
 
 def diner():
     for x in range(-10,10):

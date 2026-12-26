@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Sawmill interior complete. Recruit mill workers at the timber office with E.
+
 Marina interior complete. Check waterfront jobs at the harbour office with E.
 
 SouthsideHomes interior complete. Manage your crew at the contractor offices with E.
