@@ -168,7 +168,7 @@ def roof(w,d,z,rise,c):
         v=[(-w/2,s*d/2,z-.015),(w/2,s*d/2,z-.015),(0,s*d/2,z+rise)]
         mesh('Gable',v,[(0,1,2) if s<0 else (2,1,0)],paint)
     box('Ridge',0,0,z+rise+.069,.34,d+1,.16,iron)
-doors={'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
+doors={'Apartments':[0],'Hardware':[0],'Warehouse':[5.5],'Library':[0],'Diner':[0],'Motel':[x-1.23 for x in [-8.1,-2.7,2.7,8.1]]}
 openings=doors.get(name,[])
 def walkable_shell():
     # Keep the old footprint. Each gap is a true opening through all trim.
@@ -184,9 +184,9 @@ def walkable_shell():
         box('Header',x,-Y+.11,(H+2.65)/2,1.68,.22,H-2.65,paint)
     box('Floor',0,0,.018,W-.42,D-.42,.06,'A68B6D')
     box('Ceiling',0,0,3.62,W-.42,D-.42,.14,pale)
-    for x in [-8,-4,0,4,8]:
+    for x in [v for v in [-8,-4,0,4,8] if abs(v)<X-.6]:
         box('Rafter',x,0,3.47,.16,D-.43,.17,wood)
-        for y in [-4,0,4]:
+        for y in [v for v in range(-20,21,4) if abs(v)<Y-.6]:
             box('Pendant',x,y,3.24,.065,.065,.34,iron)
             form('Shade',x,y,[(3,.44,.44),(3.18,.13,.13)],paint,10)
             box('Lamp',x,y,2.99,.37,.37,.06,light)
@@ -218,6 +218,16 @@ def rack(x,y):
             box('Strap',a,y,z+.42,.14,1.02,.72,pale)
             box('Label',a+.28,y-.512,z+.49,.25,.014,.17,light)
 
+def lounge(x,y,c):
+    box('Couch',x,y,.38,2.68,.96,.68,c)
+    box('Upholstery',x,y+.38,.9,2.68,.27,.94,c)
+    for k in [-1,1]:
+        box('Armrest',x+k*1.25,y,.81,.23,1,.35,c)
+        box('Pillow',x+k*.85,y+.1,.94,.42,.26,.44,pale)
+    box('Coffee table',x,y-1.65,.52,1.74,.81,.11,pine)
+    for k in [-1,1]:box('Leg',x+k*.71,y-1.65,.28,.1,.61,.5,wood)
+    box('Magazine',x+.35,y-1.65,.6,.4,.54,.04,blue)
+
 def fit_out():
     if name=='Warehouse':
         service_desk(5.5,1)
@@ -238,6 +248,20 @@ def fit_out():
                     box('Grip',a,y-.17,1.08,.1,.1,.28,rust)
                     box('Price',a,y-.1,.81,.27,.06,.14,pale)
         for x in [-6,0,6]:rack(x,6.68)
+    elif name=='Apartments':
+        service_desk(0,1)
+        box('Carpet',0,-4,.06,3.7,10,.02,brick)
+        for s in [-1,1]:
+            lounge(4.93*s,-3,blue)
+            lounge(4.93*s,7,wood)
+            for k in range(4):
+                for j in range(3):
+                    x=4.9*s+k-.98
+                    box('Mailbox',x,9.43,1+j*.5,.91,.48,.45,iron)
+                    box('Slot',x,9.17,1.07+j*.5,.56,.04,.056,zinc)
+                    box('Number',x,9.17,.92+j*.5,.29,.04,.12,pale)
+        box('Directory',0,9.56,1.93,3,.17,2,blue)
+        for k in range(6):box('Resident',0,9.44,2.6-k*.26,2.4,.05,.084,pale)
 
 def diner():
     for x in range(-10,10):

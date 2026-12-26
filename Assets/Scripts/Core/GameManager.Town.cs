@@ -193,6 +193,11 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(3);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("Apartments",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Review customer requests";
+                if(use){OpenBusiness(2);}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();

@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Apartments interior complete. Review customer requests at the leasing office with E.
+
 Hardware interior complete. Buy workshop tools at the tool counter with E.
 
 Warehouse interior complete. Browse hauling jobs at the dispatch counter with E.
