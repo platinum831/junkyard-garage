@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+Wet braking tuned. At 23 km/h the Trail Jeep stopped in 2.41 m on dry pavement, 3.27 m on wet pavement and 4.00 m in saturated mud. Unity physics tests averaged three runs per condition.
+
 Mobile roadmap supports touch controls, work status filters and a compact view selector.
 
 Development roadmap updated. Open Overview to track active work, playtests, suggested priorities and completed features. Status changes stay on this device.

@@ -75,6 +75,7 @@ namespace JunkyardGarage
             project.View(firstPersonVisuals);
         }
         public float MudResistance;
+        public float SurfaceWetness;
         private WheelCollider[] wheels;
         private Light[] headlights;
         private bool firstPersonVisuals;
@@ -325,6 +326,14 @@ namespace JunkyardGarage
                     }
                 }
 
+                // Limit service braking on slick ground, keeping parking and handbrake controls independent.
+                if (frontBrake > 0f)
+                {
+                    float efficiency = Mathf.Clamp(1f - .36f * SurfaceWetness - .69f * MudResistance, .22f, 1f);
+                    frontBrake *= efficiency;
+                    rearBrake *= efficiency;
+                }
+
                 if (handbrake)
                 {
                     rearBrake = fullBrake * 0.65f;
@@ -363,13 +372,17 @@ namespace JunkyardGarage
 
             // Lower rear lateral grip under handbrake so the back can step out.
             float traction=1-MudResistance*.62f;
+            bool braking=active&&(frontBrake>0f||handbrake);
+            float longitudinal = braking
+                ? Mathf.Min(traction, Mathf.Max(.25f, 1f - .30f * SurfaceWetness - .58f * MudResistance))
+                : traction;
             if(active&&MudResistance>0){
                 var planar=Vector3.ProjectOnPlane(Body.velocity,Vector3.up);
-                Body.AddForce(-planar*Physics.gravity.magnitude*.105f*MudResistance,ForceMode.Acceleration);
+                Body.AddForce(-planar*Physics.gravity.magnitude*(braking ? .018f : .105f)*MudResistance,ForceMode.Acceleration);
             }
             foreach(var wheel in wheels){
                 var curve=wheel.forwardFriction;
-                if(Mathf.Abs(curve.stiffness-traction)>.01f){curve.stiffness=traction;wheel.forwardFriction=curve;}
+                if(Mathf.Abs(curve.stiffness-longitudinal)>.001f){curve.stiffness=longitudinal;wheel.forwardFriction=curve;}
             }
             SetSidewaysStiffness(wheels[0],traction);
             if(!bike)SetSidewaysStiffness(wheels[1],traction);

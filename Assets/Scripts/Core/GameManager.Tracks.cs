@@ -82,6 +82,7 @@ namespace JunkyardGarage {
     void TireTracks(float dt){
         if(!Car||!Car.Body)return;
         Car.MudResistance=0;
+        Car.SurfaceWetness=driving?Clamp01(Y.groundWet):0;
         if(!driving)return;
         if(trackCar!=Car||trackWheels==null){
             trackCar=Car;trackWheels=Car.GetComponentsInChildren<WheelCollider>();
