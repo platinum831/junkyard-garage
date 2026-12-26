@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+AutoParts interior complete. Browse vehicle parts at the parts desk with E.
+
 HillsideHomes interior complete. Review customer repairs at the home offices with E.
 
 Apartments interior complete. Review customer requests at the leasing office with E.

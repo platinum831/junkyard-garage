@@ -203,6 +203,11 @@ namespace JunkyardGarage
                 if(use){OpenBusiness(2);}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("AutoParts",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Browse vehicle parts";
+                if(use){OpenBusiness(1);workshop=3;}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();
