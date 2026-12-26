@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+House1 interior complete. Browse local jobs at the dispatch desk with E.
+
 VillageStore interior complete. Browse tools and supplies at the supply counter with E.
 
 VillageMill interior complete. Read the field guide at the mill office with E.

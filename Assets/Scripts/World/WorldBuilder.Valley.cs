@@ -122,6 +122,8 @@ namespace JunkyardGarage {
         for(int i=0;i<12;i++){
             float x=-213+i*8;
             if(Mathf.Abs(x+134)<9)continue;
+            // Keep the landscaping in the gaps between the store, mill and cottage porches.
+            if(i==1||i==4||i==7||i==11)x-=6;
             Landmark(wind+"LPW_Tree_A1_6.5m_01",new V(x,0,-199-i%3),2.6f,i*79);
             Landmark(nature+"Bush_01",new V(x+2,0,-198),1.3f,i*38,false);
             Landmark(nature+"Flowers_01",new V(x+2.9f,0,-197.6f),.65f,i*19,false);
