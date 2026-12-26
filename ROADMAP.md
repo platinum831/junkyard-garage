@@ -1,5 +1,7 @@
 # Junkyard Garage | Development roadmap
 
+House4 interior complete. Manage your crew at the crew office with E.
+
 House3 interior complete. Read the field guide at the study with E.
 
 House2 interior complete. Check customer requests at the repair office with E.

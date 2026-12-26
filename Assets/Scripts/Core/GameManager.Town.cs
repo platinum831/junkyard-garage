@@ -268,6 +268,11 @@ namespace JunkyardGarage
                 if(use){OpenHowToPlay();}
                 return true;
             }
+            if(WorldBuilder.rooms.TryGetValue("House4",out room)&&Near(room,0f,1,2.15f)){
+                PromptText="E   Manage your crew";
+                if(use){OpenBusiness(4);}
+                return true;
+            }
             if(Near(WorldBuilder.library,0,2.6f,2.2f)){
                 PromptText="E   Read the field guide";
                 if(use)OpenHowToPlay();
