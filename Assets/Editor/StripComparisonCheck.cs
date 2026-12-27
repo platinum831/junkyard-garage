@@ -118,6 +118,48 @@ public static class StripComparisonCheck {
         Require(saved.ledger.Count==1&&saved.ledger[0].jobs==1&&saved.ledger[0].Net==10,"Close exactly once");
         Require(saved.soilPaidDay==saved.day&&!saved.CreditFill(game.Data,3,80),"No duplicate fill payout");
         Debug.Log("CAREER 7 completed job and checked ledger on disk");
+        game.OpenBusiness(1);
+        jeep.rust=.4f;
+        Call("EnterShop",jeep);
+        Call("OpenPanelWork");
+        object Get(string name)=>typeof(GameManager).GetField(name,flags).GetValue(game);
+        Require((bool)Get("panelWork"),"Open rusty Jeep panel");
+        Call("CycleMedia");
+        Require(jeep.blastMedia==1,"Sand selected");
+        var pressure=typeof(GameManager).GetProperty("psi",flags);
+        void Sweep(float dt){
+            var point=(Vector3)Call("WorkPoint",jeep.panelStep);
+            var normal=(Vector3)typeof(GameManager).GetProperty("Outside",flags).GetValue(game);
+            Call("WorkRay",new Ray(point+normal,-normal),true,dt);
+        }
+        pressure.SetValue(game,100f);
+        Set("airSocket",-1);
+        Sweep(.1f);
+        Require(jeep.panelStep==0,"No air hose");
+        yard.shopPlugs|=2;
+        Set("airSocket",0);
+        pressure.SetValue(game,60f);
+        Sweep(.1f);
+        Require(jeep.panelStep==0,"Sand requires 70 PSI");
+        pressure.SetValue(game,110f);
+        Call("WorkRay",new Ray(Vector3.up*500,Vector3.up),true,.1f);
+        Require(jeep.panelStep==0,"Off target");
+        Sweep(.1f);
+        Require(jeep.panelStep==1&&(float)pressure.GetValue(game)<110f,"Sand pass");
+        Call("CycleMedia");
+        pressure.SetValue(game,60f);
+        Sweep(.1f);
+        Require(jeep.panelStep==1,"Beads need more time");
+        Sweep(.1f);
+        Require(jeep.panelStep==2,"Bead pass");
+        Call("SavePanelCheckpoint");
+        var restored=SaveSystem.Load().yard.garage[0];
+        Require(restored.blastMedia==2&&restored.panelStep==2,"Saved media and panel");
+        pressure.SetValue(game,120f);
+        for(int n=2;n<16;n++)Sweep(.2f);
+        Call("CycleMedia");
+        Require(jeep.panelStep==16&&jeep.blastMedia==2,"Transition to cutting");
+        Debug.Log("PASS media blasting");
     }
 
     static void TestClutch(){

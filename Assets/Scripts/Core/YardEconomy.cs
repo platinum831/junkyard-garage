@@ -56,6 +56,7 @@ namespace JunkyardGarage
         public void WashBody(){mud=0;clean=true;}
         [NonSerialized] public bool siteTruck;
         public int glassPart,glassStage,glassBits,glassReplaced;
+        public int blastMedia;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors,edgePaint;
         public int blendChoice;

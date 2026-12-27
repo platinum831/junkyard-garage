@@ -1,0 +1,165 @@
+# Junkyard Garage · Roadmap 2
+
+[Interactive edition](https://junkyard-garage-roadmap-831.spunkypiece8.chatgpt.site/#next) · [Original roadmap](ROADMAP.md)
+
+**Phase 1 playtest** · On a rusty panel, connect shop air and press B. Finish dent pulls first. During the first 16 passes, T cycles the grinder, sand (70 PSI) and glass beads (45 PSI). Hold left mouse and sweep the amber targets. F5 saves your progress.
+
+Expand indicates a working foundation with more planned. Playtest items are in the current build.
+
+## 1. Bodywork and restoration
+
+Strip a corroded door, fabricate a patch and finish it to match the neighboring panel.
+
+- **Playtest** · Sandblasting and media blasting
+- **Expand** · Body filler, sanding and primer stages
+- **Planned** · Custom sheet metal fabrication
+- **Expand** · Cut out and replace rusted sections directly on the vehicle
+- **Planned** · Paint booth ventilation and curing
+- **Planned** · Window tinting
+- **Planned** · Custom roll cage tube bending
+- **Planned** · Chassis and tube-frame fabrication
+
+## 2. Diagnostics and mechanics
+
+Trace a fault, repair it to specification and verify the engine under load.
+
+- **Planned** · Functional multimeter and electrical testing
+- **Planned** · OBD-II scanner with fault codes
+- **Expand** · Compression and leak-down testers
+- **Planned** · Individual engine bearing clearances
+- **Planned** · Torque specifications and bolt tightening sequences
+- **Planned** · Stripped bolts and broken bolt extraction
+- **Planned** · Fluid leaks that leave puddles
+- **Planned** · Engine break-in procedures
+
+## 3. Performance and customization
+
+Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
+
+- **Planned** · Engine dyno with horsepower and torque graphs
+- **Planned** · Turbocharger and supercharger installation
+- **Planned** · ECU tuning and fuel mapping
+- **Planned** · Custom exhaust fabrication
+- **Planned** · Adjustable camber, caster and toe
+- **Planned** · Differential swaps and locking differentials
+- **Planned** · Engine overheating and cooling upgrades
+- **Planned** · Functional nitrous systems
+- **Expand** · Custom suspension and lift kits
+
+## 4. Recovery and salvage
+
+Find a wreck, recover it safely and decide whether to rebuild or scrap it.
+
+- **Planned** · Abandoned vehicles hidden throughout the map
+- **Planned** · Barn finds with unknown mechanical conditions
+- **Planned** · Police impound auctions
+- **Planned** · Flood-damaged and fire-damaged vehicles
+- **Planned** · Functional rollback tow trucks
+- **Planned** · Chains, recovery straps and snatch blocks
+- **Planned** · Vehicle crushing and scrap recycling
+- **Planned** · Salvage titles and roadworthiness inspections
+
+## 5. World and weather
+
+Drive the same route in different seasons and handle a roadside emergency.
+
+- **Planned** · Four seasons with accumulating snow
+- **Planned** · Frozen lakes and breakable ice
+- **Planned** · Flooding and rising river levels
+- **Planned** · Dynamic potholes and road deterioration
+- **Planned** · Fuel stations with manually operated pumps
+- **Planned** · AI traffic and roadside breakdowns
+- **Expand** · Off-road trails and rock crawling
+- **Expand** · Car meets, drag racing and demolition derbies
+- **Planned** · Wildlife and pedestrians
+
+## 6. Heavy equipment
+
+Rent machinery, haul it to a job and complete a construction contract.
+
+- **Planned** · Bulldozers, wheel loaders and motor graders
+- **Planned** · Equipment rental dealership
+- **Planned** · Gravel, sand, asphalt and concrete materials
+- **Planned** · Road construction contracts
+- **Planned** · Foundation excavation
+- **Planned** · Hydraulic hose failures and repairs
+- **Planned** · Equipment transport permits
+- **Planned** · Forestry and logging equipment
+- **Planned** · Working cranes and forklifts
+- **Planned** · Snowplowing contracts
+
+## 7. Business and land ownership
+
+Buy a parcel, source every building component and open a staffed second shop.
+
+- **Planned** · Purchase residential, commercial and industrial land
+- **Planned** · Design buildings using a blueprint editor
+- **Planned** · Install foundations, framing, roofing and siding by hand
+- **Planned** · Run electrical wiring, plumbing and compressed air lines
+- **Planned** · Hardware and building supply stores
+- **Planned** · Material pickups and scheduled deliveries
+- **Planned** · Business loans and financing
+- **Planned** · Utility bills and property taxes
+- **Planned** · Employees with individual skills
+- **Planned** · Multiple business locations
+
+## 8. Physical inventory and logistics
+
+Track an order from the supplier to a garage shelf and finally onto a vehicle.
+
+- **Planned** · Receive every purchased part as a physical item
+- **Planned** · Open shipping boxes and unpack parts
+- **Expand** · Carry small components by hand
+- **Expand** · Move engines using hoists
+- **Planned** · Transport pallets using forklifts
+- **Planned** · Organize shelves, cabinets and storage containers
+- **Planned** · Secure cargo with ratchet straps
+- **Planned** · Lose unsecured cargo while driving
+- **Planned** · Order incorrect parts and return them
+- **Planned** · Maintain a computerized inventory system
+
+## 9. Player life and progression
+
+Start in a rental, earn certifications and separate personal spending from the business.
+
+- **Planned** · Buy and furnish a house
+- **Planned** · Rent an apartment when starting
+- **Expand** · Purchase personal vehicles
+- **Planned** · Working cellphone with calls, messages and GPS
+- **Planned** · Online vehicle marketplace
+- **Planned** · Mechanic training and certifications
+- **Planned** · Character clothing and protective equipment
+- **Planned** · Optional hunger, fatigue and sleep
+- **Planned** · Personal and business bank accounts
+
+## 10. Advanced vehicle simulation
+
+Check that damage, wear and repairs stay consistent across a save and reload.
+
+- **Planned** · Soft-body vehicle deformation
+- **Planned** · Realistic crash damage
+- **Planned** · Physical engine and transmission mounts
+- **Planned** · Individual wiring and hydraulic connections
+- **Planned** · Dynamic tire deformation
+- **Expand** · Persistent mechanical wear
+- **Planned** · Metal fatigue and weld failures
+- **Planned** · Vehicle weight distribution
+- **Planned** · Physical suspension component failures
+- **Planned** · Fully simulated fuel delivery systems
+
+## Recommended build order
+
+1. Physical parts inventory
+2. Hardware and automotive supply stores
+3. Parts pickup and delivery
+4. Land purchasing
+5. Custom shop blueprint editor
+6. Physical building construction
+7. Engine dyno and tuning
+8. Functional rollback tow trucks
+9. Barn finds and salvage auctions
+10. Employee management
+
+## Start from nothing · Planned career mode
+
+Begin with limited cash, no vehicle, tools or garage. Work for other businesses, buy your first tools, rebuild a wreck and earn enough to open your own shop.

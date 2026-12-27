@@ -48,6 +48,7 @@ namespace JunkyardGarage {
         ClearPreview();
         onLift=c;assemblies.Clear();ghost=-1;selected=pointed=null;
         room=new GameObject("Bay 01 service floor");
+        EnsureStudio();
         BeginBayScene(c);
         FullBayCamera(true);
         var parts=new Dictionary<int,Mesh>();
@@ -690,6 +691,36 @@ namespace JunkyardGarage {
         SaveProgress(false);
     }
     float panelHeat,metalPass;
+    Transform blastGun,blastStream;
+    bool Blasting=>!pulling&&!spraying&&PanelPhase==0&&onLift.blastMedia>0;
+    bool GlassBeads=>onLift.blastMedia==2;
+    int BlastPressure=>GlassBeads?45:70;
+    void CycleMedia(){
+        if(pulling||spraying||PanelPhase!=0)return;
+        onLift.blastMedia=(onLift.blastMedia+1)%3;
+        metalPass=0;metalHint=null;
+    }
+    void BuildBlaster(){
+        blastGun=RigNode("Media blaster",bodyTool);
+        Strut(blastGun,V.back*.055f,V.back*.20f,.022f,0xaaa899);
+        Strut(blastGun,V.back*.18f,V.back*.31f,.048f,0xd78323);
+        Strut(blastGun,V.back*.27f,new V(.04f,-.15f,-.34f),.042f,0x212931);
+        AirShape(blastGun,PrimitiveType.Cylinder,new V(0,.077f,-.24f),new V(.094f,.06f,.094f),0xb2bfc2);
+        Piece(blastGun,new V(0,.142f,-.24f),new V(.10f,.014f,.10f),0x202733);
+        blastStream=RigNode("Abrasive spray",blastGun);
+        for(int i=0;i<22;i++)Piece(blastStream,V.zero,V.one*.006f,i%2==0?0xe4d4b3:0xb5aba3);
+        blastGun.gameObject.SetActive(false);
+    }
+    void BlastEffect(bool firing){
+        blastGun.gameObject.SetActive(Blasting);
+        blastStream.gameObject.SetActive(firing);
+        if(!firing)return;
+        for(int i=0;i<blastStream.childCount;i++){
+            float t=Repeat(Time.unscaledTime*7+i*.38197f,1);
+            float width=t*(GlassBeads?.045f:.085f);
+            blastStream.GetChild(i).localPosition=new V(Cos(i*2.4f)*width,Sin(i*2.4f)*width,-.055f*(1-t));
+        }
+    }
     int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:onLift.panelStep<76?3:onLift.panelStep<92?4:5;
     Vector2 PanelPoint(int step){
         if(step>=76)step=(step-76)%16;
@@ -723,9 +754,10 @@ namespace JunkyardGarage {
         }
         if(phase==3&&!MigLive){metalPass=0;return;}
         if((phase<2||phase==5)&&!AirReady){metalPass=0;return;}
-        if(phase<2||phase==5)psi=Max(0,psi-13*dt);
+        if(Blasting&&psi<BlastPressure){metalPass=0;return;}
+        if(phase<2||phase==5)psi=Max(0,psi-(Blasting?(GlassBeads?9:27):13)*dt);
         metalPass+=dt;
-        if(metalPass<(phase==2?.24f:.115f))return;
+        if(metalPass<(Blasting?(GlassBeads?.18f:.08f):phase==2?.24f:.115f))return;
         metalPass=0;onLift.panelStep++;
         if(phase==3)panelHeat+=.13f;
         ClickPawl(phase==3?1.4f:.77f);
@@ -822,6 +854,7 @@ namespace JunkyardGarage {
             t.transform.localRotation=Quaternion.Euler(i*30,0,0);
         }
         bodyTool=RigNode("Sheet metal tools",root);
+        BuildBlaster();
         abrasive=RigNode("Pneumatic grinder",bodyTool);
         AirShape(abrasive,PrimitiveType.Cylinder,new V(0,0,-.014f),new V(.104f,.007f,.104f),0x393b3c).localRotation=Quaternion.Euler(90,0,0);
         if(!Fixture(abrasive,"ScoutProp85",new V(.02f,-.107f,-.175f),0)){
@@ -871,7 +904,8 @@ namespace JunkyardGarage {
         float range=V.Distance(ray.origin,guide.point);
         bool hit=skin.Raycast(ray,out var contact,2.25f)&&V.Dot(contact.normal,Outside)>.2f&&V.Dot(ray.origin-WorkCenter,Outside)>0;
         if(hit&&frame!=skin&&frame.Raycast(ray,out var obstacle,contact.distance-.006f))hit=false;
-        bool correct=hit&&V.Distance(contact.point,guide.point)<unitSize*.76f;
+        bool correct=hit&&V.Distance(contact.point,guide.point)<unitSize*(Blasting&&!GlassBeads?1.12f:.76f);
+        BlastEffect(Blasting&&correct&&held&&AirReady&&psi>=BlastPressure);
         bodyTool.gameObject.SetActive(hit);
         if(hit)bodyTool.SetPositionAndRotation(contact.point+contact.normal*.005f,Quaternion.LookRotation(-contact.normal,V.up));
         slideHammer.gameObject.SetActive(pulling);spreader.gameObject.SetActive(!pulling&&PanelPhase==4);
@@ -890,8 +924,8 @@ namespace JunkyardGarage {
             if(panelWork)PaintSurface();else FinishSurface();
             return;
         }
-        abrasive.gameObject.SetActive(PanelPhase<2||PanelPhase==5);torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
-        bool cutting=held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3?MigLive:AirReady);
+        abrasive.gameObject.SetActive(!Blasting&&(PanelPhase<2||PanelPhase==5));torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
+        bool cutting=!Blasting&&held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3?MigLive:AirReady);
         spatter.gameObject.SetActive(cutting);
         if(cutting){
             spatter.position=contact.point;
@@ -903,6 +937,7 @@ namespace JunkyardGarage {
             }
         }
         metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. Use the compressor switch.":"Hold LMB on the amber ring and follow it along the panel";
+        if(Blasting&&range<=2.25f)metalHint=psi<BlastPressure?"Requires "+BlastPressure+" PSI. Let the compressor recharge.":"Hold LMB and sweep the amber targets. T changes media.";
         TracePanel(PanelPoint(n),held&&correct,dt);
         if(Zone==9&&ray.origin.y<=WorkCenter.y+.15f)metalHint="Hold Shift to reach above the roof.";
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
@@ -919,7 +954,7 @@ namespace JunkyardGarage {
     bool PanelControls(){
         if(panelWork){
             if(GameKeys.Down(KeyCode.F5)){SavePanelCheckpoint();return true;}
-            if(spraying&&GameKeys.Down(KeyCode.T)){CycleBlend();return true;}
+            if(GameKeys.Down(KeyCode.T)){if(spraying)CycleBlend();else CycleMedia();return true;}
             if(spraying&&onLift.coatStep==0&&GameKeys.Down(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
@@ -940,13 +975,13 @@ namespace JunkyardGarage {
         OpenPanelWork();return true;
     }
     void DrawPatch(){
-        string title=pulling?"SLIDE HAMMER":PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":"AIR SANDER";
+        string title=pulling?"SLIDE HAMMER":Blasting?(GlassBeads?"GLASS BEADS":"SAND BLASTER"):PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":"AIR SANDER";
         TextAt(30,17,455,title+"  /  "+Zones[Zone],19,Orange);
         TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 108",19,Sea);
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
         TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase==5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
-        TextAt(30,853,1370,"N   Panel   /   WASD   Walk   /   RMB   Cursor   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Save and leave",18,Fog);
+        TextAt(30,853,1370,(!pulling&&PanelPhase==0?"T   Grinder / sand / glass beads     ":"")+"N   Panel   /   WASD   Walk   /   RMB   Cursor   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Leave",18,Fog);
     }
     bool testKit;
     int testMode;
