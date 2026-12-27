@@ -309,6 +309,14 @@ namespace JunkyardGarage
             if(Btn(290,y,150,"Apply",false,ok))SetColor(c,rgb);
             if(Btn(450,y,175,"Reset"))SetColor(c,-1);
             y+=60;
+            Row(ref y,"Paint match",Y.paintSample==0?"Select a painted finish above.":"Stored #"+(Y.paintSample-1).ToString("X6"),"Sample",()=>{
+                Y.message=Y.SampleFinish(c,paintTarget)?"Paint sample saved":"Choose a painted finish first.";
+            });
+            if(Y.paintSample>0){
+                Block(0,y,405,36,YardFleet.Tint(Y.paintSample-1));
+                if(Btn(444,y,190,"Apply sample"))SetColor(c,Y.paintSample-1);
+                y+=50;
+            }
             if(c.wishPaint>=0)Row(ref y,"Customer paint",Wish(c),"Match",()=>c.paint=c.wishPaint);
         }
         void SetColor(ProjectCar c,int rgb){

@@ -50,6 +50,13 @@ public static class StripComparisonCheck {
         if(state!=PlayModeStateChange.EnteredPlayMode||!SessionState.GetBool(Key,false))return;
         SessionState.SetBool(Key,false);
         try{
+            {
+                var yard=new YardEconomy();
+                var panel=new ProjectCar{paint=0,roof=-1,rims=0xabcdef};
+                Require(yard.SampleFinish(panel,0)&&yard.paintSample==1&&!yard.SampleFinish(panel,1)&&yard.paintSample==1,"Black and bare finishes");
+                Require(yard.SampleFinish(panel,3)&&JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(yard)).paintSample==0xabcdf0,"Swatch reload");
+                Debug.Log("PASS phase 1");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

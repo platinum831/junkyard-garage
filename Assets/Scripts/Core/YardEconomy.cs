@@ -176,6 +176,13 @@ namespace JunkyardGarage
         public int MachineSlots=2;
         public int trailerStyle,towPaint,towRims;
         public float groundWet;
+        public int paintSample;
+        public bool SampleFinish(ProjectCar c,int target){
+            int color=target==0?c.paint:target==1?c.roof:target==2?c.graphicColor:c.rims;
+            if(color<0||color>0xffffff)return false;
+            paintSample=color+1;
+            return true;
+        }
         public bool covered,trailer,won,dailyDone,rain,hydrant;
         public float market=1;
         public string message;
