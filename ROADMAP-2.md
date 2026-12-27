@@ -2,7 +2,9 @@
 
 [Interactive edition](https://junkyard-garage-roadmap-831.spunkypiece8.chatgpt.site/#next) · [Original roadmap](ROADMAP.md)
 
-**Phase 1 playtest** · After welding, hold left mouse over each amber target to spread filler. Connect air for 80-grit leveling and 180-grit finishing. Press F6 to prime the same panel. All 16 primer passes seal the repair, then apply base and clear coats. F5 saves the last completed target.
+**Phase 1 playtest** · After cutting out rust, hold left mouse on four amber marks. Use left/right arrows for width and up/down for height. Press T to choose 0.8, 1.0 or 1.2 mm steel. Match the opening, then hold left mouse on each edge to shear the patch. The first cut locks the settings. After four cuts, clamp and weld the formed patch. Thicker steel heats more slowly.
+
+**Filler, sanding and primer** · After welding, hold left mouse over each amber target to spread filler. Connect air for 80-grit leveling and 180-grit finishing. Press F6 to prime the same panel. All 16 primer passes seal the repair, then apply base and clear coats. F5 saves the last completed target.
 
 **Surface preparation** · On a rusty panel, connect shop air and press B. Finish dent pulls first. During the first 16 passes, T cycles the grinder, sand (70 PSI) and glass beads (45 PSI). Hold left mouse and sweep the amber targets. F5 saves your progress.
 
@@ -14,7 +16,7 @@ Strip a corroded door, fabricate a patch and finish it to match the neighboring 
 
 - **Playtest** · Sandblasting and media blasting
 - **Playtest** · Body filler, sanding and primer stages
-- **Planned** · Custom sheet metal fabrication
+- **Playtest** · Custom sheet metal fabrication
 - **Expand** · Cut out and replace rusted sections directly on the vehicle
 - **Planned** · Paint booth ventilation and curing
 - **Planned** · Window tinting

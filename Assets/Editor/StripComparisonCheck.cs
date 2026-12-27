@@ -163,9 +163,38 @@ public static class StripComparisonCheck {
         yard.shopPlugs|=1;
         for(int step=16;step<76;step++){
             pressure.SetValue(game,120f);
+            if(step==44){
+                void AimPatch(){
+                    int target=(int)typeof(GameManager).GetProperty("SheetTarget",flags).GetValue(game);
+                    var normal=(Vector3)typeof(GameManager).GetProperty("Outside",flags).GetValue(game);
+                    var point=(Vector3)Call("WorkPoint",target);
+                    Call("WorkRay",new Ray(point+normal,-normal),true,.3f);
+                }
+                Call("WorkRay",new Ray(Vector3.up*500,Vector3.up),true,.3f);
+                Require(jeep.sheetMarks==0,"Off-target measurement");
+                for(int i=0;i<4;i++)AimPatch();
+                Require(jeep.sheetMarks==4&&jeep.panelStep==44,"Measure all four corners");
+                AimPatch();
+                Require(jeep.sheetCuts==0,"Reject oversized blank");
+                Call("SizeSheet",-6,-4,true);
+                AimPatch();AimPatch();
+                Require(jeep.sheetCuts==2&&jeep.sheetGauge==1,"Custom sheet cuts");
+                var trim=(Transform[])Get("sheetTrim");
+                Require(!trim[0].gameObject.activeSelf&&!trim[1].gameObject.activeSelf&&trim[2].gameObject.activeSelf&&trim[3].gameObject.activeSelf,"Only uncut stock remains");
+                Call("SizeSheet",1,1,true);
+                Require(jeep.sheetGauge==1,"Gauge locked after cutting");
+                Call("FinishSurface");Set("panelWork",false);
+                jeep=SaveSystem.Load().yard.garage[0];yard.garage[0]=jeep;Set("onLift",jeep);
+                Call("OpenPanelWork");
+                Require(jeep.sheetCuts==2&&jeep.sheetGauge==1,"Saved cutting progress");
+                AimPatch();AimPatch();
+                Require(jeep.sheetCuts==4&&((Mesh)Get("sheetMesh")).vertexCount==25,"Patch formed");
+                Debug.Log("PASS custom sheet metal fabrication");
+            }
             if(step>=48)Call("WorkRay",new Ray(Vector3.up*500,Vector3.up),false,.4f);
             Sweep(.26f);
             Require(jeep.panelStep==step+1,"Cut, clamp or weld "+step);
+            if(step==48)Require(Mathf.Approximately((float)Get("panelHeat"),.11f),"Thicker sheet heat");
         }
         pressure.SetValue(game,0f);
         for(int k=0;k<16;k++)Sweep(.21f);
@@ -200,7 +229,7 @@ public static class StripComparisonCheck {
         Call("OpenPanelWork");
         Require((bool)Get("spraying")&&jeep.panelZone==zone&&jeep.coatStep==8,"Resume same spray target");
         for(int k=0;k<8;k++)Sweep(.15f);
-        Require(jeep.panelStep==0&&jeep.coatStep==16&&Mathf.Approximately(jeep.rust,.3f),"Primer seals once");
+        Require(jeep.sheetCuts==0&&jeep.sheetMarks==0&&jeep.panelStep==0&&jeep.coatStep==16&&Mathf.Approximately(jeep.rust,.3f),"Primer seals once");
         pressure.SetValue(game,120f);
         for(int k=0;k<32;k++)Sweep(.15f);
         Require(jeep.coatStep==0&&!jeep.Incomplete&&Mathf.Approximately(jeep.rust,.3f),"Base and clear finish");

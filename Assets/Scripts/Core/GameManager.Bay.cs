@@ -518,7 +518,7 @@ namespace JunkyardGarage {
             }
         }
     }
-    void CloseShop(){gapMode=frameMode=false;
+    void CloseShop(){HideSheet();gapMode=frameMode=false;
         ReleaseCord();airSocket=-1;
         FullBayCamera(false);
         studio.backgroundColor=studioBackdrop;RestoreBayScene();
@@ -660,6 +660,7 @@ namespace JunkyardGarage {
             onLift.rust=Max(0,onLift.rust-.1f);
             if(onLift.rust<.0001f)onLift.rust=0;
             onLift.panelStep=0;
+            onLift.sheetMarks=onLift.sheetWidth=onLift.sheetHeight=onLift.sheetGauge=onLift.sheetCuts=0;
             ShopNotice("Primer sealed. Continue with base and clear coats.");
         }
         if(onLift.coatStep>=48){
@@ -756,7 +757,122 @@ namespace JunkyardGarage {
         BuildMetalTools();bodyTool.gameObject.SetActive(false);metalHint=null;
         panelWork=true;metalPass=0;PaintSurface();
     }
+    // The cutout uses the same 8 x 6 grid as the panel shader.
+    bool Fabricating=>panelWork&&!spraying&&!pulling&&onLift.panelStep==44&&onLift.sheetCuts<4;
+    int OpeningWidth=>RoundToInt(unitSize*8000);
+    int OpeningHeight=>RoundToInt(unitSize*6000);
+    bool SheetFits=>Abs(onLift.sheetWidth-OpeningWidth)<=1&&Abs(onLift.sheetHeight-OpeningHeight)<=1;
+    static readonly int[] SheetTargets={20,27,34,41};
+    int SheetTarget=>onLift.sheetMarks<4?44+onLift.sheetMarks:SheetTargets[onLift.sheetCuts];
+    string GaugeLabel=>onLift.sheetGauge==0?"1.0 mm":onLift.sheetGauge==1?"1.2 mm":"0.8 mm";
+    Mesh sheetMesh;
+    Transform sheetView;
+    readonly Transform[] sheetTrim=new Transform[4];
+    void HideSheet(){
+        if(sheetView)Destroy(sheetView.gameObject);
+        if(sheetMesh)Destroy(sheetMesh);
+        sheetMesh=null;sheetView=null;
+    }
+    void UpdateSheet(){
+        if(!panelWork||spraying||pulling||onLift.panelStep!=44||onLift.sheetMarks<4){
+            HideSheet();return;
+        }
+        if(!sheetView){
+            sheetView=RigNode("Formed steel patch",room.transform);
+            for(int edge=0;edge<4;edge++){
+                var trim=Piece(sheetView,V.zero,V.one,0x976238);
+                sheetTrim[edge]=trim.transform;
+                var collider=trim.GetComponent<Collider>();
+                if(collider)collider.enabled=false;
+            }
+            sheetMesh=new Mesh{name="Patch blank"};
+            sheetView.gameObject.AddComponent<MeshFilter>().sharedMesh=sheetMesh;
+            sheetView.gameObject.AddComponent<MeshRenderer>().sharedMaterial=Mat.Lit(new Color(.42f,.51f,.55f),.48f,.55f);
+        }
+        V horizontal=BumperPanel?V.right:V.forward,vertical=UpperPanel?V.right:V.up;
+        // Leave a narrow strip of stock outside each uncut edge.
+        for(int edge=0;edge<4;edge++){
+            var trim=sheetTrim[edge];
+            trim.gameObject.SetActive(edge>=onLift.sheetCuts);
+            if(edge<onLift.sheetCuts)continue;
+            bool across=edge%2==0;
+            V axis=across?vertical:horizontal;
+            float offset=(across?onLift.sheetHeight:onLift.sheetWidth)*.0005f+.006f;
+            trim.position=WorkCenter+Outside*.065f+axis*offset*(edge<2?1:-1);
+            trim.rotation=Quaternion.LookRotation(Outside,vertical);
+            trim.localScale=new V(across?onLift.sheetWidth*.001f:.012f,across?.012f:onLift.sheetHeight*.001f,.001f);
+        }
+        var points=new V[25];
+        var faces=new int[96];
+        int k=0;
+        for(int j=0;j<=4;j++)for(int i=0;i<=4;i++){
+            int a=j*5+i;
+            V p=WorkCenter+horizontal*((i-2)*onLift.sheetWidth*.00025f)+vertical*((j-2)*onLift.sheetHeight*.00025f);
+            // Form each vertex to the measured body surface after the fourth shear.
+            if(onLift.sheetCuts==4)p=(SkinPoint(p,out var sample)?sample.point:p)+Outside*.003f;
+            else p+=Outside*.065f;
+            points[a]=sheetView.InverseTransformPoint(p);
+            if(i==4||j==4)continue;
+            int b=a+1,c=a+5;
+            if(V.Dot(V.Cross(horizontal,vertical),Outside)<0){b=a+5;c=a+1;}
+            faces[k++]=a;faces[k++]=b;faces[k++]=c;
+            faces[k++]=b;faces[k++]=a+6;faces[k++]=c;
+        }
+        sheetMesh.vertices=points;sheetMesh.triangles=faces;
+        sheetMesh.RecalculateNormals();sheetMesh.RecalculateBounds();
+    }
+    void SizeSheet(int width,int height,bool gauge){
+        if(!Fabricating||onLift.sheetMarks<4||onLift.sheetCuts!=0)return;
+        onLift.sheetWidth=Clamp(onLift.sheetWidth+width*2,OpeningWidth-20,OpeningWidth+20);
+        onLift.sheetHeight=Clamp(onLift.sheetHeight+height*2,OpeningHeight-20,OpeningHeight+20);
+        if(gauge)onLift.sheetGauge=(onLift.sheetGauge+1)%3;
+        metalPass=0;UpdateSheet();
+    }
+    void SheetRay(Ray ray,bool held,float dt){
+        bool measure=onLift.sheetMarks<4;
+        bool ready=measure||SheetFits;
+        bodyTool.gameObject.SetActive(false);spatter.gameObject.SetActive(false);
+        aimRing.gameObject.SetActive(ready);
+        if(!ready){metalPass=0;return;}
+        V point=WorkPoint(SheetTarget);
+        if(measure&&SkinPoint(point,out var sample))point=sample.point;
+        else if(!measure)point+=Outside*.065f;
+        aimRing.position=point+Outside*.009f;
+        aimRing.rotation=Quaternion.FromToRotation(V.left,Outside);
+        aimRing.localScale=V.one*unitSize*.55f;
+        var plane=new Plane(Outside,point);
+        if(!held||V.Dot(ray.origin-point,Outside)<=0||!plane.Raycast(ray,out float distance)||distance>2.25f||
+            V.Distance(ray.GetPoint(distance),point)>unitSize*.76f||
+            frame.Raycast(ray,out _,distance-.012f)){
+            metalPass=0;return;
+        }
+        metalPass+=dt;
+        if(metalPass<(measure?.12f:.24f))return;
+        metalPass=0;ClickPawl(measure?1.4f:.65f);
+        if(measure){
+            if(++onLift.sheetMarks==4){
+                onLift.sheetWidth=OpeningWidth+12;
+                onLift.sheetHeight=OpeningHeight+8;
+            }
+        }else onLift.sheetCuts++;
+        UpdateSheet();SaveProgress(false);
+    }
+    void DrawSheet(){
+        var c=onLift;
+        bool measure=c.sheetMarks<4;
+        TextAt(30,17,1200,"PATCH FABRICATION   /   "+Zones[Zone]+"   /   "+(measure?"Measure "+c.sheetMarks+" of 4":"Shear "+c.sheetCuts+" of 4"),20,Orange);
+        if(!measure){
+            Block(24,92,436,140,Ink);
+            TextAt(38,100,404,"Opening   "+OpeningWidth+" x "+OpeningHeight+" mm",19,Sea);
+            TextAt(38,139,404,"Blank   "+c.sheetWidth+" x "+c.sheetHeight+" mm    /    "+GaugeLabel,18,SheetFits?Sea:Orange);
+            TextAt(38,180,404,c.sheetCuts>0?"Dimensions locked":SheetFits?"Ready to shear":"Match both dimensions to begin",17,Fog);
+            TextAt(38,236,530,"Thicker sheets heat up more slowly during welding.",16,Sea);
+        }
+        TextAt(30,815,1370,measure?"Hold LMB on the four amber marks to measure the opening.":c.sheetCuts>0?"Hold LMB at each edge to cut and form the patch.": "Left / right   Width     Up / down   Height     T   Thickness     Hold LMB on rings to shear",19,Sea);
+        TextAt(30,853,1370,"WASD   Walk    /    F5   Save    /    B or Esc   Save and leave",18,Fog);
+    }
     void TracePanel(Vector2 point,bool held,float dt){
+        if(Fabricating)return;
         int phase=PanelPhase;
         if(panelHeat>=1)heatLock=true;else if(panelHeat<.55f)heatLock=false;
         if(!held||Vector2.Distance(point,PanelPoint(onLift.panelStep))>36||heatLock){
@@ -770,7 +886,7 @@ namespace JunkyardGarage {
         float dwell=Blasting?(GlassBeads?.18f:.08f):phase==2?.24f:phase==4?.20f:phase==6?.16f:.115f;
         if(metalPass<dwell)return;
         metalPass=0;onLift.panelStep++;
-        if(phase==3)panelHeat+=.13f;
+        if(phase==3)panelHeat+=onLift.sheetGauge==1?.11f:onLift.sheetGauge==2?.16f:.13f;
         ClickPawl(phase==3?1.4f:.77f);
         if(NeedsPrimer){
             panelWork=false;panelHeat=0;
@@ -844,6 +960,7 @@ namespace JunkyardGarage {
         return false;
     }
     void FinishSurface(){
+        HideSheet();
         panelSaveUntil=0;
         if(paintBooth)paintBooth.gameObject.SetActive(false);spraying=false;
         if(!skin)return;
@@ -893,6 +1010,7 @@ namespace JunkyardGarage {
         patina=new MaterialPropertyBlock();
     }
     void PaintSurface(){
+        UpdateSheet();
         patina.SetFloat("_PaintZone",spraying?140+Zone:0);
         patina.SetFloat("_CoatStep",onLift.coatStep);patina.SetColor("_PaintMix",YardFleet.Tint(BoothColor));
         patina.SetVector("_Panel",new Vector4(WorkCenter.x,WorkCenter.y,WorkCenter.z,unitSize));
@@ -906,6 +1024,7 @@ namespace JunkyardGarage {
         }
     }
     void WorkRay(Ray ray,bool held,float dt){
+        if(Fabricating){SheetRay(ray,held,dt);return;}
         int n=spraying?onLift.coatStep%16:pulling?new[]{5,6,10,9,4,7,11,8}[onLift.dentPulls]:onLift.panelStep;
         SkinPoint(WorkPoint(n),out var guide);
         aimRing.gameObject.SetActive(true);aimRing.rotation=Quaternion.FromToRotation(V.left,Outside);aimRing.position=guide.point+Outside*.009f;
@@ -965,7 +1084,12 @@ namespace JunkyardGarage {
     bool PanelControls(){
         if(panelWork){
             if(GameKeys.Down(KeyCode.F5)){SavePanelCheckpoint();return true;}
-            if(GameKeys.Down(KeyCode.T)){if(spraying)CycleBlend();else CycleMedia();return true;}
+            if(Fabricating){
+                int x=(GameKeys.Down(KeyCode.RightArrow)?1:0)-(GameKeys.Down(KeyCode.LeftArrow)?1:0);
+                int y=(GameKeys.Down(KeyCode.UpArrow)?1:0)-(GameKeys.Down(KeyCode.DownArrow)?1:0);
+                bool gauge=GameKeys.Down(KeyCode.T);
+                if(x!=0||y!=0||gauge){SizeSheet(x,y,gauge);return true;}
+            }else if(GameKeys.Down(KeyCode.T)){if(spraying)CycleBlend();else CycleMedia();return true;}
             if(spraying&&onLift.coatStep==0&&GameKeys.Down(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
@@ -986,6 +1110,7 @@ namespace JunkyardGarage {
         OpenPanelWork();return true;
     }
     void DrawPatch(){
+        if(Fabricating){DrawSheet();return;}
         string title=pulling?"SLIDE HAMMER":Blasting?(GlassBeads?"GLASS BEADS":"SAND BLASTER"):PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":PanelPhase==5?"80 GRIT SANDER":"180 GRIT SANDER";
         TextAt(30,17,455,title+"  /  "+Zones[Zone],19,Orange);
         TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of "+PreparedPanel,19,Sea);
@@ -1127,7 +1252,7 @@ namespace JunkyardGarage {
         carriage.localPosition=jacking?V.zero:V.up*liftHeight;UpdateJack();
         var p=studio.transform.position-room.transform.position;
         var priorPosition=p;if(!panelWork)UpdateEntrance(dt,p);
-        var direction=new V((GameKeys.Held(KeyCode.D)||GameKeys.Held(KeyCode.RightArrow)?1:0)-(GameKeys.Held(KeyCode.A)||GameKeys.Held(KeyCode.LeftArrow)?1:0),0,(GameKeys.Held(KeyCode.W)||GameKeys.Held(KeyCode.UpArrow)?1:0)-(GameKeys.Held(KeyCode.S)||GameKeys.Held(KeyCode.DownArrow)?1:0));
+        var direction=new V((GameKeys.Held(KeyCode.D)||(!Fabricating&&GameKeys.Held(KeyCode.RightArrow))?1:0)-(GameKeys.Held(KeyCode.A)||(!Fabricating&&GameKeys.Held(KeyCode.LeftArrow))?1:0),0,(GameKeys.Held(KeyCode.W)||(!Fabricating&&GameKeys.Held(KeyCode.UpArrow))?1:0)-(GameKeys.Held(KeyCode.S)||(!Fabricating&&GameKeys.Held(KeyCode.DownArrow))?1:0));
         p+=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(direction,1)*dt*(rolling?1.55f:3.15f);
         p=DoorMovement(priorPosition,p);
         eyeLevel=MoveTowards(eyeLevel,GameKeys.Held(KeyCode.LeftControl)?.69f:GameKeys.Held(KeyCode.LeftShift)?2.42f:1.64f,dt*3.4f);
