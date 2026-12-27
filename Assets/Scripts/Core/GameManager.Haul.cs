@@ -306,6 +306,7 @@ public sealed partial class GameManager {
     }
     void FixedUpdate(){
         if(rope&&rope.enabled)WinchStep(GameKeys.Held(KeyCode.H));
+        else if(Y!=null&&Y.winchHeat>0)Y.WinchDuty(Time.fixedDeltaTime,0);
         if(!trailerBody)return;
         if(!Car||!Car.Body||V.Distance(Car.transform.position,trailerBody.position)>13){StoreTrailer();return;}
         contactCount=0;

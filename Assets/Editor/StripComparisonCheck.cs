@@ -74,6 +74,16 @@ public static class StripComparisonCheck {
                 Require(Mathf.Abs(spring.spring/GameBalance.Spring(chassis,cfg)-1.15f)<.001f&&Mathf.Abs(spring.damper/GameBalance.Damper(chassis,cfg)-.85f)<.001f,"Spring tuning");
                 Debug.Log("PASS phase 3");
             }
+            {
+                var winch=new YardEconomy();
+                winch.WinchDuty(9,1);
+                Require(winch.winchCutout&&winch.winchHeat==1,"Thermal trip");
+                winch.WinchDuty(5,1);
+                Require(winch.winchCutout,"Trip latch");
+                winch.WinchDuty(4,0);
+                Require(!winch.winchCutout,"Restart after cooling");
+                Debug.Log("PASS phase 4");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

@@ -179,6 +179,10 @@ namespace JunkyardGarage {
         return false;
     }
     void WinchStep(bool reel){
+        if(Y!=null&&(Y.winchCutout||!reel||!driving||carrying||!rope||!rope.enabled)){
+            Y.WinchDuty(Time.fixedDeltaTime,0);
+            if(Y.winchCutout)reel=false;
+        }
         if(!rope||!rope.enabled)return;
         if(!JeepReady||(!carrying&&!stake&&!towTarget)||trailerBody){Unhook();return;}
         V delta=Hook-Fairlead;
@@ -192,6 +196,8 @@ namespace JunkyardGarage {
         float speed=V.Dot(body.velocity,axis);
         float pull=Clamp((length-paidOut)*17-speed*3,0,stake?20:13);
         pull=Min(pull,Max(0,4-speed)/Time.fixedDeltaTime);
+        Y.WinchDuty(Time.fixedDeltaTime,Max(.1f,pull/(stake?20:13)));
+        if(Y.winchCutout){paidOut=length;return;}
         if(stake){
             // Limit the cable's radial speed while retaining lateral and vertical movement.
             float takeUp=Min(2.6f,Max(0,(length-paidOut)*6));
@@ -208,6 +214,10 @@ namespace JunkyardGarage {
             GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");
             msg=hookHint??(linked?"F   Get in the Jeep to reel":"Move mouse to look   /   Click the front winch");
             if(carrying)msg=paidOut.ToString("0.0")+" / 32 m    "+msg;
+        }
+        if(driving&&linked){
+            if(Y.winchCutout)msg="Winch cooling   /   Resumes at 35%   /   V release";
+            GUI.Box(new Rect((Screen.width-210)/2,82,210,26),"Winch heat   "+RoundToInt(Y.winchHeat*100)+"%");
         }
         GUI.Box(new Rect((Screen.width-480)/2,54,480,26),GameKeys.Hint(msg,driving?1:0));
     }

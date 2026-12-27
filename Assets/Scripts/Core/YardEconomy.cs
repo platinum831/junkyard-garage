@@ -171,6 +171,13 @@ namespace JunkyardGarage
         public int[] choreSteps;
         public bool bayOpen,worksOpen;
         public bool heavyYard;
+        public float winchHeat;
+        public bool winchCutout;
+        public void WinchDuty(float seconds,float load){
+            winchHeat=Mathf.Clamp01(winchHeat+seconds*(winchCutout||load<=0?-.08f:.025f+.095f*Mathf.Clamp01(load)));
+            if(winchHeat>=1)winchCutout=true;
+            if(winchHeat<=.35f)winchCutout=false;
+        }
         public float[] soil,bedSoil;
         public UnityEngine.Vector3[] truckPosition;
         public float[] truckYaw;
