@@ -167,3 +167,11 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 ## Start from nothing · Planned career mode
 
 Begin with limited cash, no vehicle, tools or garage. Work for other businesses, buy your first tools, rebuild a wreck and earn enough to open your own shop.
+
+## Starting work from the roadmap
+
+Open **Junkyard Garage Roadmap** on the Windows desktop or run `python Tools/roadmap_runner.py` with Python 3.10+ and a signed-in Codex CLI. The launcher opens Roadmap 2 in your browser. Expand a phase, pick **Start task** or **Test & fix**, review the request, then choose **Start in Codex**.
+
+Each confirmed request uses your Codex account and runs as a separate local task in this Unity checkout. It can edit the game, run tests and push tested changes to GitHub. Keep the computer awake. Check **Read task result** before starting more work. A finished run can still report a blocker. Reload the page after changes to see the new roadmap.
+
+The launcher accepts requests only on this PC. It stops after one hour without a connected page or running task. Its latest result stays in memory until another task starts or the launcher closes. The static HTML and phone views provide **Get request** for copying the same intent into Codex.

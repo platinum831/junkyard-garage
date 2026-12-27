@@ -30,8 +30,11 @@ select,input,button,summary,.item select,.item summary{min-height:46px;font-size
 #phases summary{display:grid;grid-template-columns:28px 1fr 18px;padding:12px}#phases summary em{grid-row:2;grid-column:2;margin:0;font-size:12px}#phases summary:after{grid-row:1/3;grid-column:3}
 #history summary{flex-wrap:nowrap}#cards article{padding:14px}
 }#next ul{padding:0 16px;margin:0 0 18px}#next li{padding:10px 0;border-bottom:1px solid var(--line)}#next ul li{display:flex;justify-content:space-between;align-items:center;gap:12px}#next li[hidden],#next details[hidden],#next[hidden]{display:none}#next strong{font-size:12px;letter-spacing:.05em;color:var(--sea);text-transform:uppercase}#next details:first-child strong{color:var(--hot)}#next ol{columns:2;column-gap:55px;padding-left:30px}#next ol li{break-inside:avoid}#next ol li::marker{color:var(--hot);font-weight:700}#nextCount{color:var(--sea)}@media(max-width:680px){#next ol{columns:1}#next summary{overflow-wrap:anywhere}#next .filters>*{min-width:0;max-width:100%}}
+#workStatus{padding:14px 18px;margin:10px 0;background:#173333;border-left:3px solid var(--sea);color:var(--sea)}#workStatus pre{color:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px}#workDialog{background:#162126;color:#f4f1e6;border:1px solid #557371;border-radius:14px;padding:22px;width:min(560px,94vw)}#workDialog::backdrop{background:#000b}#workDialog textarea{display:block;width:100%;height:185px;background:#0d1519;color:#deebe7;border:1px solid #415358;border-radius:8px;padding:12px;font:14px/1.5 system-ui;margin:12px 0}#workDialog div{text-align:right}#next ul li:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 100px 120px;align-items:center}.workButton,#workAction{background:#22453e;border:1px solid #589d89;color:#bdffeb;min-height:40px;border-radius:7px;font-weight:650;cursor:pointer}.workButton:hover,#workAction:hover{background:#336456}#workAction:disabled{opacity:.45}#phases .workButton{margin:8px 16px 14px}#next ul li span{overflow-wrap:anywhere}#workDialog h2{overflow-wrap:anywhere}@media(max-width:680px){#next ul li:not([hidden]){grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}#next .workButton{grid-column:2;grid-row:1/3;min-height:44px;padding:6px 10px}#next ul li strong{grid-column:1}#workDialog{padding:14px}}
 </style>
 <main><header><small>Junkyard Garage &nbsp; / &nbsp; Unity · Windows</small><h1>Development <span>roadmap</span></h1><div id="stats"></div></header>
+<aside id="workStatus" hidden><b id="workStatusLabel" role="status">Connecting to Codex…</b><details id="workReport" hidden><summary>Read task result</summary><pre id="workResult"></pre></details></aside>
+<dialog id="workDialog" aria-labelledby="workName"><small>JUNKYARD GARAGE &nbsp; / &nbsp; CODEX</small><h2 id="workName"></h2><p id="workNote"></p><textarea id="workText" aria-label="Task request" readonly></textarea><div><button onclick="this.closest('dialog').close()">Cancel</button> <button id="workAction" disabled></button></div></dialog>
 <nav aria-label="Roadmap views"><button data-page="board">Overview</button><button data-page="phases">Original phases</button><button data-page="next">Roadmap 2</button><button data-page="features">In the game</button><button data-page="ideas">Proposals</button><button data-page="history">Updates</button></nav><label id="mobileNav"><small>View</small><select id="mobileView" aria-label="Roadmap view"></select></label>
 <section id="next" hidden>
 <div class="focus"><div><small>Roadmap 2 &nbsp; / &nbsp; Phase 01</small><h2>Custom sheet metal fabrication</h2><p>After cutting out rust, hold left mouse on four amber marks. Use left/right arrows for width and up/down for height. Press T to choose 0.8, 1.0 or 1.2 mm steel. Match the opening, then hold left mouse on each edge to shear the patch. The first cut locks the settings. After four cuts, clamp and weld the formed patch. Thicker steel heats more slowly.</p><p><b>Filler, sanding and primer</b> &nbsp; After welding, hold left mouse over each amber target to spread filler. Connect air for 80-grit leveling and 180-grit finishing. Press F6 to prime the same panel. All 16 primer passes seal the repair, then apply base and clear coats. F5 saves the last completed target.</p><p><b>Surface prep</b> &nbsp; On a rusty panel, connect shop air and press B. Finish dent pulls first. During the first 16 passes, T cycles the grinder, sand (70 PSI) and glass beads (45 PSI). Hold left mouse and sweep the amber targets. F5 saves your progress.</p></div><a href="#phases">Original phases</a></div>
@@ -259,4 +262,62 @@ mobileView.onchange=()=>{location.hash=mobileView.value;window.scrollTo(0,0)}
 mobileLane.onchange=()=>{if(mobileLane.value==='all')delete el('board').dataset.filter;else el('board').dataset.filter=mobileLane.value}
 window.addEventListener('hashchange',()=>{mobileView.value=page;window.scrollTo(0,0)})
 mobileView.value=page
+const runner=/*LOCAL_RUNNER*/null
+const dlg=el('workDialog'),workAction=el('workAction'),workText=el('workText')
+let workItem=null, running=false
+async function sendWork(path,item){
+ const response=await fetch('/'+path,{method:'POST',headers:{'X-Roadmap':runner},body:item?JSON.stringify(item):null})
+ const body=await response.json()
+ if(!response.ok)throw Error(body.error||'Reopen the desktop roadmap shortcut.')
+ return body
+}
+function addWorkButton(node,id,name,mode,context){
+ const button=document.createElement('button')
+ button.type='button';button.className='workButton'
+ button.textContent=runner?(mode==='Playtest'?'Test & fix':'Start task'):'Get request'
+ button.setAttribute('aria-label',button.textContent+' · '+name)
+ button.onclick=async()=>{
+  workItem=[id,name]
+  el('workName').textContent=name
+  el('workNote').textContent=runner?'Starts a separate local Codex task using your signed-in account. It may edit the game and push tested changes to GitHub.':'Open the Junkyard Garage Roadmap desktop shortcut for direct starts. Otherwise copy this request into Codex.'
+  workText.value='';workAction.disabled=true;workAction.textContent=runner?'Start in Codex':'Copy request'
+  dlg.showModal()
+  const selected=workItem
+  try{
+   const prompt=runner?(await sendWork('preview',selected)).prompt:
+    'In Junkyard Garage (Unity), '+context+', '+(id.startsWith('original')?'implement one unfinished feature in this phase':mode==='Playtest'?'playtest and fix':'implement the missing functionality for')+' — '+name+'. Test in an isolated save, rebuild Windows after game changes, update the interactive roadmap and push tested changes to GitHub.'
+   if(selected!==workItem)return
+   workText.value=prompt;workAction.disabled=running
+   if(running)el('workNote').textContent='A task is running. Wait for its result before starting another.'
+  }catch(e){el('workNote').textContent=e.message}
+ }
+ node.append(button)
+}
+for(const group of document.querySelectorAll('#nextPhases details,#phases details')){
+ const no=group.querySelector('summary b').textContent
+ const title=group.querySelector('summary b').nextSibling.textContent
+ if(group.closest('#nextPhases')){
+  group.querySelectorAll('li').forEach((li,i)=>addWorkButton(li,'next-'+no+'-'+i,li.querySelector('span').textContent,li.querySelector('strong').textContent,'Roadmap 2 phase '+no+' / '+title))
+ }else addWorkButton(group,'original-'+no,title,'Original','original roadmap phase '+no)
+}
+workAction.onclick=async()=>{
+ if(!runner){
+  workText.select()
+  try{await navigator.clipboard.writeText(workText.value);workAction.textContent='Copied'}catch{el('workNote').textContent='Copy the selected request and paste it into Codex.'}
+  return
+ }
+ workAction.disabled=true
+ try{await sendWork('start',workItem);running=true;dlg.close();await refreshWork();el('workStatus').scrollIntoView({block:'center'})}
+ catch(e){el('workNote').textContent=e.message}
+}
+async function refreshWork(){
+ try{
+  const s=await sendWork('status')
+  running=s.status==='Running'
+  el('workStatusLabel').textContent='Codex  /  '+s.status+(s.name?'  ·  '+s.name:'')
+  el('workResult').textContent=s.result
+  el('workReport').hidden=!s.result
+ }catch{el('workStatusLabel').textContent='Connection lost. Reopen the desktop shortcut to check status.'}
+}
+if(runner){el('workStatus').hidden=false;refreshWork();setInterval(refreshWork,4000)}
 </script></html>
