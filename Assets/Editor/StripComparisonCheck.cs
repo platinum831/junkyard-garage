@@ -57,6 +57,13 @@ public static class StripComparisonCheck {
                 Require(yard.SampleFinish(panel,3)&&JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(yard)).paintSample==0xabcdf0,"Swatch reload");
                 Debug.Log("PASS phase 1");
             }
+            {
+                var order=new ProjectCar{fee=1000};
+                Require(order.BreakEvenStep(900)==-2&&order.BreakEvenStep(1001)==1&&order.BreakEvenStep(1201)==5,"Quote boundaries");
+                order.quoteStep=order.BreakEvenStep(1101);
+                Require(order.ProposedFee==1150&&order.AgreedFee==1000,"Approval unchanged");
+                Debug.Log("PASS phase 2");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

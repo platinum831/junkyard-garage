@@ -99,6 +99,11 @@ namespace JunkyardGarage
         public int estimate;
         public int quoteStep,approvedFee,lastOffer,counterFee,quoteAttempts;
         public int AgreedFee=>approvedFee>0?approvedFee:fee;
+        public int BreakEvenStep(int costs){
+            for(int step=-2;step<=4;step++)
+                if(Math.Max(1,(fee*(100+5*step)+50)/100)>=costs)return step;
+            return 5;
+        }
         public int ProposedFee=>Math.Max(1,(fee*(100+5*quoteStep)+50)/100);
         public int CustomerLimit=>Math.Max(fee,(fee*(kind=="Rush"?115:kind=="Restoration"?110:105)+50)/100);
         public int[] jobCosts;

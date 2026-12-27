@@ -248,6 +248,12 @@ namespace JunkyardGarage
                     identified?"Projected $"+projected+"    /    Expected net $"+(Y.Price(c)-projected):"Identify all symptoms to estimate costs.",
                     c.quoted?"Refresh costs":"Save estimate",()=>Y.QuoteJob(c),identified&&!c.Full);
                 if(c.quoted&&!c.Full){
+                    if(identified){
+                        int step=c.BreakEvenStep(projected);
+                        Row(ref y,"Break-even fee   /   $"+projected,
+                            step>4?"No allowed fee covers costs without extras.":"Excludes optional tips and bonuses. Review before sending.",
+                            step>4?"Above limit":"Set minimum",()=>c.quoteStep=step,step<=4);
+                    }
                     Note(ref y,"CUSTOMER QUOTE    /    Original $"+c.fee+"    /    Agreed $"+c.AgreedFee);
                     if(Btn(0,y,105,"- 5%",false,c.quoteStep>-2)){c.quoteStep--;Changed();GUIUtility.ExitGUI();}
                     TextAt(134,y,333,"Proposed fee   $"+c.ProposedFee,19,Sea,42);
