@@ -396,6 +396,22 @@ namespace JunkyardGarage
             }
             public List<string> lines=new List<string>();
         }
+        [Serializable] public class LedgerDay {
+            public int day,sales,jobs,returns,revenue,cost;
+            public int Net=>revenue-cost;
+        }
+        public List<LedgerDay> ledger=new List<LedgerDay>();
+        public void RecordClose(ProjectCar c,int amount){
+            if(ledger==null)ledger=new List<LedgerDay>();
+            if(ledger.Count==0||ledger[0].day!=day)ledger.Insert(0,new LedgerDay{day=day});
+            if(ledger.Count>7)ledger.RemoveAt(7);
+            var entry=ledger[0];
+            if(c.warrantyOf>0)entry.returns++;
+            else if(c.Job)entry.jobs++;
+            else entry.sales++;
+            entry.revenue+=amount;
+            entry.cost+=c.buy+c.spent;
+        }
         public List<Receipt> receipts=new List<Receipt>();
         public int JobEstimate(ProjectCar c)=>c.buy+c.spent+c.issues.Except(c.done).Sum(i=>FixCost(c,i));
         public void QuoteJob(ProjectCar c){
@@ -474,6 +490,7 @@ namespace JunkyardGarage
             if(c.NeedsRetest){message="Pass the F7 stress retest before handover.";return;}
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
             if(c.Job)FileReceipt(c,price,profit);
+            RecordClose(c,price);
             garage.Remove(c);s.money+=price;points+=gain;earned+=gain;today[5]+=Math.Max(0,profit);
             if(c.warrantyOf>0){message="Warranty #"+c.uid+" closed. Shop paid $"+c.spent;return;}
             if(c.Job){if(c.tip>0)Award(43);contracts++;today[7]++;if(c.Wish)wishes++;}

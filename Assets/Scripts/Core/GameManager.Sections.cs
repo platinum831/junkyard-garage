@@ -39,7 +39,7 @@ namespace JunkyardGarage
         }
 
         int workshop,receiptIndex;
-        bool showReceipts;
+        bool showReceipts,showLedger;
         void DrawSection(ref float y,ProjectCar c)
         {
             if(page<=2&&c==null){
@@ -101,6 +101,24 @@ namespace JunkyardGarage
                     }
                     break;
                 case 5:
+                    if(Btn(0,y,622,showLedger?"Back to business":"Project ledger   /   Last 7 trading days",true)){
+                        showLedger=!showLedger;showReceipts=false;scroll=0;GUIUtility.ExitGUI();
+                    }
+                    y+=55;
+                    if(showLedger){
+                        Note(ref y,"Closed projects only. Costs include purchase and work on each car. Rentals, hauling and overhead are excluded.");
+                        if(Y.ledger==null||Y.ledger.Count==0)Note(ref y,"Sell a project or deliver a customer car to start the ledger.");
+                        else{
+                            int net=0;
+                            foreach(var entry in Y.ledger){
+                                net+=entry.Net;
+                                Note(ref y,"Day "+entry.day+"   /   Sales "+entry.sales+"   Jobs "+entry.jobs+"   Warranty "+entry.returns+
+                                    "\nRevenue $"+entry.revenue+"   Costs $"+entry.cost+"   Net $"+entry.Net);
+                            }
+                            Note(ref y,"Net across these days   $"+net);
+                        }
+                        break;
+                    }
                     if(Y.receipts!=null&&Y.receipts.Count>0){
                         if(Btn(0,y,622,showReceipts?"Return to business":"Customer receipts    /    "+Y.receipts.Count+" on file",true)){
                             showReceipts=!showReceipts;receiptIndex=0;scroll=0;GUIUtility.ExitGUI();

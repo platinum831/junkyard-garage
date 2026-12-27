@@ -106,6 +106,18 @@ public static class StripComparisonCheck {
                 Require(yard.CreditFill(funds,3,60)&&funds.money==710,"Next contract");
                 Debug.Log("PASS phase 6");
             }
+            {
+                var accounts=new YardEconomy{day=1};
+                accounts.RecordClose(new ProjectCar{buy=500,spent=100},900);
+                accounts.RecordClose(new ProjectCar{fee=400,spent=200},400);
+                accounts.RecordClose(new ProjectCar{warrantyOf=1,spent=90},0);
+                var row=accounts.ledger[0];
+                Require(row.Net==410&&row.sales==1&&row.jobs==1&&row.returns==1,"Ledger net");
+                for(int day=2;day<=8;day++){accounts.day=day;accounts.RecordClose(new ProjectCar{spent=10},0);}
+                var savedLedger=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(accounts)).ledger;
+                Require(savedLedger.Count==7&&savedLedger[6].day==2&&savedLedger[0].Net==-10,"Ledger retention");
+                Debug.Log("PASS phase 7");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);
