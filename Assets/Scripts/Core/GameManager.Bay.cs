@@ -630,9 +630,11 @@ namespace JunkyardGarage {
             Destroy(pair.Value);
         }
     }
+    const int PreparedPanel=124;
+    bool NeedsPrimer=>onLift.panelStep==PreparedPanel;
     void StartSpray(){
         if(!CompressorLive||!Connected){ShopNotice(ConnectHint);return;}
-        if(onLift.toolJob!=0||onLift.panelStep!=0||onLift.dentPulls>0||rigged||Suspended||liftHeight!=liftGoal){
+        if(onLift.toolJob!=0||(onLift.panelStep!=0&&!NeedsPrimer)||onLift.dentPulls>0||rigged||Suspended||liftHeight!=liftGoal){
             ShopNotice("Finish open work and release the crane first.");return;
         }
         if(Abs(studio.transform.position.x-room.transform.position.x)>3.85f){
@@ -654,6 +656,12 @@ namespace JunkyardGarage {
         psi=Max(0,psi-12*dt);metalPass+=dt;
         if(metalPass<.14f)return;
         metalPass=0;onLift.coatStep++;
+        if(NeedsPrimer&&onLift.coatStep==16){
+            onLift.rust=Max(0,onLift.rust-.1f);
+            if(onLift.rust<.0001f)onLift.rust=0;
+            onLift.panelStep=0;
+            ShopNotice("Primer sealed. Continue with base and clear coats.");
+        }
         if(onLift.coatStep>=48){
             System.Array.Resize(ref onLift.panelColors,Zones.Length);
             onLift.panelColors[Zone]=BoothColor+1;
@@ -670,10 +678,11 @@ namespace JunkyardGarage {
         TextAt(625,16,475,"#"+BoothColor.ToString("X6")+"    /    "+onLift.coatStep+" of 48",20,Sea);
         TextAt(1120,16,290,"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,30*onLift.coatStep,4,Sea);
+        if(NeedsPrimer)TextAt(640,88,710,"Seal repaired metal   /   "+onLift.coatStep+" of 16 primer passes",18,Orange);
         Block(22,84,600,46,Ink);
         TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
         TextAt(30,818,1350,!Connected?ConnectHint:psi<45?"Use the compressor switch":metalHint??"Move to the highlighted panel.",19,Sea);
-        TextAt(30,855,1390,"N   Panel    /    R   Color    /    LMB   Spray    /    RMB   Cursor    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
+        TextAt(30,855,1390,(onLift.coatStep>0?"Finish this panel":NeedsPrimer?"Repair panel locked":"N   Panel")+(onLift.coatStep==0?"    /    R   Color":"")+"    /    LMB   Spray    /    RMB   Cursor    /    WASD   Walk    /    F5   Save    /    F6 or Esc   Save and leave",17,Fog);
     }
     bool panelWork,heatLock,pulling;
     bool Dented=>onLift.issues.Contains(5)&&!onLift.done.Contains(5);
@@ -721,7 +730,7 @@ namespace JunkyardGarage {
             blastStream.GetChild(i).localPosition=new V(Cos(i*2.4f)*width,Sin(i*2.4f)*width,-.055f*(1-t));
         }
     }
-    int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:onLift.panelStep<76?3:onLift.panelStep<92?4:5;
+    int PanelPhase=>onLift.panelStep<16?0:onLift.panelStep<44?1:onLift.panelStep<48?2:onLift.panelStep<76?3:onLift.panelStep<92?4:onLift.panelStep<108?5:6;
     Vector2 PanelPoint(int step){
         if(step>=76)step=(step-76)%16;
         if(step<16){
@@ -736,6 +745,7 @@ namespace JunkyardGarage {
         return new Vector2(480,628-(i-22)*60);
     }
     void OpenPanelWork(){
+        if(NeedsPrimer){StartSpray();return;}
         if(onLift.coatStep>0){ShopNotice("F6   Finish the open paint job first.");return;}
         pulling=Dented&&onLift.panelStep==0;
         if(!pulling&&onLift.rust<=0&&onLift.panelStep==0){ShopNotice("No corrosion on this project.");return;}
@@ -753,19 +763,18 @@ namespace JunkyardGarage {
             panelHeat=Max(0,panelHeat-dt*.58f);metalPass=0;return;
         }
         if(phase==3&&!MigLive){metalPass=0;return;}
-        if((phase<2||phase==5)&&!AirReady){metalPass=0;return;}
+        if((phase<2||phase>=5)&&!AirReady){metalPass=0;return;}
         if(Blasting&&psi<BlastPressure){metalPass=0;return;}
-        if(phase<2||phase==5)psi=Max(0,psi-(Blasting?(GlassBeads?9:27):13)*dt);
+        if(phase<2||phase>=5)psi=Max(0,psi-(Blasting?(GlassBeads?9:27):phase==6?8:13)*dt);
         metalPass+=dt;
-        if(metalPass<(Blasting?(GlassBeads?.18f:.08f):phase==2?.24f:.115f))return;
+        float dwell=Blasting?(GlassBeads?.18f:.08f):phase==2?.24f:phase==4?.20f:phase==6?.16f:.115f;
+        if(metalPass<dwell)return;
         metalPass=0;onLift.panelStep++;
         if(phase==3)panelHeat+=.13f;
         ClickPawl(phase==3?1.4f:.77f);
-        if(onLift.panelStep>=108){
-            onLift.rust=Max(0,onLift.rust-.1f);
-            if(onLift.rust<.0001f)onLift.rust=0;
-            onLift.panelStep=0;panelWork=false;panelHeat=0;
-            ShopNotice("Panel sealed. Remaining rust "+RoundToInt(onLift.rust*100)+"%.");
+        if(NeedsPrimer){
+            panelWork=false;panelHeat=0;
+            ShopNotice("Fine sanding complete. Connect air and press F6 to seal "+Zones[Zone]+" with primer.");
         }
         if(!panelWork||phase!=PanelPhase)SaveProgress(false);
     }
@@ -924,7 +933,7 @@ namespace JunkyardGarage {
             if(panelWork)PaintSurface();else FinishSurface();
             return;
         }
-        abrasive.gameObject.SetActive(!Blasting&&(PanelPhase<2||PanelPhase==5));torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
+        abrasive.gameObject.SetActive(!Blasting&&(PanelPhase<2||PanelPhase>=5));torchTip.gameObject.SetActive(PanelPhase==3);clampTool.gameObject.SetActive(PanelPhase==2);
         bool cutting=!Blasting&&held&&correct&&!heatLock&&PanelPhase<4&&PanelPhase!=2&&(PanelPhase==3?MigLive:AirReady);
         spatter.gameObject.SetActive(cutting);
         if(cutting){
@@ -936,8 +945,10 @@ namespace JunkyardGarage {
                 s.localPosition=v*u;s.rotation=Quaternion.LookRotation(v);
             }
         }
-        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase==5)&&psi<45?"Low pressure. Use the compressor switch.":"Hold LMB on the amber ring and follow it along the panel";
+        metalHint=range>2.25f||V.Dot(ray.origin-WorkCenter,Outside)<=0?"Move closer to "+Zones[Zone]+" (within 2.25 m)":heatLock?"Let the weld cool":(PanelPhase<2||PanelPhase>=5)&&psi<45?"Low pressure. Use the compressor switch.":"Hold LMB on the amber ring and follow it along the panel";
         if(Blasting&&range<=2.25f)metalHint=psi<BlastPressure?"Requires "+BlastPressure+" PSI. Let the compressor recharge.":"Hold LMB and sweep the amber targets. T changes media.";
+        if(PanelPhase>=4&&range<=2.25f&&(PanelPhase==4||AirReady))
+            metalHint=PanelPhase==4?"Spread filler over the weld. Hold LMB on each ring.":PanelPhase==5?"Level the filler with 80 grit. Follow the guide.":"Feather the edges with 180 grit before primer.";
         TracePanel(PanelPoint(n),held&&correct,dt);
         if(Zone==9&&ray.origin.y<=WorkCenter.y+.15f)metalHint="Hold Shift to reach above the roof.";
         if(!panelWork)FinishSurface();else if(n!=onLift.panelStep)PaintSurface();
@@ -948,7 +959,7 @@ namespace JunkyardGarage {
         SyncPoseToData();
         bool ok=SaveSystem.Save(Data);
         int step=spraying?onLift.coatStep:pulling?onLift.dentPulls:onLift.panelStep;
-        panelSaveMessage=ok?Zones[Zone]+" saved   /   "+step+(spraying?" of 48":pulling?" of 8":" of 108"):"Save failed. Try F5 again.";
+        panelSaveMessage=ok?Zones[Zone]+" saved   /   "+step+(spraying?" of 48":pulling?" of 8":" of "+PreparedPanel):"Save failed. Try F5 again.";
         panelSaveUntil=Time.unscaledTime+2.5f;
     }
     bool PanelControls(){
@@ -975,12 +986,12 @@ namespace JunkyardGarage {
         OpenPanelWork();return true;
     }
     void DrawPatch(){
-        string title=pulling?"SLIDE HAMMER":Blasting?(GlassBeads?"GLASS BEADS":"SAND BLASTER"):PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":"AIR SANDER";
+        string title=pulling?"SLIDE HAMMER":Blasting?(GlassBeads?"GLASS BEADS":"SAND BLASTER"):PanelPhase==0?"AIR GRINDER":PanelPhase==1?"CUT-OFF WHEEL":PanelPhase==2?"CLAMP STEEL":PanelPhase==3?"MIG WELDER":PanelPhase==4?"BODY FILLER":PanelPhase==5?"80 GRIT SANDER":"180 GRIT SANDER";
         TextAt(30,17,455,title+"  /  "+Zones[Zone],19,Orange);
-        TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of 108",19,Sea);
+        TextAt(500,17,505,pulling?"Pulls   "+onLift.dentPulls+" / 8":"Rust "+RoundToInt(onLift.rust*100)+"%    /    "+onLift.panelStep+" of "+PreparedPanel,19,Sea);
         TextAt(1060,17,355,PanelPhase==3?"Heat "+FloorToInt(Clamp01(panelHeat)*100)+"%":"Air "+FloorToInt(psi)+" PSI",19,Fog);
-        Block(0,68,1440*(pulling?onLift.dentPulls/8f:onLift.panelStep/108f),4,Sea);
-        TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase==5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
+        Block(0,68,1440*(pulling?onLift.dentPulls/8f:(float)onLift.panelStep/PreparedPanel),4,Sea);
+        TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase>=5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
         TextAt(30,853,1370,(!pulling&&PanelPhase==0?"T   Grinder / sand / glass beads     ":"")+"N   Panel   /   WASD   Walk   /   RMB   Cursor   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Leave",18,Fog);
     }
     bool testKit;
@@ -1282,7 +1293,7 @@ namespace JunkyardGarage {
         Block(990,259,425,46,Ink);TextAt(1002,262,405,jacking?(OnSupports?"Supported    /    J   Lift clear":standsSet?"U   Remove stands    /    N   Settle":"J   Pump    /    U   Stands    /    N   Lower"):"J   Position floor jack",18,Sea);
         Block(990,355,425,46,Ink);TextAt(1002,358,405,"G   Move crane    /    V   Move stand",18,Sea);
         if(ExchangeReady(onLift)){Block(990,403,425,46,Ink);TextAt(1002,406,405,"P   Exchange   /   "+MotorName(onLift),17,Orange);}
-        if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,onLift.panelStep>0?"B   "+Zones[Zone]+"   "+onLift.panelStep+"/108":onLift.dentPulls>0?"B   "+Zones[Zone]+"   "+onLift.dentPulls+"/8 pulls":Dented?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
+        if(Dented||onLift.rust>0||onLift.panelStep>0){Block(990,451,425,46,Ink);TextAt(1002,454,405,NeedsPrimer?"F6   Prime "+Zones[Zone]:onLift.panelStep>0?"B   "+Zones[Zone]+"   "+onLift.panelStep+"/"+PreparedPanel:onLift.dentPulls>0?"B   "+Zones[Zone]+"   "+onLift.dentPulls+"/8 pulls":Dented?"B   Pull body dent":"B   Panel repair    /    Rust "+RoundToInt(onLift.rust*100)+"%",18,Orange);}
         int finishY=ExchangeReady(onLift)?451:403;
         if(Dented||onLift.rust>0||onLift.panelStep>0)finishY=499;
         Block(984,finishY,5,94,Sea);Block(990,finishY,425,46,Ink);TextAt(1002,finishY+3,405,onLift.coatStep>0?"F6   "+Zones[Zone]+"   "+onLift.coatStep+"/48":"F6   Spray booth       F9   Panel gaps",18,Sea);

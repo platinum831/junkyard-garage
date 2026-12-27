@@ -224,7 +224,7 @@ namespace JunkyardGarage {
         if(!Connected)return;
         V tip=studio.transform.TransformPoint(new V(.32f,-.64f,.18f));
         if(detail&&impactGun&&impactGun.gameObject.activeInHierarchy)tip=impactGun.position;
-        else if(metal&&(spraying||PanelPhase<2||PanelPhase==5))tip=bodyTool.position;
+        else if(metal&&(spraying||PanelPhase<2||PanelPhase>=5))tip=bodyTool.position;
         else if(equipped!=null&&equipped.id=="Impact")tip=equipped.item.position;
         Drape(whip,Outlets[airSocket]-V.up*.068f,tip-room.transform.position);
     }

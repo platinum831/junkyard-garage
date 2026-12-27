@@ -2,7 +2,9 @@
 
 [Interactive edition](https://junkyard-garage-roadmap-831.spunkypiece8.chatgpt.site/#next) · [Original roadmap](ROADMAP.md)
 
-**Phase 1 playtest** · On a rusty panel, connect shop air and press B. Finish dent pulls first. During the first 16 passes, T cycles the grinder, sand (70 PSI) and glass beads (45 PSI). Hold left mouse and sweep the amber targets. F5 saves your progress.
+**Phase 1 playtest** · After welding, hold left mouse over each amber target to spread filler. Connect air for 80-grit leveling and 180-grit finishing. Press F6 to prime the same panel. All 16 primer passes seal the repair, then apply base and clear coats. F5 saves the last completed target.
+
+**Surface preparation** · On a rusty panel, connect shop air and press B. Finish dent pulls first. During the first 16 passes, T cycles the grinder, sand (70 PSI) and glass beads (45 PSI). Hold left mouse and sweep the amber targets. F5 saves your progress.
 
 Expand indicates a working foundation with more planned. Playtest items are in the current build.
 
@@ -11,7 +13,7 @@ Expand indicates a working foundation with more planned. Playtest items are in t
 Strip a corroded door, fabricate a patch and finish it to match the neighboring panel.
 
 - **Playtest** · Sandblasting and media blasting
-- **Expand** · Body filler, sanding and primer stages
+- **Playtest** · Body filler, sanding and primer stages
 - **Planned** · Custom sheet metal fabrication
 - **Expand** · Cut out and replace rusted sections directly on the vehicle
 - **Planned** · Paint booth ventilation and curing

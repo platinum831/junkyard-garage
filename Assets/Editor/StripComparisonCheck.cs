@@ -128,7 +128,7 @@ public static class StripComparisonCheck {
         Require(jeep.blastMedia==1,"Sand selected");
         var pressure=typeof(GameManager).GetProperty("psi",flags);
         void Sweep(float dt){
-            var point=(Vector3)Call("WorkPoint",jeep.panelStep);
+            var point=(Vector3)Call("WorkPoint",(bool)Get("spraying")?jeep.coatStep%16:jeep.panelStep);
             var normal=(Vector3)typeof(GameManager).GetProperty("Outside",flags).GetValue(game);
             Call("WorkRay",new Ray(point+normal,-normal),true,dt);
         }
@@ -160,6 +160,51 @@ public static class StripComparisonCheck {
         Call("CycleMedia");
         Require(jeep.panelStep==16&&jeep.blastMedia==2,"Transition to cutting");
         Debug.Log("PASS media blasting");
+        yard.shopPlugs|=1;
+        for(int step=16;step<76;step++){
+            pressure.SetValue(game,120f);
+            if(step>=48)Call("WorkRay",new Ray(Vector3.up*500,Vector3.up),false,.4f);
+            Sweep(.26f);
+            Require(jeep.panelStep==step+1,"Cut, clamp or weld "+step);
+        }
+        pressure.SetValue(game,0f);
+        for(int k=0;k<16;k++)Sweep(.21f);
+        Require(jeep.panelStep==92,"Filler without compressed air");
+        Sweep(.25f);
+        Require(jeep.panelStep==92,"Block dry sander");
+        pressure.SetValue(game,120f);
+        for(int k=0;k<16;k++)Sweep(.13f);
+        Require(jeep.panelStep==108&&jeep.Incomplete,"Coarse sanding");
+        for(int k=0;k<8;k++)Sweep(.18f);
+        Call("SavePanelCheckpoint");
+        Require(SaveSystem.Load().yard.garage[0].panelStep==116,"Fine sanding saved");
+        for(int k=0;k<8;k++)Sweep(.18f);
+        int zone=jeep.panelZone;
+        Require(jeep.panelStep==124&&jeep.Incomplete&&jeep.rust==.4f,"Unsealed repair");
+        Set("airSocket",-1);
+        Call("StartSpray");
+        Require(!(bool)Get("spraying"),"Primer needs hose");
+        Set("airSocket",0);
+        Call("StartSpray");
+        Require((bool)Get("spraying")&&zone==jeep.panelZone,"Primer handoff");
+        pressure.SetValue(game,120f);
+        for(int k=0;k<8;k++)Sweep(.15f);
+        Call("SavePanelCheckpoint");
+        restored=SaveSystem.Load().yard.garage[0];
+        Require(restored.coatStep==8&&restored.panelStep==124&&restored.panelZone==zone,"Mid-primer reload");
+        Call("FinishSurface");
+        Set("panelWork",false);
+        jeep=restored;
+        yard.garage[0]=jeep;
+        Set("onLift",jeep);
+        Call("OpenPanelWork");
+        Require((bool)Get("spraying")&&jeep.panelZone==zone&&jeep.coatStep==8,"Resume same spray target");
+        for(int k=0;k<8;k++)Sweep(.15f);
+        Require(jeep.panelStep==0&&jeep.coatStep==16&&Mathf.Approximately(jeep.rust,.3f),"Primer seals once");
+        pressure.SetValue(game,120f);
+        for(int k=0;k<32;k++)Sweep(.15f);
+        Require(jeep.coatStep==0&&!jeep.Incomplete&&Mathf.Approximately(jeep.rust,.3f),"Base and clear finish");
+        Debug.Log("PASS filler, 80 and 180 grit, primer, base and clear");
     }
 
     static void TestClutch(){
