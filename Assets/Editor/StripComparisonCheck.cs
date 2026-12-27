@@ -13,6 +13,113 @@ public static class StripComparisonCheck {
         EditorApplication.EnterPlaymode();
     }
     static void Require(bool ok,string name){if(!ok)throw new System.Exception(name);}
+    static void CareerChecks(){
+        if(!Application.isBatchMode)throw new System.Exception("Isolated batch save required");
+        var game=GameManager.Instance;
+        Require(game!=null,"Game bootstrap");
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+        object Call(string name,params object[] args)=>typeof(GameManager).GetMethod(name,flags).Invoke(game,args);
+        void Set(string name,object v)=>typeof(GameManager).GetField(name,flags).SetValue(game,v);
+        game.StartNewGame();
+        var yard=game.Data.yard;
+        var jeep=new ProjectCar{model=34,uid=++yard.serial,paint=0x03489f};
+        yard.garage.Add(jeep);
+        game.OpenBusiness(1);
+        Set("workshop",1);
+        Require(yard.SampleFinish(jeep,0),"Sample Jeep");
+        Set("paintTarget",1);
+        try{Call("SetColor",jeep,yard.paintSample-1);}
+        catch(System.Reflection.TargetInvocationException ex) when(ex.InnerException is ExitGUIException){}
+        game.ContinueGame();
+        yard=game.Data.yard;
+        jeep=yard.garage[0];
+        Require(jeep.roof==0x03489f&&yard.paintSample==jeep.roof+1,"Applied paint after disk reload");
+        Debug.Log("CAREER 1 paint applied and reloaded");
+        var job=new ProjectCar{uid=++yard.serial,model=0,fee=1000,spent=1040,materials=true,owner="Test",kind="Rush",due=yard.day+3};
+        job.issues.Add(3);
+        yard.garage.Add(job);
+        yard.QuoteJob(job);
+        Require(!job.quoted,"Missing diagnosis");
+        job.diagnosed=1<<3;
+        yard.QuoteJob(job);
+        job.quoteStep=job.BreakEvenStep(job.estimate);
+        yard.SubmitRevision(job);
+        Require(job.AgreedFee==1050,"Customer approval");
+        game.SaveProgress(false);
+        game.ContinueGame();
+        yard=game.Data.yard;
+        job=yard.garage[1];jeep=yard.garage[0];
+        Require(job.AgreedFee==1050&&job.estimate==1040,"Saved agreement");
+        Debug.Log("CAREER 2 diagnosis, quote approval and reload");
+        jeep.springTune=-1;jeep.damperTune=1;
+        game.Dispatch(jeep,true);
+        var axle=game.Car.GetComponentsInChildren<WheelCollider>();
+        Require(axle.Length>=4,"Jeep wheels");
+        foreach(var wheel in axle){
+            var j=wheel.suspensionSpring;
+            Require(Mathf.Abs(j.spring/GameBalance.Spring(game.Car.Spec,new CarState())-.85f)<.002f,"Dispatched springs");
+            Require(Mathf.Abs(j.damper/GameBalance.Damper(game.Car.Spec,new CarState())-1.15f)<.002f,"Dispatched damping");
+        }
+        Debug.Log("CAREER 3 Jeep dispatched with tuned axles");
+        Call("TakeCable");
+        var tree=new GameObject("Winch test anchor").transform;
+        tree.position=game.Car.transform.TransformPoint(0,.5f,15);
+        Call("AttachCable",tree,tree.position+Vector3.right*.3f,true);
+        for(int i=0;i<1000&&!yard.winchCutout;i++){
+            game.Car.Body.velocity=Vector3.zero;
+            Call("WinchStep",true);
+        }
+        Require(yard.winchCutout,"Overload while stuck");
+        Call("Unhook");
+        for(int i=0;i<Mathf.CeilToInt(9f/Time.fixedDeltaTime);i++)Call("FixedUpdate");
+        Require(!yard.winchCutout&&yard.winchHeat<.35f,"Detached cooldown");
+        Debug.Log("CAREER 4 stuck Jeep tripped and cooled after release");
+        yard.rain=true;yard.fogLevel=2;
+        Call("Soak",10f);
+        float wet=yard.groundWet;
+        game.SaveProgress(false);
+        game.ContinueGame();
+        yard=game.Data.yard;
+        Call("Soak",.1f);
+        Require(yard.groundWet>=wet&&yard.rain&&RenderSettings.fogEndDistance==75,"Weather carried through reload");
+        Debug.Log("CAREER 5 rain, fog and ground wetness");
+        if(game.IsDriving)Call("ExitCar");
+        game.Dispatch(null,false);
+        yard.heavyYard=true;
+        Call("EnsureEarth");
+        yard.bedSoil[0]=3;
+        game.Player.Teleport(yard.truckPosition[0]+Vector3.forward,0);
+        Call("ToggleVehicle");
+        Require(game.IsDriving&&game.Car.IsDriven,"West Works truck with no active road vehicle");
+        game.Car.Teleport(new Vector3(72,.3f,62),0);
+        Physics.SyncTransforms();
+        float start=game.Data.money;
+        for(int n=0;n<100;n++)Call("HaulControls",1f,.05f);
+        Require(yard.bedSoil[0]<.001f&&game.Data.money==start+350,"Truck drop and ticket, remaining "+yard.bedSoil[0]+" money "+(game.Data.money-start));
+        Call("ToggleVehicle");
+        Require(!game.IsDriving&&SaveSystem.Load().yard.soilPaidDay==yard.day,"Park and save truck");
+        jeep=yard.garage[0];
+        game.Dispatch(jeep,false);
+        jeep.removed=1;
+        game.EnterCar();
+        Require(!game.IsDriving,"Incomplete personal vehicle must stay parked");
+        game.Player.Teleport(yard.truckPosition[1]+Vector3.forward,0);
+        Call("ToggleVehicle");
+        Require(game.IsDriving&&game.Car.IsDriven,"Second truck while project is disassembled");
+        Call("ToggleVehicle");
+        Require(!game.IsDriving,"Leave second truck");
+        jeep.removed=0;
+        Debug.Log("CAREER 6 both trucks, dump bed and payout");
+        job=yard.garage[1];job.done.Add(3);
+        yard.Sell(game.Data,job);
+        yard.Sell(game.Data,job);
+        game.SaveProgress(false);
+        var saved=SaveSystem.Load().yard;
+        Require(saved.ledger.Count==1&&saved.ledger[0].jobs==1&&saved.ledger[0].Net==10,"Close exactly once");
+        Require(saved.soilPaidDay==saved.day&&!saved.CreditFill(game.Data,3,80),"No duplicate fill payout");
+        Debug.Log("CAREER 7 completed job and checked ledger on disk");
+    }
+
     static void TestClutch(){
         var v=new GameObject("Clutch test").AddComponent<VehicleController>();
         var spec=VehicleCatalog.Get(0);
@@ -118,7 +225,7 @@ public static class StripComparisonCheck {
                 Require(savedLedger.Count==7&&savedLedger[6].day==2&&savedLedger[0].Net==-10,"Ledger retention");
                 Debug.Log("PASS phase 7");
             }
-            TestClutch();
+            CareerChecks(); TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);
             car.RecordStrip(16,120);car.RecordStrip(17,150);

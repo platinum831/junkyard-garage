@@ -833,8 +833,9 @@ namespace JunkyardGarage
         /// <summary>Puts the player in the active vehicle. Used by the drive key and the preview tour.</summary>
         public void EnterCar()
         {
-            if(!HasVehicle){UI.ShowToast("Press B to find your first vehicle.",3);return;}
-            if(Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
+            // Site trucks belong to West Works and are independent of the active project.
+            if(haul<0&&!HasVehicle){UI.ShowToast("Press B to find your first vehicle.",3);return;}
+            if(haul<0&&Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
             driving = true;
             Data.wasDriving = true;
             Player.gameObject.SetActive(false);
