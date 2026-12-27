@@ -54,6 +54,17 @@ namespace JunkyardGarage {
         Y.message=VehicleController.Boxes[id].name+" installed in "+c.Name+"   /   Removed unit stored";
         return true;
     }
+    static readonly string[] ClutchNames={"Factory","Sport","Race"};
+    static readonly int[] ClutchPrices={0,320,760};
+    int ClutchPrice(ProjectCar c,int id)=>(c.ownedClutches&(1<<id))!=0?0:ClutchPrices[id];
+    bool FitClutch(ProjectCar c,int id){
+        if(id<0||id>=ClutchNames.Length||id==c.clutch||!CanSwap(c))return false;
+        int price=ClutchPrice(c,id);
+        if(price>0&&!Y.Pay(Data,price,c))return false;
+        c.ownedClutches|=1<<id;c.clutch=id;
+        Y.message=ClutchNames[id]+" clutch fitted. Previous clutch stored.";
+        return true;
+    }
     void TransmissionShop(ref float y,ProjectCar c){
         if(c.Job||c.Type.c||c.Type.m)return;
         Note(ref y,CanSwap(c)?"TRANSMISSION    /    Automatic shifting. Refit owned units free.":"TRANSMISSION    /    Park, reassemble and repair the clutch first.");
@@ -61,6 +72,16 @@ namespace JunkyardGarage {
             int id=j,price=SwapPrice(c,id);var b=VehicleController.Boxes[id];
             Row(ref y,b.name,b.description,id==c.transmission?"Installed":price==0?"Refit":"Install   $"+price,
                 ()=>InstallBox(c,id),CanSwap(c)&&id!=c.transmission&&Data.money>=price);
+        }
+        int peak=100+18*Mathf.Min(3,c.engine);
+        int limit=Mathf.RoundToInt(c.ClutchLimit*100);
+        Note(ref y,"CLUTCH   /   Peak engine "+peak+"% of stock   /   Capacity "+limit+"%"+(c.ClutchFault?"   /   Repair clutch first":peak>limit?"   /   Slip risk":"   /   Within rating"));
+        for(int i=0;i<ClutchNames.Length;i++){
+            int id=i,cost=ClutchPrice(c,id);
+            Row(ref y,ClutchNames[id]+" clutch   /   "+(105+30*id)+"% of stock torque",
+                peak>105+30*id?"May slip at full power":"Rated for current engine",
+                id==c.clutch?"Installed":cost==0?"Refit":"Fit   $"+cost,()=>FitClutch(c,id),
+                id!=c.clutch&&CanSwap(c)&&Data.money>=cost);
         }
     }
     void StripComparison(ref float y,ProjectCar c){
@@ -139,7 +160,7 @@ namespace JunkyardGarage {
         Y.message=raceReport;SaveProgress(false);
     }
     void TimingBoard(){
-        bool gauge=driving&&Car&&Car.BoxIndex!=0;
+        bool gauge=driving&&Car&&(Car.BoxIndex!=0||Car.ClutchSlip>0);
         if(!gauge&&entrant==null&&Time.time>=toastUntil)return;
         if(label==null)label=new GUIStyle(GUI.skin.label);
         var before=GUI.matrix;
@@ -149,7 +170,7 @@ namespace JunkyardGarage {
             var transmission=VehicleController.Boxes[Car.BoxIndex];
             string indicator=Car.ForwardSpeed<-.5f?"R":Car.ChangingGear?"SHIFT":"D"+Car.DriveGear;
             Block(514,8,412,49,Ink);
-            TextAt(528,13,395,transmission.name+"    /    "+indicator+"    /    "+Mathf.RoundToInt(Car.EngineRpm)+" rpm",17,Sea);
+            TextAt(528,13,395,(Car.ClutchSlip>0?"SLIP "+Mathf.CeilToInt(Car.ClutchSlip*100)+"%":transmission.name)+"    /    "+indicator+"    /    "+Mathf.RoundToInt(Car.EngineRpm)+" rpm",17,Car.ClutchSlip>0?Orange:Sea);
             Block(514,53,412*Mathf.Clamp01(Car.EngineRpm/6500),4,Orange);
             if(entrant==null&&Time.time>=toastUntil){GUI.matrix=before;return;}
         }

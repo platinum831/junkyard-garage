@@ -45,7 +45,7 @@ namespace JunkyardGarage
         float TransmissionTorque(float dt,float limit){
             var box=Boxes[BoxIndex];
             var ratios=box.ratios;
-            if(BoxIndex==0)return 1;
+            if(BoxIndex==0){EngineRpm=Mathf.Clamp(6500f*Mathf.Abs(ForwardSpeed)/Mathf.Max(1,limit),850,6500);return 1;}
             float speed=Mathf.Max(0,ForwardSpeed)/Mathf.Max(1,limit);
             shiftLeft=Mathf.Max(0,shiftLeft-dt);
             if(ForwardSpeed<.5f){cog=0;shiftLeft=0;}
@@ -66,11 +66,26 @@ namespace JunkyardGarage
         private YardFleet project;
         public YardFleet CurrentFleet=>project;
         private ProjectCar tuning;
+        public float ClutchSlip { get; private set; }
+        float flare;
+        void ResetClutch(){ClutchSlip=flare=0;}
+        // Limit the engine's share of wheel torque, independent of gear multiplication.
+        float ThroughClutch(float wheelTorque,float throttle,float dt){
+            ClutchSlip=0;
+            if(wheelTorque!=0 && tuning!=null && !tuning.Type.m && !tuning.Type.c){
+                float demand=GameBalance.EngineTorque(Spec,state)*Mathf.Abs(throttle);
+                float capacity=Spec.torque*tuning.ClutchLimit;
+                if(demand>capacity)ClutchSlip=1-capacity/demand;
+            }
+            flare=Mathf.MoveTowards(flare,ClutchSlip*5200f,dt*(ClutchSlip>0?9000f:12500f));
+            EngineRpm=Mathf.Min(6500f,EngineRpm+flare);
+            return wheelTorque*(1-ClutchSlip);
+        }
         public void FitProject(ProjectCar car)
         {
             if(project){project.gameObject.SetActive(false);Destroy(project.gameObject);}
             visual.Root.gameObject.SetActive(false);
-            tuning=car;cog=0;shiftLeft=0;EngineRpm=850;
+            tuning=car;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
         }
@@ -83,7 +98,7 @@ namespace JunkyardGarage
 
         public void Build(VehicleSpec spec, CarState carState)
         {
-            Spec = spec;
+            Spec = spec; tuning=null;ResetClutch();
             state = carState;
 
             Body = gameObject.GetComponent<Rigidbody>();
@@ -239,7 +254,7 @@ namespace JunkyardGarage
             Body.position = position;
             Body.rotation = rotation;
             Body.isKinematic = false;
-            ForwardSpeed = 0f;cog=0;shiftLeft=0;EngineRpm=850;
+            ForwardSpeed = 0f;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             CurrentSteer = 0f;
         }
 
@@ -281,6 +296,11 @@ namespace JunkyardGarage
                 handbrake = GameKeys.Held(KeyCode.Space);
             }
 
+            DriveStep(active,throttle,steerInput,handbrake,bike,dt);
+        }
+
+        private void DriveStep(bool active,float throttle,float steerInput,bool handbrake,bool bike,float dt)
+        {
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             float driveFactor=TransmissionTorque(dt,topSpeed);
             float reverseLimit=topSpeed*.45f;
@@ -344,6 +364,7 @@ namespace JunkyardGarage
                 Body.AddForce(-transform.up * downforce, ForceMode.Force);
             }
 
+            motorTorque=ThroughClutch(motorTorque,throttle,dt);
             if (bike)
             {
                 // Index 0 is the front wheel, index 1 is the rear wheel.

@@ -13,10 +13,44 @@ public static class StripComparisonCheck {
         EditorApplication.EnterPlaymode();
     }
     static void Require(bool ok,string name){if(!ok)throw new System.Exception(name);}
+    static void TestClutch(){
+        var v=new GameObject("Clutch test").AddComponent<VehicleController>();
+        var spec=VehicleCatalog.Get(0);
+        var state=new CarState{condition=new[]{1f,1f,1f,1f}};
+        v.Build(spec,state);
+        var c=new ProjectCar{model=0};
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+        var type=typeof(VehicleController);
+        type.GetField("tuning",flags).SetValue(v,c);
+        var wheels=(WheelCollider[])type.GetField("wheels",flags).GetValue(v);
+        var step=type.GetMethod("DriveStep",flags);
+        float Drive(float throttle){
+            step.Invoke(v,new object[]{true,throttle,0f,false,false,.02f});
+            return wheels[2].motorTorque/spec.torque;
+        }
+        Require(Mathf.Abs(Drive(1)-1)<.001f&&v.ClutchSlip==0,"Stock torque");
+        state.engineLevel=3;
+        Require(Mathf.Abs(Drive(1)-1.05f)<.001f&&v.EngineRpm>850,"Factory limit and flare");
+        Require(Mathf.Abs(Drive(-1)+.75f*1.05f)<.001f,"Reverse cap");
+        Require(Drive(0)==0&&v.ClutchSlip==0,"Coast");
+        Require(Mathf.Abs(Drive(.5f)-.77f)<.001f,"Light throttle");
+        c.clutch=1;
+        Require(Mathf.Abs(Drive(1)-1.35f)<.001f,"Sport");
+        c.clutch=2;c.ownedClutches=6;
+        Require(Mathf.Abs(Drive(1)-1.54f)<.001f&&v.ClutchSlip==0,"Race");
+        c.issues.Add(13);
+        Require(Drive(1)<1&&v.ClutchSlip>0,"Fault");
+        c.done.Add(13);
+        Require(Drive(1)>1.5f&&v.ClutchSlip==0,"Repair");
+        var saved=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(c));
+        Require(saved.clutch==2&&saved.ownedClutches==6,"Clutch save");
+        Debug.Log("PASS clutch wheel torque, RPM, release, repair and save");
+    }
     static void Check(PlayModeStateChange state){
         if(state!=PlayModeStateChange.EnteredPlayMode||!SessionState.GetBool(Key,false))return;
         SessionState.SetBool(Key,false);
         try{
+            TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);
             car.RecordStrip(16,120);car.RecordStrip(17,150);
