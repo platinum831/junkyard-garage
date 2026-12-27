@@ -95,6 +95,17 @@ public static class StripComparisonCheck {
                 Require(RenderSettings.fogStartDistance==70&&RenderSettings.fogEndDistance==385,"Visibility reset");
                 Debug.Log("PASS phase 5");
             }
+            {
+                var yard=new YardEconomy{heavyYard=true,day=3};
+                var funds=new SaveData{money=10};
+                Require(!yard.CreditFill(funds,3,49)&&yard.contractSoil==0,"Too close");
+                yard.CreditFill(funds,1,55);
+                yard=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(yard));
+                Require(yard.CreditFill(funds,2,50)&&funds.money==360&&!yard.CreditFill(funds,3,80),"Partial loads and payout");
+                yard.day++;
+                Require(yard.CreditFill(funds,3,60)&&funds.money==710,"Next contract");
+                Debug.Log("PASS phase 6");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

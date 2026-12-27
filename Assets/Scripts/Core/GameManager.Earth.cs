@@ -233,8 +233,15 @@ namespace JunkyardGarage {
             Y.bedSoil[k]=0;Data.money+=150;FillBeds();DirtMessage("Truck dispatched   +$150");return;
         }
     }
+    static float FillDistance(V position){
+        V offset=position-Pit;offset.y=0;return offset.magnitude;
+    }
     void SoilHud(){
         if(haul>=0){
+            float metres=FillDistance(Car.transform.TransformPoint(new V(0,0,-4.55f)));
+            string ticket=Y.soilPaidDay==Y.day?"Daily fill paid   +$350":
+                "Fill $350   "+Y.contractSoil.ToString("0.00")+" / 3 m3   |   "+FloorToInt(metres)+" / 50 m from pit";
+            GUI.Box(new Rect(16,Screen.height*.39f+68,345,28),ticket);
             string tip=bedAngle>20?"Unloading   /   Page Down to lower":"Hold Page Up to tip   /   Page Down to lower";
             if(Time.time<hintEnd)tip=soilHint;
             GUI.Box(new Rect(16,Screen.height*.39f,345,65),TruckName(haul)+"    "+Y.bedSoil[haul].ToString("0.00")+" / 3 m\u00b3    "+RoundToInt(bedAngle)+" deg\n"+tip+"\nF   Park and exit");

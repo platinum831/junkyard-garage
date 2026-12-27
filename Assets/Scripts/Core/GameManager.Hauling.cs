@@ -85,6 +85,7 @@ namespace JunkyardGarage {
         if(moved<=0)return;
         Y.bedSoil[haul]=Max(0,Y.bedSoil[haul]-moved);
         Pour(outlet,moved,-1,at);FillBeds();
+        if(Y.CreditFill(Data,moved,FillDistance(at)))UI.ShowToast("County fill contract complete   +$350",4);
     }
     bool GroundForSoil(ref V at){
         float best=float.PositiveInfinity;

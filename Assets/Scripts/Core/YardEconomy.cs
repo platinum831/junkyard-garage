@@ -178,6 +178,15 @@ namespace JunkyardGarage
             if(winchHeat>=1)winchCutout=true;
             if(winchHeat<=.35f)winchCutout=false;
         }
+        public float contractSoil;
+        public int soilPaidDay=-1;
+        public bool CreditFill(SaveData save,float volume,float distance){
+            if(!heavyYard||distance<50||volume<=0||soilPaidDay==day)return false;
+            contractSoil+=volume;
+            if(contractSoil<2.999f)return false;
+            contractSoil=0;soilPaidDay=day;save.money+=350;
+            return true;
+        }
         public float[] soil,bedSoil;
         public UnityEngine.Vector3[] truckPosition;
         public float[] truckYaw;
