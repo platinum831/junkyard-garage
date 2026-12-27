@@ -88,6 +88,7 @@ namespace JunkyardGarage
             tuning=car;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
+            TuneSprings();
         }
         public float MudResistance;
         public float SurfaceWetness;
@@ -198,8 +199,8 @@ namespace JunkyardGarage
                 wheel.radius = radius;
                 wheel.suspensionSpring = new JointSpring
                 {
-                    spring = spring,
-                    damper = damper,
+                    spring = spring*(1+.15f*(tuning?.springTune??0)),
+                    damper = damper*(1+.15f*(tuning?.damperTune??0)),
                     targetPosition = 0.5f
                 };
                 wheel.forwardFriction = MakeFriction(0.45f, 1.10f * grip, 0.85f, 0.80f * grip);
@@ -207,6 +208,14 @@ namespace JunkyardGarage
             }
         }
 
+        void TuneSprings(){
+            foreach(var wheel in wheels){
+                var joint=wheel.suspensionSpring;
+                joint.spring=GameBalance.Spring(Spec,state)*(1+.15f*tuning.springTune);
+                joint.damper=GameBalance.Damper(Spec,state)*(1+.15f*tuning.damperTune);
+                wheel.suspensionSpring=joint;
+            }
+        }
         public void SetControlEnabled(bool enabled)
         {
             ControlEnabled = enabled;

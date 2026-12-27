@@ -64,6 +64,16 @@ public static class StripComparisonCheck {
                 Require(order.ProposedFee==1150&&order.AgreedFee==1000,"Approval unchanged");
                 Debug.Log("PASS phase 2");
             }
+            {
+                var rig=new GameObject("Spring test").AddComponent<VehicleController>();
+                var cfg=new CarState{condition=new[]{1f,1f,1f,1f}};
+                var chassis=VehicleCatalog.Get(0);
+                rig.Build(chassis,cfg);
+                rig.FitProject(new ProjectCar{model=0,springTune=1,damperTune=-1});
+                var spring=rig.GetComponentInChildren<WheelCollider>().suspensionSpring;
+                Require(Mathf.Abs(spring.spring/GameBalance.Spring(chassis,cfg)-1.15f)<.001f&&Mathf.Abs(spring.damper/GameBalance.Damper(chassis,cfg)-.85f)<.001f,"Spring tuning");
+                Debug.Log("PASS phase 3");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

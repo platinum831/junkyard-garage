@@ -73,6 +73,8 @@ namespace JunkyardGarage {
             Row(ref y,b.name,b.description,id==c.transmission?"Installed":price==0?"Refit":"Install   $"+price,
                 ()=>InstallBox(c,id),CanSwap(c)&&id!=c.transmission&&Data.money>=price);
         }
+        Row(ref y,"Spring stiffness   /   "+(100+15*c.springTune)+"%","Cycle stock, firm and soft","Change",()=>c.springTune=c.springTune==1?-1:c.springTune+1,CanSwap(c));
+        Row(ref y,"Damping   /   "+(100+15*c.damperTune)+"%","Independent of spring stiffness","Change",()=>c.damperTune=c.damperTune==1?-1:c.damperTune+1,CanSwap(c));
         int peak=100+18*Mathf.Min(3,c.engine);
         int limit=Mathf.RoundToInt(c.ClutchLimit*100);
         Note(ref y,"CLUTCH   /   Peak engine "+peak+"% of stock   /   Capacity "+limit+"%"+(c.ClutchFault?"   /   Repair clutch first":peak>limit?"   /   Slip risk":"   /   Within rating"));

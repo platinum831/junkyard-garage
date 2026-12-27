@@ -139,6 +139,7 @@ namespace JunkyardGarage
             row.speed=Mathf.RoundToInt(speed);
         }
         public int cage,cageFinish,brakes,gear,widthKit;
+        public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
         public float ClutchRating => clutch==2?1.65f:clutch==1?1.35f:1.05f;
