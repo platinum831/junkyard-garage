@@ -18,6 +18,7 @@ namespace JunkyardGarage {
         return true;
     }
     void Soak(float dt){
+        Y.ApplyVisibility();
         Y.groundWet=MoveTowards(Y.groundWet,Y.rain?1:0,dt/(Y.rain?24f:90f));
         Shader.SetGlobalFloat("_CountyWet",Y.groundWet);
         if(earthMaterial){

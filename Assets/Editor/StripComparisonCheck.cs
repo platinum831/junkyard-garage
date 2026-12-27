@@ -84,6 +84,17 @@ public static class StripComparisonCheck {
                 Require(!winch.winchCutout,"Restart after cooling");
                 Debug.Log("PASS phase 4");
             }
+            {
+                var sky=new YardEconomy{fogLevel=2,rain=true};
+                sky=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(sky));
+                sky.ApplyVisibility();
+                Require(RenderSettings.fogEndDistance==75&&sky.rain,"Dense fog reload");
+                sky.fogLevel=1;sky.ApplyVisibility();
+                Require(RenderSettings.fogEndDistance==175,"Mist");
+                sky.fogLevel=0;sky.ApplyVisibility();
+                Require(RenderSettings.fogStartDistance==70&&RenderSettings.fogEndDistance==385,"Visibility reset");
+                Debug.Log("PASS phase 5");
+            }
             TestClutch();
             var car=JsonUtility.FromJson<ProjectCar>("{\"bestET\":14.5}");
             car.RecordStrip(0,0);car.RecordStrip(61,0);

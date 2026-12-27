@@ -196,6 +196,11 @@ namespace JunkyardGarage
             paintSample=color+1;
             return true;
         }
+        public int fogLevel;
+        public void ApplyVisibility(){
+            RenderSettings.fogStartDistance=fogLevel==2?6:fogLevel==1?30:70;
+            RenderSettings.fogEndDistance=fogLevel==2?75:fogLevel==1?175:385;
+        }
         public bool covered,trailer,won,dailyDone,rain,hydrant;
         public float market=1;
         public string message;

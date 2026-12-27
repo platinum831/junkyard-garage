@@ -162,6 +162,8 @@ namespace JunkyardGarage
                     break;
                 case 7:
                     Row(ref y,"Weather",(Y.rain?"Rain":"Clear")+" / soil "+Mathf.RoundToInt(100*Y.groundWet)+"% wet",Y.rain?"Clear skies":"Make it rain",()=>{Y.rain=!Y.rain;});
+                    Row(ref y,"Visibility   /   "+(Y.fogLevel==2?"Dense fog":Y.fogLevel==1?"Mist":"Normal"),
+                        "Independent of rainfall. Watch your stopping distance.","Cycle fog",()=>{Y.fogLevel=(Y.fogLevel+1)%3;Y.ApplyVisibility();});
                     Row(ref y,"Town lights","Clock "+Data.hour.ToString("0.0"),Data.hour>=18?"Morning":"Make it night",()=>{Data.hour=Data.hour>=18?8:20;Sky.Apply(Data.hour);});
                     for(int i=0;i<Catalog.decor.Length;i++){
                         int bit=1<<i;var item=Catalog.decor[i];bool owned=(Y.decor&bit)!=0;
