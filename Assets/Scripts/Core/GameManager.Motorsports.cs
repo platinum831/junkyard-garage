@@ -63,15 +63,35 @@ namespace JunkyardGarage {
                 ()=>InstallBox(c,id),CanSwap(c)&&id!=c.transmission&&Data.money>=price);
         }
     }
+    void StripComparison(ref float y,ProjectCar c){
+        var rows=c.stripTimes;
+        Note(ref y,"GEARING   /   "+VehicleController.Boxes[c.transmission].name+" fitted. Swap in Service.");
+        if(rows==null||rows.Count==0){
+            Note(ref y,"Finish a quarter mile to log a baseline. Change the gearbox or final drive and run again.");
+            return;
+        }
+        var reference=rows[Mathf.Clamp(c.stripReference,0,rows.Count-1)];
+        Note(ref y,"Best run per setup against "+reference.Setup+". Other upgrades and weather may also affect times.");
+        for(int i=0;i<rows.Count;i++){
+            int index=i;
+            var run=rows[i];
+            bool current=run.box==c.transmission&&run.drive==c.gear;
+            string stats=run.seconds.ToString("0.000")+" s    /    "+run.speed+" km/h";
+            if(run!=reference)stats+="    /    "+run.Difference(reference);
+            Row(ref y,run.Setup+(current?"   [fitted]":""),stats,run==reference?"Reference":"Set reference",
+                ()=>c.stripReference=index,run!=reference);
+        }
+    }
     void Motorsports(ref float y,ProjectCar c){
         if(!CompetitionCar(c)){Note(ref y,"Choose a privately owned passenger car for the quarter mile.");return;}
         Note(ref y,"SOUTH STRIP    /    402 m    /    Stay in the right lane until the finish.");
-        string pb=c.bestET>0?c.bestET.ToString("0.00")+" s":"No time";
+        string pb=c.bestET>0?c.bestET.ToString("0.000")+" s":"No time";
         Row(ref y,"Quarter mile   /   Best "+pb,c.Full?"First win per car each day pays $350.":"Finish service repairs before entering.","Stage car",()=>{
             StartStrip(c);GUIUtility.ExitGUI();
         },!c.Incomplete&&c.Full&&Y.Active==null&&!Data.job.active);
         Note(ref y,"Return any active car to the bay and finish deliveries before staging. Press R to forfeit.");
         Row(ref y,"Final drive",new[]{"Standard","Short   /   more torque, lower top speed","Tall   /   less torque, higher top speed"}[c.gear],"Change",()=>c.gear=(c.gear+1)%3);
+        StripComparison(ref y,c);
         Note(ref y,"FIVE-DAY BUILD    /    Win $2,200 for a race-ready conversion.");
         if(c.challengeWon){Note(ref y,"Conversion complete. Reward collected.");return;}
         if(c.deadline==0||!InBudget(c)){
@@ -110,12 +130,12 @@ namespace JunkyardGarage {
         if(p.x<StripStart+Quarter)return;
         var c=entrant;
         bool win=t<rivalTime;
-        if(c.bestET==0||t<c.bestET)c.bestET=t;
+        c.RecordStrip(t,Car.SpeedKmh);
         int prize=0;
         if(win&&c.paidRaceDay!=Y.day){c.paidRaceDay=Y.day;prize=350;}
         if(win&&!c.challengeWon&&c.deadline>0&&InBudget(c)&&BuildReady(c)){c.challengeWon=true;prize+=2200;}
         Data.money+=prize;
-        FinishStrip((win?"WIN":"FINISH")+"   /   "+t.ToString("0.00")+" s   /   "+Mathf.RoundToInt(Car.SpeedKmh)+" km/h    +$"+prize);
+        FinishStrip((win?"WIN":"FINISH")+"   /   "+t.ToString("0.000")+" s   /   "+Mathf.RoundToInt(Car.SpeedKmh)+" km/h    +$"+prize);
         Y.message=raceReport;SaveProgress(false);
     }
     void TimingBoard(){

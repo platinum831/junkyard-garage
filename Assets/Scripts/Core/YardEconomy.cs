@@ -110,6 +110,29 @@ namespace JunkyardGarage
         public int inspections,deadline,startCost,paidRaceDay;
         public bool challengeWon;
         public float bestET;
+        [Serializable] public class StripTime {
+            public int box,drive,speed;
+            public float seconds;
+            public string Setup => VehicleController.Boxes[box].name+" / "+(drive==1?"Short":drive==2?"Tall":"Standard");
+            public string Difference(StripTime reference){
+                int ms= Mathf.RoundToInt(seconds*1000)-Mathf.RoundToInt(reference.seconds*1000);
+                return ms==0?"Tied":(Mathf.Abs(ms)/1000f).ToString("0.000")+" s "+(ms<0?"faster":"slower");
+            }
+        }
+        public System.Collections.Generic.List<StripTime> stripTimes=new System.Collections.Generic.List<StripTime>();
+        public int stripReference;
+        public void RecordStrip(float seconds,float speed){
+            if(!(seconds>0 && seconds<=60))return;
+            if(bestET<=0||seconds<bestET)bestET=seconds;
+            if(stripTimes==null)stripTimes=new System.Collections.Generic.List<StripTime>();
+            var row=stripTimes.Find(r=>r.box==transmission && r.drive==gear);
+            if(row==null){
+                row=new StripTime{box=transmission,drive=gear};
+                stripTimes.Add(row);
+            }else if(seconds>=row.seconds)return;
+            row.seconds=seconds;
+            row.speed=Mathf.RoundToInt(speed);
+        }
         public int cage,cageFinish,brakes,gear,widthKit;
         public int transmission,ownedBoxes;
         public int[] kit=new int[20],bike=new int[3];
