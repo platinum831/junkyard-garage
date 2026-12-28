@@ -174,4 +174,4 @@ Open **Junkyard Garage Roadmap** on the Windows desktop or run `python Tools/roa
 
 Each confirmed request uses your Codex account and runs as a separate local task in this Unity checkout. It can edit the game, run tests and push tested changes to GitHub. Keep the computer awake. Check **Read task result** before starting more work. A finished run can still report a blocker. Reload the page after changes to see the new roadmap.
 
-The launcher accepts requests only on this PC. It stops after one hour without a connected page or running task. Its latest result stays in memory until another task starts or the launcher closes. The static HTML and phone views provide **Get request** for copying the same intent into Codex.
+The launcher accepts requests only on this PC. It stops after one hour without a connected page or running task. Open the phase to see live progress or click Show phase. The latest report is kept locally in Logs/roadmap-result.json. The static HTML and phone views provide **Get request** for copying the same intent into Codex.

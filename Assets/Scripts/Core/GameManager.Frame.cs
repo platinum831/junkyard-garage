@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.IO;
 using static UnityEngine.Mathf;
 namespace JunkyardGarage {
  public sealed partial class GameManager {
@@ -48,6 +49,32 @@ namespace JunkyardGarage {
         else if(GameKeys.Down(KeyCode.LeftArrow))PullRail(-1);
         else if(GameKeys.Down(KeyCode.RightArrow))PullRail(1);
     }
+    string ExportAlignment(){
+        if(onLift.frameChecks!=15)return null;
+        var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
+        float w=1000*spec.track,l=1000*spec.wheelBase;
+        var d=onLift.railMm;
+        float Diag(float width)=>Sqrt(width*width+l*l);
+        var now=System.DateTime.Now;
+        string folder=Path.Combine(Path.GetDirectoryName(SaveSystem.SavePath),"Alignment");
+        Directory.CreateDirectory(folder);
+        string path=Path.Combine(folder,$"Frame-{onLift.uid}-{now:yyyyMMdd-HHmmss-fffffff}.html");
+        using(var output=new StreamWriter(new FileStream(path,FileMode.CreateNew,FileAccess.Write))){
+            output.WriteLine("<!doctype html><meta charset=utf-8><title>Frame alignment</title>"+
+                "<style>body{font:16px/1.6 Arial;margin:5% auto;width:88%;max-width:720px}"+
+                "table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #aaa}</style>");
+            output.WriteLine($"JUNKYARD GARAGE &nbsp; / &nbsp; {now:yyyy-MM-dd HH:mm:ss}<h1>Frame alignment</h1>"+
+                $"<h2>{System.Net.WebUtility.HtmlEncode(onLift.Name)} &middot; #{onLift.uid}</h2>"+
+                $"<p>Negative offsets point left. Positive offsets point right. Tolerance &plusmn;{FrameTolerance} mm.</p>"+
+                "<table><tr><th>Point<th>Offset<th>Result");
+            for(int i=0;i<4;i++)
+                output.WriteLine($"<tr><td>{i+1} · {DatumNames[i]}<td>{d[i]:+0;-0;0} mm<td>{(Abs(d[i])<=FrameTolerance?"OK":d[i]>0?"Pull left":"Pull right")}");
+            output.WriteLine($"</table><p>Width (mm) &mdash; Target {w:F0} / Front {w+d[1]-d[0]:F0} / Rear {w+d[3]-d[2]:F0}<br>"+
+                $"Diagonal (mm) &mdash; Target {Diag(w):F1} / 1 to 4 {Diag(w+d[3]-d[0]):F1} / 2 to 3 {Diag(w+d[1]-d[2]):F1}</p>"+
+                $"<h2>{(RackPass?"PASS":"CORRECTION REQUIRED")}</h2>");
+        }
+        return path;
+    }
     void DrawRack(){
         var spec=VehicleCatalog.Get(YardFleet.Class(onLift));
         float w=1000*spec.track,l=1000*spec.wheelBase;
@@ -85,6 +112,18 @@ namespace JunkyardGarage {
             TextAt(690,521,530,$"Front {w+d[1]-d[0]:F0} mm      Rear {w+d[3]-d[2]:F0} mm",19);
             TextAt(690,570,530,$"1 to 4   {Diag(w+d[3]-d[0]):F1} mm      2 to 3   {Diag(w+d[1]-d[2]):F1} mm",18);
         }else TextAt(690,521,530,"Measure all points to compare diagonals.",18,Fog);
+        if(Btn(690,625,290,"Open printable report",false,onLift.frameChecks==15)){
+            try{
+                var path=ExportAlignment();
+                if(path!=null){
+                    Application.OpenURL(new System.Uri(path).AbsoluteUri);
+                    rackNote="Report saved. Press Ctrl+P in your browser.";
+                }
+            }catch(System.Exception ex){
+                Debug.LogWarning(ex);
+                rackNote="Could not open report. Check the player log.";
+            }
+        }
         TextAt(225,707,980,RackPass?"PASS    /    All four points within tolerance":onLift.frameChecks==15?"CORRECTION REQUIRED":"SURVEY INCOMPLETE",24,RackPass?Sea:Orange);
     }
  }

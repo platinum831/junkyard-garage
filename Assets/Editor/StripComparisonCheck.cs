@@ -234,6 +234,21 @@ public static class StripComparisonCheck {
         for(int k=0;k<32;k++)Sweep(.15f);
         Require(jeep.coatStep==0&&!jeep.Incomplete&&Mathf.Approximately(jeep.rust,.3f),"Base and clear finish");
         Debug.Log("PASS filler, 80 and 180 grit, primer, base and clear");
+        jeep.railMm=new[]{-7,2,0,-2};
+        jeep.frameChecks=14;
+        Require(Call("ExportAlignment")==null,"Incomplete survey blocks report");
+        jeep.frameChecks=15;
+        var before=(string)Call("ExportAlignment");
+        string report=System.IO.File.ReadAllText(before);
+        Require(report.Contains("CORRECTION REQUIRED")&&report.Contains("-7 mm<td>Pull right"),"Failed survey");
+        jeep.railMm[0]=-2;
+        jeep.frameChecks=14;
+        Require(Call("ExportAlignment")==null,"Remeasure after pull");
+        jeep.frameChecks=15;
+        var after=(string)Call("ExportAlignment");
+        Require(System.IO.File.ReadAllText(after).Contains("<h2>PASS</h2>")&&
+            System.IO.File.ReadAllText(before)==report,"Tolerance boundary and preserved original");
+        Debug.Log("PASS printable alignment reports");
     }
 
     static void TestClutch(){

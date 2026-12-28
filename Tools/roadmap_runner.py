@@ -62,19 +62,98 @@ def cli():
     return str(max(candidates, key=lambda p: p.stat().st_mtime))
 
 
-def run(prompt):
+def report_path():
+    return ROOT / "Logs" / "roadmap-result.json"
+
+
+def save_report():
+    # Only keep the latest visible report. Never store the launcher token or command output.
     try:
-        completed = subprocess.run(
-            [cli(), "exec", "--sandbox", "workspace-write", "--color", "never", "-"],
-            cwd=ROOT, input=prompt, encoding="utf-8", errors="replace",
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        outcome = "Review result" if completed.returncode == 0 else "Stopped"
-        message = completed.stdout.strip() or "Check Codex sign-in and project access, then try again."
-    except OSError as exc:
-        outcome, message = "Stopped", str(exc)
+        dest = report_path()
+        dest.parent.mkdir(exist_ok=True)
+        temp = dest.with_suffix(".tmp")
+        temp.write_text(json.dumps({key:state.get(key) for key in ("status","key","name","result")}), encoding="utf8")
+        temp.replace(dest)
+    except OSError:
+        pass
+
+
+def restore_report():
+    try:
+        recent = json.loads(report_path().read_text(encoding="utf8"))
+        if isinstance(recent,dict) and recent.get("status") in ("Stopped","Review result"):
+            state.update({k:recent[k] for k in ("status","key","name","result") if isinstance(recent.get(k),str)})
+    except (OSError,ValueError):
+        pass
+
+
+def progress(text):
     with LOCK:
-        state.update(status=outcome, result=message)
+        state.update(progress=text[:900], updated=time.time())
+
+
+def failure_hint(text):
+    low = text.lower()
+    if any(s in low for s in ("rate limit", "usage limit", "quota")):
+        return "Codex usage limit reached. Check your account before retrying."
+    if any(s in low for s in ("login", "sign in", "unauthorized", "authentication")):
+        return "Open Codex and check the signed-in account."
+    if "trust" in low:
+        return "Open this project in Codex and review its trust settings."
+    if "network" in low or "connection" in low:
+        return "Codex lost its connection. Check the network before retrying."
+    if "permission" in low or "access denied" in low:
+        return "Permission is needed. Open this project in Codex to review access."
+    return ""
+
+
+def run(prompt):
+    outcome, message = "Stopped", ""
+    answer = hint = ""
+    try:
+        # Read only user-facing messages. Never forward shell output or internal events.
+        with subprocess.Popen(
+            [cli(), "exec", "--sandbox", "workspace-write", "--json", "--color", "never", "-"],
+            cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        ) as worker:
+            worker.stdin.write(prompt+"\n")
+            worker.stdin.close()
+            for line in worker.stdout:
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    hint = failure_hint(line) or hint
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                kind = event.get("type")
+                item = event.get("item") or {}
+                if kind == "thread.started":
+                    progress("Connected to Codex. Reading the project…")
+                elif kind == "item.completed" and item.get("type") == "agent_message":
+                    text = item.get("text", "").strip()
+                    if item.get("phase") == "commentary":
+                        progress(text)
+                    elif item.get("phase") in (None,"final_answer"):
+                        answer = text
+                elif kind == "item.started" and item.get("type") == "command_execution":
+                    with LOCK:
+                        state["checks"] += 1
+                        state["updated"] = time.time()
+                elif kind in ("turn.failed", "error"):
+                    hint = failure_hint(str(event.get("error") or event.get("message"))) or hint
+            code = worker.wait()
+        if code == 0 and answer:
+            outcome, message = "Review result", answer
+        else:
+            message = hint or f"Codex exited with code {code} without a final report. Check the project before retrying."
+    except Exception as exc:
+        message = failure_hint(str(exc)) or f"Launcher error ({type(exc).__name__}). Check the Codex installation."
+    finally:
+        with LOCK:
+            state.update(status=outcome, result=message, progress="", updated=time.time())
+            save_report()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -130,7 +209,8 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             if state["status"] == "Running":
                 return self.send(409, {"error":"A task is already running. Check its result first."})
-            state.update(status="Running", name=name, result="")
+            state.update(status="Running", key=key, name=name, result="", started=time.time(),
+                         updated=time.time(), progress="Starting Codex…", checks=0)
             threading.Thread(target=run, args=(prompt,), daemon=False).start()
         self.send(202, {"started":True})
 
@@ -143,6 +223,7 @@ def main():
             raise
         webbrowser.open(ORIGIN+"/#next")
         return
+    restore_report()
     with server:
         server.timeout = 2
         webbrowser.open(ORIGIN+"/#next")

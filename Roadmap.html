@@ -31,9 +31,10 @@ select,input,button,summary,.item select,.item summary{min-height:46px;font-size
 #history summary{flex-wrap:nowrap}#cards article{padding:14px}
 }#next ul{padding:0 16px;margin:0 0 18px}#next li{padding:10px 0;border-bottom:1px solid var(--line)}#next ul li{display:flex;justify-content:space-between;align-items:center;gap:12px}#next li[hidden],#next details[hidden],#next[hidden]{display:none}#next strong{font-size:12px;letter-spacing:.05em;color:var(--sea);text-transform:uppercase}#next details:first-child strong{color:var(--hot)}#next ol{columns:2;column-gap:55px;padding-left:30px}#next ol li{break-inside:avoid}#next ol li::marker{color:var(--hot);font-weight:700}#nextCount{color:var(--sea)}@media(max-width:680px){#next ol{columns:1}#next summary{overflow-wrap:anywhere}#next .filters>*{min-width:0;max-width:100%}}
 #workStatus{padding:14px 18px;margin:10px 0;background:#173333;border-left:3px solid var(--sea);color:var(--sea)}#workStatus pre{color:#eee;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px}#workDialog{background:#162126;color:#f4f1e6;border:1px solid #557371;border-radius:14px;padding:22px;width:min(560px,94vw)}#workDialog::backdrop{background:#000b}#workDialog textarea{display:block;width:100%;height:185px;background:#0d1519;color:#deebe7;border:1px solid #415358;border-radius:8px;padding:12px;font:14px/1.5 system-ui;margin:12px 0}#workDialog div{text-align:right}#next ul li:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 100px 120px;align-items:center}.workButton,#workAction{background:#22453e;border:1px solid #589d89;color:#bdffeb;min-height:40px;border-radius:7px;font-weight:650;cursor:pointer}.workButton:hover,#workAction:hover{background:#336456}#workAction:disabled{opacity:.45}#phases .workButton{margin:8px 16px 14px}#next ul li span{overflow-wrap:anywhere}#workDialog h2{overflow-wrap:anywhere}@media(max-width:680px){#next ul li:not([hidden]){grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}#next .workButton{grid-column:2;grid-row:1/3;min-height:44px;padding:6px 10px}#next ul li strong{grid-column:1}#workDialog{padding:14px}}
+.phaseFlag,.phaseActivity{color:var(--sea);font-size:15px;line-height:1.5;overflow-wrap:anywhere}.phaseFlag{flex-basis:100%;padding-left:4px}.phaseActivity{padding:14px 18px;background:#102d2a;border-left:4px solid var(--sea);margin:0 14px 14px;border-radius:8px}.phaseActivity div,#liveActivity{white-space:pre-wrap;color:#d1dfde}.phaseActivity pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 system-ui;color:#eef5f4;max-height:320px;overflow:auto}.busy b:before{content:"";display:inline-block;width:9px;height:9px;background:var(--hot);border-radius:50%;margin-right:9px}.busy{border-left-color:var(--hot)}#locateTask{margin-top:8px}.workButton:disabled{opacity:.55;cursor:wait}summary:has(.phaseFlag){flex-wrap:wrap}details[open]>summary .phaseFlag{display:none}details:has(.phaseActivity){scroll-margin-top:90px}
 </style>
 <main><header><small>Junkyard Garage &nbsp; / &nbsp; Unity · Windows</small><h1>Development <span>roadmap</span></h1><div id="stats"></div></header>
-<aside id="workStatus" hidden><b id="workStatusLabel" role="status">Connecting to Codex…</b><details id="workReport" hidden><summary>Read task result</summary><pre id="workResult"></pre></details></aside>
+<aside id="workStatus" hidden><b id="workStatusLabel" role="status">Connecting to Codex…</b><div id="liveActivity"></div><button id="locateTask" hidden>Show phase</button><details id="workReport" hidden><summary>Read task result</summary><pre id="workResult"></pre></details></aside>
 <dialog id="workDialog" aria-labelledby="workName"><small>JUNKYARD GARAGE &nbsp; / &nbsp; CODEX</small><h2 id="workName"></h2><p id="workNote"></p><textarea id="workText" aria-label="Task request" readonly></textarea><div><button onclick="this.closest('dialog').close()">Cancel</button> <button id="workAction" disabled></button></div></dialog>
 <nav aria-label="Roadmap views"><button data-page="board">Overview</button><button data-page="phases">Original phases</button><button data-page="next">Roadmap 2</button><button data-page="features">In the game</button><button data-page="ideas">Proposals</button><button data-page="history">Updates</button></nav><label id="mobileNav"><small>View</small><select id="mobileView" aria-label="Roadmap view"></select></label>
 <section id="next" hidden>
@@ -60,7 +61,7 @@ select,input,button,summary,.item select,.item summary{min-height:46px;font-size
 <h2 class="backTitle">Suggested additions by phase</h2><p class="backTitle">Open a card for its playtest goal. Choose a status to put it on the board.</p>
 <div id="queue"></div></section>
 <section id="phases" hidden><div id="recent"><b>Latest update</b></div><h2>Seven development phases</h2><p>Each phase groups related features. Partly built means some features are playable. See Overview for current tasks.</p>
-<details><summary><b>01</b>Finish bodywork<em>Partly built</em></summary><p>New careers start on foot with an empty bay. Press B to buy a wreck or take a customer job. Daisy costs $300 in Fleet tuning. F9 adjusts the door and hood gaps after frame straightening. Select 1-3 and use the arrows to balance both sides at 4 mm. Changes save automatically. Press F5 to save mid-repair or mid-coat. The bay shows the unfinished panel and step. Bumpers and fixed roofs also support separate finishes. In F6, press T before spraying to blend into one or both neighboring panels. Off keeps the edges sharp. The first pass locks the selection. In My bays > Paint, sample a painted base, roof, graphic or rim. Pick another car or finish and apply the saved swatch.</p><p><strong>Playtest goal</strong> &nbsp; Raise a dented car with the green lift button. Open F8, measure all four points and correct the frame until it passes. Reload and verify the readings.</p></details>
+<details><summary><b>01</b>Finish bodywork<em>Partly built</em></summary><p>New careers start on foot with an empty bay. Press B to buy a wreck or take a customer job. Daisy costs $300 in Fleet tuning. In F8, measure all four points and choose Open printable report. Press Ctrl+P in the browser to print or save a PDF. After a pull, remeasure before exporting again. F9 adjusts the door and hood gaps after frame straightening. Select 1-3 and use the arrows to balance both sides at 4 mm. Changes save automatically. Press F5 to save mid-repair or mid-coat. The bay shows the unfinished panel and step. Bumpers and fixed roofs also support separate finishes. In F6, press T before spraying to blend into one or both neighboring panels. Off keeps the edges sharp. The first pass locks the selection. In My bays > Paint, sample a painted base, roof, graphic or rim. Pick another car or finish and apply the saved swatch.</p><p><strong>Playtest goal</strong> &nbsp; Raise a dented car with the green lift button. Open F8, measure all four points and correct the frame until it passes. Reload and verify the readings.</p></details>
 <details ><summary><b>02</b>Diagnose and get paid<em>Partly built</em></summary><p>New customer jobs can include intermittent charging or cooling problems. F7 records the baseline, stress result and required post-repair check. Save an estimate in My bays, adjust the proposed fee in 5% steps and send the quote before finishing repairs. Accept a counteroffer or keep the agreed fee. Compare the original and agreed fees on the receipt. After diagnosis, save an estimate and choose Set minimum. Review the lowest fee covering costs without tips before sending it.</p><p><strong>Playtest goal</strong> &nbsp; Select Charging or Cooling in F7. Hold Space for the baseline, release and repeat under load. Repair the fault, then pass the same test before handover.</p></details>
 <details ><summary><b>03</b>Build a drivetrain<em>Partly built</em></summary><p>Gearbox swaps are available in My bays > Service. My bays > Race saves each setup’s best quarter mile and finish speed. Select a reference to compare time differences. Service offers three clutch ratings. Excess torque causes RPM flare, a SLIP warning and reduced acceleration. Next, add alignment, boost and dyno tuning. In Service, cycle spring stiffness and damping separately between 85%, 100% and 115%. Drive over the same bump after each change.</p><p><strong>Playtest goal</strong> &nbsp; Compare gearing, then launch with a tuned engine and factory clutch. Refit a Race clutch and verify the slip warning clears.</p></details>
 <details ><summary><b>04</b>Recover a barn find<em>Partly built</em></summary><p>Build on the Trail Jeep winch with barn finds, lowboy ramps, tie-downs and auctions. Watch winch heat while pulling. Heavy loads heat the motor faster. At 100% the winch cuts out until it cools to 35%.</p><p><strong>Playtest goal</strong> &nbsp; Find a wreck, recover it without a loading shortcut, rebuild it and sell it at auction.</p></details>
@@ -106,7 +107,7 @@ select,input,button,summary,.item select,.item summary{min-height:46px;font-size
 <article data-area="Workshop" data-new="yes"><div><small>Workshop</small><h3>Magnetic parts trays</h3></div><div class="current"><b>Proposed playtest</b>Reassemble a door using its original fasteners after a reload.</div><div class="later"><b>Proposal</b>Label hardware by assembly and carry trays between bays.</div></article>
 <article data-area="Workshop"><div><small>Workshop</small><h3>Glass replacement</h3></div><div class="current"><b>In the game</b>Aim at the windshield or rear glass in service mode and press E. Trace the eight adhesive points, click both grips, lay a new seal and press E to seat it. Press E to water-test. Repair blue leaks. Esc pauses and E resumes.</div><div class="later"><b>Next idea</b>Add glass suppliers and tinted options.</div></article>
 <article data-area="Workshop" data-new="yes"><div><small>Workshop</small><h3>Paint matching</h3></div><div class="current"><b>Proposed playtest</b>Blend a replacement door into faded factory paint.</div><div class="later"><b>Proposal</b>Read a paint code and compare a test card in daylight.</div></article>
-<article data-area="Workshop"><div><small>Workshop</small><h3>Frame straightening</h3></div><div class="current"><b>In the game</b>Raise the vehicle with the green lift button. In F8, select points 1–4 and press M to measure. Use the arrows to pull the frame. Check that all points are within 2 mm.</div><div class="later"><b>Next idea</b>Add a printable alignment report and chassis diagrams.</div></article>
+<article data-area="Workshop"><div><small>Workshop</small><h3>Frame straightening</h3></div><div class="current"><b>In the game</b>Raise the vehicle with the green lift button. In F8, select points 1–4 and press M to measure. Use the arrows to pull the frame. Check that all points are within 2 mm. Open printable report saves a separate HTML copy in the Alignment folder beside your save and opens it in your browser.</div><div class="later"><b>Next idea</b>Add chassis diagrams.</div></article>
 <article data-area="Workshop" data-new="yes"><div><small>Workshop</small><h3>Fabrication bench</h3></div><div class="current"><b>Proposed playtest</b>Bolt a hand-built bumper onto two compatible models.</div><div class="later"><b>Proposal</b>Measure, bend and notch tubing for custom bumpers.</div></article>
 <article data-area="Workshop" data-new="yes"><div><small>Workshop</small><h3>Detailing</h3></div><div class="current"><b>Proposed playtest</b>Photograph before and after condition for a listing.</div><div class="later"><b>Proposal</b>Pressure wash, clay, polish and vacuum auction vehicles.</div></article>
 <article data-area="Vehicles" data-new="yes"><div><small>Vehicles</small><h3>Tire machine</h3></div><div class="current"><b>Proposed playtest</b>Eliminate a speed-dependent steering vibration.</div><div class="later"><b>Proposal</b>Break beads, mount tires and balance each wheel.</div></article>
@@ -276,7 +277,9 @@ function addWorkButton(node,id,name,mode,context){
  button.type='button';button.className='workButton'
  button.textContent=runner?(mode==='Playtest'?'Test & fix':'Start task'):'Get request'
  button.setAttribute('aria-label',button.textContent+' · '+name)
+ button.dataset.task=id;button.dataset.name=name;button.dataset.label=button.textContent
  button.onclick=async()=>{
+  if(runner&&running){showTaskPhase();return}
   workItem=[id,name]
   el('workName').textContent=name
   el('workNote').textContent=runner?'Starts a separate local Codex task using your signed-in account. It may edit the game and push tested changes to GitHub.':'Open the Junkyard Garage Roadmap desktop shortcut for direct starts. Otherwise copy this request into Codex.'
@@ -300,24 +303,92 @@ for(const group of document.querySelectorAll('#nextPhases details,#phases detail
   group.querySelectorAll('li').forEach((li,i)=>addWorkButton(li,'next-'+no+'-'+i,li.querySelector('span').textContent,li.querySelector('strong').textContent,'Roadmap 2 phase '+no+' / '+title))
  }else addWorkButton(group,'original-'+no,title,'Original','original roadmap phase '+no)
 }
+let sending=false,lastRun='',activeGroup=null
+function showTaskPhase(){
+ if(!activeGroup)return
+ const next=activeGroup.closest('#nextPhases')
+ if(next&&activeGroup.hidden)el('nextClear').click()
+ location.hash=next?'next':'phases'
+ activeGroup.open=true
+ setTimeout(()=>activeGroup.scrollIntoView({block:'start'}),50)
+}
+el('locateTask').onclick=showTaskPhase
 workAction.onclick=async()=>{
  if(!runner){
   workText.select()
   try{await navigator.clipboard.writeText(workText.value);workAction.textContent='Copied'}catch{el('workNote').textContent='Copy the selected request and paste it into Codex.'}
   return
  }
- workAction.disabled=true
- try{await sendWork('start',workItem);running=true;dlg.close();await refreshWork();el('workStatus').scrollIntoView({block:'center'})}
- catch(e){el('workNote').textContent=e.message}
+ if(sending||running)return
+ sending=true
+ workAction.disabled=true;workAction.textContent='Starting…'
+ try{
+  await sendWork('start',workItem)
+  running=true;dlg.close()
+  renderWork({status:'Running',key:workItem[0],name:workItem[1],progress:'Starting Codex…'})
+  showTaskPhase()
+ }catch(e){
+  el('workNote').textContent=e.message;workAction.disabled=false;workAction.textContent='Retry'
+ }finally{sending=false;refreshWork()}
 }
+function renderWork(s){
+ const busy=s.status==='Running', name=s.name||''
+ const seconds=s.started?Math.max(0,Math.floor(Date.now()/1000-s.started)):0
+ const duration=busy&&s.started?' · '+Math.floor(seconds/60)+'m '+seconds%60+'s':''
+ const title=s.status+(name?' · '+name:'')
+ const progress=busy?(s.progress||'Codex is working in the background.')+(s.checks?' · '+s.checks+' commands started':''):''
+ const button=[...document.querySelectorAll('.workButton')].find(b=>s.key?b.dataset.task===s.key:b.dataset.name===name)
+ const group=button?.closest('details')
+ const identity=(s.key||name)+'/'+(s.started||0)
+ if(activeGroup!==group){
+  activeGroup?.querySelectorAll('.phaseFlag,.phaseActivity').forEach(e=>e.remove())
+  activeGroup=group
+ }
+ if(group){
+  let box=group.querySelector('.phaseActivity')
+  if(!box){
+   const summary=group.querySelector('summary')
+   const flag=document.createElement('span');flag.className='phaseFlag';summary.append(flag)
+   box=document.createElement('aside');box.className='phaseActivity'
+   box.innerHTML='<b role="status"></b><div></div><pre hidden></pre>'
+   summary.after(box)
+  }
+  if(busy&&lastRun!==identity)group.open=true
+  group.querySelector('.phaseFlag').textContent=title
+  box.classList.toggle('busy',busy)
+  box.querySelector('b').textContent=(busy?'Working on · '+name:title)+duration
+  box.querySelector('div').textContent=progress
+  box.querySelector('pre').hidden=!s.result
+  if(box.querySelector('pre').textContent!==s.result)box.querySelector('pre').textContent=s.result||''
+ }
+ lastRun=identity
+ el('locateTask').hidden=!group
+ el('workStatusLabel').textContent='Codex / '+title+duration
+ el('liveActivity').textContent=progress
+ el('workStatus').classList.toggle('busy',busy)
+ if(el('workResult').textContent!==s.result)el('workResult').textContent=s.result||''
+ el('workReport').hidden=!s.result
+ if(s.result&&s.status==='Stopped')el('workReport').open=true
+ if(dlg.open&&running!==busy&&!sending&&workText.value){
+  workAction.disabled=busy
+  el('workNote').textContent=busy?'A task is running. Wait for its result.':'Review before starting. This task can edit the game and push tested changes.'
+ }
+ running=busy
+ for(const b of document.querySelectorAll('.workButton')){
+  b.disabled=busy&&b!==button
+  b.textContent=busy&&b===button?'View progress':b.dataset.label
+ }
+}
+let polling=false
 async function refreshWork(){
+ if(polling||sending)return
+ polling=true
  try{
   const s=await sendWork('status')
-  running=s.status==='Running'
-  el('workStatusLabel').textContent='Codex  /  '+s.status+(s.name?'  ·  '+s.name:'')
-  el('workResult').textContent=s.result
-  el('workReport').hidden=!s.result
- }catch{el('workStatusLabel').textContent='Connection lost. Reopen the desktop shortcut to check status.'}
+  if(!sending)renderWork(s)
+ }catch{
+  el('workStatusLabel').textContent='Disconnected · Refresh the page or reopen the desktop shortcut.'
+ }finally{polling=false}
 }
-if(runner){el('workStatus').hidden=false;refreshWork();setInterval(refreshWork,4000)}
+if(runner){el('workStatus').hidden=false;refreshWork();setInterval(refreshWork,2000)}
 </script></html>

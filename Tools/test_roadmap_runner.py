@@ -8,6 +8,33 @@ import roadmap_runner as app
 
 
 class LauncherChecks(unittest.TestCase):
+    @patch.object(app,"save_report")
+    def test_progress(self, save_report):
+        import io
+        import subprocess
+        from unittest.mock import MagicMock
+        worker = MagicMock()
+        worker.__enter__.return_value = worker
+        worker.wait.return_value = 0
+        events = [
+            {"type":"thread.started"},
+            {"type":"item.completed","item":{"type":"agent_message","phase":"commentary","text":"Checking paint"}},
+            {"type":"item.started","item":{"type":"command_execution","command":"private"}},
+            {"type":"item.completed","item":{"type":"agent_message","phase":"final_answer","text":"Verified"}}
+        ]
+        worker.stdout = io.StringIO("\n".join(map(json.dumps, events)))
+        with patch.dict(app.state, status="Running", checks=0), patch.object(app, "cli",return_value="mock"), patch.object(subprocess,"Popen",return_value=worker), patch.object(app,"progress",wraps=app.progress) as activity:
+            app.run("Test only")
+            activity.assert_called_with("Checking paint")
+            self.assertEqual(app.state["result"],"Verified")
+            self.assertEqual(app.state["checks"],1)
+            self.assertNotIn("private",str(app.state))
+            worker.stdout = io.StringIO("access denied")
+            worker.wait.return_value = 1
+            app.run("Test only")
+            self.assertEqual(app.state["status"],"Stopped")
+            self.assertIn("Permission",app.state["result"])
+
     def test_dispatch(self):
         catalog = app.tasks(app.PAGE.read_text(encoding="utf8"))
         self.assertGreaterEqual(len(catalog), 98)
