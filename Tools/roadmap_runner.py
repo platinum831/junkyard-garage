@@ -38,11 +38,26 @@ def tasks(page):
         else:
             result["original-"+number] = (label, html.unescape(phase),
                 "Pick and implement one unfinished feature in this original phase", "ROADMAP.md")
+        section = "next" if items else "original"
+        doc = "ROADMAP-2.md" if items else "ROADMAP.md"
+        goals = [html.unescape(re.sub("<[^>]+>", "", p)) for p in re.findall(r"<p>(.*?)</p>", body, re.S)]
+        lines = [f"{i}. [{status}] {html.unescape(name)}" for i, (name, status) in enumerate(items, 1)]
+        result[f"full-{section}-{number}"] = (label, "Full phase " + label[6:],
+            "\n".join(lines + goals), doc)
     return result
 
 
 def request_for(task):
     label, name, action, doc = task
+    if name.startswith("Full phase "):
+        return (f"Junkyard Garage Unity project, {doc}, {label}. Complete this entire phase only.\n{action}\n\n"
+                "Check current progress against the phase in the document. Work in order. Playtest and fix existing "
+                "features, expand partial ones and implement missing ones. Report the current item number and title "
+                "in progress messages. Preserve saves and unrelated changes. For each item run isolated Unity tests, "
+                "fix regressions, rebuild Windows after game changes, update the roadmap document and Roadmap.html "
+                "and commit and push only related tested changes separately. Never force push or change access settings "
+                "or credentials. Continue independent items after blockers. Before finishing reconcile both roadmaps "
+                "with verified results. Report tests, commits and unfinished work. Do not launch additional roadmap tasks.")
     return (f"Junkyard Garage Unity project, {doc}, {label}. {action}: {name}.\n"
             "Work only on this item. Check existing progress first. Preserve saves and unrelated changes. "
             "Run isolated Unity tests and fix regressions. Update the local roadmap and Roadmap.html. "

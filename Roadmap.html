@@ -275,7 +275,7 @@ async function sendWork(path,item){
 function addWorkButton(node,id,name,mode,context){
  const button=document.createElement('button')
  button.type='button';button.className='workButton'
- button.textContent=runner?(mode==='Playtest'?'Test & fix':'Start task'):'Get request'
+ button.textContent=mode==='Full'?(runner?'Start full phase':'Copy full phase'):runner?(mode==='Playtest'?'Test & fix':'Start task'):'Get request'
  button.setAttribute('aria-label',button.textContent+' · '+name)
  button.dataset.task=id;button.dataset.name=name;button.dataset.label=button.textContent
  button.onclick=async()=>{
@@ -288,7 +288,7 @@ function addWorkButton(node,id,name,mode,context){
   const selected=workItem
   try{
    const prompt=runner?(await sendWork('preview',selected)).prompt:
-    'In Junkyard Garage (Unity), '+context+', '+(id.startsWith('original')?'implement one unfinished feature in this phase':mode==='Playtest'?'playtest and fix':'implement the missing functionality for')+' — '+name+'. Test in an isolated save, rebuild Windows after game changes, update the interactive roadmap and push tested changes to GitHub.'
+    mode==='Full'?context:'In Junkyard Garage (Unity), '+context+', '+(id.startsWith('original')?'implement one unfinished feature in this phase':mode==='Playtest'?'playtest and fix':'implement the missing functionality for')+' — '+name+'. Test in an isolated save, rebuild Windows after game changes, update the interactive roadmap and push tested changes to GitHub.'
    if(selected!==workItem)return
    workText.value=prompt;workAction.disabled=running
    if(running)el('workNote').textContent='A task is running. Wait for its result before starting another.'
@@ -299,7 +299,18 @@ function addWorkButton(node,id,name,mode,context){
 for(const group of document.querySelectorAll('#nextPhases details,#phases details')){
  const no=group.querySelector('summary b').textContent
  const title=group.querySelector('summary b').nextSibling.textContent
- if(group.closest('#nextPhases')){
+ const next=group.closest('#nextPhases')
+ const rows=Array.from(group.querySelectorAll('li'),(li,i)=>(i+1)+'. ['+li.querySelector('strong').textContent+'] '+li.querySelector('span').textContent)
+ const goals=Array.from(group.querySelectorAll('p'),p=>p.textContent)
+ const bar=document.createElement('div')
+ bar.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;font-size:13px'
+ group.querySelector('summary').after(bar)
+ const name='Full phase '+no+' / '+title
+ addWorkButton(bar,'full-'+(next?'next-':'original-')+no,name,'Full',
+  'Junkyard Garage Unity, '+(next?'ROADMAP-2.md':'ROADMAP.md')+', '+name+'\n'+rows.concat(goals).join('\n')+
+  '\nComplete only this phase in order. Test and fix existing features, implement missing work, preserve saves, test each item in isolation, rebuild Windows after game changes, update both roadmaps and push each tested addition separately to GitHub. Report blockers.')
+ bar.append(rows.length?'All '+rows.length+' items, regardless of filters':'Entire phase and playtest goal')
+ if(next){
   group.querySelectorAll('li').forEach((li,i)=>addWorkButton(li,'next-'+no+'-'+i,li.querySelector('span').textContent,li.querySelector('strong').textContent,'Roadmap 2 phase '+no+' / '+title))
  }else addWorkButton(group,'original-'+no,title,'Original','original roadmap phase '+no)
 }
@@ -379,13 +390,28 @@ function renderWork(s){
   b.textContent=busy&&b===button?'View progress':b.dataset.label
  }
 }
+function phaseRefresh(s){
+ if(!s.key?.startsWith('full-'))return
+ const id=s.key+'/'+s.started
+ const pending='jg.phase.running', reopen='jg.phase.reopen'
+ if(s.status==='Running'){
+  sessionStorage.setItem(pending,id)
+ }else if(s.result&&sessionStorage.getItem(pending)===id){
+  sessionStorage.removeItem(pending)
+  sessionStorage.setItem(reopen,id)
+  location.reload()
+ }else if(sessionStorage.getItem(reopen)===id){
+  sessionStorage.removeItem(reopen)
+  showTaskPhase()
+ }
+}
 let polling=false
 async function refreshWork(){
  if(polling||sending)return
  polling=true
  try{
   const s=await sendWork('status')
-  if(!sending)renderWork(s)
+  if(!sending){renderWork(s);phaseRefresh(s)}
  }catch{
   el('workStatusLabel').textContent='Disconnected · Refresh the page or reopen the desktop shortcut.'
  }finally{polling=false}

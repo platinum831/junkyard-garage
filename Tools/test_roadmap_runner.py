@@ -8,6 +8,16 @@ import roadmap_runner as app
 
 
 class LauncherChecks(unittest.TestCase):
+    def test_full_phase(self):
+        catalog = app.tasks(app.PAGE.read_text(encoding="utf8"))
+        self.assertEqual(sum(k.startswith("full-") for k in catalog), 17)
+        prompt = app.request_for(catalog["full-next-01"])
+        for i in range(8):
+            self.assertIn(catalog[f"next-01-{i}"][1], prompt)
+        self.assertNotIn(catalog["next-02-0"][1], prompt)
+        self.assertIn("Playtest goal", app.request_for(catalog["full-original-01"]))
+        self.assertIn("Work only on this item", app.request_for(catalog["next-01-0"]))
+
     @patch.object(app,"save_report")
     def test_progress(self, save_report):
         import io
