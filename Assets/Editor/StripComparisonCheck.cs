@@ -29,6 +29,21 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            for(int b8=0;b8<5;b8++){
+                var stored8=new YardEconomy.Shipment{id=b8,place=1,unpacked=true};
+                ledger8.Freight.Add(stored8);
+                Require(ledger8.StowPart(stored8,0)==(b8<4),"Shelf limit");
+            }
+            var carry8=ledger8.HeldPart;
+            Require(ledger8.StowPart(carry8,1)&&ledger8.TakePart(carry8)&&ledger8.StowPart(carry8,2)&&carry8.place==8,"Move between stores");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var box8=ledger8.OrderPart(cash8,auto8,1);
             var forklift8=new ProjectCar{plant=6,uid=15};
             Require(!ledger8.LoadPallet(forklift8,box8,Vector3.zero)&&ledger8.LoadPallet(forklift8,box8,box8.Position),"Fork alignment");

@@ -929,6 +929,10 @@ namespace JunkyardGarage
                 place=9;ground=at;
                 if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
             }
+            public int bin;
+            public static readonly string[] Stores={"Shelf","Cabinet","Container"};
+            public static Vector3 StoreAt(int i)=>new Vector3(-17-4*i,0,-22);
+            public static Vector3 BinAt(int i,int slot)=>StoreAt(i)+new Vector3((slot%2-.5f)*1.48f,.16f+(slot/2)*1.18f,0);
             public int carrier;
             public bool unpacked;
             public bool Unpack(){
@@ -979,6 +983,13 @@ namespace JunkyardGarage
             if(truck==null||truck.plant!=6||truck.lifted||ForkCargo!=null||!Freight.Contains(box)||(box.place!=0&&box.place!=9))return false;
             if(Vector3.Distance(hook,box.Position)>1.45f||hook.y-box.Position.y>.8f)return false;
             box.ground=box.Position;box.carrier=truck.uid;box.place=4;return true;
+        }
+        public bool StowPart(Shipment box,int store){
+            if(box==null||HeldPart!=box||store<0||store>=3)return false;
+            int bin=0;
+            while(bin<4&&Freight.Exists(p=>p.place==6+store&&p.bin==bin))bin++;
+            if(bin==4)return false;
+            box.place=6+store;box.bin=bin;box.ground=Shipment.BinAt(store,bin);return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

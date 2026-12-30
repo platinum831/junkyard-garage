@@ -248,6 +248,15 @@ namespace JunkyardGarage
             }
             Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
             Piece(root,YardEconomy.Shipment.Bench+Vector3.up*.045f,new Vector3(2,.07f,1),0xe39c34);
+            for(int i=0;i<3;i++){
+                var p=YardEconomy.Shipment.StoreAt(i);
+                int color=i==0?0x9b6937:i==1?0x506073:0x984d38;
+                for(int j=0;j<3;j++)Piece(root,p+Vector3.up*(.11f+j*1.18f),new Vector3(3.1f,.09f,1.34f),color);
+                for(int s=-1;s<=1;s+=2)
+                    Piece(root,p+new Vector3(s*1.55f,1.28f,0),new Vector3(.09f,2.56f,i==0?.12f:1.34f),color).AddComponent<BoxCollider>();
+                Piece(root,p+new Vector3(0,1.28f,-.7f),new Vector3(3.1f,2.56f,.09f),color).AddComponent<BoxCollider>();
+                Plaque(root,p+new Vector3(0,2.55f,.69f),180,3.1f,.36f,"E / "+YardEconomy.Shipment.Stores[i]);
+            }
             // Freight scenery
         }
         void DrawOrder(Transform item,YardEconomy.Shipment box){
@@ -282,6 +291,10 @@ namespace JunkyardGarage
             foreach(var package in Y.Freight){
                 if(package.place==4)continue;
                 float distance=GameBalance.FlatDistance(pos,package.Position);
+                if(package.place>=6&&package.place<=8){
+                    float eye=camComponent.transform.forward.y;
+                    if((eye>-.22f)!=(package.bin>=2)&&Y.Freight.Exists(q=>q.place==package.place&&q.bin==(package.bin^2)))continue;
+                }
                 if(distance<range){range=distance;near=package;}
             }
             var held=Y.HeldPart;
@@ -295,6 +308,10 @@ namespace JunkyardGarage
                     held.visual.SetPositionAndRotation(target,Player.transform.rotation);
                 }
                 if(GameKeys.Down(KeyCode.E)){
+                    for(int i=0;i<3;i++)if(GameBalance.FlatDistance(pos,YardEconomy.Shipment.StoreAt(i))<2.45f){
+                        if(Y.StowPart(held,i))return UpdateShipment("Stored on "+YardEconomy.Shipment.Stores[i]);
+                        UI.ShowToast("Storage full",2);return true;
+                    }
                     var point=pos+forward;point.y=WorldBuilder.Grade(point.x,point.z);
                     held.SetDown(point);
                     return UpdateShipment(held.OnBench?"Ready in My bays / Service":"Set down "+held.Label);
