@@ -1012,7 +1012,7 @@ namespace JunkyardGarage
             foreach(var project in garage){
                 if(project==Active||project.Incomplete||project.rented||project.UnsafeSalvage||project.Type.c&&!heavyYard)continue;
                 foreach(int issue in project.issues){
-                    if(project.done.Contains(issue)||project.NeedsDiagnosis(issue)||tools[C.problems[issue].tool]==0)continue;
+                    if(Pending(project,issue)!=null||project.done.Contains(issue)||project.NeedsDiagnosis(issue)||tools[C.problems[issue].tool]==0)continue;
                     if(!Trades[worker].Split(' ').Contains(C.problems[issue].k))continue;
                     if(!Pay(wallet,40))return;
                     Fix(wallet,project,issue,true,true);
@@ -1381,7 +1381,7 @@ namespace JunkyardGarage
         }
         public bool FitRebuilt(SaveData s,ProjectCar c,int i){
             if(c.Type.c&&!heavyYard)return false;
-            if(c.NeedsDiagnosis(i)||spares[i]<=0||(c.inspections&(1<<i))==0||!c.issues.Contains(i)||c.done.Contains(i)||tools[C.problems[i].tool]==0)return false;
+            if(Pending(c,i)!=null||c.NeedsDiagnosis(i)||spares[i]<=0||(c.inspections&(1<<i))==0||!c.issues.Contains(i)||c.done.Contains(i)||tools[C.problems[i].tool]==0)return false;
             spares[i]--;Fix(s,c,i,true);return true;
         }
         public void Fix(SaveData s,ProjectCar c,int i,bool free=false,bool automated=false)
@@ -1389,6 +1389,7 @@ namespace JunkyardGarage
             if(c.Type.c&&!heavyYard)return;
             if(!c.issues.Contains(i)||c.done.Contains(i)||(!free&&tools[C.problems[i].tool]==0))return;
             if(c.NeedsDiagnosis(i)){message="Use F7 to reproduce the intermittent fault before repair.";return;}
+            if(!free&&Pending(c,i)!=null){message="Fit the prepaid part or return it at the Parts Dock first.";return;}
             int charge=free?0:FixCost(c,i);
             if(!free&&!Pay(s,charge,c))return;
             if(c.Job){
@@ -1540,7 +1541,7 @@ namespace JunkyardGarage
             if(!covered)foreach(var c in garage)if(!c.Job)c.rust=Math.Min(.5f,c.rust+.03f+News.rust);
             if(levels[7]>0)s.money+=C.buildings[7].items.Take(levels[7]).Sum(level=>level.inc);
             Refresh();market=Mathf.Clamp(market+News.mkt,.7f,1.4f);
-            var queue=garage.Where(c=>!c.Type.c||heavyYard).SelectMany(c=>c.issues.Where(i=>!c.done.Contains(i)&&tools[C.problems[i].tool]>0).Select(i=>new {c,i})).OrderByDescending(a=>FixCost(a.c,a.i)).Take(crew[0]+levels[4]).ToArray();
+            var queue=garage.Where(c=>!c.Type.c||heavyYard).SelectMany(c=>c.issues.Where(i=>Pending(c,i)==null&&!c.done.Contains(i)&&tools[C.problems[i].tool]>0).Select(i=>new {c,i})).OrderByDescending(a=>FixCost(a.c,a.i)).Take(crew[0]+levels[4]).ToArray();
             foreach(var a in queue)Fix(s,a.c,a.i,true,true);
             foreach(var site in Lots)WorkShift(s,site);
             TradeLocations(s);

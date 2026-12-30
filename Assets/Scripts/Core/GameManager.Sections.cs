@@ -414,7 +414,8 @@ namespace JunkyardGarage
             }
             if(c.Job&&!c.materials&&!c.Full){
                 int cost=Mathf.RoundToInt(.7f*c.issues.Except(c.done).Sum(i=>Y.FixCost(c,i)));
-                Row(ref y,"Buy materials","30% off all remaining repairs.","Buy   $"+cost,()=>{if(Y.Pay(Data,cost,c)){c.materials=true;YardEconomy.Award(42);}},Data.money>=cost);
+                bool prepaid=Y.Freight.Exists(box=>box.owner==c.uid&&box.upgrade==0);
+                Row(ref y,"Buy materials",prepaid?"Fit or return prepaid parts first.":"30% off all remaining repairs.","Buy   $"+cost,()=>{if(Y.Pay(Data,cost,c)){c.materials=true;YardEconomy.Award(42);}},!prepaid&&Data.money>=cost);
             }
             foreach(int i in c.issues){
                 var p=Catalog.problems[i];bool fixedPart=c.done.Contains(i);int cost=Y.FixCost(c,i);

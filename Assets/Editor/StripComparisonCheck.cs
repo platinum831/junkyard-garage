@@ -1395,9 +1395,103 @@ public static class StripComparisonCheck {
         Require(saved.clutch==2&&saved.ownedClutches==6,"Clutch save");
         Debug.Log("PASS clutch wheel torque, RPM, release, repair and save");
     }
+    static System.Collections.IEnumerator RoadTest(GameManager game){
+        if(!Application.isBatchMode)throw new System.Exception("Batch slot required");
+        game.StartNewGame();
+        yield return null;
+        var wallet=game.Data;
+        var y=wallet.yard;
+        wallet.money=60000;y.slots=4;
+        var c=new ProjectCar{uid=++y.serial,model=0,paint=0x3377aa};
+        y.garage.Add(c);
+        Require(y.SampleFinish(c,0)&&c.BendHoop(140)&&!c.BendHoop(79),"Bodywork setup");
+        game.SaveProgress(false);
+        Require(SaveSystem.Load().yard.garage[0].hoopRadius==140,"Hoop persisted");
+        Debug.Log("ORDERED 01 paint sample and saved hoop");
+        yield return null;
+        c.issues.Add(4);c.issues.Add(1);
+        y.Fix(wallet,c,4,true);
+        Require(c.done.Contains(4)&&c.runInStage!=0,"Engine repair starts break-in");
+        Debug.Log("ORDERED 02 engine repair and break-in");
+        c.DynoPull();float hp=c.dynoLast[6];c.engine=2;c.DynoPull();
+        Require(hp>0&&c.dynoLast[6]>hp,"Tune changes power");
+        Debug.Log("ORDERED 03 dyno comparison");
+        yield return null;
+        var wreck=y.RecoverFind(1);
+        Require(wreck!=null&&wreck.UnsafeSalvage&&y.Remediate(wallet,wreck)&&y.Remediate(wallet,wreck),"Remediate salvage");
+        Debug.Log("ORDERED 04 recovered and flushed flood wreck");
+        y.rain=true;y.seasonShift=3;y.Accumulate(80);
+        Require(y.snow>.95f,"Snow accumulation");
+        y.seasonShift=0;y.rain=false;y.Accumulate(40);
+        Require(y.groundWet>0&&y.snow<1,"Thaw runoff");
+        Debug.Log("ORDERED 05 snow and spring runoff");
+        y.heavyYard=true;
+        var fork=y.OrderPlant(wallet,6);
+        Require(fork!=null&&y.RigLoad(wallet,fork,YardEconomy.WorkPoint(-116,36))&&y.RigLoad(wallet,fork,YardEconomy.WorkPoint(-134,36)),"Forklift route");
+        game.Dispatch(fork,true);
+        for(int i=0;i<8;i++)yield return null;
+        Require(game.IsDriving&&game.Car.GetComponentInChildren<HydraulicRig>(),"Playable forklift");
+        game.Dispatch(null,false);
+        Debug.Log("ORDERED 06 forklift pickup, delivery and dispatch");
+        Require(y.BuyLand(wallet,0),"Buy parcel");
+        var lot=y.Lots[0];Require(lot.ToggleBay(0,0),"Plan");
+        for(int i=0;i<7;i++){
+            Require(y.PurchaseKit(wallet,lot,i,i<4?0:1),"Order kit");
+            lot.Receive(true);
+            Require(i<4?lot.Install(0,i):lot.Connect(0,false)&&lot.Connect(0,true),"Build bay");
+        }
+        Require(y.StaffSite(wallet,lot,1)&&y.OpenLocation(wallet,0),"Open business");
+        Debug.Log("ORDERED 07 commissioned staffed branch");
+        yield return null;
+        for(int i=0;i<y.tools.Length;i++)y.tools[i]=1;
+        var box=y.OrderPart(wallet,c,1);
+        float afterPayment=wallet.money;
+        y.Fix(wallet,c,1);
+        Require(box!=null&&wallet.money==afterPayment&&!c.done.Contains(1)&&y.Pending(c,1)==box,"No second repair charge");
+        Require(box!=null&&box.Unpack()&&y.TakePart(box)&&y.StowPart(box,1),"Receive and shelve");
+        game.SaveProgress(false);game.ContinueGame();yield return null;
+        wallet=game.Data;y=wallet.yard;c=y.garage[0];box=y.Freight[0];
+        Require(y.Lots[0].Trading&&y.TakePart(box),"Retrieve after reload");
+        box.SetDown(YardEconomy.Shipment.Bench);
+        Require(y.InstallOrder(wallet,c,box)&&c.Full,"Install after reload");
+        Debug.Log("ORDERED 08 shelf, disk reload and fitment");
+        Require(y.TransferCash(wallet,6000,true)&&y.Lease(wallet)&&y.BuyHome(wallet)&&!y.tenant&&y.FurnishHome(wallet,0),"Rental to home");
+        Require(y.Enroll(wallet,1)&&y.Dress(wallet,2),"Training and clothing");
+        Debug.Log("ORDERED 09 banking, housing, training and clothing");
+        game.Dispatch(c,true);
+        yield return null;
+        game.Car.Teleport(new Vector3(-96,.25f,-80),0);
+        game.Car.Body.velocity=Vector3.forward*9;
+        var start=game.Car.transform.position;
+        for(int i=0;i<90;i++)yield return null;
+        Require(Vector3.Distance(start,game.Car.transform.position)>.1f&&c.odometerKm>0,"Moving car records wear");
+        c.StrikeCorner(new Vector3(1,0,1),19);c.ToggleLine(1);
+        game.SaveProgress(false);game.ContinueGame();
+        yield return null;
+        var saved=game.Data.yard.Active;
+        Require(saved!=null&&!saved.IgnitionLive&&saved.CornerBill(1)>0&&saved.odometerKm>0,"Damage on reload");
+        saved.RestoreCorner(1);saved.ToggleLine(1);
+        Require(saved.IgnitionLive&&saved.CornerBill(1)==0,"Repair after reload");
+        Debug.Log("ORDERED 10 live driving, wear, damage, reload and repair");
+
+    }
+    static System.Collections.IEnumerator GuardedRun(){
+        var pass=RoadTest(GameManager.Instance);
+        while(true){
+            bool next;
+            try{next=pass.MoveNext();}
+            catch(System.Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);yield break;}
+            if(!next)break;
+            yield return pass.Current;
+        }
+        Regression();
+    }
     static void Check(PlayModeStateChange state){
         if(state!=PlayModeStateChange.EnteredPlayMode||!SessionState.GetBool(Key,false))return;
         SessionState.SetBool(Key,false);
+        EditorApplication.delayCall+=()=>GameManager.Instance.StartCoroutine(GuardedRun());
+    }
+    static void Regression(){
         try{
             {
                 var yard=new YardEconomy();
