@@ -17,7 +17,43 @@ namespace JunkyardGarage {
     bool JeepReady=>Mode==GameMode.Playing&&haul<0&&Y?.Active?.model==34&&Car&&Car.Body;
     V Fairlead=>Car.transform.TransformPoint(0,.52f,2.31f);
     V Hook=>carrying?hand.position:stake?stake.position:towTarget.transform.TransformPoint(towPoint);
+    static readonly V[] FindSpots={
+        new V(-63,.04f,56),new V(84,.04f,-133),new V(-227,.04f,-79),
+        new V(175,.04f,129),new V(226,.04f,-155),new V(-117,.04f,166)};
+    readonly Dictionary<Transform,int> hiddenCars=new Dictionary<Transform,int>();
+    Transform FindNear(V point,float range){
+        Transform best=null;
+        foreach(var pair in hiddenCars){
+            if(!pair.Key||!pair.Key.gameObject.activeInHierarchy)continue;
+            float dist=V.Distance(point,pair.Key.position);
+            if(dist<range){best=pair.Key;range=dist;}
+        }
+        return best;
+    }
+    string FindPrompt(){
+        if(driving||!Player||Y==null)return null;
+        var t=FindNear(Player.transform.position,3.6f);
+        if(!t)return null;
+        return Y.RoomFor(recoverable[t])?"E   Recover abandoned "+recoverable[t].Name+" to garage":"Free a bay to recover this wreck";
+    }
+    bool ClaimNearby(){
+        if(driving||!GameKeys.Down(KeyCode.E))return false;
+        var t=FindNear(Player.transform.position,3.6f);
+        if(!t)return false;
+        var found=Y.RecoverFind(hiddenCars[t]);
+        if(found==null){UI.ShowToast("Free a bay first.",2);return true;}
+        Unhook();hiddenCars.Remove(t);recoverable.Remove(t);t.gameObject.SetActive(false);
+        SaveProgress(false);RefreshTown();UI.ShowToast(found.Name+" recovered. Open My bays to inspect it.",4);return true;
+    }
     void RecoverySites(Transform root){
+        hiddenCars.Clear();
+        for(int i=0;i<FindSpots.Length;i++){
+            if((Y.collectedSites&(1<<i))!=0)continue;
+            var wreck=new ProjectCar{model=YardEconomy.FindModels[i],mud=.72f,rust=.26f+i*.025f};
+            var t=YardFleet.Create(wreck,root).transform;
+            t.SetPositionAndRotation(FindSpots[i],Quaternion.Euler(0,37*i+18,0));
+            hiddenCars[t]=i;recoverable[t]=wreck;
+        }
         for(int side=-1;side<=1;side+=2){
             var c=new ProjectCar{model=side<0?5:0,paint=side<0?0x984530:0x37778a};
             var t=YardFleet.Create(c,root).transform;

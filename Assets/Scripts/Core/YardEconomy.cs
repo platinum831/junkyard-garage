@@ -461,6 +461,17 @@ namespace JunkyardGarage
             daily=possible.Count==0?7:possible[Rng.Range(0,possible.Count)];
             hydrant=true;
         }
+        public int collectedSites;
+        public static readonly int[] FindModels={5,1,34,0,5,1};
+        public ProjectCar RecoverFind(int site){
+            if(site<0||site>=FindModels.Length||(collectedSites&(1<<site))!=0)return null;
+            int model=FindModels[site];
+            if(!RoomFor(new ProjectCar{model=model}))return null;
+            var wreck=Generate(model,4+site%3);
+            wreck.rust=.26f+site*.025f;wreck.mud=.72f;wreck.clean=false;
+            garage.Add(wreck);collectedSites|=1<<site;
+            return wreck;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

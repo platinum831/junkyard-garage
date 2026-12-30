@@ -22,6 +22,16 @@ public static class StripComparisonCheck {
         void Set(string name,object v)=>typeof(GameManager).GetField(name,flags).SetValue(game,v);
         game.StartNewGame();
         var yard=game.Data.yard;
+        {
+            var finds=new YardEconomy{slots=1};
+            Require(finds.RecoverFind(-1)==null,"Invalid find");
+            var recovered=finds.RecoverFind(0);
+            Require(recovered!=null&&recovered.issues.Count==4&&finds.RecoverFind(1)==null,"Wreck and capacity");
+            var copy=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(finds));
+            copy.slots=2;
+            Require(copy.RecoverFind(0)==null&&copy.RecoverFind(1)!=null,"No duplicate recoveries");
+            Debug.Log("PASS hidden vehicles");
+        }
         Require(!game.IsDriving&&yard.garage.Count==0&&VehicleCatalog.Daisy.price==300,"On foot, empty career and Daisy price");
         var jeep=new ProjectCar{model=34,uid=++yard.serial,paint=0x03489f};
         yard.garage.Add(jeep);

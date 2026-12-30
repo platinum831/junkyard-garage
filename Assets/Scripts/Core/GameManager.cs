@@ -932,6 +932,8 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            var foundHint=FindPrompt();
+            if(foundHint!=null){PromptText=foundHint;return;}
             if(InteriorAction(false))return;
             if(haul>=0){PromptText="Page Up / Page Down   Tip bed     F   Park";return;}
             int truck=NearbyTruck();
