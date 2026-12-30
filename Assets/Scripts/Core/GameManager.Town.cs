@@ -92,6 +92,7 @@ namespace JunkyardGarage
                 for(int j=-1;j<=1;j+=2)Piece(a,new Vector3(.11f*j,.36f,0),new Vector3(.18f,.72f,.19f),0x223347);
                 for(int j=-1;j<=1;j+=2)Piece(a,new Vector3(.296f*j,1,0),new Vector3(.145f,.58f,.194f),Catalog.paints[i%6].c);
             }
+        BuildLakes(root);
             Decorate(root);
         }
         void Decorate(Transform r){

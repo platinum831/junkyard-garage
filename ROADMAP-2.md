@@ -68,7 +68,7 @@ Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 Drive the same route in different seasons and handle a roadside emergency.
 
 - **Playtest** · Four seasons with accumulating snow — B → Town → Next season. Start winter snowfall and check depth on M. Seasons change every seven business days.
-- **Planned** · Frozen lakes and breakable ice
+- **Playtest** · Frozen lakes and breakable ice — Look for the lakes north and south of town on M. Winter ice darkens under load, breaks into water and refreezes overnight.
 - **Planned** · Flooding and rising river levels
 - **Planned** · Dynamic potholes and road deterioration
 - **Planned** · Fuel stations with manually operated pumps

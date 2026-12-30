@@ -23,7 +23,14 @@ namespace JunkyardGarage {
     YardEconomy terrainOwner;
     static int Index(int x,int z)=>z*(MapX+1)+x;
     static bool Diggable(int x,int z)=>z>0&&z<MapZ&&x>0&&x<MapX&&(x<816||x>888);
-    static V GroundVertex(int x,int z,float depth)=>new V(x*Cell-300,WorldBuilder.Grade(x*Cell-300,z*Cell-260)-depth,z*Cell-260);
+    static readonly V[] Lakes={new V(-60,0,208),new V(48,0,-208)};
+    static float LakeBed(float x,float z){
+        if(Abs(z)<182)return 0;
+        var p=Lakes[z>0?0:1];
+        float edge=Max(Abs(x-p.x),Abs(z-p.z));
+        return .94f*SmoothStep(0,1,Clamp01((17-edge)/7));
+    }
+    static V GroundVertex(int x,int z,float depth)=>new V(x*Cell-300,WorldBuilder.Grade(x*Cell-300,z*Cell-260)-LakeBed(x*Cell-300,z*Cell-260)-depth,z*Cell-260);
     float Depth(int x,int z)=>cuts.TryGetValue(Index(x,z),out var c)?c.depth:0;
     void MarkCut(EarthCut cut){
         int x=cut.x,z=cut.z;
@@ -61,7 +68,7 @@ namespace JunkyardGarage {
         for(int b=0;b<MapZ/DZ;b++)for(int a=0;a<MapX/DX;a++){
             if(a>=34&&a<37||patches.ContainsKey(b*50+a))continue;
             int x=a*DX,z=b*DZ;
-            if(a<4||a>=46||b<2||b>=24){
+            if(a<4||a>=46||b<=3||b>=22){
                 for(int j=0;j<=DZ;j+=10)for(int i=0;i<=DX;i+=8){
                     verts.Add(GroundVertex(x+i,z+j,0));
                     if(i>0&&j>0)Quad(faces,verts.Count-6,4);

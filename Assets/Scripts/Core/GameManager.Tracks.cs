@@ -8,6 +8,7 @@ namespace JunkyardGarage {
     V[] lastPrint;
     float[] spinTravel;
     static bool SoftLand(V p){
+        if(LakeBed(p.x,p.z)>0)return false;
         float x=p.x,z=p.z,a=Abs(x),b=Abs(z);
         if(a<38&&b<38||a<59&&b<37||x>107&&x<145)return false;
         if(a<247&&Abs(z-2)<7||a<236&&Abs(b-180)<7||Abs(a-240)<7&&b<164)return false;
@@ -16,6 +17,42 @@ namespace JunkyardGarage {
         if(x< -110&&x> -225&&z< -9&&z> -107||Abs(x+152)<36&&Abs(z+142)<15)return false;
         if(Abs(x+144)<13&&Abs(z-39)<14||Abs(x+172)<19&&Abs(z-24)<15)return false;
         return true;
+    }
+    readonly Transform[] floes=new Transform[98];
+    void BuildLakes(Transform root){
+        for(int lake=0;lake<2;lake++){
+            var center=Lakes[lake];
+            Piece(root,center-V.up*.18f,new V(30,.12f,30),0x275469);
+            if(Y.Season!=3)continue;
+            Y.CrackIce(0,0);
+            for(int k=0;k<49;k++){
+                int id=lake*49+k;
+                if(Y.iceStress[id]>=1)continue;
+                var tile=Piece(root,center+new V((k%7-3)*4,-.05f,(k/7-3)*4),new V(3.985f,.12f,3.985f),k%3==0?0x98c3ce:0xbad9e0);
+                tile.AddComponent<BoxCollider>();
+                floes[id]=tile.transform;
+            }
+        }
+    }
+    void LakeDrive(float dt){
+        var p=Car.transform.position;
+        if(LakeBed(p.x,p.z)<=0)return;
+        int lake=p.z>0?0:1;
+        V d=p-Lakes[lake];
+        int x=FloorToInt((d.x+14)/4),z=FloorToInt((d.z+14)/4);
+        if(x<0||x>6||z<0||z>6)return;
+        int id=lake*49+z*7+x;
+        if(Y.Season==3&&floes[id]){
+            Car.SnowCover=1;
+            float load=Car.Body.mass/1500f;
+            float stress=Y.iceStress[id];
+            if(Y.CrackIce(id,dt*load*(.43f+Car.SpeedKmh*.007f))){
+                floes[id].gameObject.SetActive(false);floes[id]=null;
+                UI.ShowToast("Ice gave way. Head for the bank.",2);
+            }else if(stress<=.5f&&Y.iceStress[id]>.5f)floes[id].GetComponent<Renderer>().sharedMaterial=Mat.Lit(YardFleet.Tint(0x537d96));
+        }else{
+            Car.MudResistance=.86f;Car.SurfaceWetness=1;
+        }
     }
     void Soak(float dt){
         Y.ApplyVisibility();
@@ -88,6 +125,7 @@ namespace JunkyardGarage {
         Car.MudResistance=0;
         Car.SurfaceWetness=driving?Clamp01(Y.groundWet):0;
         if(!driving)return;
+        LakeDrive(dt);
         if(trackCar!=Car||trackWheels==null){
             trackCar=Car;trackWheels=Car.GetComponentsInChildren<WheelCollider>();
             lastPrint=new V[trackWheels.Length];spinTravel=new float[trackWheels.Length];

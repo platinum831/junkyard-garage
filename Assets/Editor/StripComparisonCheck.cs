@@ -23,6 +23,15 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var ice=new YardEconomy{day=22};
+            Require(!ice.CrackIce(8,.6f)&&ice.CrackIce(8,.5f),"Ice fracture");
+            var frozen=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(ice));
+            Require(frozen.iceStress[8]==1&&frozen.iceStress[9]==0&&!frozen.CrackIce(8,1),"Isolated broken plate");
+            frozen.day++;Require(!frozen.CrackIce(8,.1f)&&frozen.iceStress[8]<.2f,"Overnight ice");
+            frozen.day=29;Require(!frozen.CrackIce(9,2),"Spring open water");
+            Debug.Log("PASS lake ice");
+        }
+        {
             var climate=new YardEconomy{day=22,rain=true};
             climate.Accumulate(35);
             Require(climate.Snowing&&Mathf.Abs(climate.snow-.5f)<.01f,"Half snowpack");

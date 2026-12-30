@@ -596,6 +596,17 @@ namespace JunkyardGarage
             else if(Season!=3)snow=Mathf.Max(0,snow-dt/(Season==1?36f:75f));
             groundWet=Mathf.Clamp01(Mathf.MoveTowards(groundWet,rain&&!Snowing?1:0,dt/(rain&&!Snowing?24f:90f))+Mathf.Max(0,before-snow)*1.8f);
         }
+        public int iceDay;
+        public float[] iceStress;
+        public bool CrackIce(int tile,float force){
+            if(Season!=3||tile<0||tile>=98)return false;
+            if(iceStress==null||iceStress.Length!=98||iceDay!=day){
+                iceStress=new float[98];iceDay=day;
+            }
+            if(iceStress[tile]>=1)return false;
+            iceStress[tile]=Mathf.Clamp01(iceStress[tile]+force);
+            return iceStress[tile]>=1;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
