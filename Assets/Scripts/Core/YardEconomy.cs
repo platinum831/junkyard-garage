@@ -530,6 +530,7 @@ namespace JunkyardGarage
             c.fluidDeficit=(c.fluidDeficit&~(127<<(fluid*7)))|(100<<(fluid*7));
             return true;
         }
+        public int recoveryRig;
         public int rollbackCargo,rollbackOwner;
         public bool LoadFind(int site){
             if(Active==null||!Active.Rollback||rollbackCargo!=0||site<0||site>=FindModels.Length||

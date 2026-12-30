@@ -13,7 +13,22 @@ namespace JunkyardGarage {
     V towPoint;
     string hookHint;
     float paidOut;
-    const float Reach=2.65f,MaxLine=32f;
+    const float Reach=2.65f;
+    static readonly string[] RigNames={"Cable","Chain","Kinetic strap","Snatch block"};
+    int Rig=>Clamp(Y?.recoveryRig??0,0,3);
+    float MaxLine=>Rig==1?8:Rig==2?12:Rig==3?16:32;
+    float RigRate=>Rig==3?1.3f:2.6f;
+    float Tension(float stretch,float speed){
+        float stiffness=Rig==1?46:Rig==2?7:17;
+        return Max(0,stretch*stiffness-speed*(Rig==2?1.6f:3));
+    }
+    Transform pulley;
+    void CycleRig(){
+        if(carrying||towTarget||stake)return;
+        Y.recoveryRig=(Rig+1)%4;
+        SaveProgress(false);
+        UI.ShowToast(RigNames[Rig]+"   /   "+MaxLine+" m",2);
+    }
     bool JeepReady=>Mode==GameMode.Playing&&haul<0&&Y?.Active?.model==34&&Car&&Car.Body;
     V Fairlead=>Car.transform.TransformPoint(0,.52f,2.31f);
     V Hook=>carrying?hand.position:stake?stake.position:towTarget.transform.TransformPoint(towPoint);
@@ -159,6 +174,7 @@ namespace JunkyardGarage {
         }
     }
     void Unhook(){
+        if(pulley)pulley.gameObject.SetActive(false);
         carrying=false;
         if(hand)hand.gameObject.SetActive(false);
         if(hookModel)hookModel.gameObject.SetActive(false);
@@ -198,7 +214,20 @@ namespace JunkyardGarage {
         paidOut=V.Distance(Fairlead,Hook);DrawCable();
     }
     void DrawCable(){
+        bool doubled=Rig==3&&!carrying;
+        rope.positionCount=doubled?3:2;
+        rope.widthMultiplier=Rig==2?.085f:Rig==1?.05f:.033f;
+        rope.startColor=rope.endColor=Rig==1?Color.gray:Rig==2?new Color(1,.36f,.04f):Color.white;
         rope.SetPosition(0,Fairlead);rope.SetPosition(1,Hook);
+        if(doubled){
+            rope.SetPosition(2,Fairlead+Car.transform.right*.54f);
+            if(!pulley){
+                pulley=RigNode("Double line block",transform);
+                AirShape(pulley,PrimitiveType.Cylinder,V.zero,new V(.25f,.065f,.25f),0x41474e);
+                Piece(pulley,V.up*.07f,new V(.17f,.025f,.27f),0xe88a19);
+            }
+            pulley.gameObject.SetActive(true);pulley.position=Hook;
+        }
         if(carrying){
             hookModel.SetParent(hand,false);
             hookModel.localPosition=V.zero;hookModel.localRotation=Quaternion.identity;
@@ -289,6 +318,7 @@ namespace JunkyardGarage {
             return false;
         }
         if(!carrying&&!stake&&!towTarget){
+            if(!driving&&V.Distance(Player.transform.position,Fairlead)<3.5f&&GameKeys.Down(KeyCode.U)){CycleRig();return true;}
             MakeHook();
             hookModel.SetParent(transform,true);
             hookModel.gameObject.SetActive(!driving);
@@ -321,19 +351,29 @@ namespace JunkyardGarage {
         float length=delta.magnitude;
         if(length>MaxLine){Unhook();UI.ShowToast("Cable limit reached. Hook returned to Jeep.",3);return;}
         if(!carrying&&length<(stake?1.6f:1.05f)){Unhook();return;}
-        if(carrying||!driving||!reel){paidOut=length;return;}
-        paidOut=Max(1,Min(length,paidOut)-Time.fixedDeltaTime*2.6f);
+        if(carrying||!driving){paidOut=length;return;}
+        if(Rig==1||Rig==2){
+            var direction=delta.normalized;
+            float separation=V.Dot((towTarget?towTarget.velocity:V.zero)-Car.Body.velocity,direction);
+            float force=length<=paidOut?0:Min(24,Tension(length-paidOut,-separation));
+            Car.Body.AddForce(direction*force,ForceMode.Acceleration);
+            if(towTarget)towTarget.AddForce(-direction*force*Car.Body.mass,ForceMode.Force);
+            return;
+        }
+        if(!reel){paidOut=length;return;}
+        paidOut=Max(1,Min(length,paidOut)-Time.fixedDeltaTime*RigRate);
         var body=towTarget?towTarget:Car.Body;
         V axis=delta.normalized*(towTarget?-1:1);
         float speed=V.Dot(body.velocity,axis);
-        float pull=Clamp((length-paidOut)*17-speed*3,0,stake?20:13);
+        float multiplier=Rig==3?2:1;
+        float pull=Min(Tension(length-paidOut,speed)*multiplier,(stake?20:13)*multiplier);
         pull=Min(pull,Max(0,4-speed)/Time.fixedDeltaTime);
-        Y.WinchDuty(Time.fixedDeltaTime,Max(.1f,pull/(stake?20:13)));
+        Y.WinchDuty(Time.fixedDeltaTime,Max(.1f,pull/((stake?20:13)*multiplier)));
         if(Y.winchCutout){paidOut=length;return;}
         if(stake){
             // Limit the cable's radial speed while retaining lateral and vertical movement.
-            float takeUp=Min(2.6f,Max(0,(length-paidOut)*6));
-            body.velocity+=axis*Clamp(takeUp-speed,0,1.8f);
+            float takeUp=Min(RigRate,Max(0,(length-paidOut)*6));
+            body.velocity+=axis*Clamp(takeUp-speed,0,1.8f*multiplier);
         }else body.AddForce(axis*pull,ForceMode.Acceleration);
         if(towTarget)Car.Body.AddForce(delta.normalized*pull*.24f,ForceMode.Acceleration);
     }
@@ -347,9 +387,13 @@ namespace JunkyardGarage {
         else{
             GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");
             msg=hookHint??(linked?"F   Get in the Jeep to reel":"Move mouse to look   /   Click the front winch");
-            if(carrying)msg=paidOut.ToString("0.0")+" / 32 m    "+msg;
+            if(carrying)msg=paidOut.ToString("0.0")+" / "+MaxLine+" m    "+msg;
+            else if(!linked&&V.Distance(Player.transform.position,Fairlead)<3.5f)msg="U   "+RigNames[Rig]+"   /   Click hook";
+
         }
         if(driving&&linked){
+            if(Rig==1||Rig==2)msg=RigNames[Rig]+"   /   Reverse gently to tension   /   V release";
+            if(Rig==3)msg="Snatch block   /   Hold H for double line   /   V release";
             if(Y.winchCutout)msg="Winch cooling   /   Resumes at 35%   /   V release";
             GUI.Box(new Rect((Screen.width-210)/2,82,210,26),"Winch heat   "+RoundToInt(Y.winchHeat*100)+"%");
         }

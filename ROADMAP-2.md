@@ -59,7 +59,7 @@ Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 - **Playtest** · Police impound auctions — B → Junkyard. Bid against the salvage dealer on one police impound vehicle each day. Only a winning bid costs money.
 - **Playtest** · Flood-damaged and fire-damaged vehicles — My bays → Isolate. Flush flood-contaminated oil or replace burnt wiring, then refill the drained reservoir with I and C in service.
 - **Playtest** · Functional rollback tow trucks — Iron Mule, Tow Truck or Flatbed. Stop with a wreck behind you and press U. Drive back to Bay 01 and press U to unload for $250.
-- **Planned** · Chains, recovery straps and snatch blocks
+- **Playtest** · Chains, recovery straps and snatch blocks — Walk to the Trail Jeep’s front hook and press U before grabbing it. Reverse to tension chains or straps. Hold H to reel cable or the double line.
 - **Planned** · Vehicle crushing and scrap recycling
 - **Planned** · Salvage titles and roadworthiness inspections
 

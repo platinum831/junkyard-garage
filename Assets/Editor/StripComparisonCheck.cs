@@ -149,10 +149,24 @@ public static class StripComparisonCheck {
         game.Car.FitProject(jeep);
         Require(Mathf.Abs(liveWheels[0].transform.localPosition.y-originalHeight)<.001f,"Stock height restored");
         Debug.Log("PASS ride height and travel");
+        Call("CycleRig");
+        float chain=(float)Call("Tension",.3f,0f);
+        Call("CycleRig");
+        Require(chain>(float)Call("Tension",.3f,0f),"Strap stretch");
+        Call("CycleRig");
+        Require(yard.recoveryRig==3,"Select double line");
         Call("TakeCable");
+        Call("CycleRig");
+        Require(yard.recoveryRig==3,"Rig locked while carrying");
         var tree=new GameObject("Winch test anchor").transform;
         tree.position=game.Car.transform.TransformPoint(0,.5f,15);
         Call("AttachCable",tree,tree.position+Vector3.right*.3f,true);
+        var cable=(LineRenderer)typeof(GameManager).GetField("rope",flags).GetValue(game);
+        Require(cable.positionCount==3,"Return line to Jeep");
+        Call("Unhook");Call("CycleRig");Call("TakeCable");
+        Call("AttachCable",tree,tree.position+Vector3.right*.3f,true);
+        Require(cable.positionCount==2&&yard.recoveryRig==0,"Back to steel cable");
+        Debug.Log("PASS recovery rigs");
         for(int i=0;i<1000&&!yard.winchCutout;i++){
             game.Car.Body.velocity=Vector3.zero;
             Call("WinchStep",true);
