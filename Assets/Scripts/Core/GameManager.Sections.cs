@@ -480,6 +480,14 @@ namespace JunkyardGarage
                     if(Y.Pay(Data,145,c)){c.metalStress=0;c.jointStress=0;}
                 },!active&&(c.metalStress>0||c.jointStress>0)&&Data.money>=145);
             if(active&&Car&&Car.Body&&!c.Type.m)Note(ref y,"Running weight "+Mathf.RoundToInt(Car.Body.mass)+" kg / Front "+Mathf.RoundToInt(Car.FrontFraction*100)+"% / Rear "+Mathf.RoundToInt(100-Car.FrontFraction*100)+"%");
+            for(int k=0;k<4;k++){
+                int corner=k,bill=c.CornerBill(k);
+                if(bill==0)continue;
+                string faults=(c.CornerSpring(k)<1?"Spring ":"")+(c.CornerDamping(k)<1?"Damper ":"")+(c.ArmBias(k)!=0?"Control arm":"");
+                Row(ref y,new[]{"Front left","Front right","Rear left","Rear right"}[k]+" suspension",faults,"Restore $"+bill,()=>{
+                    if(Y.Pay(Data,bill,c))c.RestoreCorner(corner);
+                },!active&&Data.money>=bill);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

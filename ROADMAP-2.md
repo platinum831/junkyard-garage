@@ -148,7 +148,7 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 - **Playtest** · Persistent mechanical wear — Drive to accumulate odometer distance, bearing wear, brake pad wear, clutch wear and tire wear. Service shows saved percentages and individual replacement prices.
 - **Playtest** · Metal fatigue and weld failures — Rough driving and impacts fatigue metal and welds. Reinforce before failure. A failed weld removes the last cage or tube section. Use the existing welding tools to restore it.
 - **Playtest** · Vehicle weight distribution — Fuel, cages, upgrades, bucket loads, rollback cargo and dump loads change rigidbody mass and balance. Check active vehicle weight and front/rear percentages in Service after driving.
-- **Planned** · Physical suspension component failures
+- **Playtest** · Physical suspension component failures — Corner strikes can blow dampers, bend control arms and collapse springs. Severe wheel loads also damage dampers. Repair each affected corner in Service to restore suspension response.
 - **Planned** · Fully simulated fuel delivery systems
 
 ## Recommended build order

@@ -27,6 +27,16 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            sim10.StrikeCorner(new Vector3(-1,0,1),20);
+            sim10.StrikeCorner(new Vector3(1,0,-1),11);
+            Require(sim10.CornerBill(0)==285&&sim10.ArmBias(0)==5&&sim10.CornerDamping(3)<1&&sim10.CornerSpring(3)==1,"Independent corner failures");
+            sim10.RestoreCorner(0);Require(sim10.CornerBill(0)==0&&sim10.CornerBill(3)==70,"Repair one corner");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             var mass10=VehicleController.Balance(1000,Vector3.zero,500,new Vector3(0,1.5f,-1.5f));
             Require(Mathf.Abs(mass10.z+.5f)<.001f&&Mathf.Abs(mass10.y-.5f)<.001f,"Loaded rear axle and raised center");
             Require(VehicleController.Balance(1000,Vector3.zero,0,Vector3.left)==Vector3.zero,"Unloaded balance");

@@ -26,6 +26,9 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            if(!Spec.twoWheeler&&Mathf.Abs(local.x)>Spec.track*.28f){
+                tuning.StrikeCorner(local,Mathf.Min(deltaV,impact));TuneSprings();
+            }
             tuning.StressCycle(Mathf.Pow(Mathf.Clamp01((Mathf.Min(impact,deltaV)-5)/20),2)*.85f);
             if(deltaV>13&&impact>13){
                 int lead=local.z<0?1:local.x<0?2:3;
@@ -291,6 +294,7 @@ namespace JunkyardGarage
                 var joint=wheel.suspensionSpring;
                 joint.spring=GameBalance.Spring(Spec,state)*(1+.15f*tuning.springTune);
                 joint.damper=GameBalance.Damper(Spec,state)*(1+.15f*tuning.damperTune);
+                joint.spring*=tuning.CornerSpring(i);joint.damper*=tuning.CornerDamping(i);
                 wheel.suspensionSpring=joint;
             }
         }
@@ -487,6 +491,17 @@ namespace JunkyardGarage
                 float toe=.1f*(tuning?.toeSteps??0);
                 wheels[0].steerAngle = CurrentSteer+toe;
                 wheels[1].steerAngle = CurrentSteer-toe;
+                if(tuning!=null){
+                    wheels[0].steerAngle+=tuning.ArmBias(0);
+                    wheels[1].steerAngle+=tuning.ArmBias(1);
+                    wheels[2].steerAngle=tuning.ArmBias(2);
+                    wheels[3].steerAngle=tuning.ArmBias(3);
+                    if(active&&Mathf.Abs(ForwardSpeed)>4)for(int k=0;k<4;k++){
+                        if(wheels[k].GetGroundHit(out WheelHit shock)&&shock.force>Body.mass*Physics.gravity.magnitude*2.4f&&tuning.CornerDamping(k)==1){
+                            tuning.failedDampers|=1<<k;TuneSprings();
+                        }
+                    }
+                }
 
                 wheels[0].motorTorque = motorTorque * Spec.frontDrive;
                 wheels[1].motorTorque = motorTorque * Spec.frontDrive;

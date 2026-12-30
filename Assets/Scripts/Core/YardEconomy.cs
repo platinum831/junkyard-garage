@@ -436,6 +436,20 @@ namespace JunkyardGarage
             if(cage>0)cage--;else tubeStage--;
             brokenJoints++;jointStress=0;
         }
+        public int failedSprings,failedDampers,bentArms;
+        public void StrikeCorner(Vector3 at,float delta){
+            int mask=1<<((at.z<0?2:0)+(at.x>=0?1:0));
+            if(delta>=9)failedDampers|=mask;
+            if(delta>=14)bentArms|=mask;
+            if(delta>=18)failedSprings|=mask;
+        }
+        public float CornerSpring(int index)=>(failedSprings&(1<<index))!=0?.28f:1;
+        public float CornerDamping(int index)=>(failedDampers&(1<<index))!=0?.12f:1;
+        public float ArmBias(int index)=>(bentArms&(1<<index))!=0?(index%2==0?5:-5):0;
+        public int CornerBill(int i)=>(CornerSpring(i)<1?95:0)+(CornerDamping(i)<1?70:0)+(ArmBias(i)!=0?120:0);
+        public void RestoreCorner(int index){
+            int keep=~(1<<index);failedSprings&=keep;failedDampers&=keep;bentArms&=keep;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
