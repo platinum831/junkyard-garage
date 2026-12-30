@@ -807,9 +807,17 @@ namespace JunkyardGarage
             if(id<0||id>=3||Lots[id].owned||!Pay(s,LandPrice(id)))return false;
             Lots[id].owned=true;message=Zones[id]+" deed registered. M for map.";return true;
         }
-        public bool PurchaseKit(SaveData wallet,Parcel site,int part){
-            if(!site.owned||site.Need(part)<=0||!Pay(wallet,Parcel.Costs[part]))return false;
+        public bool PurchaseKit(SaveData wallet,Parcel site,int part,int vendor=-1){
+            if(KitQuote(part,vendor)<0||!site.owned||site.Need(part)<=0||!Pay(wallet,KitQuote(part,vendor)))return false;
             site.stock[part]++;return true;
+        }
+        public static readonly Vector3[] Vendors={new Vector3(-64,0,11),new Vector3(72,0,11)};
+        public static readonly string[] Shops={"Builders Supply","County Hardware"};
+        public static int KitQuote(int part,int vendor){
+            if(part<0||part>=Parcel.Costs.Length)return -1;
+            if(vendor<0)return Parcel.Costs[part];
+            if(vendor!=(part<4?0:1))return -1;
+            return Parcel.Costs[part]-15;
         }
         ProjectCar Generate(int model,int count)
         {

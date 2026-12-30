@@ -60,6 +60,8 @@ namespace JunkyardGarage
                     }
                 },owned||Data.money>=YardEconomy.LandPrice(i));
             }
+            int vendor=Counter();
+            Note(ref y,vendor<0?"Visit Builders Supply for shells or County Hardware for lines. M for stores.":YardEconomy.Shops[vendor]+" / counter discount $15 per kit");
             var lot=Y.Lots[parcelId];
             if(!lot.owned)return;
             Note(ref y,"Managing "+YardEconomy.Zones[parcelId]+" / 24 x 24 m");
@@ -75,7 +77,9 @@ namespace JunkyardGarage
             Note(ref y,(lot.Bays*30)+" m2 / "+(lot.finish==0?"First installation locks the layout.":"Layout locked."));
             for(int j=0;j<YardEconomy.Parcel.Parts.Length;j++){
                 int part=j;
-                Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / install on foot with E","Buy $"+YardEconomy.Parcel.Costs[j],()=>Y.PurchaseKit(Data,lot,part),lot.Need(j)>0);
+                int quote=YardEconomy.KitQuote(j,vendor);
+                if(quote<0)continue;
+                Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / install on foot with E","Buy $"+quote,()=>Y.PurchaseKit(Data,lot,part,vendor),lot.Need(j)>0&&Data.money>=quote);
             }
             Note(ref y,"Utilities / "+lot.ReadyBays+" commissioned bays. Press E at both ends of each run.");
             // Parcel tools
@@ -125,6 +129,7 @@ namespace JunkyardGarage
         }
         bool SiteInput(){
             if(driving||!Player||!GameKeys.Down(KeyCode.E))return false;
+            if(Counter()>=0){estateMenu=true;OpenBusiness(5);return true;}
             for(int id=0;id<3;id++){
                 var lot=Y.Lots[id];
                 if(!lot.owned)continue;
@@ -161,6 +166,25 @@ namespace JunkyardGarage
                 var lamp=Piece(root,center+Vector3.up*3.85f,new Vector3(2.6f,.1f,.32f),0xfff7ca,true);
                 var light=lamp.AddComponent<Light>();light.range=6;light.intensity=1.6f;
             }
+        }
+        void BuildSuppliers(Transform root){
+            for(int id=0;id<2;id++){
+                var p=YardEconomy.Vendors[id];
+                int tint=id==0?0xbf6335:0x357784;
+                Piece(root,p+new Vector3(0,1.75f,3),new Vector3(8,3.5f,.25f),tint).AddComponent<BoxCollider>();
+                Piece(root,p+new Vector3(0,3.6f,1.4f),new Vector3(8.6f,.24f,4),0x3c474e);
+                Piece(root,p+Vector3.up*.53f,new Vector3(7,1.06f,.7f),0x82573d).AddComponent<BoxCollider>();
+                Plaque(root,p+new Vector3(0,3,-.66f),0,7,.72f,YardEconomy.Shops[id]+" / E");
+                for(int i=-3;i<=3;i++){
+                    Piece(root,p+new Vector3(i,1.32f,0),new Vector3(.83f,.52f,.62f),i%2==0?tint:0xcfa474);
+                    Piece(root,p+new Vector3(i,1.59f,0),new Vector3(.1f,.02f,.62f),0xe7d7ae);
+                }
+            }
+        }
+        int Counter(){
+            if(!driving&&Player)for(int i=0;i<2;i++)
+                if(GameBalance.FlatDistance(Player.transform.position,YardEconomy.Vendors[i])<3)return i;
+            return -1;
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
@@ -218,6 +242,7 @@ namespace JunkyardGarage
             if(Y.heavyYard)BuildLiftJobs(root);
             if(Y.heavyYard)BuildPlowRoute(root);
             BuildSites(root);
+            BuildSuppliers(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

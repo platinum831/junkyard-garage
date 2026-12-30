@@ -26,6 +26,14 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            plot7.owned=true;plot7.ToggleBay(0,0);
+            Require(!deeds.PurchaseKit(funds7,plot7,4,0)&&!deeds.PurchaseKit(funds7,plot7,0,1),"Specialty counters");
+            Require(deeds.PurchaseKit(funds7,plot7,4,1)&&deeds.PurchaseKit(funds7,plot7,0,0)&&funds7.money==19755,"Store pricing");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             plot7.owned=true;plot7.ToggleBay(0,0);plot7.finish=4;
             for(int j7=4;j7<=6;j7++){
                 Require(!plot7.Connect(0,false)&&deeds.PurchaseKit(funds7,plot7,j7),"Utility supply");
