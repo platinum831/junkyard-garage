@@ -2,7 +2,7 @@
 
 [Interactive edition](https://junkyard-garage-roadmap-831.spunkypiece8.chatgpt.site/#next) · [Original roadmap](ROADMAP.md)
 
-**Automated playtest · 10/10** · One career ran through phases 1–10 in Unity Play Mode, including save and reload, driving and wear. Prepaid repairs now block duplicate charges. Fit or return outstanding parts before selling or crushing a vehicle.
+**Automated playtest · 10/10** · One career ran through phases 1–10 in Unity Play Mode, including save and reload, driving and wear. Prepaid repairs now block duplicate charges. Fit or return outstanding parts before selling or crushing a vehicle. Expired jobs and returned rentals refund unused orders overnight.
 
 **Phase 1 playtest** · After cutting out rust, hold left mouse on four amber marks. Use left/right arrows for width and up/down for height. Press T to choose 0.8, 1.0 or 1.2 mm steel. Match the opening, then hold left mouse on each edge to shear the patch. The first cut locks the settings. After four cuts, clamp and weld the formed patch. Thicker steel heats more slowly.
 

@@ -1535,6 +1535,15 @@ namespace JunkyardGarage
             BillProperties(s);
             ServiceNote(s,false);
             foreach(var lot in Lots)lot.Receive(false);
+            // Settle prepaid orders before their vehicles leave at day change.
+            int refund=0;
+            for(int index=Freight.Count-1;index>=0;index--){
+                var box=Freight[index];
+                if(!garage.Exists(car=>car.uid==box.owner&&(car.rented||(car.Job&&car.due<day))))continue;
+                refund+=box.price;
+                Freight.RemoveAt(index);
+            }
+            s.money+=refund;
             RecallRentals();
             plowMask=0;
             if(roadLayer==2)roadLayer=0;
@@ -1547,7 +1556,7 @@ namespace JunkyardGarage
             foreach(var a in queue)Fix(s,a.c,a.i,true,true);
             foreach(var site in Lots)WorkShift(s,site);
             TradeLocations(s);
-            message=News.t+"   /   "+lost+" expired   /   "+queue.Length+" crew repairs";
+            message=News.t+"   /   "+lost+" expired   /   "+queue.Length+" crew repairs"+(refund>0?"   /   Parts refunded $"+refund:"");
             Check(s);
         }
         public static bool Has(int i)=>PlayerPrefs.HasKey("JG.award."+i);

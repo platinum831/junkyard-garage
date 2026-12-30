@@ -1465,7 +1465,23 @@ public static class StripComparisonCheck {
         resale.personal=true;
         y.Sell(wallet,resale);
         Require(!y.garage.Contains(resale)&&!y.Freight.Contains(ticket),"Sale after refund");
-        Debug.Log("ORDERED 08 shelf, disk reload, fitment and sale after refund");
+        {
+            var overnight=new YardEconomy{day=1};
+            var funds=new SaveData{money=5000,day=1,yard=overnight};
+            var late=new ProjectCar{model=0,uid=910,fee=200,due=1};
+            var rental=new ProjectCar{model=0,uid=911,rented=true};
+            var current=new ProjectCar{model=0,uid=912,fee=200,due=2};
+            foreach(var vehicle in new[]{late,rental,current}){
+                vehicle.issues.Add(1);
+                overnight.garage.Add(vehicle);
+                Require(overnight.OrderPart(funds,vehicle,1)!=null,"Order before closing time");
+            }
+            var keep=overnight.Pending(current,1);
+            overnight.Next(funds);
+            Require(!overnight.garage.Contains(late)&&!overnight.garage.Contains(rental)&&overnight.garage.Contains(current),"Only departing vehicles leave");
+            Require(overnight.Freight.Count==1&&overnight.Pending(current,1)==keep&&funds.money==5000-keep.price+(overnight.eventId==10?112:0),"Refund only departing vehicles");
+        }
+        Debug.Log("ORDERED 08 shelf, disk reload, fitment, resale and overnight refunds");
         Require(y.TransferCash(wallet,6000,true)&&y.Lease(wallet)&&y.BuyHome(wallet)&&!y.tenant&&y.FurnishHome(wallet,0),"Rental to home");
         Require(y.Enroll(wallet,1)&&y.Dress(wallet,2),"Training and clothing");
         Debug.Log("ORDERED 09 banking, housing, training and clothing");
