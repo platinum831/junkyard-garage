@@ -29,6 +29,28 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            var lookup8=ledger8.OrderPart(cash8,auto8,1);
+            Require(lookup8.Matches("dock")&&lookup8.Matches("#1")&&!lookup8.Matches("shelf"),"Computer search");
+            lookup8.Unpack();ledger8.TakePart(lookup8);ledger8.StowPart(lookup8,0);
+            Require(lookup8.Matches("shelf")&&!lookup8.Matches("dock"),"Live bin lookup");
+            var saved8=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(ledger8));
+            var found8=saved8.Freight[0];
+            Require(found8.Matches("Shelf 1")&&saved8.TakePart(found8),"Persistent storage");
+            found8.SetDown(YardEconomy.Shipment.Bench);
+            var mock8=new GameObject("Order preview");
+            Call("DrawOrder",mock8.transform,found8);
+            Require(mock8.GetComponentsInChildren<MeshRenderer>().Length>3,"Physical part geometry");
+            UnityEngine.Object.Destroy(mock8);
+            Require(saved8.InstallOrder(cash8,saved8.garage[0],found8)&&saved8.Freight.Count==0,"Saved delivery to fitment");
+            Debug.Log("PASS Phase 8 physical logistics");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var mismatch8=ledger8.OrderPart(cash8,auto8,1,1);
             mismatch8.Unpack();mismatch8.SetDown(YardEconomy.Shipment.Bench);
             Require(!ledger8.InstallOrder(cash8,auto8,mismatch8)&&!ledger8.RefundOrder(cash8,mismatch8,Vector3.zero),"Mismatch blocked");

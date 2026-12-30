@@ -50,7 +50,7 @@ namespace JunkyardGarage
             if(onLift!=null){ShopInput();return;}
             if(work!=null){WeldingInput();return;}
             if(Mode==GameMode.Business&&Y.Decision)return;
-            if(GameKeys.Down(KeyCode.Escape)||(Mode==GameMode.Business&&GameKeys.Down(KeyCode.B)))LeaveDesk();
+            if(GameKeys.Down(KeyCode.Escape)||(Mode==GameMode.Business&&GameKeys.Down(KeyCode.B)&&!(page==3&&stockScreen&&GUIUtility.keyboardControl!=0)))LeaveDesk();
         }
         void LeaveDesk(){
             ClearPreview();

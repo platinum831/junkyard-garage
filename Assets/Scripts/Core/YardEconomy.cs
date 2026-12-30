@@ -929,6 +929,22 @@ namespace JunkyardGarage
                 straps=0;slide=0;lost=false;carrier=0;place=9;ground=at;
                 if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
             }
+            public string Location{
+                get{
+                    switch(place){
+                        case 0:return "Dock "+(slot+1);
+                        case 1:return "In hand";
+                        case 2:return "Receiving "+(slot+1);
+                        case 3:return "Hoist";
+                        case 4:return "Forklift";
+                        case 5:return "Truck / "+straps+" straps";
+                        case 6:case 7:case 8:return Stores[place-6]+" "+(bin+1);
+                        default:return lost?"Lost":"Ground";
+                    }
+                }
+            }
+            public bool Matches(string query)=>string.IsNullOrWhiteSpace(query)||
+                (Label+" "+Location+" "+YardCatalog.Get.cars[model].n+" "+owner).IndexOf(query.Trim(),StringComparison.OrdinalIgnoreCase)>=0;
             public int bin;
             public static readonly string[] Stores={"Shelf","Cabinet","Container"};
             public static Vector3 StoreAt(int i)=>new Vector3(-17-4*i,0,-22);

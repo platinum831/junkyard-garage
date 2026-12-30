@@ -129,6 +129,11 @@ namespace JunkyardGarage
                     if(workshop==6)Motorsports(ref y,c);
                     break;
                 case 3:
+                    if(Btn(0,y,620,stockScreen?"Back to tools":"Inventory computer / "+Y.Freight.Count+" parts",true)){
+                        stockScreen=!stockScreen;scroll=0;GUIUtility.ExitGUI();
+                    }
+                    y+=54;
+                    if(stockScreen){InventoryDesk(ref y);break;}
                     for(int i=0;i<8;i++){
                         int j=i,l=Y.tools[i];var t=Catalog.tools[j];int cost=t.p*(l==0?1:l==1?4:9);
                         Row(ref y,t.n+"   /   "+(l==0?"Locked":"Level "+l),i==7?"Resale bonus 10%, 14%, 18%":"Each upgrade cuts matching costs by 10%.",l==3?"Max level":cost+" pts",()=>{Y.points-=cost;Y.tools[j]++;Y.message=t.n+" level "+Y.tools[j];},l<3&&Y.points>=cost);

@@ -238,7 +238,7 @@ namespace JunkyardGarage
         }
         void BuildFreight(Transform parent){
             var root=dispatchRoot=RigNode("Parts deliveries",parent);
-            Sign(YardEconomy.Shipment.Dock+Vector3.left*2,"PARTS DOCK");
+
             foreach(var box in Y.Freight){
                 var item=RigNode(box.Label,root);item.position=box.Position;
                 box.visual=item;
@@ -253,7 +253,7 @@ namespace JunkyardGarage
                         Piece(item,new Vector3(s*.75f,h*.5f,z),new Vector3(.045f,h,.065f),0xfc841e,true);
                 }
             }
-            Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
+
             Piece(root,YardEconomy.Shipment.Bench+Vector3.up*.045f,new Vector3(2,.07f,1),0xe39c34);
             for(int i=0;i<3;i++){
                 var p=YardEconomy.Shipment.StoreAt(i);
@@ -339,6 +339,9 @@ namespace JunkyardGarage
                 if(cargoBox.Ratchet())return UpdateShipment(cargoBox.straps==2?"Both straps secure":"One strap / E to tighten second");
                 UI.ShowToast("Straps secure / Shift + E to unload",3);return true;
             }
+            if(GameBalance.FlatDistance(pos,StockPC)<1.7f&&GameKeys.Down(KeyCode.E)){
+                stockScreen=true;OpenBusiness(3);return true;
+            }
             // Freight actions
             if(near==null||!GameKeys.Down(KeyCode.E))return false;
             if(near.Unpack())return UpdateShipment("Unpacked "+near.Label);
@@ -389,6 +392,31 @@ namespace JunkyardGarage
         }
         ProjectCar selectedBuyer;
         int catalogFit;
+        bool stockScreen;
+        string searchParts="";
+        int locatePart;
+        static readonly Vector3 StockPC=new Vector3(-22,0,-11);
+        void InventoryDesk(ref float y){
+            int value=0,ready=0;
+            foreach(var p in Y.Freight){value+=p.price;if(p.Ready)ready++;}
+            Note(ref y,"On hand "+Y.Freight.Count+" / 16    Paid $"+value+"    Fit-ready "+ready);
+            Note(ref y,"Search by part, model, order number or location");
+            searchParts=GUI.TextField(new Rect(0,y,466,38),searchParts,40);
+            if(Btn(474,y,148,"Clear"))searchParts="";
+            y+=50;
+            foreach(var box in Y.Freight){
+                if(!box.Matches(searchParts))continue;
+                var target=Y.garage.Find(c=>c.uid==box.owner);
+                var fit=target==null?"No project":target.model!=box.model?"Mismatch":box.Ready?"Ready":box.unpacked?"Open":"Sealed";
+                var pos=box.visual?box.visual.position:box.Position;
+                Row(ref y,box.Label+"  /  "+fit+"  /  $"+box.price,
+                    Catalog.cars[box.model].n+"  "+box.Location+" ("+Mathf.RoundToInt(pos.x)+", "+Mathf.RoundToInt(pos.z)+")",
+                    locatePart==box.id?"Unmark":"Mark on M",()=>locatePart=locatePart==box.id?0:box.id);
+            }
+            Note(ref y,"Rebuild bench / ready and used stock");
+            for(int i=0;i<Y.spares.Length;i++)if(Y.spares[i]+Y.cores[i]>0)
+                Note(ref y,Catalog.problems[i].l+" / "+Y.spares[i]+" rebuilt / "+Y.cores[i]+" cores");
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
@@ -447,6 +475,12 @@ namespace JunkyardGarage
             BuildSites(root);
             BuildSuppliers(root);
             BuildFreight(root);
+            Sign(YardEconomy.Shipment.Dock+Vector3.left*2,"PARTS DOCK");
+            Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
+            Piece(root,StockPC+Vector3.up*.55f,new Vector3(1.55f,1.1f,.76f),0x394957).AddComponent<BoxCollider>();
+            Piece(root,StockPC+Vector3.up*1.32f,new Vector3(.16f,.45f,.16f),0x252831);
+            Plaque(root,StockPC+Vector3.up*1.67f,0,1.42f,.68f,"E / INVENTORY");
+            Piece(root,StockPC+new Vector3(0,1.14f,-.19f),new Vector3(.76f,.07f,.24f),0x222831);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

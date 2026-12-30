@@ -120,7 +120,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 - **Playtest** · Secure cargo with ratchet straps — Carry a part or roll a hoist to an active tow-capable truck. Press E at the bed to load, E twice to tighten both straps and Left Shift + E to unload.
 - **Playtest** · Lose unsecured cargo while driving — Hard braking, cornering and speed can dislodge an unsecured order. Two straps prevent loss. Find dropped cargo on M and recover it with E.
 - **Playtest** · Order incorrect parts and return them — Select a model before ordering. Wrong fitment blocks installation. At the dock, hold Left Shift and press E on the box or carry an opened item back to the dock sign for a full refund.
-- **Planned** · Maintain a computerized inventory system
+- **Playtest** · Maintain a computerized inventory system — Use B / Tools / Inventory computer or E at the terminal (-22,-11). Search orders, inspect fitment, see shelf locations, mark a package on M and check rebuilt stock.
 
 ## 9. Player life and progression
 
