@@ -88,7 +88,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 - **Playtest** · Foundation excavation — Use M to find the foundation north of West Works. Dig 25 to 85 cm around each orange stake. Backfill deeper cuts. All nine pads pay $950 once.
 - **Playtest** · Hydraulic hose failures and repairs — Hydraulic controls wear the hose over five minutes of use. Park and replace it for $85 in Business before or after a loss of pressure.
 - **Playtest** · Equipment transport permits — Buy a $75 day permit under Business before loading machinery with L. Renew after midnight to deliver. Cars and scrap are exempt.
-- **Planned** · Forestry and logging equipment
+- **Playtest** · Forestry and logging equipment — Take the harvester to the marked pine at (-116,74). Lower the grapple, tap 6 to cut, lift with 8 and carry west to (-134,74). Lower and tap 4 to collect $650 daily.
 - **Planned** · Working cranes and forklifts
 - **Planned** · Snowplowing contracts
 

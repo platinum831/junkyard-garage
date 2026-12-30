@@ -25,6 +25,14 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            var harvester=worksYard.OrderPlant(wallet,4);
+            var pineSpot=YardEconomy.WorkPoint(-116,74);
+            Require(!worksYard.TimberJob(wallet,harvester,Vector3.zero)&&worksYard.TimberJob(wallet,harvester,pineSpot),"Marked timber");
+            Require(worksYard.TimberJob(wallet,harvester,YardEconomy.WorkPoint(-134,74))&&!worksYard.TimberJob(wallet,harvester,pineSpot)&&wallet.money==16150,"Logging delivery");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             Require(!worksYard.LicensedHaul&&worksYard.BuyPermit(wallet)&&!worksYard.BuyPermit(wallet)&&wallet.money==19925,"Permit fee once");
             worksYard.day++;
             Require(!worksYard.LicensedHaul&&worksYard.BuyPermit(wallet),"Permit renewal");

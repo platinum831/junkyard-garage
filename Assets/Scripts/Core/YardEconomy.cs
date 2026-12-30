@@ -351,7 +351,7 @@ namespace JunkyardGarage
             derbyDay=today;return 450;
         }
         public int plant;
-        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader"};
+        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader","Forest harvester"};
         public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
         public bool rented;
         public float hoseWear;
@@ -359,6 +359,7 @@ namespace JunkyardGarage
         public void PumpHours(float seconds){
             if(seconds>0)hoseWear=Mathf.Min(1,hoseWear+seconds/300f);
         }
+        public bool timber;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -709,6 +710,16 @@ namespace JunkyardGarage
         public bool BuyPermit(SaveData s){
             if(!heavyYard||LicensedHaul||!Pay(s,75))return false;
             permitStamp=day+1;return true;
+        }
+        public static Vector3 WorkPoint(float x,float z)=>new Vector3(x,WorldBuilder.Grade(x,z),z);
+        public int logStamp;
+        public bool TimberJob(SaveData wallet,ProjectCar machine,Vector3 tip){
+            if(!machine.timber&&garage.Exists(u=>u.timber))return false;
+            if(machine.plant!=4||logStamp==day+1||tip.y>WorldBuilder.Grade(tip.x,tip.z)+1.8f)return false;
+            if(GameBalance.FlatDistance(tip,new Vector3(machine.timber?-134:-116,0,74))>3)return false;
+            machine.timber=!machine.timber;
+            if(!machine.timber){wallet.money+=650;logStamp=day+1;}
+            return true;
         }
         ProjectCar Generate(int model,int count)
         {

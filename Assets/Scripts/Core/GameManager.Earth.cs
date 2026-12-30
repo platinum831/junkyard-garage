@@ -193,11 +193,22 @@ namespace JunkyardGarage {
     void FitPlant(HydraulicRig rig,int kind){
         if(kind==0)return;
         bool loader=kind==2;
+        if(!loader){
+            foreach(var mesh in rig.Tool.GetComponentsInChildren<MeshRenderer>())mesh.enabled=false;
+        }
         float width=loader?2.65f:kind==3?3.6f:2.9f;
         var blade=RigNode(ProjectCar.Machines[kind],rig.Tool);
         blade.position=rig.Lip(false);
         blade.localRotation=Quaternion.Euler(0,kind==3?22:0,0);
         Piece(blade,new V(0,.06f,0),new V(width,.12f,.22f),0x43494b);
+        if(kind==4){
+            for(int side=-1;side<=1;side+=2){
+                Piece(blade,new V(0,.37f,.46f+side*.38f),new V(.45f,.75f,.14f),0xf69622);
+                Piece(blade,new V(0,.69f,.46f+side*.28f),new V(.43f,.15f,.27f),0x393e43);
+            }
+            heldTimber=Piece(blade,new V(0,.39f,.46f),new V(3.8f,.43f,.43f),0x714325).transform;
+            return;
+        }
         if(loader){
             foreach(int side in new[]{-1,1})Piece(blade,new V(side*1.28f,.35f,-.43f),new V(.1f,.72f,.96f),0xe9a123);
             Piece(blade,new V(0,.4f,-.9f),new V(width,.8f,.11f),0xdf9018);
@@ -265,6 +276,27 @@ namespace JunkyardGarage {
         if(!Y.footingsPaid&&driving&&Car&&GameBalance.FlatDistance(Car.transform.position,stakes[4].position)<14)
             DirtMessage("Footings "+readyPads+"/9  Cut 25-85 cm per stake");
     }
+    Transform markedTree,heldTimber;
+    void BuildWoodlot(Transform root){
+        var p=new V(-116,WorldBuilder.Grade(-116,74),74);
+        markedTree=RigNode("Marked pine",root);markedTree.position=p;
+        Piece(markedTree,V.up*2,new V(.45f,4,.45f),0x714325);
+        Piece(markedTree,V.up,new V(.47f,.15f,.47f),0xfb701e);
+        for(int i=0;i<3;i++)Piece(markedTree,V.up*(3+i),new V(2.7f-i*.7f,1.5f,2.7f-i*.7f),0x335739).transform.localRotation=Quaternion.Euler(0,30*i,0);
+        Sign(p+V.right*3,"MARKED TIMBER");
+        p=new V(-134,WorldBuilder.Grade(-134,74),74);
+        Sign(p+V.left*3,"LOG DECK");
+        for(int j=-1;j<=1;j+=2)Piece(root,p+V.right*j,new V(.22f,.24f,4),0x835632);
+    }
+    void Forestry(ProjectCar unit,V tip){
+        heldTimber.gameObject.SetActive(unit.timber);
+        if(Y.logStamp==Y.day+1){DirtMessage("Logging complete");return;}
+        DirtMessage(unit.timber?"Log deck (-134,74) / lower and tap 4":"Marked pine (-116,74) / lower and tap 6");
+        if(GameKeys.Down(unit.timber?KeyCode.Keypad4:KeyCode.Keypad6)&&Y.TimberJob(Data,unit,tip)){
+            heldTimber.gameObject.SetActive(unit.timber);
+            UI.ShowToast(unit.timber?"Trunk secured. Lift with 8.":"Timber delivered +$650",3);
+        }
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -278,6 +310,7 @@ namespace JunkyardGarage {
         if(payload!=null&&payload.rented&&!Y.garage.Contains(payload)&&trailerBody){
             ReleaseCargo();UI.ShowToast("Dealer collected rental at midnight.",4);
         }
+        if(markedTree)markedTree.gameObject.SetActive(Y.logStamp!=Y.day+1&&!Y.garage.Exists(unit=>unit.timber));
         EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
@@ -304,7 +337,8 @@ namespace JunkyardGarage {
         }
         float cap=c.ScoopCapacity;
         V tip=rig.Lip(false);
-        if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
+        if(c.plant==4)Forestry(c,tip);
+        else if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
         else Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
         scoopLoad.localScale=rig.LoadSize(false)*Pow(Clamp01(c.frontSoil/cap),.33333f);
         if(rig.Rear){
@@ -350,6 +384,7 @@ namespace JunkyardGarage {
         string line=distance>22?(depth<0?"Raised soil  ":"Ground cut  ")+Abs(depth).ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
+        if(c.plant==4)guide="6 cut / 8 lift / 2 lower / 4 unload";
         if(c.hoseWear>.8f)guide="Hydraulic hose "+RoundToInt(c.hoseWear*100)+"% worn";
         if(r.Rear)guide+="     Rear 5 / 0";
         if(c.plant==1||c.plant==3)guide="2 lower / 8 raise    Drive forward to grade";
