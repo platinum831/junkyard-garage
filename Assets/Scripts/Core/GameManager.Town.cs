@@ -92,6 +92,14 @@ namespace JunkyardGarage
             }
             Note(ref y,"Utilities / "+lot.ReadyBays+" commissioned bays. Press E at both ends of each run.");
             Note(ref y,"Next morning "+lot.ArrivalCount+" kits / Collected "+lot.CarryCount+" kits. Unload with E at the parcel sign.");
+            if(lot.worker==0){
+                Note(ref y,"Hire one specialist per finished site. $40 per matching repair each morning. Tools required.");
+                for(int j=1;j<=3;j++){
+                    int hire=j;
+                    Row(ref y,YardEconomy.StaffNames[j]+" / Lv "+Y.RankOf(j),YardEconomy.Trades[j],"Hire $150",()=>Y.StaffSite(Data,lot,hire),lot.ReadyBays>0&&Data.money>=150&&!System.Array.Exists(Y.Lots,p=>p.worker==hire));
+                }
+            }else Row(ref y,YardEconomy.StaffNames[lot.worker]+" / Lv "+Y.RankOf(lot.worker)+" / "+Y.tradeXP[lot.worker]+" repairs",
+                YardEconomy.Trades[lot.worker]+" / Last shift "+lot.completedShift,"Release",()=>Y.StaffSite(Data,lot,0));
             // Parcel tools
         }
         void BuildSites(Transform root){

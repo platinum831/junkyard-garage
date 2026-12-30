@@ -820,6 +820,8 @@ namespace JunkyardGarage
                 int payment=Mathf.Clamp(Mathf.FloorToInt(wallet.money),0,arrears);
                 arrears-=payment;wallet.money-=payment;
             }
+            public int worker,completedShift;
+            public bool Staffed=>worker>0&&ReadyBays>0;
             public bool owned;
         }
         public Parcel[] parcels;
@@ -869,6 +871,31 @@ namespace JunkyardGarage
                 lot.lastMeter=lot.Utilities;
                 lot.arrears+=lot.lastTax+lot.lastMeter;
                 lot.Settle(wallet);
+            }
+        }
+        public static readonly string[] StaffNames={"Vacant","Maya","Lee","Sam"};
+        public static readonly string[] Trades={"","engine cooling exhaust","body paint","brakes tires suspension"};
+        public int[] tradeXP=new int[4];
+        public int RankOf(int worker)=>1+Math.Min(2,tradeXP[worker]/3);
+        public bool StaffSite(SaveData wallet,Parcel lot,int worker){
+            if(!lot.owned||lot.ReadyBays==0||worker<0||worker>3||lot.worker==worker)return false;
+            if(worker!=0&&(lot.worker!=0||Lots.Any(p=>p.worker==worker)||!Pay(wallet,150)))return false;
+            lot.worker=worker;return true;
+        }
+        public void WorkShift(SaveData wallet,Parcel site){
+            site.completedShift=0;
+            if(!site.Staffed||site.arrears!=0)return;
+            int worker=site.worker;
+            foreach(var project in garage){
+                if(project==Active||project.Incomplete||project.rented||project.UnsafeSalvage||project.Type.c&&!heavyYard)continue;
+                foreach(int issue in project.issues){
+                    if(project.done.Contains(issue)||project.NeedsDiagnosis(issue)||tools[C.problems[issue].tool]==0)continue;
+                    if(!Trades[worker].Split(' ').Contains(C.problems[issue].k))continue;
+                    if(!Pay(wallet,40))return;
+                    Fix(wallet,project,issue,true);
+                    tradeXP[worker]++;
+                    if(++site.completedShift>=Math.Min(site.ReadyBays,RankOf(worker)))return;
+                }
             }
         }
         ProjectCar Generate(int model,int count)
@@ -1081,6 +1108,7 @@ namespace JunkyardGarage
             Refresh();market=Mathf.Clamp(market+News.mkt,.7f,1.4f);
             var queue=garage.Where(c=>!c.Type.c||heavyYard).SelectMany(c=>c.issues.Where(i=>!c.done.Contains(i)&&tools[C.problems[i].tool]>0).Select(i=>new {c,i})).OrderByDescending(a=>FixCost(a.c,a.i)).Take(crew[0]+levels[4]).ToArray();
             foreach(var a in queue)Fix(s,a.c,a.i,true);
+            foreach(var site in Lots)WorkShift(s,site);
             message=News.t+"   /   "+lost+" expired   /   "+queue.Length+" crew repairs";
             Check(s);
         }
