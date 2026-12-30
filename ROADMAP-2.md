@@ -113,7 +113,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 
 - **Playtest** · Receive every purchased part as a physical item — My bays / Service offers physical orders for replaceable faults. Each paid order receives a numbered package at Parts Dock (-47,-13). Existing instant service remains available.
 - **Playtest** · Open shipping boxes and unpack parts — Stand beside a numbered box on foot and press E to unpack it. Sealed parts cannot be fitted.
-- **Expand** · Carry small components by hand
+- **Playtest** · Carry small components by hand — Press E again to pick up an unpacked small part. Walk to the yellow receiving marker (-19,-13), press E to set it down and fit it in My bays / Service.
 - **Expand** · Move engines using hoists
 - **Planned** · Transport pallets using forklifts
 - **Planned** · Organize shelves, cabinets and storage containers

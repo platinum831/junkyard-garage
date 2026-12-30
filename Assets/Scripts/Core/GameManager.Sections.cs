@@ -422,7 +422,7 @@ namespace JunkyardGarage
                     var order=Y.Pending(c,i);
                     if(order==null)Row(ref y,p.l+" / physical part","Collect from Parts Dock (-47, -13)","Order $"+Mathf.Max(1,cost),()=>{Y.OrderPart(Data,c,i);RefreshTown();},Data.money>=Mathf.Max(1,cost)&&Y.Freight.Count<16);
                     else{
-                        Row(ref y,order.Label,"Paid $"+order.price+" / Parts Dock",order.unpacked?"Fit order":"E to unpack",()=>{Y.InstallOrder(Data,c,order);RefreshTown();},order.unpacked&&Y.tools[p.tool]>0);
+                        Row(ref y,order.Label,"Paid $"+order.price+" / "+(order.Ready?"Ready":"Deliver to bench"),order.Ready?"Fit order":order.unpacked?"Transport":"E to unpack",()=>{Y.InstallOrder(Data,c,order);RefreshTown();},order.Ready&&Y.tools[p.tool]>0);
                         continue;
                     }
                 }

@@ -921,6 +921,14 @@ namespace JunkyardGarage
             }
         }
         [Serializable] public class Shipment {
+            [NonSerialized] public Transform visual;
+            public bool OnBench=>place==2;
+            public bool Ready=>unpacked&&(OnBench||part==4&&place==0);
+            public Vector3 Station=>Bench+new Vector3(slot%4*1.4f,.86f,-slot/4*1.45f);
+            public void SetDown(Vector3 at){
+                place=9;ground=at;
+                if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
+            }
             public bool unpacked;
             public bool Unpack(){
                 if(unpacked)return false;
@@ -949,12 +957,17 @@ namespace JunkyardGarage
             Freight.Add(box);message=box.Label+" delivered to Parts Dock. M for map.";return box;
         }
         public bool InstallOrder(SaveData wallet,ProjectCar car,Shipment box){
-            if(!Freight.Contains(box)||!box.unpacked||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
+            if(!Freight.Contains(box)||!box.Ready||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
             Fix(wallet,car,box.part,true);
             if(!car.done.Contains(box.part))return false;
             car.spent+=box.price;
             if(car.Job)car.jobCosts[box.part]+=box.price;
             Freight.Remove(box);return true;
+        }
+        public Shipment HeldPart=>Freight.Find(p=>p.place==1||p.place==3);
+        public bool TakePart(Shipment box){
+            if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part==4||!box.unpacked)return false;
+            box.place=1;return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

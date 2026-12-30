@@ -241,8 +241,12 @@ namespace JunkyardGarage
             Sign(YardEconomy.Shipment.Dock+Vector3.left*2,"PARTS DOCK");
             foreach(var box in Y.Freight){
                 var item=RigNode(box.Label,root);item.position=box.Position;
+                box.visual=item;
+                if(box.OnBench)Piece(root,box.Station-Vector3.up*.43f,new Vector3(1.22f,.84f,1.24f),0x56606b);
                 DrawOrder(item,box);
             }
+            Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
+            Piece(root,YardEconomy.Shipment.Bench+Vector3.up*.045f,new Vector3(2,.07f,1),0xe39c34);
             // Freight scenery
         }
         void DrawOrder(Transform item,YardEconomy.Shipment box){
@@ -274,9 +278,22 @@ namespace JunkyardGarage
                 float distance=GameBalance.FlatDistance(pos,package.Position);
                 if(distance<range){range=distance;near=package;}
             }
+            var held=Y.HeldPart;
+            if(held!=null){
+                var forward=Player.transform.forward;
+                if(held.visual)held.visual.SetPositionAndRotation(pos+Vector3.up*.99f+forward*.83f,Player.transform.rotation);
+                if(GameKeys.Down(KeyCode.E)){
+                    var point=pos+forward;point.y=WorldBuilder.Grade(point.x,point.z);
+                    held.SetDown(point);
+                    return UpdateShipment(held.OnBench?"Ready in My bays / Service":"Set down "+held.Label);
+                }
+                if(GameKeys.Down(KeyCode.F)){UI.ShowToast("Set down the part with E first",2);return true;}
+                return false;
+            }
             // Freight actions
             if(near==null||!GameKeys.Down(KeyCode.E))return false;
             if(near.Unpack())return UpdateShipment("Unpacked "+near.Label);
+            if(Y.TakePart(near))return UpdateShipment("Carrying "+near.Label+" / E at receiving (-19,-13)");
             UI.ShowToast(near.Label,2);return true;
         }
         void RefreshTown(){
