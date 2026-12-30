@@ -60,6 +60,7 @@ namespace JunkyardGarage {
         }
         Place(-74,46,Y.homeowner?"Home":"For sale");
         Place(-55,72,Y.tenant?"Apartment":"Rental");
+        if(Y.gps>0){var target9=PhonePoint(Y.gps);Block(X(target9.x)-8,Z(target9.z)-8,16,16,Sea);}
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);

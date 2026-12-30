@@ -429,6 +429,11 @@ namespace JunkyardGarage
         bool lifeScreen;
         static readonly Vector3 Residence=new Vector3(-74,0,46);
         void LifeDesk(ref float y){
+            if(Btn(0,y,620,phoneOpen?"Back to Personal life":"P / Phone, messages and GPS")){
+                phoneOpen=!phoneOpen;scroll=0;GUIUtility.ExitGUI();
+            }
+            y+=50;
+            if(phoneOpen){PhoneDesk(ref y);return;}
             Row(ref y,"Pine Lane house","West of town at (-74,46) / buy a bed to sleep",Y.homeowner?"Owned":"Buy $4800",()=>{if(Y.BuyHome(Data))RefreshTown();},!Y.homeowner);
             if(Y.homeowner)for(int i=0;i<4;i++){
                 int id=i;bool placed=(Y.furniture&(1<<i))!=0;
@@ -483,6 +488,37 @@ namespace JunkyardGarage
         }
         static readonly Vector3 Apartment=new Vector3(-55,0,72);
         int retailModel;
+        bool phoneOpen;
+        static readonly string[] PhoneLabels={"Off","Garage","Apartment","House","Parts dock","West Works","Dispatch","Diner"};
+        Vector3 PhonePoint(int id){
+            switch(id){
+                case 1:return GameBalance.BayPosition;
+                case 2:return Apartment;
+                case 3:return Residence;
+                case 4:return YardEconomy.Shipment.Dock;
+                case 5:return Depot;
+                case 6:return CallSite;
+                default:return new Vector3(48,0,-16);
+            }
+        }
+        void PhoneDesk(ref float y){
+            Note(ref y,"PHONE    /    "+Data.hour.ToString("00.0")+" h    /    Day "+Y.day);
+            Row(ref y,"Fuel service","Deliver 5 L to your dispatched vehicle once per day","Call $25",()=>Y.CallFuel(Data),Y.Active!=null&&Y.Active.fuelUsed>=5&&Y.callStamp!=Y.day+1);
+            Row(ref y,"County dispatch",Y.RoadCall?"Driver needs a jump start / $125":"No calls pending","Call",()=>{
+                Y.TextPhone("Driver / Meet me at "+Mathf.RoundToInt(CallSite.x)+", "+Mathf.RoundToInt(CallSite.z)+". Hold E beside my car.");
+                Y.gps=6;
+            },Y.RoadCall);
+            Note(ref y,"GPS / "+PhoneLabels[Y.gps]+" / compass distance on HUD");
+            for(int i=0;i<PhoneLabels.Length;i++){
+                if(Btn((i%4)*157,y+(i/4)*48,152,PhoneLabels[i],i==Y.gps)){
+                    Y.gps=i;Changed();GUIUtility.ExitGUI();
+                }
+            }
+            y+=98;
+            // Phone apps
+            Note(ref y,"Messages / newest first");
+            if(Y.inbox!=null)foreach(var sms in Y.inbox)Note(ref y,sms);
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);

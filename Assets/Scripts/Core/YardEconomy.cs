@@ -1107,6 +1107,17 @@ namespace JunkyardGarage
             var car=Generate(model,0);car.clean=true;car.personal=true;car.buy=Retail(model);
             garage.Add(car);message="Personal vehicle ready in My bays.";return car;
         }
+        public List<string> inbox=new List<string>();
+        public int gps,callStamp;
+        public void TextPhone(string body){
+            if(inbox==null)inbox=new List<string>();
+            inbox.Insert(0,"Day "+day+" / "+body);
+            if(inbox.Count>12)inbox.RemoveRange(12,inbox.Count-12);
+        }
+        public bool CallFuel(SaveData wallet){
+            if(Active==null||Active.fuelUsed<5||callStamp==day+1||!PersonalPay(wallet,25))return false;
+            Active.fuelUsed-=5;callStamp=day+1;TextPhone("Fuel service delivered 5 L to "+Active.Name+" for $25.");return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -1308,6 +1319,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            TextPhone("Dispatch / New roadside job. Call for GPS directions.");
             CollectRent(s);
             BillProperties(s);
             ServiceNote(s,false);

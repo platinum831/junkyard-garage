@@ -66,6 +66,9 @@ namespace JunkyardGarage
             if(ClaimNearby()||WinchInput())return true;CustomerRoadTest();
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
+            if(GameKeys.Down(KeyCode.P)&&payload==null){
+                lifeScreen=phoneOpen=true;OpenBusiness(7);return true;
+            }
             if(GameKeys.Down(KeyCode.B)){OpenBusiness();return true;}
             if(driving&&Y.Active!=null&&Y.Active.differential==2&&GameKeys.Down(KeyCode.K)){
                 if(Y.Active.ToggleLocker(Car.SpeedKmh)){
@@ -231,6 +234,13 @@ namespace JunkyardGarage
         }
         void OnGUI(){
             if(GameKeys.editing){DrawKeyboard();return;}
+            if(Mode==GameMode.Playing&&Y!=null&&Y.gps>0&&Player){
+                var gpsOrigin=driving&&Car?Car.transform.position:Player.transform.position;
+                var diff=PhonePoint(Y.gps)-gpsOrigin;
+                float bearing=Vector3.SignedAngle(Vector3.forward,new Vector3(diff.x,0,diff.z),Vector3.up);
+                string compass=new[]{"N","NE","E","SE","S","SW","W","NW"}[(Mathf.RoundToInt(bearing/45)+8)%8];
+                GUI.Box(new Rect(Screen.width*.5f-145,74,290,30),"GPS / "+PhoneLabels[Y.gps]+" / "+compass+" "+Mathf.RoundToInt(GameBalance.FlatDistance(gpsOrigin,PhonePoint(Y.gps)))+" m");
+            }
             if(Mode==GameMode.Playing && GameKeys.Held(KeyCode.M)){CountyMap();return;}
             if(Mode==GameMode.Playing){if(!driving&&NearbyBay()!=null)GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");TimingBoard();SoilHud();WinchHud();
                 if(assistTime>0)GUI.Box(new Rect(Screen.width/2-110,100,220,32),"Jump start   "+Mathf.FloorToInt(100*assistTime/3)+"%");
