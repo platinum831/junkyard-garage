@@ -102,6 +102,24 @@ namespace JunkyardGarage {
             gasCost==0?"Full":(c.nitrousKit?"Refill $":"Install $")+gasCost,()=>{
                 if(Y.Pay(Data,gasCost,c)){c.nitrousKit=true;c.bottle=8;}
             },gasCost>0&&CanSwap(c)&&Data.money>=gasCost);
+        Note(ref y,"SUSPENSION    /    Change axle heights separately. Spring and damper rates are in Race.");
+        for(int i=0;i<4;i++){
+            int id=i,price=(c.ownedSuspension&(1<<i))!=0?0:new[]{0,260,420,680}[i];
+            Row(ref y,new[]{"Factory","Street   −35 mm","Trail   +60 mm","Long travel   +120 mm"}[i],
+                new[]{"Standard travel","15% less travel","20% more travel","40% more travel"}[i],
+                i==c.suspensionKit?"Installed":price==0?"Refit":"Fit $"+price,()=>{
+                    if(price==0||Y.Pay(Data,price,c)){c.suspensionKit=id;c.ownedSuspension|=1<<id;c.frontRide=c.rearRide=0;}
+                },CanSwap(c)&&i!=c.suspensionKit&&Data.money>=price);
+        }
+        for(int i=0;i<2;i++){
+            TextAt(0,y,264,(i==0?"Front":"Rear")+"   "+Mathf.RoundToInt(c.RideOffset(i)*1000)+" mm");
+            for(int j=0;j<3;j++)if(Btn(278+121*j,y,114,new[]{"−10 mm","+10 mm","Center"}[j],false,CanSwap(c))){
+                int value=j==2?0:Mathf.Clamp((i==0?c.frontRide:c.rearRide)+(j==0?-1:1),-2,2);
+                if(i==0)c.frontRide=value;else c.rearRide=value;
+                Changed();GUIUtility.ExitGUI();
+            }
+            y+=50;
+        }
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

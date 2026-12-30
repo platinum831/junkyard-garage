@@ -201,7 +201,7 @@ namespace JunkyardGarage
             for (int i = 0; i < wheels.Length; i++)
             {
                 WheelCollider wheel = wheels[i];
-                wheel.transform.localPosition = WheelPosition(i, radius);
+                SetRide(wheel,i,radius);
                 wheel.radius = radius;
                 wheel.suspensionSpring = new JointSpring
                 {
@@ -214,8 +214,17 @@ namespace JunkyardGarage
             }
         }
 
+        void SetRide(WheelCollider wheel,int i,float radius){
+            float travel=Spec.suspensionDistance*(tuning?.TravelScale??1);
+            float height=tuning?.RideOffset(i/2)??0;
+            wheel.suspensionDistance=travel;
+            // Offset the midpoint of the extended stroke so trim and travel remain independent.
+            wheel.transform.localPosition=WheelPosition(i,radius)+Vector3.up*((travel-Spec.suspensionDistance)*.5f-height);
+        }
         void TuneSprings(){
-            foreach(var wheel in wheels){
+            for(int i=0;i<wheels.Length;i++){
+                var wheel=wheels[i];
+                SetRide(wheel,i,wheel.radius);
                 var joint=wheel.suspensionSpring;
                 joint.spring=GameBalance.Spring(Spec,state)*(1+.15f*tuning.springTune);
                 joint.damper=GameBalance.Damper(Spec,state)*(1+.15f*tuning.damperTune);

@@ -283,6 +283,12 @@ namespace JunkyardGarage
             coolantC+=used*2.5f;
             return 1+.35f*used/dt;
         }
+        public int suspensionKit,ownedSuspension,frontRide,rearRide;
+        public float RideOffset(int axle){
+            float kit=suspensionKit==1?-.035f:suspensionKit==2?.06f:suspensionKit==3?.12f:0;
+            return kit+.01f*Mathf.Clamp(axle==0?frontRide:rearRide,-2,2);
+        }
+        public float TravelScale=>suspensionKit==1?.85f:suspensionKit==2?1.2f:suspensionKit==3?1.4f:1;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

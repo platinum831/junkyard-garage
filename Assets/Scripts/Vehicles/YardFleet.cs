@@ -127,6 +127,7 @@ namespace JunkyardGarage
                 t.SetParent(obj.transform,false);fleet.wheels[i]=t;
                 int side=i%2==0?-1:1;
                 t.localPosition=new Vector3(side*spec.track*.5f,spec.wheelRadius-fleet.wheelDrop,(i<fleet.wheels.Length/2?1:-1)*(spec.wheelBase*.5f+fleet.axleShift));
+                if(!spec.twoWheeler)t.localPosition-=Vector3.up*c.RideOffset(i/2);
                 var tire=builder.jcb?builder.jcbTires[i]:builder.Wheel(side);
                 if(builder.jcb){
                     t.localPosition=new Vector3(side*(i<2?.956f:.838f),i<2?.517f:.715f,i<2?1.256f:-1.314f);

@@ -83,6 +83,17 @@ public static class StripComparisonCheck {
             Require(Mathf.Abs(j.damper/GameBalance.Damper(game.Car.Spec,new CarState())-1.15f)<.002f,"Dispatched damping");
         }
         Debug.Log("CAREER 3 Jeep dispatched with tuned axles");
+        float originalTravel=axle[0].suspensionDistance;
+        float originalHeight=axle[0].transform.localPosition.y;
+        jeep.suspensionKit=3;jeep.frontRide=2;jeep.rearRide=-2;
+        game.Car.FitProject(jeep);
+        var liveWheels=(WheelCollider[])typeof(VehicleController).GetField("wheels",flags).GetValue(game.Car);
+        Require(Mathf.Abs(liveWheels[0].suspensionDistance-originalTravel*1.4f)<.001f,"Long travel");
+        Require(Mathf.Abs(liveWheels[2].transform.localPosition.y-liveWheels[0].transform.localPosition.y-.04f)<.001f,"Independent axle height");
+        jeep.suspensionKit=jeep.frontRide=jeep.rearRide=0;
+        game.Car.FitProject(jeep);
+        Require(Mathf.Abs(liveWheels[0].transform.localPosition.y-originalHeight)<.001f,"Stock height restored");
+        Debug.Log("PASS ride height and travel");
         Call("TakeCable");
         var tree=new GameObject("Winch test anchor").transform;
         tree.position=game.Car.transform.TransformPoint(0,.5f,15);
