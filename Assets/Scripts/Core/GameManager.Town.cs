@@ -71,6 +71,9 @@ namespace JunkyardGarage
             var lot=Y.Lots[parcelId];
             if(!lot.owned)return;
             Note(ref y,"Managing "+YardEconomy.Zones[parcelId]+" / 24 x 24 m");
+            Row(ref y,"Daily tax $"+YardEconomy.LandPrice(parcelId)/100+" / services $"+lot.Utilities,
+                "Last bill $"+(lot.lastTax+lot.lastMeter)+" / unpaid $"+lot.arrears,
+                "Pay $"+Mathf.Min(Data.money,lot.arrears),()=>lot.Settle(Data),lot.arrears>0&&Data.money>0);
             Note(ref y,"BLUEPRINT   /   North road above   /   "+lot.Bays+" of "+(3+parcelId*3)+" bays");
             for(int n=0;n<9;n++){
                 if(Btn((n%3)*210,y+46*(n/3),203,lot.Planned(n)?"Bay "+(n+1)+"   5 x 6 m":"+ Add bay",lot.Planned(n),lot.finish==0)){

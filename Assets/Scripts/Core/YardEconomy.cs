@@ -803,6 +803,23 @@ namespace JunkyardGarage
                 var loads=pickup?transit:orders;
                 for(int j=0;j<7;j++){stock[j]+=loads[j];loads[j]=0;}
             }
+            public int arrears,lastTax,lastMeter;
+            public int Utilities{
+                get{
+                    int cost=0;
+                    for(int n=0;n<9;n++){
+                        int level=At(n);
+                        if(level>=5)cost+=6;
+                        if(level>=6)cost+=4;
+                        if(level>=7)cost+=5;
+                    }
+                    return cost;
+                }
+            }
+            public void Settle(SaveData wallet){
+                int payment=Mathf.Clamp(Mathf.FloorToInt(wallet.money),0,arrears);
+                arrears-=payment;wallet.money-=payment;
+            }
             public bool owned;
         }
         public Parcel[] parcels;
@@ -843,6 +860,16 @@ namespace JunkyardGarage
             wallet.money-=paid;principalDue-=paid;
             missedPayment=Math.Max(0,(prepay?missedPayment:due)-paid);
             if(principalDue==0)installment=0;
+        }
+        public void BillProperties(SaveData wallet){
+            for(int i=0;i<Lots.Length;i++){
+                var lot=Lots[i];
+                if(!lot.owned)continue;
+                lot.lastTax=LandPrice(i)/100;
+                lot.lastMeter=lot.Utilities;
+                lot.arrears+=lot.lastTax+lot.lastMeter;
+                lot.Settle(wallet);
+            }
         }
         ProjectCar Generate(int model,int count)
         {
@@ -1041,6 +1068,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            BillProperties(s);
             ServiceNote(s,false);
             foreach(var lot in Lots)lot.Receive(false);
             RecallRentals();

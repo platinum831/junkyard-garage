@@ -26,6 +26,15 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            plot7.owned=true;plot7.ToggleBay(0,0);plot7.finish=7;
+            funds7.money=20;deeds.BillProperties(funds7);
+            Require(plot7.lastTax==15&&plot7.lastMeter==15&&plot7.arrears==10&&funds7.money==0&&deeds.Lots[1].arrears==0,"Tax and installed services");
+            funds7.money=25;plot7.Settle(funds7);Require(plot7.arrears==0&&funds7.money==15,"Settle bills");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             funds7.money=0;
             Require(deeds.Finance(funds7,5000)&&funds7.money==5000&&!deeds.Finance(funds7,2000),"One loan");
             funds7.money=100;deeds.ServiceNote(funds7,false);
