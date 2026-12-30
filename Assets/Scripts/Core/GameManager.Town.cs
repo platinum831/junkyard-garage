@@ -63,6 +63,16 @@ namespace JunkyardGarage
             var lot=Y.Lots[parcelId];
             if(!lot.owned)return;
             Note(ref y,"Managing "+YardEconomy.Zones[parcelId]+" / 24 x 24 m");
+            Note(ref y,"BLUEPRINT   /   North road above   /   "+lot.Bays+" of "+(3+parcelId*3)+" bays");
+            for(int n=0;n<9;n++){
+                if(Btn((n%3)*210,y+46*(n/3),203,lot.Planned(n)?"Bay "+(n+1)+"   5 x 6 m":"+ Add bay",lot.Planned(n),lot.finish==0)){
+                    if(lot.ToggleBay(n,parcelId)){RefreshTown();Changed();}
+                    else Y.message="Zoning limit reached. Remove a bay first.";
+                    GUIUtility.ExitGUI();
+                }
+            }
+            y+=144;
+            Note(ref y,(lot.Bays*30)+" m2 / "+(lot.finish==0?"First installation locks the layout.":"Layout locked."));
             // Parcel tools
         }
         void BuildSites(Transform root){
@@ -72,6 +82,14 @@ namespace JunkyardGarage
                 foreach(int a in new[]{-12,12})foreach(int b in new[]{-12,12})
                     Piece(root,site+new Vector3(a,.55f,b),new Vector3(.15f,1.1f,.15f),lot.owned?0x48cb95:0xe99241);
                 if(!lot.owned)continue;
+                for(int n=0;n<9;n++)if(lot.Planned(n)){
+                    var center=site+YardEconomy.Parcel.Offset(n);
+                    for(int s=-1;s<=1;s+=2){
+                        Piece(root,center+new Vector3(s*2.46f,.045f,0),new Vector3(.065f,.04f,6),0x40cbe3,true);
+                        Piece(root,center+new Vector3(0,.045f,s*2.96f),new Vector3(5,.04f,.065f),0x40cbe3,true);
+                    }
+                    // Bay construction
+                }
                 // Site fixtures
             }
         }

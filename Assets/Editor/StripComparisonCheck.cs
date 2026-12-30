@@ -26,6 +26,16 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            Require(!plot7.ToggleBay(1,0),"No build on unowned land");
+            deeds.BuyLand(funds7,0);
+            for(int n=0;n<3;n++)Require(plot7.ToggleBay(n,0),"Residential plan");
+            Require(!plot7.ToggleBay(4,0)&&plot7.ToggleBay(1,0)&&plot7.ToggleBay(8,0)&&plot7.Bays==3,"Zone limit and redesign");
+            plot7.finish=1;Require(!plot7.ToggleBay(8,0),"Lock footprint");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             Require(deeds.BuyLand(funds7,0)&&!deeds.BuyLand(funds7,0)&&funds7.money==18500,"Deed cost and duplicate protection");
             Require(deeds.BuyLand(funds7,1)&&deeds.BuyLand(funds7,2)&&funds7.money==11000,"Three land zones");
             Require(JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(deeds)).Lots[2].owned,"Saved title");

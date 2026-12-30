@@ -97,7 +97,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 Buy a parcel, source every building component and open a staffed second shop.
 
 - **Playtest** · Purchase residential, commercial and industrial land — B / Business / Land office. Buy any of three 24 m square parcels along the north road. M marks owned sites with a star.
-- **Planned** · Design buildings using a blueprint editor
+- **Playtest** · Design buildings using a blueprint editor — Manage your parcel and click cells to add or remove 5 x 6 m bays. Residential, commercial and industrial plots allow 3, 6 and 9 bays respectively. Cyan lines mark the footprint.
 - **Planned** · Install foundations, framing, roofing and siding by hand
 - **Planned** · Run electrical wiring, plumbing and compressed air lines
 - **Planned** · Hardware and building supply stores

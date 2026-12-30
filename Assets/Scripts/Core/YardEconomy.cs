@@ -762,6 +762,16 @@ namespace JunkyardGarage
             return true;
         }
         [Serializable] public class Parcel {
+            public int plan,finish;
+            public bool Planned(int n)=>n>=0&&n<9&&(plan&(1<<n))!=0;
+            public int Bays{
+                get{int total=0;for(int n=0;n<9;n++)if(Planned(n))total++;return total;}
+            }
+            public static Vector3 Offset(int n)=>new Vector3((n%3-1)*5,0,(1-n/3)*6);
+            public bool ToggleBay(int n,int zone){
+                if(!owned||n<0||n>=9||finish!=0||(!Planned(n)&&Bays>=3+zone*3))return false;
+                plan^=1<<n;return true;
+            }
             public bool owned;
         }
         public Parcel[] parcels;
