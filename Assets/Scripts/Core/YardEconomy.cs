@@ -289,6 +289,12 @@ namespace JunkyardGarage
             return kit+.01f*Mathf.Clamp(axle==0?frontRide:rearRide,-2,2);
         }
         public float TravelScale=>suspensionKit==1?.85f:suspensionKit==2?1.2f:suspensionKit==3?1.4f:1;
+        public bool barnFind,uninspected;
+        public void SurveyBarn(){
+            if(!uninspected)return;
+            foreach(int id in issues)inspections|=1<<id;
+            uninspected=false;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -462,12 +468,14 @@ namespace JunkyardGarage
             hydrant=true;
         }
         public int collectedSites;
-        public static readonly int[] FindModels={5,1,34,0,5,1};
+        public static readonly int[] FindModels={5,1,34,0,5,1,0,5};
         public ProjectCar RecoverFind(int site){
             if(site<0||site>=FindModels.Length||(collectedSites&(1<<site))!=0)return null;
             int model=FindModels[site];
             if(!RoomFor(new ProjectCar{model=model}))return null;
-            var wreck=Generate(model,4+site%3);
+            bool barn=site>=6;
+            var wreck=Generate(model,barn?Rng.Range(2,8):4+site%3);
+            wreck.barnFind=wreck.uninspected=barn;
             wreck.rust=.26f+site*.025f;wreck.mud=.72f;wreck.clean=false;
             garage.Add(wreck);collectedSites|=1<<site;
             return wreck;

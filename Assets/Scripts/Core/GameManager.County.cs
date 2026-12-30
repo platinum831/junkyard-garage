@@ -31,7 +31,7 @@ namespace JunkyardGarage {
         TextAt(X(108)+6,Z(102),220,"Mill River",16);
         int recovered=0;
         for(int i=0;i<FindSpots.Length;i++)if((Y.collectedSites&(1<<i))!=0)recovered++;
-        TextAt(228,796,953,"Salvage   "+recovered+" / "+FindSpots.Length+"   ·   Search off road. Walk up and press E to recover.",17,Sea);
+        TextAt(228,777,953,"Salvage   "+recovered+" / "+FindSpots.Length+"   ·   Search off road. Walk up and press E to recover.",17,Sea);
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green marker   /   Your position             Orange spans   /   Bridges             Release M to close",18,Sea);

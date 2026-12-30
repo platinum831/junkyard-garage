@@ -23,6 +23,15 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var barnYard=new YardEconomy{slots=2};
+            var mystery=barnYard.RecoverFind(6);
+            Require(mystery.barnFind&&mystery.uninspected&&mystery.issues.Count>=2&&mystery.issues.Count<=7,"Barn condition");
+            var stored=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(mystery));
+            stored.SurveyBarn();
+            Require(!stored.uninspected&&stored.issues.Count==mystery.issues.Count&&stored.inspections!=0,"Barn survey persisted");
+            Debug.Log("PASS barn survey");
+        }
+        {
             var finds=new YardEconomy{slots=1};
             Require(finds.RecoverFind(-1)==null,"Invalid find");
             var recovered=finds.RecoverFind(0);

@@ -19,7 +19,26 @@ namespace JunkyardGarage {
     V Hook=>carrying?hand.position:stake?stake.position:towTarget.transform.TransformPoint(towPoint);
     static readonly V[] FindSpots={
         new V(-63,.04f,56),new V(84,.04f,-133),new V(-227,.04f,-79),
-        new V(175,.04f,129),new V(226,.04f,-155),new V(-117,.04f,166)};
+        new V(175,.04f,129),new V(226,.04f,-155),new V(-117,.04f,166),new V(-65,.04f,148),new V(196,.04f,-148)};
+    void FindBarn(Transform root,V pos){
+        Transform barn=new GameObject("Old salvage barn").transform;
+        barn.SetParent(root,false);barn.position=pos;
+        void Board(V p,V dims,int color,bool solid=false){
+            var board=Piece(barn,p,dims,color);
+            if(solid)board.AddComponent<BoxCollider>();
+        }
+        Board(new V(0,1.8f,5),new V(8,3.6f,.18f),0x873e30,true);
+        for(int s=-1;s<=1;s+=2){
+            Board(new V(s*4,1.8f,0),new V(.17f,3.6f,10),0x863f32,true);
+            Board(new V(s*3,1.8f,-5),new V(2,3.6f,.18f),0x72392b,true);
+            for(int j=-5;j<=5;j++)
+                Board(new V(s*4.1f,1.8f,j),new V(.13f,3.6f,.14f),0x542f21);
+            var roof=Piece(barn,new V(s*2.14f,4.22f,0),new V(4.62f,.17f,10.8f),0x4c555e);
+            roof.transform.localRotation=Quaternion.Euler(0,0,-s*18);
+            Board(new V(s*2,1.85f,-5.13f),new V(.18f,3.7f,.2f),0xe5cd96);
+        }
+        Board(new V(0,3.55f,-5.13f),new V(8.24f,.22f,.25f),0xe5cd96);
+    }
     readonly Dictionary<Transform,int> hiddenCars=new Dictionary<Transform,int>();
     Transform FindNear(V point,float range){
         Transform best=null;
@@ -34,6 +53,7 @@ namespace JunkyardGarage {
         if(driving||!Player||Y==null)return null;
         var t=FindNear(Player.transform.position,3.6f);
         if(!t)return null;
+        if(hiddenCars[t]>=6&&Y.RoomFor(recoverable[t]))return "E   Recover barn find   /   Condition unknown";
         return Y.RoomFor(recoverable[t])?"E   Recover abandoned "+recoverable[t].Name+" to garage":"Free a bay to recover this wreck";
     }
     bool ClaimNearby(){
@@ -48,10 +68,11 @@ namespace JunkyardGarage {
     void RecoverySites(Transform root){
         hiddenCars.Clear();
         for(int i=0;i<FindSpots.Length;i++){
+            if(i>=6)FindBarn(root,FindSpots[i]);
             if((Y.collectedSites&(1<<i))!=0)continue;
             var wreck=new ProjectCar{model=YardEconomy.FindModels[i],mud=.72f,rust=.26f+i*.025f};
             var t=YardFleet.Create(wreck,root).transform;
-            t.SetPositionAndRotation(FindSpots[i],Quaternion.Euler(0,37*i+18,0));
+            t.SetPositionAndRotation(FindSpots[i],Quaternion.Euler(0,i>=6?180:37*i+18,0));
             hiddenCars[t]=i;recoverable[t]=wreck;
         }
         for(int side=-1;side<=1;side+=2){

@@ -92,9 +92,14 @@ namespace JunkyardGarage
                         else if(!c.Job&&!c.Incomplete)Row(ref y,c.Name,"Sell without servicing.","Sell $"+Y.Price(c),()=>Y.Sell(Data,c));
                         break;
                     }
+                    if(c.uninspected){
+                        Row(ref y,"Barn find   /   "+c.Name,"Mechanical condition unknown. Check the vehicle.","Inspect",()=>{c.SurveyBarn();workshop=0;});
+                        break;
+                    }
                     string[] tabs={"Service","Paint","Mods","Parts","Weld","Lab","Race"};
                     for(int i=0;i<tabs.Length;i++)if(Btn(i*91,0,87,tabs[i],workshop==i)){workshop=i;scroll=0;GUIUtility.ExitGUI();}
                     y=61;
+                    if(c.barnFind&&workshop==0)Note(ref y,"Barn survey   /   "+c.issues.Count+" faults found");
                     if(workshop==0)Service(ref y,c);
                     if(workshop==1)Paint(ref y,c);
                     if(workshop==2)Mods(ref y,c);

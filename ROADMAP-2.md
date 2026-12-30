@@ -55,7 +55,7 @@ Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 
 - **Playtest** · Abandoned vehicles hidden throughout the map — Search off road, including northwest of the garage. Walk within 3.6 m and press E to recover a wreck. Hold M for the count.
-- **Planned** · Barn finds with unknown mechanical conditions
+- **Playtest** · Barn finds with unknown mechanical conditions — Look for red barns northwest and southeast. Recover the vehicle with E and inspect it in My bays to reveal its faults.
 - **Planned** · Police impound auctions
 - **Planned** · Flood-damaged and fire-damaged vehicles
 - **Planned** · Functional rollback tow trucks
