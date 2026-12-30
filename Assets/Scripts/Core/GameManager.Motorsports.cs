@@ -90,6 +90,12 @@ namespace JunkyardGarage {
                     if(price==0||Y.Pay(Data,price,c)){c.differential=id;c.locker=false;c.ownedDiff|=1<<id;}
                 },CanSwap(c)&&id!=c.differential&&Data.money>=price);
         }
+        int coolPrice=c.cooling==0?220:390;
+        Row(ref y,"Cooling   /   "+new[]{"Factory","Twin fans","Alloy radiator + fans"}[c.cooling],
+            Mathf.RoundToInt(c.coolantC)+"°C   /   Power drops above 108°C",
+            c.cooling==2?"Max cooling":"Upgrade $"+coolPrice,()=>{
+                if(Y.Pay(Data,coolPrice,c))c.cooling++;
+            },CanSwap(c)&&c.cooling<2&&Data.money>=coolPrice);
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

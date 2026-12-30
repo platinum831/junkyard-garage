@@ -166,6 +166,11 @@ namespace JunkyardGarage
             var delta=game.Car.transform.position-actor.position;
             delta.y=0;
             navTitle.text=Bearings[heading]+"   /   "+(driving?"DRIVING":"ON FOOT");
+            navTitle.color=Accent;
+            if(driving&&game.Car.CoolantC>0){
+                navTitle.text=Bearings[heading]+"   /   "+Mathf.RoundToInt(game.Car.CoolantC)+"°C"+(game.Car.CoolantC>108?"   HOT":"");
+                if(game.Car.CoolantC>108)navTitle.color=Danger;
+            }
             if(!game.HasVehicle)navHint.text="B   Business   /   RMB   Look";
             else if(driving)
                 navHint.text="Hold RMB   Orbit   /   C   Camera   /   M   Map";

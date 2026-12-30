@@ -496,6 +496,20 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var hotMotor=new ProjectCar{induction=1};
+            var cooled=new ProjectCar{induction=1,cooling=2};
+            for(int tick=0;tick<100;tick++){
+                hotMotor.HeatStep(1,6200,1,26);cooled.HeatStep(1,6200,1,26);
+            }
+            Require(hotMotor.ThermalPower<.9f&&cooled.ThermalPower==1,"Cooling upgrade");
+            for(int tick=0;tick<120;tick++)hotMotor.HeatStep(1,850,0,0);
+            Require(hotMotor.ThermalPower==1,"Idle recovery");
+            cooled.issues.Add(12);
+            for(int tick=0;tick<80;tick++)cooled.HeatStep(1,6200,1,26);
+            Require(cooled.coolantC>108,"Leak compromises cooling");
+            Debug.Log("PASS thermal model");
+        }
+        {
             var axleTest=new ProjectCar();
             Require(axleTest.AxleTransfer(300,80,500)==0,"Open differential");
             axleTest.differential=1;

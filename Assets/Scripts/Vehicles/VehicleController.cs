@@ -39,6 +39,7 @@ namespace JunkyardGarage
         int cog;
         float shiftLeft;
         public int DriveGear=>cog+1;
+        public float CoolantC=>tuning==null?0:tuning.coolantC;
         public float EngineRpm{get;private set;}
         public bool ChangingGear=>shiftLeft>0;
         public int BoxIndex=>tuning==null?0:Mathf.Clamp(tuning.transmission,0,Boxes.Length-1);
@@ -313,6 +314,7 @@ namespace JunkyardGarage
         {
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             float driveFactor=TransmissionTorque(dt,topSpeed);
+            if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
             float reverseLimit=topSpeed*.45f;
             var ratios=Boxes[BoxIndex].ratios;
             topSpeed/=ratios[ratios.Length-1];

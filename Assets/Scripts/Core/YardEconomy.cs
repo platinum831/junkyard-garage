@@ -209,7 +209,7 @@ namespace JunkyardGarage
         public float[] dynoBase,dynoLast;
         public float PowerFactor(float rpm){
             float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
-            return curve*ExhaustFactor(rpm)*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
+            return curve*ThermalPower*ExhaustFactor(rpm)*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
@@ -260,6 +260,18 @@ namespace JunkyardGarage
             float limit=locked?Mathf.Abs(torque)*.94f+160:Mathf.Abs(torque)*.46f;
             // Opposed torques damp wheel speed differences without adding net drive torque.
             return Mathf.Clamp((left-right)*(locked?5f:1.8f),-limit,limit);
+        }
+        public float coolantC=82;
+        public int cooling;
+        public float ThermalPower=>1-.58f*Mathf.InverseLerp(108,133,coolantC);
+        public void HeatStep(float dt,float rpm,float load,float speed){
+            if(coolantC<20)coolantC=82;
+            bool leak=issues.Contains(12)&&!done.Contains(12);
+            float air=Mathf.Clamp01(Mathf.Abs(speed)/30);
+            float demand=Mathf.Abs(load)*Mathf.InverseLerp(850,6000,rpm);
+            float heat=.38f+demand*(2.2f+2*(BoostFactor(rpm)-1)+Mathf.Max(0,-FuelTrim(rpm))*.05f);
+            float removal=(.042f+air*.016f+cooling*.025f)*(leak?.32f:1);
+            coolantC=Mathf.Clamp(coolantC+dt*(heat-Mathf.Max(0,coolantC-75)*removal),20,140);
         }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
