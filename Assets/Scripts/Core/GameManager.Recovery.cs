@@ -65,10 +65,83 @@ namespace JunkyardGarage {
         Unhook();hiddenCars.Remove(t);recoverable.Remove(t);t.gameObject.SetActive(false);
         SaveProgress(false);RefreshTown();UI.ShowToast(found.Name+" recovered. Open My bays to inspect it.",4);return true;
     }
+    Transform rollbackDeck,rollingWreck;
+    float deckCycle;
+    bool unloading;
+    V pickupPosition;
+    Quaternion pickupRotation;
+    bool HasRollback=>Y?.Active!=null&&Y.Active.Rollback&&Car&&Car.Body;
+    void PoseDeck(float tilt){
+        rollbackDeck.localPosition=new V(0,1.32f-.59f*tilt,-2.18f-2.45f*tilt);
+        rollbackDeck.localRotation=Quaternion.Euler(-14*tilt,0,0);
+    }
+    void SetUpRollback(){
+        if(rollbackDeck)Destroy(rollbackDeck.gameObject);
+        rollbackDeck=null;rollingWreck=null;deckCycle=0;
+        if(Y.rollbackCargo!=0&&(!HasRollback||Y.rollbackOwner!=Y.active)){
+            Y.rollbackCargo=Y.rollbackOwner=0;
+        }
+        if(!HasRollback)return;
+        Car.Body.mass=Spec.mass+Y.Active.TubeMass;
+        rollbackDeck=RigNode("Hydraulic rollback",Car.transform);
+        Piece(rollbackDeck,V.zero,new V(2.28f,.13f,5.38f),0x41484c);
+        foreach(int sign in new[]{-1,1}){
+            Piece(rollbackDeck,new V(sign*1.11f,.12f,0),new V(.065f,.16f,5.34f),0xe89524);
+            for(int j=-4;j<=4;j++)Piece(rollbackDeck,new V(sign*1.15f,.12f,j*.58f),new V(.02f,.055f,.21f),0xffdb89,true);
+        }
+        Piece(rollbackDeck,new V(0,.24f,2.58f),new V(2.15f,.48f,.1f),0x252b30);
+        PoseDeck(0);
+        if(Y.rollbackCargo==0)return;
+        var cargoCar=new ProjectCar{model=YardEconomy.FindModels[Y.rollbackCargo-1],mud=.72f};
+        rollingWreck=YardFleet.Create(cargoCar,rollbackDeck).transform;
+        rollingWreck.localPosition=V.up*.08f;rollingWreck.localRotation=Quaternion.identity;
+        Car.Body.mass+=VehicleCatalog.Get(YardFleet.Class(cargoCar)).mass;
+    }
+    bool RollbackInput(){
+        if(!HasRollback||!driving||!rollbackDeck)return false;
+        if(deckCycle<=0){
+            if(!GameKeys.Down(KeyCode.U))return false;
+            if(trailerBody||Car.SpeedKmh>1){UI.ShowToast("Stop and unhitch before using the rollback.",3);return true;}
+            unloading=Y.rollbackCargo!=0;
+            if(unloading){
+                if(GameBalance.FlatDistance(Car.transform.position,RoadStall(0))>23||Y.RoadCount>=Y.slots){
+                    UI.ShowToast("Stop at the garage with a free road bay.",3);return true;
+                }
+            }else{
+                var t=FindNear(Car.transform.TransformPoint(0,0,-7),3.7f);
+                if(!t||!Y.LoadFind(hiddenCars[t])){UI.ShowToast("Back up to a wreck, 4–10 m behind the cab. Keep a bay free.",3);return true;}
+                pickupPosition=t.position;pickupRotation=t.rotation;
+                hiddenCars.Remove(t);recoverable.Remove(t);t.gameObject.SetActive(false);
+                SetUpRollback();
+            }
+            deckCycle=.001f;
+        }
+        Car.Body.velocity=V.zero;Car.Body.angularVelocity=V.zero;
+        deckCycle+=Time.deltaTime;
+        float time=Min(deckCycle,4);
+        PoseDeck(Clamp01(Min(time,4-time)));
+        float slide=SmoothStep(0,1,(time-1)*.5f);
+        if(unloading)rollingWreck.localPosition=new V(0,.08f,-4.6f*slide);
+        else{
+            rollingWreck.position=V.Lerp(pickupPosition,rollbackDeck.TransformPoint(V.up*.08f),slide);
+            rollingWreck.rotation=Quaternion.Slerp(pickupRotation,rollbackDeck.rotation,slide);
+        }
+        if(time>=4){
+            deckCycle=0;
+            if(unloading){
+                var delivered=Y.UnloadFind(Data);
+                RefreshTown();UI.ShowToast(delivered!=null?"Recovered to My bays   +$250":"Free a bay before unloading.",3);
+            }else UI.ShowToast("Load secured. Return to Bay 01 and press U.",3);
+            SaveProgress(false);
+        }
+        return true;
+    }
     void RecoverySites(Transform root){
+        SetUpRollback();
         hiddenCars.Clear();
         for(int i=0;i<FindSpots.Length;i++){
             if(i>=6)FindBarn(root,FindSpots[i]);
+            if(Y.rollbackCargo==i+1)continue;
             if((Y.collectedSites&(1<<i))!=0)continue;
             var wreck=new ProjectCar{model=YardEconomy.FindModels[i],mud=.72f,rust=.26f+i*.025f};
             if(i==1||i==3)wreck.MarkIncident(1);
@@ -265,6 +338,8 @@ namespace JunkyardGarage {
         if(towTarget)Car.Body.AddForce(delta.normalized*pull*.24f,ForceMode.Acceleration);
     }
     void WinchHud(){
+        if(driving&&HasRollback)GUI.Box(new Rect(Screen.width*.5f-245,58,490,27),
+            deckCycle>0?"Hydraulics operating":Y.rollbackCargo!=0?"U   Unload at Bay 01   /   +$250":"U   Load wreck behind truck   /   Stop first");
         if(!JeepReady)return;
         bool linked=stake||towTarget;
         string msg;

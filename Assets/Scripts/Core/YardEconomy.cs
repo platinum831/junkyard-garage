@@ -306,6 +306,7 @@ namespace JunkyardGarage
             if(kind==1){mud=.95f;rust=Mathf.Max(.42f,rust);}
             else{paint=0x443932;roof=0x231f1d;}
         }
+        public bool Rollback=>model==19||model==43||model==48||model==66;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -481,7 +482,7 @@ namespace JunkyardGarage
         public int collectedSites;
         public static readonly int[] FindModels={5,1,34,0,5,1,0,5};
         public ProjectCar RecoverFind(int site){
-            if(site<0||site>=FindModels.Length||(collectedSites&(1<<site))!=0)return null;
+            if(rollbackCargo==site+1||site<0||site>=FindModels.Length||(collectedSites&(1<<site))!=0)return null;
             int model=FindModels[site];
             if(!RoomFor(new ProjectCar{model=model}))return null;
             bool barn=site>=6;
@@ -528,6 +529,19 @@ namespace JunkyardGarage
             int fluid=c.incident==1?0:1;
             c.fluidDeficit=(c.fluidDeficit&~(127<<(fluid*7)))|(100<<(fluid*7));
             return true;
+        }
+        public int rollbackCargo,rollbackOwner;
+        public bool LoadFind(int site){
+            if(Active==null||!Active.Rollback||rollbackCargo!=0||site<0||site>=FindModels.Length||
+                (collectedSites&(1<<site))!=0||!RoomFor(new ProjectCar{model=FindModels[site]}))return false;
+            rollbackCargo=site+1;rollbackOwner=active;return true;
+        }
+        public ProjectCar UnloadFind(SaveData wallet){
+            if(rollbackCargo==0||rollbackOwner!=active||Active==null||!Active.Rollback)return null;
+            int cargo=rollbackCargo;rollbackCargo=0;
+            var wreck=RecoverFind(cargo-1);
+            if(wreck==null){rollbackCargo=cargo;return null;}
+            rollbackOwner=0;wallet.money+=250;return wreck;
         }
         ProjectCar Generate(int model,int count)
         {

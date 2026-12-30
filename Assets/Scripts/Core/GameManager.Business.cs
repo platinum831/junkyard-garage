@@ -61,6 +61,7 @@ namespace JunkyardGarage
             if(Y==null)return false;
             if(haul>=0||GameKeys.Down(KeyCode.F)&&NearbyTruck()>=0)return false;
             if(entrant!=null){RunStrip();return false;}
+            if(RollbackInput())return true;
             if(ClaimNearby()||WinchInput())return true;CustomerRoadTest();
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}

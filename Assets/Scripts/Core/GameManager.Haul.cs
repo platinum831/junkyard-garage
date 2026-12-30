@@ -195,6 +195,7 @@ public sealed partial class GameManager {
         }
     }
     void Hitch(){
+        if(Y.rollbackCargo!=0){UI.ShowToast("Unload the rollback first.",2);return;}
         if(!TowTruck||!Y.trailer){UI.ShowToast("Drive a truck and buy the $800 trailer in Business.",3);return;}
         if(Car.Body.velocity.magnitude>.55f){UI.ShowToast("Stop to use the hitch.",2);return;}
         if(trailerBody){StoreTrailer();SnapHook();UI.ShowToast("Flatbed stowed. Cargo returned to the yard.",3);return;}

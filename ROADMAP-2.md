@@ -58,7 +58,7 @@ Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 - **Playtest** · Barn finds with unknown mechanical conditions — Look for red barns northwest and southeast. Recover the vehicle with E and inspect it in My bays to reveal its faults.
 - **Playtest** · Police impound auctions — B → Junkyard. Bid against the salvage dealer on one police impound vehicle each day. Only a winning bid costs money.
 - **Playtest** · Flood-damaged and fire-damaged vehicles — My bays → Isolate. Flush flood-contaminated oil or replace burnt wiring, then refill the drained reservoir with I and C in service.
-- **Planned** · Functional rollback tow trucks
+- **Playtest** · Functional rollback tow trucks — Iron Mule, Tow Truck or Flatbed. Stop with a wreck behind you and press U. Drive back to Bay 01 and press U to unload for $250.
 - **Planned** · Chains, recovery straps and snatch blocks
 - **Planned** · Vehicle crushing and scrap recycling
 - **Planned** · Salvage titles and roadworthiness inspections

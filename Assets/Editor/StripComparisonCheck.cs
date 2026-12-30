@@ -23,6 +23,16 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var towYard=new YardEconomy{slots=2,active=4};
+            towYard.garage.Add(new ProjectCar{model=43,uid=4});
+            var pay=new SaveData{money=0};
+            Require(towYard.LoadFind(0)&&!towYard.LoadFind(1)&&towYard.RecoverFind(0)==null,"Exclusive load");
+            var restoredTow=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(towYard));
+            Require(restoredTow.UnloadFind(pay)!=null&&pay.money==250&&restoredTow.UnloadFind(pay)==null,"One paid tow");
+            Require(!restoredTow.LoadFind(0)&&restoredTow.garage.Count==2,"Delivered wreck");
+            Debug.Log("PASS rollback delivery");
+        }
+        {
             var shop=new YardEconomy{slots=2};
             var wallet=new SaveData{money=0};
             foreach(int site in new[]{1,2}){
