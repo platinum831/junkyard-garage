@@ -453,6 +453,9 @@ namespace JunkyardGarage
                     if(Y.Pay(Data,straightening,c)){c.dents.Clear();RefreshTown();}
                 },c!=Y.Active&&Data.money>=straightening);
             }
+            if(c.ImpactBill>0)Row(ref y,"Crash damage / mechanical","Front "+Mathf.RoundToInt(c.crushFront*100)+"%  Rear "+Mathf.RoundToInt(c.crushRear*100)+"%  Side "+Mathf.RoundToInt(Mathf.Abs(c.crushSide)*100)+"%","Repair $"+c.ImpactBill,()=>{
+                if(Y.Pay(Data,c.ImpactBill,c))c.crushFront=c.crushRear=c.crushSide=0;
+            },c!=Y.Active&&Data.money>=c.ImpactBill);
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

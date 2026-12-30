@@ -22,7 +22,10 @@ namespace JunkyardGarage
             if(impact<3||hit.normal.y>.78f)return;
             var local=transform.InverseTransformPoint(hit.point);
             var normal=transform.InverseTransformDirection(hit.normal);
-            project.Crush(local,normal,impact);
+            float deltaV=contact.impulse.magnitude/Mathf.Max(1,Body.mass);
+            if(deltaV<2)return;
+            project.Crush(local,normal,Mathf.Min(impact,deltaV));
+            tuning.ImpactDamage(local,normal,impact,deltaV);
         }
         public float ForwardSpeed { get; private set; }
         public float CurrentSteer { get; private set; }
@@ -353,7 +356,7 @@ namespace JunkyardGarage
             float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
             float caster=bike||tuning==null?0:tuning.casterSteps*.5f;
             float response=bike?190f:150f+caster*(Mathf.Abs(steerInput)<.01f?12:-4);
-            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit + (tuning==null ? 0f : tuning.TrackingBias), response * dt);
+            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit + (tuning==null ? 0f : tuning.TrackingBias+3*tuning.crushSide), response * dt);
 
             float motorTorque = 0f;
             float fullBrake = Spec.brakeTorque * (1f+.15f*(tuning?.brakes??0));
@@ -364,7 +367,7 @@ namespace JunkyardGarage
             if (active)
             {
                 float rearTorque = GameBalance.EngineTorque(Spec, state)*(tuning?.gear==1?1.2f:tuning?.gear==2?.86f:1f);
-                if(tuning!=null)rearTorque*=tuning.PowerFactor(EngineRpm)*shot;
+                if(tuning!=null)rearTorque*=tuning.PowerFactor(EngineRpm)*shot*tuning.CrashPower;
                 frontBrake = 0f;
                 rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 
@@ -397,7 +400,7 @@ namespace JunkyardGarage
                 if (frontBrake > 0f)
                 {
                     float efficiency = Mathf.Clamp(1f - .36f * SurfaceWetness - .69f * MudResistance, .22f, 1f);
-                    frontBrake *= efficiency;
+                    frontBrake *= efficiency*(1-.35f*Mathf.Abs(tuning?.crushSide??0));
                     rearBrake *= efficiency;
                 }
 

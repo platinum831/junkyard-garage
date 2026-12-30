@@ -27,6 +27,17 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            sim10.ImpactDamage(Vector3.forward,Vector3.back,25,1);
+            Require(sim10.ImpactBill==0,"Glancing contact");
+            sim10.ImpactDamage(Vector3.forward,Vector3.back,19,19);
+            sim10.ImpactDamage(Vector3.left,Vector3.right,11,11);
+            Require(sim10.CrashPower<.4f&&sim10.crushSide<0&&sim10.crushRear==0&&sim10.ImpactBill>300,"Directional crash loss");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             var shell10=YardFleet.Create(sim10,game.transform);
             var mesh10=shell10.GetComponent<MeshFilter>().sharedMesh;
             Vector3 point10=mesh10.vertices[0];

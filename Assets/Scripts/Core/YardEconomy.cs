@@ -377,6 +377,18 @@ namespace JunkyardGarage
             dent.push=Vector3.ClampMagnitude(dent.push+push,.48f);
             dent.radius=Mathf.Max(dent.radius,radius);
         }
+        public float crushFront,crushRear,crushSide;
+        public int ImpactBill=>Mathf.CeilToInt(300*crushFront+160*crushRear+210*Mathf.Abs(crushSide));
+        public void ImpactDamage(Vector3 local,Vector3 normal,float speed,float deltaV){
+            float severity=Mathf.Clamp01((Mathf.Min(speed,deltaV)-3)/16f);
+            if(severity<=0)return;
+            float energy=severity*severity;
+            float end=energy*Mathf.Abs(normal.z);
+            if(local.z>=0)crushFront=Mathf.Clamp01(crushFront+end);
+            else crushRear=Mathf.Clamp01(crushRear+end);
+            if(Mathf.Abs(normal.x)>.05f)crushSide=Mathf.Sign(local.x)*Mathf.Clamp01(Mathf.Abs(crushSide)+energy*Mathf.Abs(normal.x));
+        }
+        public float CrashPower=>1-.62f*crushFront-.16f*crushRear;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
