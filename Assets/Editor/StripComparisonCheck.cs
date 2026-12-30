@@ -23,6 +23,22 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            Call("RefreshTown");
+            Transform FirstActor(string key)=>((System.Collections.Generic.List<Transform>)typeof(GameManager).GetField(key,flags).GetValue(game))[0];
+            var doe=FirstActor("deer");
+            var walkerStart=game.Player.transform.position;
+            var origin=doe.position;
+            game.Player.transform.position=origin-Vector3.right*4;
+            Call("MoveWildlife",.1f);
+            game.Player.transform.position=walkerStart;
+            Require(doe.position.x>origin.x+.7f,"Deer flees approaching player");
+            var motor=FirstActor("traffic");
+            var walker=FirstActor("people");
+            walker.position=motor.position+motor.forward*6;
+            Require((bool)Call("YieldToWalker",motor),"Traffic yields to crossing pedestrian");
+            Debug.Log("PASS wildlife and pedestrian yielding");
+        }
+        {
             var contender=new ProjectCar{model=34,paint=0x112233,clean=true,windowFilm=1};
             Require(contender.ShowScore>=50,"Meet points");
             Require(contender.SprintResult(1,12,true)==210&&contender.SprintResult(1,11,true)==0&&contender.bestSprint==11&&contender.bestET==0,"Separate sprint results");

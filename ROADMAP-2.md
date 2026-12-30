@@ -75,7 +75,7 @@ Drive the same route in different seasons and handle a roadside emergency.
 - **Playtest** · AI traffic and roadside breakdowns — Find the flashing pickup on M. Walk up and hold E for three seconds to earn $125. Traffic slows in rain and snow and yields to obstacles.
 - **Playtest** · Off-road trails and rock crawling — Follow the Rock trail marker on M. Start at the green posts and drive through all six gates in order. The first finish each day pays $180.
 - **Playtest** · Car meets, drag racing and demolition derbies — My bays → Race. Enter the paddock meet, run a 201 m sprint or ram a rival in a 70-second derby. R forfeits a race.
-- **Planned** · Wildlife and pedestrians
+- **Playtest** · Wildlife and pedestrians — Watch traffic yield at the striped north and south crossings. Approach deer east or west of town on foot or by car to see them flee.
 
 ## 6. Heavy equipment
 

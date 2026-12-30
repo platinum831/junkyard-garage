@@ -51,7 +51,7 @@ namespace JunkyardGarage
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
-            traffic.Clear();people.Clear();
+            traffic.Clear();people.Clear();deer.Clear();
             if(Y==null)return;
             EnsureDriveBays();builtDay=Y.day;
             yardObjects=new GameObject("Business district");yardObjects.transform.SetParent(transform,false);
@@ -97,6 +97,7 @@ namespace JunkyardGarage
             Roadside(root);
             BuildCrawl(root);
             ShowCars(root);
+            BuildWildlife(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
@@ -408,12 +409,68 @@ namespace JunkyardGarage
             Vector3 delta=vehicle.InverseTransformPoint(point);
             return delta.z>0&&delta.z<10&&Mathf.Abs(delta.x)<2.15f;
         }
+        readonly List<Transform> deer=new List<Transform>();
+        Vector3 DeerHome(int i)=>new Vector3(i%2==0?-96:96,0,-85+40*(i/2));
+        void BuildWildlife(Transform root){
+            for(int side=-1;side<=1;side+=2)
+                for(int stripe=-5;stripe<=5;stripe++)
+                    Piece(root,new Vector3(12*side,.055f,29*side+stripe*.86f),new Vector3(3,.015f,.4f),0xe4dfcd);
+            for(int i=0;i<10;i++){
+                var d=RigNode("Roe deer",root);
+                deer.Add(d);
+                d.position=DeerHome(i);
+                int coat=i%2==0?0xa16538:0x825033;
+                for(int j=0;j<4;j++){
+                    var leg=RigNode("Leg",d);
+                    leg.localPosition=new Vector3(j%2==0?.14f:-.14f,.74f,j<2?.36f:-.36f);
+                    Piece(leg,Vector3.down*.35f,new Vector3(.09f,.7f,.11f),coat);
+                    Piece(leg,Vector3.down*.69f,new Vector3(.1f,.1f,.14f),0x352923);
+                }
+                Piece(d,new Vector3(0,.84f,0),new Vector3(.4f,.39f,1.02f),coat);
+                Piece(d,new Vector3(0,1.13f,.49f),new Vector3(.23f,.6f,.24f),coat).transform.localRotation=Quaternion.Euler(26,0,0);
+                Piece(d,new Vector3(0,1.41f,.7f),new Vector3(.25f,.24f,.38f),coat);
+                Piece(d,new Vector3(0,1.36f,.91f),new Vector3(.16f,.11f,.09f),0x291f19);
+                Piece(d,new Vector3(0,.96f,-.54f),new Vector3(.15f,.18f,.09f),0xffedcf);
+                for(int s=-1;s<=1;s+=2){
+                    Piece(d,new Vector3(s*.13f,1.6f,.61f),new Vector3(.09f,.22f,.07f),coat).transform.localRotation=Quaternion.Euler(0,0,-30*s);
+                    Piece(d,new Vector3(s*.126f,1.45f,.79f),Vector3.one*.046f,0x231c16);
+                }
+            }
+            MoveWildlife(0);
+        }
+        void MoveWildlife(float dt){
+            Vector3 threat=Player?Player.transform.position:Vector3.zero;
+            for(int i=0;i<deer.Count;i++){
+                var d=deer[i];var p=d.position;p.y=0;
+                var away=p-threat;away.y=0;
+                if(Car&&HasVehicle){
+                    var delta=p-Car.transform.position;delta.y=0;
+                    if(delta.sqrMagnitude<away.sqrMagnitude)away=delta;
+                }
+                bool flee=away.sqrMagnitude<324;
+                float t=Time.time*.12f+i*5;
+                var home=DeerHome(i);
+                var goal=flee?p+away.normalized*8:home+new Vector3(12*Mathf.Sin(t),0,6*Mathf.Cos(t));
+                goal=home+Vector3.ClampMagnitude(goal-home,24);
+                var next=Vector3.MoveTowards(p,goal,dt*(flee?8:1.6f));
+                bool moving=(next-p).sqrMagnitude>.0000001f;
+                if(moving)d.rotation=Quaternion.LookRotation(next-p);
+                next.y=WorldBuilder.Grade(next.x,next.z);
+                d.position=next;
+                float swing=moving?(flee?42:18)*Mathf.Sin(Time.time*(flee?16:6)+i):0;
+                for(int j=0;j<4;j++)d.GetChild(j).localRotation=Quaternion.Euler(j==0||j==3?swing:-swing,0,0);
+            }
+        }
+        bool YieldToWalker(Transform vehicle){
+            foreach(var walker in people)if(TrafficObstacle(vehicle,walker.position))return true;
+            return false;
+        }
         void MoveTraffic(float dt){
             if(beacon)beacon.gameObject.SetActive(Mathf.Repeat(Time.time,.9f)<.45f);
             for(int i=0;i<traffic.Count;i++){
                 var a=traffic[i];
                 float gap=Mathf.Repeat(lanePosition[(i+1)%traffic.Count]-lanePosition[i],232);
-                bool stop=gap<8||Player&&TrafficObstacle(a,Player.transform.position)||Car&&HasVehicle&&TrafficObstacle(a,Car.transform.position);
+                bool stop=gap<8||YieldToWalker(a)||Player&&TrafficObstacle(a,Player.transform.position)||Car&&HasVehicle&&TrafficObstacle(a,Car.transform.position);
                 float speed=stop?0:Y.snow>.2f?3:Y.rain?4.6f:7;
                 laneSpeed[i]=Mathf.MoveTowards(laneSpeed[i],speed,dt*(stop?9:2.7f));
                 lanePosition[i]=Mathf.Repeat(lanePosition[i]+laneSpeed[i]*dt,232);
@@ -423,15 +480,22 @@ namespace JunkyardGarage
         bool TownInput(){
             if(GameKeys.Down(KeyCode.E)&&InteriorAction(true))return true;
             AudioSetup();if(!yardObjects||builtDay!=Y.day)RefreshTown();
-            MoveTraffic(Time.deltaTime);
+            MoveWildlife(Time.deltaTime);
             for(int i=0;i<people.Count;i++){
-                var p=people[i];Loop(p,Time.time*1.35f+i*28,35.4f);
+                var p=people[i];
+                if(i<2){
+                    int side=i==0?1:-1;
+                    float distance=Mathf.Repeat(Time.time*1.35f+i*9,26);
+                    p.position=new Vector3(side*12,.06f,side*(22+Mathf.PingPong(distance,13)));
+                    p.forward=Vector3.forward*side*(distance<13?1:-1);
+                }else Loop(p,Time.time*1.35f+i*28,35.4f);
                 for(int j=2;j<6;j++){
                     bool leg=j<4;float angle=(j%2==0?1:-1)*(leg?25:-21)*Mathf.Sin(Time.time*8+i);
                     var limb=p.GetChild(j);limb.localRotation=Quaternion.Euler(angle,0,0);
                     limb.localPosition=new Vector3(limb.localPosition.x,leg?.72f:1.29f,0)+limb.localRotation*Vector3.down*(leg?.36f:.29f);
                 }
             }
+            MoveTraffic(Time.deltaTime);
             if(shower){
                 shower.position=camComponent.transform.position;
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
