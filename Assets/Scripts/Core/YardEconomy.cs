@@ -725,7 +725,8 @@ namespace JunkyardGarage
             for(int i=0;i<4;i++)if(c.Off(i))weight-=20;
             return Math.Max(100,Round(weight*(1-.45f*c.rust)));
         }
-        public bool CanCrush(ProjectCar c)=>c!=null&&!c.personal&&garage.Contains(c)&&c!=Active&&!c.Job&&!c.Type.c&&!c.Type.m&&
+        public bool HasOrders(ProjectCar car)=>Freight.Exists(box=>box.owner==car.uid);
+        public bool CanCrush(ProjectCar c)=>c!=null&&!HasOrders(c)&&!c.personal&&garage.Contains(c)&&c!=Active&&!c.Job&&!c.Type.c&&!c.Type.m&&
             !c.onHook&&c.toolJob==0&&c.motorDepth==0&&c.uid!=rollbackOwner;
         public bool Crush(SaveData data,ProjectCar c){
             if(!CanCrush(c))return false;
@@ -1512,6 +1513,7 @@ namespace JunkyardGarage
         public void Sell(SaveData s,ProjectCar c)
         {
             if(c.rented||c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
+            if(HasOrders(c)){message="Fit outstanding parts or return them at the Parts Dock first.";return;}
             if(c.NeedsRetest){message="Pass the F7 stress retest before handover.";return;}
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
             if(c.personal){

@@ -379,8 +379,8 @@ namespace JunkyardGarage
                 return;
             }
             if(c.bonus>0)Note(ref y,Wish(c));
-            Row(ref y,c.personal?"Sell personal vehicle":c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
-                (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
+            Row(ref y,c.personal?"Sell personal vehicle":c.Job?"Customer handover":"Sell vehicle",Y.HasOrders(c)?"Fit parts or return them at the Parts Dock first.":c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
+                (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!Y.HasOrders(c)&&!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
             if(Y.CanCrush(c))Row(ref y,"Crusher    /    $"+Y.ScrapWeight(c)/5,"Recycled so far   "+Y.scrapKg+" kg","Inspect scrap",()=>{
                 crusherCar=c;pressStroke=0;scroll=0;GUIUtility.ExitGUI();
             });
