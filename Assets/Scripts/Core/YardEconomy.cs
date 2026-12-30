@@ -929,6 +929,7 @@ namespace JunkyardGarage
                 place=9;ground=at;
                 if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
             }
+            public int carrier;
             public bool unpacked;
             public bool Unpack(){
                 if(unpacked)return false;
@@ -972,6 +973,12 @@ namespace JunkyardGarage
         public bool SlingEngine(Shipment box){
             if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part!=4||!box.unpacked)return false;
             box.place=3;return true;
+        }
+        public Shipment ForkCargo=>Freight.Find(p=>p.place==4);
+        public bool LoadPallet(ProjectCar truck,Shipment box,Vector3 hook){
+            if(truck==null||truck.plant!=6||truck.lifted||ForkCargo!=null||!Freight.Contains(box)||(box.place!=0&&box.place!=9))return false;
+            if(Vector3.Distance(hook,box.Position)>1.45f||hook.y-box.Position.y>.8f)return false;
+            box.ground=box.Position;box.carrier=truck.uid;box.place=4;return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

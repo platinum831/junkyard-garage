@@ -348,6 +348,7 @@ namespace JunkyardGarage {
         }
     }
     void LiftJob(ProjectCar unit,HydraulicRig rig){
+        if(unit.plant==6&&!unit.lifted&&PalletRoute(unit,rig))return;
         if(Y.LiftPaid(unit.plant)){DirtMessage("Lift paid / return tomorrow");return;}
         V hook=rig.implementLoad.position;
         DirtMessage((unit.lifted?"4 unload at -134,":"6 hook at -116,")+(unit.plant==5?"52":"36")+" / lower first");
@@ -382,6 +383,25 @@ namespace JunkyardGarage {
             UI.ShowToast("West road cleared +$750",4);
         DirtMessage("West road (-210,2) to (-174,2)  "+Y.ClearedLanes+"/12");
     }
+    bool PalletRoute(ProjectCar unit,HydraulicRig rig){
+        var tip=rig.implementLoad.position;
+        var load=Y.ForkCargo;
+        if(load!=null){
+            if(load.visual)load.visual.SetPositionAndRotation(tip,rig.Tool.rotation);
+            tip.y=WorldBuilder.Grade(tip.x,tip.z);
+            load.ground=tip;
+            DirtMessage("Parts pallet / 2 lower then 4 release");
+            if(GameKeys.Down(KeyCode.Keypad4)&&rig.implementLoad.position.y<tip.y+.9f){
+                load.SetDown(tip);UpdateShipment(load.OnBench?"Pallet delivered":"Pallet unloaded");
+            }
+            return true;
+        }
+        if(!GameKeys.Down(KeyCode.Keypad6))return false;
+        foreach(var package in Y.Freight)if(Y.LoadPallet(unit,package,tip)){
+            UpdateShipment("Parts pallet secured / lift with 8");return true;
+        }
+        return false;
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -404,6 +424,11 @@ namespace JunkyardGarage {
         }
         SnowRoute();
         if(markedTree)markedTree.gameObject.SetActive(Y.logStamp!=Y.day+1&&!Y.garage.Exists(unit=>unit.timber));
+        var forkLoad=Y.ForkCargo;
+        if(forkLoad!=null&&Y.Active?.uid!=forkLoad.carrier){
+            forkLoad.SetDown(forkLoad.ground);
+            if(yardObjects)UpdateShipment("Pallet left at last forklift position");
+        }
         EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}

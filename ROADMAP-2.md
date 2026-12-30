@@ -115,7 +115,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 - **Playtest** · Open shipping boxes and unpack parts — Stand beside a numbered box on foot and press E to unpack it. Sealed parts cannot be fitted.
 - **Playtest** · Carry small components by hand — Press E again to pick up an unpacked small part. Walk to the yellow receiving marker (-19,-13), press E to set it down and fit it in My bays / Service.
 - **Playtest** · Move engines using hoists — For engine orders, press E after unpacking to attach the rolling delivery hoist. Walk it to receiving and press E to lower the engine.
-- **Planned** · Transport pallets using forklifts
+- **Playtest** · Transport pallets using forklifts — Lower forklift tines beside a delivery, tap numpad 6 to secure it, then 8 to lift. At receiving use 2 to lower and tap 4 to unload. Unpack sealed cargo with E.
 - **Planned** · Organize shelves, cabinets and storage containers
 - **Planned** · Secure cargo with ratchet straps
 - **Planned** · Lose unsecured cargo while driving

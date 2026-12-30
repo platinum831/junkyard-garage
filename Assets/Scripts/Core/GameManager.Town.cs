@@ -252,6 +252,10 @@ namespace JunkyardGarage
         }
         void DrawOrder(Transform item,YardEconomy.Shipment box){
             float w=box.part==4?1.12f:.64f;
+            if(!box.unpacked){
+                for(int side=-1;side<=1;side+=2)Piece(item,new Vector3(side*w*.42f,.052f,0),new Vector3(.12f,.104f,w),0x785338);
+                Piece(item,new Vector3(0,.12f,0),new Vector3(w+.18f,.07f,w),0xb28350);
+            }
             if(box.unpacked){
                 Piece(item,new Vector3(0,.045f,0),new Vector3(w,.09f,w*.82f),0x835f41);
                 Piece(item,Vector3.up*w*.32f,new Vector3(w*.82f,w*.49f,w*.61f),0x495866);
@@ -260,8 +264,8 @@ namespace JunkyardGarage
                 Plaque(item,new Vector3(0,w*.34f,-w*.32f),0,w*.75f,.14f,"#"+box.id);
                 return;
             }
-            Piece(item,Vector3.up*w*.41f,new Vector3(w,w*.82f,w*.82f),0xba8350);
-            Piece(item,Vector3.up*w*.825f,new Vector3(.09f,.012f,w*.83f),0xe8ce96);
+            Piece(item,Vector3.up*(w*.41f+.15f),new Vector3(w,w*.82f,w*.82f),0xba8350);
+            Piece(item,Vector3.up*(w*.825f+.15f),new Vector3(.09f,.012f,w*.83f),0xe8ce96);
             Plaque(item,new Vector3(0,w*.44f,-w*.42f),0,w*.94f,.17f,"#"+box.id);
         }
         Transform dispatchRoot;
@@ -276,6 +280,7 @@ namespace JunkyardGarage
             YardEconomy.Shipment near=null;
             float range=1.85f;
             foreach(var package in Y.Freight){
+                if(package.place==4)continue;
                 float distance=GameBalance.FlatDistance(pos,package.Position);
                 if(distance<range){range=distance;near=package;}
             }

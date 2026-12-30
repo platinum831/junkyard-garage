@@ -29,6 +29,20 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            var box8=ledger8.OrderPart(cash8,auto8,1);
+            var forklift8=new ProjectCar{plant=6,uid=15};
+            Require(!ledger8.LoadPallet(forklift8,box8,Vector3.zero)&&ledger8.LoadPallet(forklift8,box8,box8.Position),"Fork alignment");
+            Require(!ledger8.LoadPallet(forklift8,box8,box8.Position)&&ledger8.ForkCargo==box8,"Single fork load");
+            box8.SetDown(YardEconomy.Shipment.Bench);
+            Require(!box8.Ready&&box8.Unpack()&&box8.Ready,"Sealed pallet delivery");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var motor8=ledger8.OrderPart(cash8,auto8,4);
             Require(!ledger8.SlingEngine(motor8)&&motor8.Unpack()&&!ledger8.TakePart(motor8)&&ledger8.SlingEngine(motor8),"Engine hoist only");
             Require(!motor8.Ready&&motor8.place==3,"Suspended engine");
