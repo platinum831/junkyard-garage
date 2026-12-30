@@ -65,7 +65,7 @@ namespace JunkyardGarage
                 else{
                     bool spaceFree=Y.RoomFor(impound);
                     string leader=Y.ImpoundPrice==150?"Opening bid":"Rival bid $"+(Y.ImpoundPrice-50);
-                    Row(ref y,"Impound   /   "+impound.Name,spaceFree?leader+"   /   Pay only if you win":"Free a road bay to bid.",
+                    Row(ref y,"Impound   /   "+impound.Name+(Y.day%3==1?" (flood)":Y.day%3==2?" (fire)":""),spaceFree?leader+"   /   Pay only if you win":"Free a road bay to bid.",
                         "Bid $"+Y.ImpoundPrice,()=>Y.BidImpound(Data),spaceFree&&Data.money>=Y.ImpoundPrice);
                 }
             }
@@ -106,10 +106,20 @@ namespace JunkyardGarage
                         Row(ref y,"Barn find   /   "+c.Name,"Mechanical condition unknown. Check the vehicle.","Inspect",()=>{c.SurveyBarn();workshop=0;});
                         break;
                     }
+                    if(c.incident!=0&&c.UnsafeSalvage){
+                        bool wet=c.incident==1,first=c.remediation==0;
+                        int cost=first?0:wet?85:140;
+                        Row(ref y,c.IncidentName+"   /   "+c.Name,first?(wet?"Remove water and isolate electrical system":"Isolate battery and remove burnt wiring"):
+                            (wet?"Flush contaminated engine oil":"Replace harness and drain coolant"),
+                            first?"Isolate":"Service $"+cost,()=>Y.Remediate(Data,c),Data.money>=cost);
+                        Note(ref y,"After treatment, refill "+(wet?"oil":"coolant")+" in first-person service with I and C. Then repair the remaining faults.");
+                        break;
+                    }
                     string[] tabs={"Service","Paint","Mods","Parts","Weld","Lab","Race"};
                     for(int i=0;i<tabs.Length;i++)if(Btn(i*91,0,87,tabs[i],workshop==i)){workshop=i;scroll=0;GUIUtility.ExitGUI();}
                     y=61;
                     if(c.barnFind&&workshop==0)Note(ref y,"Barn survey   /   "+c.issues.Count+" faults found");
+                    if(workshop==0&&c.incident!=0)Note(ref y,c.IncidentName+"   /   Treated. Check fluids with I and refill with C.");
                     if(workshop==0)Service(ref y,c);
                     if(workshop==1)Paint(ref y,c);
                     if(workshop==2)Mods(ref y,c);

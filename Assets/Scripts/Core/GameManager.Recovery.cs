@@ -71,6 +71,8 @@ namespace JunkyardGarage {
             if(i>=6)FindBarn(root,FindSpots[i]);
             if((Y.collectedSites&(1<<i))!=0)continue;
             var wreck=new ProjectCar{model=YardEconomy.FindModels[i],mud=.72f,rust=.26f+i*.025f};
+            if(i==1||i==3)wreck.MarkIncident(1);
+            if(i==2||i==4)wreck.MarkIncident(2);
             var t=YardFleet.Create(wreck,root).transform;
             t.SetPositionAndRotation(FindSpots[i],Quaternion.Euler(0,i>=6?180:37*i+18,0));
             hiddenCars[t]=i;recoverable[t]=wreck;

@@ -23,6 +23,19 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var shop=new YardEconomy{slots=2};
+            var wallet=new SaveData{money=0};
+            foreach(int site in new[]{1,2}){
+                var wreck=shop.RecoverFind(site);
+                Require(wreck.UnsafeSalvage&&wreck.issues.Contains(3)&&shop.Remediate(wallet,wreck),"Incident isolation");
+                Require(!shop.Remediate(wallet,wreck),"No credit");
+                wallet.money=site==1?85:140;
+                Require(shop.Remediate(wallet,wreck)&&wallet.money==0&&!wreck.UnsafeSalvage&&wreck.fluidDeficit==(site==1?100:12800),"Flush refill and cost");
+                Require(!shop.Remediate(wallet,wreck),"No repeat charge");
+            }
+            Debug.Log("PASS flood and fire");
+        }
+        {
             var auction=new YardEconomy{day=1,slots=2};
             var cash=new SaveData{money=100};
             Require(!auction.BidImpound(cash)&&cash.money==100,"Bid affordability");

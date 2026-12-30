@@ -295,6 +295,17 @@ namespace JunkyardGarage
             foreach(int id in issues)inspections|=1<<id;
             uninspected=false;
         }
+        public int incident,remediation;
+        public string IncidentName=>incident==1?"Flood damage":incident==2?"Fire damage":"";
+        public bool UnsafeSalvage=>uninspected||incident!=0&&remediation<2;
+        public void MarkIncident(int kind){
+            if(incident!=0||kind<1||kind>2)return;
+            incident=kind;
+            foreach(int fault in kind==1?new[]{0,3,4}:new[]{3,6,12})
+                if(!issues.Contains(fault))issues.Add(fault);
+            if(kind==1){mud=.95f;rust=Mathf.Max(.42f,rust);}
+            else{paint=0x443932;roof=0x231f1d;}
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -475,8 +486,10 @@ namespace JunkyardGarage
             if(!RoomFor(new ProjectCar{model=model}))return null;
             bool barn=site>=6;
             var wreck=Generate(model,barn?Rng.Range(2,8):4+site%3);
+            if(site==1||site==3)wreck.MarkIncident(1);
+            if(site==2||site==4)wreck.MarkIncident(2);
             wreck.barnFind=wreck.uninspected=barn;
-            wreck.rust=.26f+site*.025f;wreck.mud=.72f;wreck.clean=false;
+            wreck.rust=Mathf.Max(wreck.rust,.26f+site*.025f);wreck.mud=Mathf.Max(wreck.mud,.72f);wreck.clean=false;
             garage.Add(wreck);collectedSites|=1<<site;
             return wreck;
         }
@@ -496,9 +509,24 @@ namespace JunkyardGarage
             }
             if(!Pay(wallet,bid))return false;
             var lotCar=Generate(ImpoundModel,3+day%4);
+            lotCar.MarkIncident(day%3);
             lotCar.buy=bid;lotCar.rust=.12f;
             garage.Add(lotCar);auctionClosed=day+1;
             message="Impound auction won. "+lotCar.Name+" moved to My bays for $"+bid+".";
+            return true;
+        }
+        public bool Remediate(SaveData wallet,ProjectCar c){
+            if(!garage.Contains(c)||c.incident==0||c.uninspected||!c.UnsafeSalvage||c==Active)return false;
+            if(c.remediation==0){
+                c.remediation=1;c.inspections|=1<<3;
+                if(c.incident==1)c.mud=.25f;
+                return true;
+            }
+            int charge=c.incident==1?85:140;
+            if(!Pay(wallet,charge,c))return false;
+            c.remediation=2;
+            int fluid=c.incident==1?0:1;
+            c.fluidDeficit=(c.fluidDeficit&~(127<<(fluid*7)))|(100<<(fluid*7));
             return true;
         }
         ProjectCar Generate(int model,int count)

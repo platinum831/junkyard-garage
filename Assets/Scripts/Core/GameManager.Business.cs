@@ -113,6 +113,7 @@ namespace JunkyardGarage
         }
         public void Dispatch(ProjectCar c,bool drive){
             roadJob=null;
+            if(c!=null&&c.UnsafeSalvage){UI.ShowToast("Inspect and treat this find in My bays first.",3);return;}
             if(c!=null&&c.Incomplete){UI.ShowToast("Reassemble this vehicle in Bay 01 first.",3);return;}
             if(driving)ExitCar();
             Y.active=c==null?-1:c.uid;
