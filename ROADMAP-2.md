@@ -32,7 +32,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 - **Playtest** · Compression and leak-down testers — F7 → Leak-down. Connect shop air at 80 PSI or higher, pressurize individual cylinders and compare with Compression.
 - **Playtest** · Individual engine bearing clearances — On the engine stand, gauge each rod and main cap during reassembly. Select shells for 30–50 microns of clearance.
 - **Playtest** · Torque specifications and bolt tightening sequences — Follow the numbered bolt order. Set the torque dial to the displayed game target. Press Y to switch from impact to hand tightening for the final 20%.
-- **Planned** · Stripped bolts and broken bolt extraction
+- **Playtest** · Stripped bolts and broken bolt extraction — Overtightening in close-up can strip or snap bolts. Use Y to choose drill or extractor and hold LMB over the marked fastener.
 - **Planned** · Fluid leaks that leave puddles
 - **Planned** · Engine break-in procedures
 

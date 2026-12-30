@@ -359,6 +359,18 @@ public static class StripComparisonCheck {
         Require((float)Call("TightenLimit",0)==.8f,"Impact cannot finish");
         Set("targetMount",null);Set("impact",false);Set("installing",false);
         Debug.Log("PASS torque and order");
+        sampleCar.turns[0]=.8f;
+        Require(!sampleCar.OverTorque(0,5)&&sampleCar.OverTorque(0,15)&&sampleCar.extractionStep==2,"Stripped fastener");
+        sampleCar.ExtractStep();
+        Require(sampleCar.failedBolt==0&&sampleCar.turns[0]==0,"Extractor resets damaged head");
+        sampleCar.turns[0]=.8f;
+        Require(sampleCar.OverTorque(0,35)&&sampleCar.extractionStep==1,"Snapped fastener");
+        var broken=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sampleCar));
+        broken.ExtractStep();
+        Require(broken.failedBolt==1&&broken.extractionStep==2,"Pilot drilled after reload");
+        broken.ExtractStep();
+        Require(broken.failedBolt==0&&broken.turns[0]==0,"Replacement ready");
+        Debug.Log("PASS broken bolt extraction");
         yard.garage.Remove(sampleCar);
         Debug.Log("PASS OBD history");
         Set("onLift",jeep);

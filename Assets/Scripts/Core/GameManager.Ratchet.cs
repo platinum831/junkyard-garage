@@ -24,7 +24,7 @@ namespace JunkyardGarage {
     Mesh boltMesh,handMesh,padMesh,gripMesh;
     AudioClip pawl;
     int torqueDial=40;
-    int SpecTorque=>targetMount.name.StartsWith("Main cap")?75:targetMount.name.StartsWith("Rod cap")?45:
+    int SpecTorque=>!fromMotor&&onLift.toolJob>0?TargetNm(onLift.toolJob-1):targetMount.name.StartsWith("Main cap")?75:targetMount.name.StartsWith("Rod cap")?45:
         targetMount.mm>=19?110:targetMount.mm>=16?85:targetMount.mm>=13?55:targetMount.mm>=11?35:15;
     static int NextFastener(float[] turns){
         // Alternate outward from the middle of the fastener list.
@@ -158,6 +158,7 @@ namespace JunkyardGarage {
         }
     }
     void StartTool(Mount m,int key,bool fit,bool engine){
+        drillProgress=0;extractorSelected=false;
         ToolKit();targetMount=m;installing=fit;fromMotor=engine;
         returnEye=studio.transform.position;returnLook=studio.transform.rotation;returnFov=studio.fieldOfView;
         latched=-1;swinging=false;sweep=0;
@@ -232,6 +233,9 @@ namespace JunkyardGarage {
         if(sweep>prior){
             seat.travel=Min(TightenLimit(index),seat.travel+(sweep-prior)/(targetMount.mm==0?100:310));
             onLift.turns[index]=seat.travel;PositionBolt(index);
+            if(Tightening&&onLift.OverTorque(index,torqueDial-SpecTorque)){
+                latched=-1;swinging=false;handle.gameObject.SetActive(false);SaveProgress(false);return;
+            }
         }
         if((int)(sweep/22)!=(int)(prior/22))ClickPawl(sweep>prior?.84f:1.27f);
         if(seat.travel>=1){
@@ -304,7 +308,25 @@ namespace JunkyardGarage {
         if((int)(prior*7)!=(int)(b.travel*7))ClickPawl(.8f+b.travel*.28f);
         if(b.travel>=1){latched=-1;impactGun.gameObject.SetActive(false);SaveProgress(false);}
     }
+    float drillProgress;
+    bool extractorSelected;
+    void ExtractInput(){
+        int i=onLift.failedBolt-1;
+        bool drill=onLift.extractionStep==1;
+        if(GameKeys.Down(KeyCode.Y)){extractorSelected=!extractorSelected;drillProgress=0;}
+        if(!Input.GetMouseButton(0)||extractorSelected==drill||
+           Vector2.Distance(BayMouse(),ScreenPoint(sockets[i].head.position))>32){drillProgress=0;return;}
+        drillProgress+=Time.unscaledDeltaTime;
+        if(drillProgress<1.2f)return;
+        drillProgress=0;onLift.ExtractStep();
+        if(onLift.failedBolt==0){sockets[i].travel=0;PositionBolt(i);torqueDial=SpecTorque;impact=false;}
+        ClickPawl(.63f);SaveProgress(false);
+    }
     void ToolInput(){
+        if(onLift.failedBolt!=0){
+            if(GameKeys.Down(KeyCode.Escape))CancelTool();else ExtractInput();
+            return;
+        }
         if(targetMount.mm>0&&GameKeys.Down(KeyCode.Y)){impact=!impact;latched=-1;swinging=false;handle.gameObject.SetActive(false);impactGun.gameObject.SetActive(false);}
         if(GameKeys.Down(KeyCode.Escape)){CancelTool();return;}
         DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
@@ -344,6 +366,15 @@ namespace JunkyardGarage {
         handle.localScale=new V(radius,radius*length,radius);
     }
     void DrawTools(){
+        if(onLift.failedBolt>0){
+            int i=onLift.failedBolt-1;
+            var point=ScreenPoint(sockets[i].head.position);
+            Block(point.x-31,point.y-32,62,4,Orange);
+            Block(point.x-31,point.y+29,62*Clamp01(drillProgress/1.2f),5,Sea);
+            TextAt(32,16,1300,"Bolt #"+(i+1)+(onLift.extractionStep==1?" snapped   /   Drill a pilot hole":" damaged   /   Extract and replace"),22,Orange);
+            TextAt(32,824,1330,(extractorSelected?"Extractor":"Drill")+"   /   Y   Change tool     Hold LMB on the marked bolt    /    Esc   Save",20,Sea);
+            return;
+        }
         int left=Remaining();bool threaded=targetMount.mm>0;
         TextAt(32,16,510,targetMount.name,22,Orange);
         TextAt(570,16,500,(impact?"Impact wrench":targetMount.tool)+(threaded?"   /   "+targetMount.mm+" mm":"")+"   /   "+(installing?"INSTALL":"REMOVE"),19,Sea);
@@ -369,7 +400,7 @@ namespace JunkyardGarage {
             TextAt(39,710,615,"Next #"+(NextFastener(onLift.turns)+1)+"   /   Target "+SpecTorque+" Nm   /   Set "+torqueDial+" Nm",20,torqueDial==SpecTorque?Sea:Orange);
             TextAt(39,750,655,"Impact seats to 80%. Finish by hand at target torque.",17,Fog);
             if(Btn(705,722,115,"−5 Nm"))torqueDial=Max(5,torqueDial-5);
-            if(Btn(833,722,115,"+5 Nm"))torqueDial=Min(130,torqueDial+5);
+            if(Btn(833,722,115,"+5 Nm"))torqueDial=Min(190,torqueDial+5);
         }
         if(threaded)help=impact?(!CompressorLive?NeedAirPower:!Connected?"Esc to leave, then "+ConnectHint:psi<45?"Low pressure. Use the compressor switch. Y selects hand tool.":"Hold each bolt to run the impact wrench. Y selects hand tool."):"Y   Impact    /    "+help;
         TextAt(30,819,1000,left==0?"All fasteners complete":help,20,Sea);

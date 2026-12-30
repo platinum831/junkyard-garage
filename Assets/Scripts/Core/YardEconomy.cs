@@ -119,6 +119,18 @@ namespace JunkyardGarage
         public int ProposedFee=>Math.Max(1,(fee*(100+5*quoteStep)+50)/100);
         public int CustomerLimit=>Math.Max(fee,(fee*(kind=="Rush"?115:kind=="Restoration"?110:105)+50)/100);
         public int[] jobCosts;
+        public int failedBolt,extractionStep;
+        public bool OverTorque(int index,int excess){
+            if(failedBolt!=0||excess<10||turns==null||index<0||index>=turns.Length||turns[index]<.8f||turns[index]>=1)return false;
+            failedBolt=index+1;extractionStep=excess>=30?1:2;
+            return true;
+        }
+        public void ExtractStep(){
+            if(failedBolt==0)return;
+            if(++extractionStep==3){
+                turns[failedBolt-1]=0;failedBolt=extractionStep=0;
+            }
+        }
         public int gauged;
         public int[] shells;
         public int Clearance(int i){

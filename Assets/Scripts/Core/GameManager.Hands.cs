@@ -317,10 +317,15 @@ namespace JunkyardGarage {
         }
         if(onLift.toolJob!=a.id+1||fit!=onLift.toolFit){ShopNotice("Finish this part first. F resumes close-up.");return;}
         if(index<0||index>=onLift.turns.Length||onLift.turns[index]>=1)return;
+        if(onLift.failedBolt!=0){ShopNotice("F   Resume damaged bolt extraction.");return;}
+        if(fit&&a.mount.mm>0&&index!=NextFastener(onLift.turns)){ShopNotice("Next bolt #"+(NextFastener(onLift.turns)+1)+"   /   F for numbered view");return;}
         if(equipped.id=="Impact")psi=Max(0,psi-7);
         workingBolt=true;driverFit=fit;driverAxis=a.mount.axis;
         swingPoint=a.hardware[index].position;swingStart=Time.unscaledTime;
-        onLift.turns[index]=Min(1,onLift.turns[index]+(equipped.id=="Impact"?.51f:.34f));
+        if(fit&&a.mount.mm>0&&equipped.id!="Torque"&&onLift.turns[index]>=.8f){
+            ShopNotice("Finish with the torque wrench at "+TargetNm(a.id)+" Nm or press F.");return;
+        }
+        onLift.turns[index]=Min(fit&&a.mount.mm>0&&equipped.id!="Torque"?.8f:1,onLift.turns[index]+(equipped.id=="Impact"?.51f:.34f));
         ClickPawl(equipped.id=="Impact"?.57f:fit?1.18f:.81f);
         if(fit&&equipped.id=="Torque"&&onLift.turns[index]>=1){ClickPawl(1.55f);ShopNotice("Torque limit reached   "+limits[limitIndex]+" Nm");}
         SyncHardware(a);
