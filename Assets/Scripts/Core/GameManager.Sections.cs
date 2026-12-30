@@ -210,6 +210,9 @@ namespace JunkyardGarage
                     if(Y.heavyYard){
                         Note(ref y,Y.roadPayDay==Y.day?"Access road complete +$1100":"West access road (-178, -18) / tip "+YardEconomy.Mix[Y.RequiredMix]+" "+Y.paving.ToString("0.0")+" / 3 m3 for $1100");
                     }
+                    if(Y.heavyYard){
+                        Note(ref y,Y.footingsPaid?"Foundation accepted":"Foundation north of pit / excavate 25-85 cm at all 9 stakes for $950. Backfill deep cuts.");
+                    }
                     if(Y.heavyYard)Note(ref y,Y.soilPaidDay==Y.day?"County fill paid. Next contract tomorrow.":"County fill   /   Dump 3 m3 at least 50 m from the pit for $350.");
                     if(Y.heavyYard)Note(ref y,FreightOpen?"Haul to "+FreightSite+"  /  $"+FreightPay+". Load at West Works with L. M for route.":"Delivery complete. Next haul tomorrow.");
                     Row(ref y,Y.covered?Y.slots+" covered bays":"Gravel driveway","Protect vehicles from rust. Up to four bays.","Expand   $1500",()=>{if(Y.Pay(Data,1500)){Y.covered=true;Y.slots++;YardEconomy.Award(9);RefreshTown();}},Y.slots<4&&Data.money>=1500);

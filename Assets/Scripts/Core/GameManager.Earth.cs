@@ -236,6 +236,35 @@ namespace JunkyardGarage {
             layer.localPosition=new V(0,i==0?.04f:.091f,5*(fraction-1));
         }
     }
+    readonly Transform[] stakes=new Transform[9];
+    int readyPads;
+    float nextSurvey;
+    void BuildFootings(Transform root){
+        Sign(new V(-173,WorldBuilder.Grade(-173,56),56),"FOUNDATION");
+        for(int i=0;i<9;i++){
+            float x=-180+i%3*2,z=54+i/3*2;
+            stakes[i]=Piece(root,new V(x,WorldBuilder.Grade(x,z)+.32f,z),new V(.12f,.64f,.12f),0xe48e24).transform;
+        }
+    }
+    void SurveyFootings(){
+        if(!stakes[0]||Time.time<nextSurvey)return;
+        nextSurvey=Time.time+.45f;
+        readyPads=0;
+        for(int i=0;i<9;i++){
+            var p=stakes[i].position;
+            int x=RoundToInt((p.x+300)/Cell),z=RoundToInt((p.z+260)/Cell);
+            bool ready=true;
+            for(int u=-1;u<=1;u++)for(int v=-1;v<=1;v++){
+                float depth=Depth(x+u,z+v);
+                if(depth<.25f||depth>.85f)ready=false;
+            }
+            if(ready)readyPads++;
+            stakes[i].gameObject.SetActive(!ready&&!Y.footingsPaid);
+        }
+        if(Y.InspectFootings(Data,readyPads))UI.ShowToast("Foundation inspected +$950",4);
+        if(!Y.footingsPaid&&driving&&Car&&GameBalance.FlatDistance(Car.transform.position,stakes[4].position)<14)
+            DirtMessage("Footings "+readyPads+"/9  Cut 25-85 cm per stake");
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -246,7 +275,7 @@ namespace JunkyardGarage {
             if(Time.time>=nextTerrain)FlushGround();
             return;
         }
-        EnsureEarth();Fall();TireTracks(Time.deltaTime);
+        EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}
         if(haul>=0){

@@ -46,6 +46,7 @@ namespace JunkyardGarage {
         foreach(var gate in CrawlGates)Block(X(gate.x)-3,Z(gate.z)-3,6,6,Sea);
         Place(CrawlGates[0].x,CrawlGates[0].z,"Rock trail");
         Place(-196,-144,"Meet");Place(-158,-29,"Derby");
+        if(Y.heavyYard){Place(-178,-18,"Road");Place(-178,56,"Foundation");}
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);

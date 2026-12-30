@@ -690,6 +690,11 @@ namespace JunkyardGarage
             }
             return true;
         }
+        public bool footingsPaid;
+        public bool InspectFootings(SaveData wallet,int ready){
+            if(footingsPaid||ready<9)return false;
+            footingsPaid=true;wallet.money+=950;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

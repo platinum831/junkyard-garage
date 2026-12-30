@@ -85,7 +85,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 - **Playtest** · Equipment rental dealership — Rent at West Works for $250 until midnight. Return early from My bays. Rental upgrades are not refunded.
 - **Playtest** · Gravel, sand, asphalt and concrete materials — Order 3 m3 of gravel, sand, asphalt or concrete for an empty site truck from Business. F at the cab, Page Up to dump. Recovered loose piles count as mixed soil.
 - **Playtest** · Road construction contracts — Build the signed access road south of the pit at (-178, -18). Tip 3 m3 gravel then 3 m3 asphalt within 6 m for $1100 daily.
-- **Planned** · Foundation excavation
+- **Playtest** · Foundation excavation — Use M to find the foundation north of West Works. Dig 25 to 85 cm around each orange stake. Backfill deeper cuts. All nine pads pay $950 once.
 - **Planned** · Hydraulic hose failures and repairs
 - **Planned** · Equipment transport permits
 - **Planned** · Forestry and logging equipment
