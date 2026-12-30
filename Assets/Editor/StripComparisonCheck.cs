@@ -26,6 +26,21 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            funds7.money=0;
+            Require(deeds.Finance(funds7,5000)&&funds7.money==5000&&!deeds.Finance(funds7,2000),"One loan");
+            funds7.money=100;deeds.ServiceNote(funds7,false);
+            Require(deeds.missedPayment==450&&funds7.money==0,"Partial installment");
+            funds7.money=6000;deeds.ServiceNote(funds7,false);
+            Require(deeds.principalDue==4400&&deeds.missedPayment==0,"Arrears recovery");
+            deeds.ServiceNote(funds7,true);Require(funds7.money==600&&deeds.principalDue==0,"Payoff");
+            Require(deeds.Finance(funds7,2000),"Small loan");
+            for(int j7=0;j7<10;j7++)deeds.ServiceNote(funds7,false);
+            Require(funds7.money==400&&deeds.principalDue==0,"Ten installments");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             plot7.owned=true;plot7.ToggleBay(0,0);
             deeds.PurchaseKit(funds7,plot7,0,0);deeds.PurchaseKit(funds7,plot7,1);
             Require(plot7.ArrivalCount==1&&plot7.CarryCount==1&&!plot7.Install(0,0),"Kits not on site yet");

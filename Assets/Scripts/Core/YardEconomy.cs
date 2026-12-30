@@ -828,6 +828,22 @@ namespace JunkyardGarage
             if(vendor!=(part<4?0:1))return -1;
             return Parcel.Costs[part]-15;
         }
+        public int principalDue,missedPayment;
+        public bool Finance(SaveData wallet,int amount){
+            if(principalDue>0||(amount!=2000&&amount!=5000))return false;
+            principalDue=amount*11/10;installment=principalDue/10;
+            wallet.money+=amount;message="Loan funded. Total repayable $"+principalDue;
+            return true;
+        }
+        public int installment;
+        public void ServiceNote(SaveData wallet,bool prepay){
+            if(principalDue<=0)return;
+            int due=Math.Min(principalDue,installment+missedPayment);
+            int paid=Math.Max(0,Math.Min(Mathf.FloorToInt(wallet.money),prepay?principalDue:due));
+            wallet.money-=paid;principalDue-=paid;
+            missedPayment=Math.Max(0,(prepay?missedPayment:due)-paid);
+            if(principalDue==0)installment=0;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -1025,6 +1041,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            ServiceNote(s,false);
             foreach(var lot in Lots)lot.Receive(false);
             RecallRentals();
             plowMask=0;

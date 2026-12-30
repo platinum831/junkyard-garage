@@ -102,7 +102,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 - **Playtest** · Run electrical wiring, plumbing and compressed air lines — After siding, purchase wiring, water pipe and air line kits. Press E at the supply post and again at the opposite socket for each run. Wiring powers the ceiling light.
 - **Playtest** · Hardware and building supply stores — Use M to find Builders Supply (-64,11) and County Hardware (72,11). Press E at a counter and select your parcel. Store orders save $15 per kit.
 - **Playtest** · Material pickups and scheduled deliveries — Counter purchases travel in your inventory. Walk to the owned parcel sign and press E to unload. Orders placed away from stores arrive at midnight.
-- **Planned** · Business loans and financing
+- **Playtest** · Business loans and financing — Land office financing offers $2000 or $5000 with a 10 percent flat fee over 10 mornings. Shortfalls carry forward and early payoff is available.
 - **Planned** · Utility bills and property taxes
 - **Planned** · Employees with individual skills
 - **Planned** · Multiple business locations

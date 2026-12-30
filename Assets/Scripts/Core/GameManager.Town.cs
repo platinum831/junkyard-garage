@@ -60,6 +60,12 @@ namespace JunkyardGarage
                     }
                 },owned||Data.money>=YardEconomy.LandPrice(i));
             }
+            if(Y.principalDue==0){
+                Row(ref y,"Small business loan","10 payments of $220 daily / total $2,200","Borrow $2000",()=>Y.Finance(Data,2000));
+                Row(ref y,"Building finance","10 payments of $550 daily / total $5,500","Borrow $5000",()=>Y.Finance(Data,5000));
+            }else Row(ref y,"Balance $"+Y.principalDue+" / overdue $"+Y.missedPayment,
+                "Next morning $"+Mathf.Min(Y.principalDue,Y.installment+Y.missedPayment)+" / prepay up to full balance",
+                "Pay $"+Mathf.Min(Y.principalDue,Data.money),()=>Y.ServiceNote(Data,true),Data.money>0);
             int vendor=Counter();
             Note(ref y,vendor<0?"Visit Builders Supply for shells or County Hardware for lines. M for stores.":YardEconomy.Shops[vendor]+" / counter discount $15 per kit");
             var lot=Y.Lots[parcelId];
