@@ -215,6 +215,27 @@ namespace JunkyardGarage {
         if(placed<moved)ShiftSoil(tip,moved-placed,1.35f,false);
         DirtMessage(grade?"Grading to right shoulder":"Pushing earth");
     }
+    Transform roadMat;
+    void BuildRoadSite(Transform root){
+        V p=YardEconomy.RoadSite;p.y=WorldBuilder.Grade(p.x,p.z);
+        Sign(p+V.right*4,"ACCESS ROAD");
+        for(int s=-1;s<=1;s+=2)for(int t=-1;t<=1;t+=2)
+            Piece(root,p+new V(3*s,.36f,5*t),new V(.21f,.72f,.21f),0xf49319);
+        roadMat=RigNode("Construction layers",root);roadMat.position=p;
+        Piece(roadMat,new V(0,.04f,0),new V(5.8f,.08f,10),0x98948f);
+        Piece(roadMat,new V(0,.091f,0),new V(5.8f,.04f,10),0x313338);
+        UpdateRoadMat();
+    }
+    void UpdateRoadMat(){
+        if(!roadMat)return;
+        for(int i=0;i<2;i++){
+            Transform layer=roadMat.GetChild(i);
+            float fraction=Clamp01(Y.roadLayer+Y.paving/3-i);
+            layer.gameObject.SetActive(fraction>0);
+            layer.localScale=new V(5.8f,i==0?.08f:.04f,10*fraction);
+            layer.localPosition=new V(0,i==0?.04f:.091f,5*(fraction-1));
+        }
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);

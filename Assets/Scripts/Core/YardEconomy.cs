@@ -677,6 +677,19 @@ namespace JunkyardGarage
             if(!heavyYard||bedSoil==null||truck<0||truck>1||bedSoil[truck]>.0001f||mix<1||mix>4||!Pay(s,100+mix*50))return false;
             aggregate[truck]=mix;bedSoil[truck]=3;return true;
         }
+        public float paving;
+        public int roadLayer,roadPayDay=-1;
+        public static readonly Vector3 RoadSite=new Vector3(-178,0,-18);
+        public int RequiredMix=>roadLayer==0?1:3;
+        public bool Pave(SaveData wallet,Vector3 point,int mix,float amount){
+            if(roadPayDay==day||amount<=0||mix!=RequiredMix||GameBalance.FlatDistance(point,RoadSite)>6)return false;
+            paving+=amount;
+            if(paving>=2.999f){
+                paving=0;
+                if(++roadLayer==2){roadPayDay=day;wallet.money+=1100;}
+            }
+            return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -874,6 +887,7 @@ namespace JunkyardGarage
         {
             day=++s.day;
             RecallRentals();
+            if(roadLayer==2)roadLayer=0;
             int lost=garage.RemoveAll(c=>c.Job&&c.due<day);
             Roll(s);
             if(!covered)foreach(var c in garage)if(!c.Job)c.rust=Math.Min(.5f,c.rust+.03f+News.rust);

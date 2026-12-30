@@ -25,6 +25,14 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            var roadZone=YardEconomy.RoadSite;
+            Require(!worksYard.Pave(wallet,roadZone,3,3)&&!worksYard.Pave(wallet,Vector3.zero,1,3),"Road order and site");
+            Require(worksYard.Pave(wallet,roadZone,1,3)&&worksYard.Pave(wallet,roadZone,3,3),"Road layers");
+            Require(!worksYard.Pave(wallet,roadZone,3,3)&&wallet.money==21100,"Road payout once");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             worksYard.bedSoil=new float[2];
             for(int m=1;m<=4;m++){
                 Require(worksYard.BuyMix(wallet,0,m)&&worksYard.aggregate[0]==m,"Material delivery");

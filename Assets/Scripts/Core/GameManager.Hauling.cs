@@ -83,7 +83,12 @@ namespace JunkyardGarage {
         float amount=Min(Y.bedSoil[haul],dt*1.55f*InverseLerp(20,52,bedAngle));
         if(!GroundForSoil(ref at)){DirtMessage("Move the tailgate over clear ground");return;}
         int mix=Y.aggregate[haul];
-        float moved=mix==0?ShiftSoil(at,amount,1.28f,false):LooseSoil(at,amount,false,mix);
+        bool paving=Y.Pave(Data,at,mix,amount);
+        if(paving){
+            UpdateRoadMat();
+            DirtMessage(Y.roadLayer==2?"Access road paid +$1100":YardEconomy.Mix[Y.RequiredMix]+" "+Y.paving.ToString("0.00")+" / 3");
+        }
+        float moved=paving?amount:mix==0?ShiftSoil(at,amount,1.28f,false):LooseSoil(at,amount,false,mix);
         if(moved<=0)return;
         Y.bedSoil[haul]=Max(0,Y.bedSoil[haul]-moved);
         if(Y.bedSoil[haul]<.0001f){Y.bedSoil[haul]=0;Y.aggregate[haul]=0;}
