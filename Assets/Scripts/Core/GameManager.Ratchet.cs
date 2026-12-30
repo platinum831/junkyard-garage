@@ -23,6 +23,24 @@ namespace JunkyardGarage {
     Transform handle;
     Mesh boltMesh,handMesh,padMesh,gripMesh;
     AudioClip pawl;
+    int torqueDial=40;
+    int SpecTorque=>targetMount.name.StartsWith("Main cap")?75:targetMount.name.StartsWith("Rod cap")?45:
+        targetMount.mm>=19?110:targetMount.mm>=16?85:targetMount.mm>=13?55:targetMount.mm>=11?35:15;
+    static int NextFastener(float[] turns){
+        // Alternate outward from the middle of the fastener list.
+        int mid=(turns.Length-1)/2;
+        for(int k=0;k<turns.Length;k++){
+            int i=mid+(k%2==0?-k/2:(k+1)/2);
+            if(turns[i]<1)return i;
+        }
+        return -1;
+    }
+    bool Tightening=>installing&&targetMount.mm>0;
+    float TightenLimit(int index){
+        if(!Tightening)return 1;
+        if(index!=NextFastener(onLift.turns))return onLift.turns[index];
+        return !impact&&torqueDial==SpecTorque?1:Max(.8f,onLift.turns[index]);
+    }
     int latched=-1;
     float sweep,radius;
     bool swinging,installing,fromMotor;
@@ -212,7 +230,7 @@ namespace JunkyardGarage {
         float move=targetMount.mm==0?delta:installing?delta:-delta;
         sweep=release?0:Clamp(sweep+move,0,105);
         if(sweep>prior){
-            seat.travel=Min(1,seat.travel+(sweep-prior)/(targetMount.mm==0?100:310));
+            seat.travel=Min(TightenLimit(index),seat.travel+(sweep-prior)/(targetMount.mm==0?100:310));
             onLift.turns[index]=seat.travel;PositionBolt(index);
         }
         if((int)(sweep/22)!=(int)(prior/22))ClickPawl(sweep>prior?.84f:1.27f);
@@ -280,7 +298,7 @@ namespace JunkyardGarage {
         impactGun.position=b.head.position;impactGun.rotation=Quaternion.LookRotation(targetMount.axis,studio.transform.up);
         impactGun.gameObject.SetActive(true);
         float prior=b.travel;
-        b.travel=Min(1,prior+dt*1.85f);
+        b.travel=Min(TightenLimit(latched),prior+dt*1.85f);
         psi=Max(0,psi-(b.travel-prior)*14);
         onLift.turns[latched]=b.travel;PositionBolt(latched);
         if((int)(prior*7)!=(int)(b.travel*7))ClickPawl(.8f+b.travel*.28f);
@@ -299,6 +317,7 @@ namespace JunkyardGarage {
                 float d=Vector2.Distance(ScreenPoint(sockets[i].head.position),mouse);
                 if(sockets[i].travel<1&&d<best){nearest=i;best=d;}
             }
+            if(Tightening&&nearest!=NextFastener(onLift.turns))nearest=-1;
             if(nearest>=0){latched=nearest;sweep=0;ClickPawl(1.07f);}
             swinging=latched>=0;prevTool=mouse;
         }
@@ -334,12 +353,24 @@ namespace JunkyardGarage {
             var p=ScreenPoint(seat.head.position);
             float d=Max(16,radius*BaySize.y*.5f/studio.orthographicSize*1.39f);
             Color color=i==latched?Sea:Orange;
+            if(Tightening){
+                bool next=i==NextFastener(onLift.turns);
+                color=next?Sea:Fog;
+                TextAt(p.x-20,p.y-d-36,88,"#"+(i+1),16,color);
+            }
             foreach(int s in new[]{-1,1})Block(p.x+d*s-1,p.y-5,2,10,color);
             Block(p.x-d,p.y+d,2*d,3,Slate);
             Block(p.x-d,p.y+d,2*d*seat.travel,3,Sea);
         }
         string help=threaded?"Click a bolt, then drag "+(installing?"RIGHT":"LEFT")+". Release and repeat.":"Click a grip and drag down to pull.";
         AirPanel();
+        if(Tightening&&left>0){
+            Block(24,703,944,91,Ink);
+            TextAt(39,710,615,"Next #"+(NextFastener(onLift.turns)+1)+"   /   Target "+SpecTorque+" Nm   /   Set "+torqueDial+" Nm",20,torqueDial==SpecTorque?Sea:Orange);
+            TextAt(39,750,655,"Impact seats to 80%. Finish by hand at target torque.",17,Fog);
+            if(Btn(705,722,115,"−5 Nm"))torqueDial=Max(5,torqueDial-5);
+            if(Btn(833,722,115,"+5 Nm"))torqueDial=Min(130,torqueDial+5);
+        }
         if(threaded)help=impact?(!CompressorLive?NeedAirPower:!Connected?"Esc to leave, then "+ConnectHint:psi<45?"Low pressure. Use the compressor switch. Y selects hand tool.":"Hold each bolt to run the impact wrench. Y selects hand tool."):"Y   Impact    /    "+help;
         TextAt(30,819,1000,left==0?"All fasteners complete":help,20,Sea);
         TextAt(30,857,967,"Esc   Put tool away    /    F   Resume saved work    /    Return strokes do not reverse the fastener",16,Fog);

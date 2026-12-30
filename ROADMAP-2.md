@@ -31,7 +31,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 - **Playtest** · OBD-II scanner with fault codes — F7 → OBD-II. Read current faults and clear resolved codes after repairs.
 - **Playtest** · Compression and leak-down testers — F7 → Leak-down. Connect shop air at 80 PSI or higher, pressurize individual cylinders and compare with Compression.
 - **Playtest** · Individual engine bearing clearances — On the engine stand, gauge each rod and main cap during reassembly. Select shells for 30–50 microns of clearance.
-- **Planned** · Torque specifications and bolt tightening sequences
+- **Playtest** · Torque specifications and bolt tightening sequences — Follow the numbered bolt order. Set the torque dial to the displayed game target. Press Y to switch from impact to hand tightening for the final 20%.
 - **Planned** · Stripped bolts and broken bolt extraction
 - **Planned** · Fluid leaks that leave puddles
 - **Planned** · Engine break-in procedures

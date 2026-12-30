@@ -336,6 +336,29 @@ public static class StripComparisonCheck {
         var bench=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sampleCar));
         Require(bench.gauged==511&&bench.BearingOK(8)&&bench.BearingOK(0),"Bearing reload");
         Debug.Log("PASS bearing shells");
+        var nextBolt=typeof(GameManager).GetMethod("NextFastener",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+        for(int n=1;n<=24;n++){
+            var turns=new float[n];
+            for(int k=0;k<n;k++){
+                int index=(int)nextBolt.Invoke(null,new object[]{turns});
+                Require(index>=0&&turns[index]==0,"Unique tightening sequence");
+                turns[index]=1;
+            }
+            Require((int)nextBolt.Invoke(null,new object[]{turns})==-1,"Sequence complete");
+        }
+        var mount=System.Activator.CreateInstance(typeof(GameManager).GetNestedType("Mount",System.Reflection.BindingFlags.NonPublic),true);
+        mount.GetType().GetField("mm").SetValue(mount,17);
+        mount.GetType().GetField("name").SetValue(mount,"Main cap 1");
+        Set("targetMount",mount);Set("installing",true);Set("impact",false);
+        sampleCar.turns=new float[2];
+        Set("torqueDial",40);
+        Require((float)Call("TightenLimit",0)==.8f&&(float)Call("TightenLimit",1)==0,"Wrong setting and order blocked");
+        Set("torqueDial",75);
+        Require((float)Call("TightenLimit",0)==1,"Cap target torque");
+        Set("impact",true);
+        Require((float)Call("TightenLimit",0)==.8f,"Impact cannot finish");
+        Set("targetMount",null);Set("impact",false);Set("installing",false);
+        Debug.Log("PASS torque and order");
         yard.garage.Remove(sampleCar);
         Debug.Log("PASS OBD history");
         Set("onLift",jeep);
