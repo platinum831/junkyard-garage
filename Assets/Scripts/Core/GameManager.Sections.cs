@@ -317,7 +317,14 @@ namespace JunkyardGarage
                 }
                 y+=56;
             }
-            Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},!c.Incomplete);
+            if(c.Salvage){
+                string fault=c.InspectionFault();
+                Row(ref y,c.RoadLegal?"Rebuilt title   /   Day "+c.inspectedDay:"Salvage title   /   Road use locked",
+                    fault??(c.RoadLegal?"Cleared for road use":"Ready for roadworthiness inspection"),
+                    c.RoadLegal?"Passed":"Inspect",()=>Y.InspectTitle(c),!active&&!c.RoadLegal);
+                if(!c.RoadLegal)Note(ref y,"Uncertified sale pays 60%. Repair, pass F7 and F8, then inspect. Cosmetic paint faults are exempt.");
+            }
+            Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},active||!c.Incomplete&&c.RoadLegal);
             if(c.bonus>0)Note(ref y,Wish(c));
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));

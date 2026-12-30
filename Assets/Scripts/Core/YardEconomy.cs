@@ -307,6 +307,23 @@ namespace JunkyardGarage
             else{paint=0x443932;roof=0x231f1d;}
         }
         public bool Rollback=>model==19||model==43||model==48||model==66;
+        public bool salvageTitle;
+        public int inspectedDay;
+        public bool Salvage=>salvageTitle||barnFind||incident>0;
+        public string InspectionFault(){
+            if(UnsafeSalvage)return "Survey and treat the vehicle first";
+            if(Incomplete)return "Refit parts and refill fluids";
+            foreach(int i in issues)
+                if(i!=6&&!done.Contains(i))return "Repair "+YardCatalog.Get.problems[i].l;
+            if(!FrameReady)return "F8   Complete alignment on the raised lift";
+            foreach(int i in new[]{4,3,12}){
+                int mask=1<<i;
+                if((meterChecks&mask)==0||(meterFailed&mask)!=0)
+                    return "F7   Pass "+(i==4?"Compression":i==3?"Charging":"Cooling");
+            }
+            return null;
+        }
+        public bool RoadLegal=>!Salvage||inspectedDay>0&&InspectionFault()==null;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -489,7 +506,7 @@ namespace JunkyardGarage
             var wreck=Generate(model,barn?Rng.Range(2,8):4+site%3);
             if(site==1||site==3)wreck.MarkIncident(1);
             if(site==2||site==4)wreck.MarkIncident(2);
-            wreck.barnFind=wreck.uninspected=barn;
+            wreck.salvageTitle=true;wreck.barnFind=wreck.uninspected=barn;
             wreck.rust=Mathf.Max(wreck.rust,.26f+site*.025f);wreck.mud=Mathf.Max(wreck.mud,.72f);wreck.clean=false;
             garage.Add(wreck);collectedSites|=1<<site;
             return wreck;
@@ -511,7 +528,7 @@ namespace JunkyardGarage
             if(!Pay(wallet,bid))return false;
             var lotCar=Generate(ImpoundModel,3+day%4);
             lotCar.MarkIncident(day%3);
-            lotCar.buy=bid;lotCar.rust=.12f;
+            lotCar.salvageTitle=true;lotCar.buy=bid;lotCar.rust=.12f;
             garage.Add(lotCar);auctionClosed=day+1;
             message="Impound auction won. "+lotCar.Name+" moved to My bays for $"+bid+".";
             return true;
@@ -562,6 +579,12 @@ namespace JunkyardGarage
             message="Recycled "+weight+" kg for $"+weight/5+".";
             return true;
         }
+        public bool InspectTitle(ProjectCar c){
+            if(!garage.Contains(c)||c==Active||!c.Salvage||c.Job)return false;
+            string fault=c.InspectionFault();
+            if(fault!=null){c.inspectedDay=0;message="Inspection failed   /   "+fault;return false;}
+            c.inspectedDay=Math.Max(1,day);message="Inspection passed. Rebuilt title issued.";return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -583,7 +606,7 @@ namespace JunkyardGarage
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;
             for(int i=0;i<c.kit.Length;i++)kit+=C.kits[i].items[c.kit[i]].bonus;
             for(int i=0;i<3;i++)bike+=C.bikes[i].bonus[c.bike[i]];
-            return Round(c.Value*(.4f+.6f*c.done.Count/c.issues.Count)*(1+(tools[7]==0?0:.06f+.04f*tools[7]))*
+            return Round((c.RoadLegal?1f:.6f)*c.Value*(.4f+.6f*c.done.Count/c.issues.Count)*(1+(tools[7]==0?0:.06f+.04f*tools[7]))*
                 (1+.08f*levels[1])*(1+.04f*crew[2])*(1+(c.Full?.08f*levels[2]:0))*(1+C.engines[c.engine].bonus)*
                 (1+bike)*(1+mods)*(1+kit)*(c.clean?1.05f:1)*(1+(c.custom?.1f*levels[9]:0))*market*
                 (1+saleDelta+(News?.mkt??0)+(c.Full?(News?.full??0):0))*(1-c.rust)*Growth+(c.towIssues.Count>0?c.Value*.22f*c.towDone.Count/c.towIssues.Count*market:0));

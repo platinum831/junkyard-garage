@@ -61,7 +61,7 @@ Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 - **Playtest** · Functional rollback tow trucks — Iron Mule, Tow Truck or Flatbed. Stop with a wreck behind you and press U. Drive back to Bay 01 and press U to unload for $250.
 - **Playtest** · Chains, recovery straps and snatch blocks — Walk to the Trail Jeep’s front hook and press U before grabbing it. Reverse to tension chains or straps. Hold H to reel cable or the double line.
 - **Playtest** · Vehicle crushing and scrap recycling — My bays → Service → Inspect scrap. Preview weight and payout, lower the press three times, then confirm or cancel. Installed engines yield a rebuildable core.
-- **Planned** · Salvage titles and roadworthiness inspections
+- **Playtest** · Salvage titles and roadworthiness inspections — My bays → Service → Inspect. Repair mechanical faults, refill fluids and pass F7 and F8 to obtain a rebuilt title. Uncertified vehicles sell at a discount.
 
 ## 5. World and weather
 

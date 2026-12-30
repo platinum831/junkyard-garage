@@ -224,7 +224,7 @@ namespace JunkyardGarage {
         string pb=c.bestET>0?c.bestET.ToString("0.000")+" s":"No time";
         Row(ref y,"Quarter mile   /   Best "+pb,c.Full?"First win per car each day pays $350.":"Finish service repairs before entering.","Stage car",()=>{
             StartStrip(c);GUIUtility.ExitGUI();
-        },!c.Incomplete&&c.Full&&Y.Active==null&&!Data.job.active);
+        },c.RoadLegal&&!c.Incomplete&&c.Full&&Y.Active==null&&!Data.job.active);
         Note(ref y,"Return any active car to the bay and finish deliveries before staging. Press R to forfeit.");
         Row(ref y,"Final drive",new[]{"Standard","Short   /   more torque, lower top speed","Tall   /   less torque, higher top speed"}[c.gear],"Change",()=>c.gear=(c.gear+1)%3);
         StripComparison(ref y,c);

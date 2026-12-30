@@ -23,6 +23,26 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var titles=new YardEconomy{day=5,slots=2};
+            var find=titles.RecoverFind(0);
+            find.issues.Add(3);
+            Require(!find.RoadLegal&&!titles.InspectTitle(find),"Unsafe salvage rejected");
+            find.done=new System.Collections.Generic.List<int>(find.issues);
+            find.frameChecks=15;find.railMm=new[]{0,0,3,0};
+            Require(!titles.InspectTitle(find),"Alignment required");
+            find.railMm[2]=2;
+            Require(!titles.InspectTitle(find),"Missing F7 tests");
+            find.meterChecks=(1<<3)|(1<<4)|(1<<12);find.meterFailed=1<<4;
+            Require(!titles.InspectTitle(find),"Compression failed");
+            find.meterFailed=0;
+            Require(titles.InspectTitle(find)&&find.RoadLegal&&find.inspectedDay==5,"Rebuilt title");
+            var certified=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(find));
+            Require(certified.RoadLegal,"Title reload");
+            certified.fluidDeficit=10;
+            Require(!certified.RoadLegal&&new ProjectCar().RoadLegal,"Unsafe rebuild and standard vehicle");
+            Debug.Log("PASS salvage title inspection");
+        }
+        {
             var recycler=new YardEconomy{slots=2};
             var wreck=recycler.RecoverFind(0);
             var wallet=new SaveData{money=0};
