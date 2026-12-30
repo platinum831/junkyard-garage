@@ -12,6 +12,13 @@ namespace JunkyardGarage
                 Note(ref y,c.Type.m?"Bikes use frame accessories instead of a cage.":"This machine has a fixed protective cab.");
             }else{
                 Note(ref y,"WELD-IN CAGE     /     "+c.cage+" of 4 sections welded");
+                if(c.cage==0&&!c.Incomplete){
+                    TextAt(0,y,270,"Main hoop bend   "+(c.hoopRadius==0?"Stock":c.hoopRadius+" mm"));
+                    if(Btn(275,y,105,"-10 mm",false,c.hoopRadius>80)&&c.BendHoop(c.hoopRadius-10))Changed();
+                    if(Btn(387,y,119,c.hoopRadius==0?"Bend":"+10 mm",false,c.hoopRadius<180)&&c.BendHoop(Math.Max(80,c.hoopRadius+10)))Changed();
+                    if(Btn(513,y,110,"Stock",false,c.hoopRadius!=0)&&c.BendHoop(0))Changed();
+                    y+=55;
+                }
                 if(c.cage<4&&c.Incomplete)Note(ref y,"Reassemble the vehicle before welding the cage.");
                 if(c.cage<4&&!c.Incomplete){
                     int cost=SteelCost[c.cage];

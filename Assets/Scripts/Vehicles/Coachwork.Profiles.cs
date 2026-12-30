@@ -106,16 +106,18 @@ namespace JunkyardGarage
                 }
             }
             int firstHoop=colors.Count;
-            if(!FitStock(116,P(0,(y+belt-.035f)*.5f,z),P(w*1.5f,Max(.25f,y-belt+.035f),.115f),Quaternion.identity))
+            V Anchor(int s)=>Top(s)-V.right*s*BendRadius;
+            if(BendRadius>0)BentHoop(Top(-1),Top(1),Foot(-1),Foot(1),color);
+            else if(!FitStock(116,P(0,(y+belt-.035f)*.5f,z),P(w*1.5f,Max(.25f,y-belt+.035f),.115f),Quaternion.identity))
                 Weld(Top(-1),Top(1));
             else for(int p=firstHoop;p<colors.Count;p++)colors[p]=ColorOf(color);
             for(int s=-1;s<=1;s+=2){
-                Weld(Foot(s),Top(s));
+                if(BendRadius==0)Weld(Foot(s),Top(s));
                 Box(Foot(s),P(.118f,.021f,.135f),Steel);
-                if(car.cage>=2)Weld(Top(s),P(s*w*.64f,belt-.025f,rear+.09f));
-                if(car.cage>=3){Weld(Top(s),Brow(s));Weld(Brow(s),Toe(s));}
+                if(car.cage>=2)Weld(Anchor(s),P(s*w*.64f,belt-.025f,rear+.09f));
+                if(car.cage>=3){Weld(Anchor(s),Brow(s));Weld(Brow(s),Toe(s));}
                 if(car.cage>=4){
-                    Weld(Top(s),Foot(-s));
+                    Weld(Anchor(s),Foot(-s));
                     Weld(V.Lerp(Foot(s),Top(s),.42f),Toe(s));
                     Weld(Foot(s),V.Lerp(Toe(s),Brow(s),.42f));
                 }

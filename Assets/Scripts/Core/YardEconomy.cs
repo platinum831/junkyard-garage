@@ -142,7 +142,11 @@ namespace JunkyardGarage
             row.seconds=seconds;
             row.speed=Mathf.RoundToInt(speed);
         }
-        public int windowFilm;
+        public int windowFilm,hoopRadius;
+        public bool BendHoop(int mm){
+            if(cage!=0||Job||Incomplete||mm<0||mm>180||(mm>0&&mm<80))return false;
+            hoopRadius=mm;return true;
+        }
         public int cage,cageFinish,brakes,gear,widthKit;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;

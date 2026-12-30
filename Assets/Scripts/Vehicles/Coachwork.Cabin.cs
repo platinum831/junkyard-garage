@@ -127,8 +127,30 @@ namespace JunkyardGarage {
             case 2:a=P(x,h,.272f);b=P(x,-.772f,.69f);break;
             case 3:a=P(x,-.213f,-.385f);b=P(x,-.683f,.632f);break;
         }
+        if(stage==0)a-=V.up*BendRadius;
+        if(stage==1)a-=V.right*s*BendRadius;
         axis=(b-a).normalized;
         joint=a+axis*(stage==3?.206f:.091f);
+    }
+    float BendRadius=>Clamp(car.hoopRadius,0,180)*.001f;
+    // Two circular quarter bends tangent to the upright legs and roof span.
+    void BentHoop(V left,V right,V footL,V footR,int color){
+        float radius=BendRadius;
+        var across=(right-left).normalized;
+        Tube(left+across*radius,right-across*radius,.034f,color,18);
+        for(int side=-1;side<=1;side+=2){
+            var top=side<0?left:right;
+            var inward=-side*across;
+            var center=top+inward*radius-V.up*radius;
+            var prev=top-V.up*radius;
+            Tube(side<0?footL:footR,prev,.034f,color,18);
+            for(int k=1;k<=10;k++){
+                float t=k*PI/20;
+                var p=center+radius*(V.up*Sin(t)-inward*Cos(t));
+                Tube(prev,p,.034f,color,18);
+                prev=p;
+            }
+        }
     }
     void Rails(int stage,bool raw){
         int color=raw?Steel:new[]{0xd54b24,Chrome,Black,White,body,accent}[car.cageFinish];
@@ -136,7 +158,8 @@ namespace JunkyardGarage {
         V At(int s,float y,float z)=>P(-spec.eyeSide+s*w*.757f,y,z);
         for(int s=-1;s<=1;s+=2){
             var a=At(s,h,-.385f);var b=At(s,-.815f,-.385f);var f=At(s,h,.272f);
-            if(stage==0)Tube(a,b,.034f,color,28);
+            if(stage!=0)a-=V.right*s*BendRadius;
+            if(stage==0&&BendRadius==0)Tube(a,b,.034f,color,28);
             if(stage==1)Tube(a,At(s,-.466f,-.795f),.034f,color,28);
             if(stage==2){Tube(a,f,.034f,color,28);Tube(f,At(s,-.772f,.69f),.034f,color,28);}
             if(stage==3){
@@ -147,7 +170,9 @@ namespace JunkyardGarage {
             Tube(p+d*.005f,p+d*.05f,.039f,raw?0x505963:color,40);
             if(!raw)Tube(p-d*.004f,p+d*.006f,.04f,Steel,40);
         }
-        if(stage==0||stage==2){
+        if(stage==0&&BendRadius>0)
+            BentHoop(At(-1,h,-.385f),At(1,h,-.385f),At(-1,-.815f,-.385f),At(1,-.815f,-.385f),color);
+        else if(stage==0||stage==2){
             float z=stage==0?-.385f:.272f;
             Tube(At(-1,h,z),At(1,h,z),.034f,color,28);
         }

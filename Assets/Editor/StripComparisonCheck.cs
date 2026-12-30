@@ -33,6 +33,9 @@ public static class StripComparisonCheck {
             Require(!GameManager.TryPaintHex(invalid,out _),"Reject invalid paint preview");
         Require(jeep.paint==0x03489f,"Preview leaves paint unchanged");
         Require(yard.SampleFinish(jeep,0),"Sample Jeep");
+        Require(!jeep.BendHoop(70)&&!jeep.BendHoop(181)&&jeep.BendHoop(140),"Bender limits");
+        jeep.cage=1;
+        Require(!jeep.BendHoop(100),"No bending welded hoop");
         jeep.windowFilm=2;
         Set("paintTarget",1);
         try{Call("SetColor",jeep,yard.paintSample-1);}
@@ -40,6 +43,17 @@ public static class StripComparisonCheck {
         game.ContinueGame();
         yard=game.Data.yard;
         jeep=yard.garage[0];
+        Require(jeep.hoopRadius==140&&jeep.cage==1,"Bent hoop saved");
+        var coach=typeof(GameManager).Assembly.GetType("JunkyardGarage.Coachwork");
+        Mesh Hoop(int radius){
+            var mock=new ProjectCar{model=34,hoopRadius=radius};
+            var builder=System.Activator.CreateInstance(coach,mock,VehicleCatalog.Get(0));
+            return (Mesh)coach.GetMethod("Cabin").Invoke(builder,new object[]{true});
+        }
+        var stock=Hoop(0);var custom=Hoop(140);
+        Require(custom.vertexCount>stock.vertexCount,"Curved hoop geometry");
+        Object.Destroy(stock);Object.Destroy(custom);
+        Debug.Log("PASS custom cage bend");
         Require(jeep.windowFilm==2,"Film saved with vehicle");
         Require(jeep.roof==0x03489f&&yard.paintSample==jeep.roof+1,"Applied paint after disk reload");
         Debug.Log("CAREER 1 paint applied and reloaded");
