@@ -772,8 +772,8 @@ namespace JunkyardGarage
                 if(!owned||n<0||n>=9||finish!=0||(!Planned(n)&&Bays>=3+zone*3))return false;
                 plan^=1<<n;return true;
             }
-            public static readonly string[] Parts={"Slab","Frame","Roof","Siding"};
-            public static readonly int[] Costs={180,220,130,110};
+            public static readonly string[] Parts={"Slab","Frame","Roof","Siding","Wiring","Water pipe","Air line"};
+            public static readonly int[] Costs={180,220,130,110,95,75,65};
             public int[] stock=new int[7];
             public int At(int n)=>Planned(n)?(finish>>(n*3))&7:0;
             public bool Install(int n,int step){
@@ -784,6 +784,17 @@ namespace JunkyardGarage
                 int left=0;
                 for(int n=0;n<9;n++)if(Planned(n)&&At(n)<=step)left++;
                 return left-stock[step];
+            }
+            public int lines;
+            public bool Started(int n)=>(lines&(1<<n))!=0;
+            public bool Connect(int n,bool socket){
+                int step=At(n);
+                if(!owned||step<4||step>6||Started(n)!=socket||stock[step]<1)return false;
+                if(socket&&!Install(n,step))return false;
+                lines^=1<<n;return true;
+            }
+            public int ReadyBays{
+                get{int count=0;for(int n=0;n<9;n++)if(At(n)==7)count++;return count;}
             }
             public bool owned;
         }

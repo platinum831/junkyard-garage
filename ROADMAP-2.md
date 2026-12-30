@@ -99,7 +99,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 - **Playtest** · Purchase residential, commercial and industrial land — B / Business / Land office. Buy any of three 24 m square parcels along the north road. M marks owned sites with a star.
 - **Playtest** · Design buildings using a blueprint editor — Manage your parcel and click cells to add or remove 5 x 6 m bays. Residential, commercial and industrial plots allow 3, 6 and 9 bays respectively. Cyan lines mark the footprint.
 - **Playtest** · Install foundations, framing, roofing and siding by hand — Buy the individual slab, frame, roof and siding kits for each planned bay. Walk to each orange installation post and press E. The first slab locks the blueprint.
-- **Planned** · Run electrical wiring, plumbing and compressed air lines
+- **Playtest** · Run electrical wiring, plumbing and compressed air lines — After siding, purchase wiring, water pipe and air line kits. Press E at the supply post and again at the opposite socket for each run. Wiring powers the ceiling light.
 - **Planned** · Hardware and building supply stores
 - **Planned** · Material pickups and scheduled deliveries
 - **Planned** · Business loans and financing

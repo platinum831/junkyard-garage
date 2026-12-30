@@ -77,6 +77,7 @@ namespace JunkyardGarage
                 int part=j;
                 Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / install on foot with E","Buy $"+YardEconomy.Parcel.Costs[j],()=>Y.PurchaseKit(Data,lot,part),lot.Need(j)>0);
             }
+            Note(ref y,"Utilities / "+lot.ReadyBays+" commissioned bays. Press E at both ends of each run.");
             // Parcel tools
         }
         void BuildSites(Transform root){
@@ -115,10 +116,11 @@ namespace JunkyardGarage
                 if(n%3==2||!lot.Planned(n+1))Panel(Vector3.right*2.42f+Vector3.up*2,new Vector3(.13f,4,6),0x747e78);
                 if(!lot.Planned(n+3))Panel(Vector3.back*2.91f+Vector3.up*2,new Vector3(5,4,.14f),0x747e78);
             }
+            RunUtilities(root,stage,center);
             if(stage<YardEconomy.Parcel.Parts.Length){
-                var pin=WorkPin(center,stage);
+                var pin=ConnectionPoint(lot,n,center);
                 Piece(root,pin+Vector3.up*.45f,new Vector3(.18f,.9f,.18f),0xff9c29,true);
-                Sign(pin+Vector3.right*.24f,"E / "+YardEconomy.Parcel.Parts[stage]);
+                Sign(pin+Vector3.right*.24f,(stage<4?"E / ":lot.Started(n)?"E FINISH ":"E RUN ")+YardEconomy.Parcel.Parts[stage]);
             }
         }
         bool SiteInput(){
@@ -130,15 +132,35 @@ namespace JunkyardGarage
                     int step=lot.At(n);
                     if(step>=YardEconomy.Parcel.Parts.Length)continue;
                     var center=YardEconomy.Sites[id]+YardEconomy.Parcel.Offset(n);
-                    if(GameBalance.FlatDistance(Player.transform.position,WorkPin(center,step))>1.9f)continue;
+                    if(GameBalance.FlatDistance(Player.transform.position,ConnectionPoint(lot,n,center))>1.9f)continue;
                     var part=YardEconomy.Parcel.Parts[step];
-                    if(lot.Install(n,step)){
-                        RefreshTown();SaveProgress(false);UI.ShowToast(part+" installed",2);
+                    if(step<4?lot.Install(n,step):lot.Connect(n,lot.Started(n))){
+                        RefreshTown();SaveProgress(false);UI.ShowToast(lot.Started(n)?"Run "+part+" to the opposite post":part+" installed",2);
                     }else UI.ShowToast("Order "+part+" in Business / Land office",3);
                     return true;
                 }
             }
             return false;
+        }
+        Vector3 ConnectionPoint(YardEconomy.Parcel lot,int n,Vector3 center){
+            int step=lot.At(n);
+            if(step<4)return WorkPin(center,step);
+            return center+new Vector3(lot.Started(n)?2:-2,0,-2.4f);
+        }
+        void RunUtilities(Transform root,int stage,Vector3 center){
+            for(int j=4;j<stage;j++){
+                int tint=j==4?0xe8a132:j==5?0x469ce2:0xe84d32;
+                float h=3.58f-.21f*(j-4);
+                Piece(root,center+new Vector3(0,h,-2.68f),new Vector3(4.4f,.08f,.08f),tint);
+                for(int s=-1;s<=1;s+=2){
+                    Piece(root,center+new Vector3(s*2.13f,(h+1)*.5f,-2.68f),new Vector3(.08f,h-1,.08f),tint);
+                    Piece(root,center+new Vector3(s*2.13f,1,-2.68f),new Vector3(.2f,.28f,.21f),tint);
+                }
+            }
+            if(stage>=5){
+                var lamp=Piece(root,center+Vector3.up*3.85f,new Vector3(2.6f,.1f,.32f),0xfff7ca,true);
+                var light=lamp.AddComponent<Light>();light.range=6;light.intensity=1.6f;
+            }
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
