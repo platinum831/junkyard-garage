@@ -43,7 +43,7 @@ Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 - **Playtest** · Engine dyno with horsepower and torque graphs — My bays → Lab → Run pull. Compare torque and horsepower against the grey baseline bars, then use Set baseline to keep a run.
 - **Playtest** · Turbocharger and supercharger installation — Lab → Induction. Fit a turbo for high-rpm boost or a supercharger for low-end torque. Swap back to stored kits for free.
 - **Playtest** · ECU tuning and fuel mapping — Lab → ECU. Adjust fuel trim at 1200, 3500 and 6000 rpm. The engine blends these settings between points.
-- **Planned** · Custom exhaust fabrication
+- **Playtest** · Custom exhaust fabrication — Lab → Exhaust. Choose 50, 63 or 76 mm pipe and rear, dual or side outlets. Build the assembly and compare the flow on the dyno.
 - **Planned** · Adjustable camber, caster and toe
 - **Planned** · Differential swaps and locking differentials
 - **Planned** · Engine overheating and cooling upgrades

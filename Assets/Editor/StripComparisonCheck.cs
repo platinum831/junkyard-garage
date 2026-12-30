@@ -496,6 +496,13 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var pipe=new ProjectCar{model=34,pipeSize=3,induction=1};
+            Require(pipe.ExhaustFactor(1300)<1&&pipe.ExhaustFactor(6000)>1.08f,"Pipe flow");
+            pipe.pipeRoute=1;Require(pipe.ExhaustFactor(6000)>1.09f,"Dual exhaust");
+            pipe.pipeSize=0;Require(pipe.ExhaustFactor(6000)==1,"Refit stock exhaust");
+            Debug.Log("PASS exhaust flow");
+        }
+        {
             var ecu=new ProjectCar{induction=1};
             float original=ecu.PowerFactor(3500);
             ecu.TrimFuel(1,10);

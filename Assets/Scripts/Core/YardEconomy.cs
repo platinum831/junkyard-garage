@@ -209,7 +209,7 @@ namespace JunkyardGarage
         public float[] dynoBase,dynoLast;
         public float PowerFactor(float rpm){
             float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
-            return curve*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
+            return curve*ExhaustFactor(rpm)*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
@@ -236,6 +236,14 @@ namespace JunkyardGarage
             float target=3+20*(BoostFactor(rpm)-1)+Mathf.InverseLerp(3000,6000,rpm)*3;
             float error=FuelTrim(rpm)-target;
             return Mathf.Clamp(1+.001f*(target*target-error*error),.72f,1.15f);
+        }
+        public int pipeSize,pipeRoute;
+        public float ExhaustFactor(float rpm){
+            if(pipeSize==0)return 1;
+            float flow=Mathf.InverseLerp(1600,5600,rpm);
+            float gain=pipeSize==1?.035f:pipeSize==2?.065f:.085f;
+            if(pipeRoute==1)gain+=.015f;
+            return Mathf.Lerp(1-.014f*(pipeSize-1),1+gain*(induction==0?.68f:1),flow);
         }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;

@@ -90,7 +90,20 @@ namespace JunkyardGarage {
         }
         }
         FitStock(103,E(-.466f,-.177f,.51f),P(.205f,.158f,.175f),Quaternion.identity);
-        FitStock(119,P(-w*.42f,.236f,-axle*.45f),P(l*1.25f,.116f,.145f),Quaternion.Euler(0,90,0));
+        if(car.pipeSize>0){
+            float radius=car.pipeSize==1?.025f:car.pipeSize==2?.0315f:.038f;
+            for(int side=-1;side<=(car.pipeRoute==1?1:-1);side+=2){
+                bool lateral=car.pipeRoute==2;
+                var start=E(.48f*side,-.415f,.39f);
+                var mid=P(side*w*.42f,r*.69f,.24f);
+                var bend=P(mid.x,mid.y,lateral?-axle*.53f:-l*.87f);
+                var end=lateral?P(side*(w+.048f),mid.y,bend.z-.12f):P(side*w*.56f,mid.y,-l-.048f);
+                Tube(start,mid,radius,Steel,16);
+                Tube(mid,bend,radius,Steel,16);
+                Tube(V.Lerp(mid,bend,.36f),V.Lerp(mid,bend,.64f),radius*1.8f,Chrome,18);
+                Tube(bend,end,radius*1.15f,Chrome,20,radius*.92f);
+            }
+        }else FitStock(119,P(-w*.42f,.236f,-axle*.45f),P(l*1.25f,.116f,.145f),Quaternion.Euler(0,90,0));
         Part(28,b);b=indices.Count;
         Tube(E(.468f,-.213f,.583f),E(.468f,-.213f,.703f),.093f,Steel,24);
         Tube(E(.468f,-.213f,.704f),E(.468f,-.213f,.763f),.052f,Rubber);

@@ -18,6 +18,7 @@ namespace JunkyardGarage {
         if(price>0&&!Y.Pay(Data,price,c))return false;
         c.ownedBoost|=1<<id;c.induction=id;return true;
     }
+    int pipeDraft=1,routeDraft;
     void DrawDyno(ref float y,ProjectCar c){
         Row(ref y,"ENGINE DYNO   /   Simulated crank output","Park and assemble the vehicle before testing.","Run pull",()=>c.DynoPull(),CanSwap(c));
         if(c.dynoLast!=null&&c.dynoLast.Length==12&&c.dynoBase!=null&&c.dynoBase.Length==12){
@@ -54,6 +55,20 @@ namespace JunkyardGarage {
             }
             y+=51;
         }
+        string[] routes={"Rear","Dual rear","Side exit"};
+        string[] sizes={"Stock","50 mm","63 mm","76 mm"};
+        Note(ref y,"EXHAUST    /    "+sizes[c.pipeSize]+(c.pipeSize==0?"":"   "+routes[c.pipeRoute]));
+        for(int i=0;i<4;i++)if(Btn(i*159,y,153,sizes[i],pipeDraft==i))pipeDraft=i;
+        y+=49;
+        if(pipeDraft!=0){
+            for(int i=0;i<3;i++)if(Btn(i*212,y,205,routes[i],routeDraft==i))routeDraft=i;
+            y+=49;
+        }
+        int pipeCost=pipeDraft==0?0:80+pipeDraft*55+(routeDraft==1?95:0);
+        Row(ref y,"Cut, bend and fit pipe","Larger tubes trade low-end pull for flow.",
+            pipeDraft==0?"Refit stock":"Build $"+pipeCost,()=>{
+                if(pipeCost==0||Y.Pay(Data,pipeCost,c)){c.pipeSize=pipeDraft;c.pipeRoute=pipeDraft==0?0:routeDraft;}
+            },CanSwap(c)&&Data.money>=pipeCost&&(c.pipeSize!=pipeDraft||pipeDraft!=0&&c.pipeRoute!=routeDraft));
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){
