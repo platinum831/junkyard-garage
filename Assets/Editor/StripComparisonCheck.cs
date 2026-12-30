@@ -23,6 +23,13 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var trails=new YardEconomy{day=2};
+            var payout=new SaveData{money=0};
+            Require(trails.FinishTrail(payout,41)&&!trails.FinishTrail(payout,32)&&trails.trailBest==32&&payout.money==180,"Trail times and payout");
+            trails.day++;Require(trails.FinishTrail(payout,46)&&trails.trailBest==32,"New trail day");
+            Debug.Log("PASS rock trail");
+        }
+        {
             var callYard=new YardEconomy{day=1};
             var cash=new SaveData{money=0};
             Require(callYard.Assist(cash)&&!callYard.Assist(cash)&&cash.money==125,"Single roadside payout");

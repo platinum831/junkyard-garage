@@ -230,6 +230,7 @@ namespace JunkyardGarage {
         var rng=new System.Random(312);
         for(int i=0;i<290;i++){
             int x=rng.Next(-292,292),z=rng.Next(-250,250);
+            if(x>-234&&x< -211&&z>43&&z<163)continue;
             if(x>-220&&x<-80&&z<-124&&z>-227)continue;
             if(Mathf.Abs(x)<76&&Mathf.Abs(z)<75||x>88&&x<172||Mathf.Abs(z-2)<13||Mathf.Abs(Mathf.Abs(z)-180)<13
                ||Mathf.Abs(Mathf.Abs(x)-240)<13||Mathf.Abs(x+96)<13||Mathf.Abs(x+28)<12||Mathf.Abs(x)<12

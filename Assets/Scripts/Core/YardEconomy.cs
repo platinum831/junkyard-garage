@@ -636,6 +636,14 @@ namespace JunkyardGarage
             if(!RoadCall)return false;
             assistedDay=day+1;s.money+=125;return true;
         }
+        public int trailPaid;
+        public float trailBest;
+        public bool FinishTrail(SaveData wallet,float seconds){
+            if(seconds<=0)return false;
+            if(trailBest<=0||seconds<trailBest)trailBest=seconds;
+            if(trailPaid==day+1)return false;
+            trailPaid=day+1;wallet.money+=180;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

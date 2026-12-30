@@ -34,6 +34,47 @@ namespace JunkyardGarage {
             }
         }
     }
+    static readonly V[] CrawlGates={
+        new V(-220,0,51),new V(-227,0,72),new V(-218,0,92),new V(-225,0,112),
+        new V(-218,0,136),new V(-225,0,154)};
+    int crawlNext;
+    float crawlStart;
+    void BuildCrawl(Transform root){
+        crawlNext=0;
+        for(int i=0;i<CrawlGates.Length;i++){
+            V center=CrawlGates[i];
+            foreach(int side in new[]{-1,1}){
+                V pos=center+V.right*side*3;
+                Piece(root,pos+V.up*.82f,new V(.13f,1.64f,.13f),0x614938);
+                Piece(root,pos+V.up*1.5f,new V(.35f,.4f,.18f),i==0?0x51ca78:i==5?0xe95c2e:0xffb538,true);
+            }
+            if(i==0)continue;
+            var prev=CrawlGates[i-1];
+            for(int j=1;j<12;j++){
+                float u=j/12f;
+                V mid=V.Lerp(prev,center,u);
+                var path=Piece(root,mid+V.up*.009f,new V(4.3f,.012f,2.35f),0x846b4c);
+                path.transform.rotation=Quaternion.LookRotation(center-prev);
+                float width=.65f+.23f*(j%4),high=.17f+.044f*((i+j)%5);
+                var stone=AirShape(root,PrimitiveType.Sphere,mid+V.right*(Sin(i*3+j*7)*1.74f),
+                    new V(width*1.6f,high*2,width),j%2==0?0x6b6b64:0x888680);
+                stone.localRotation=Quaternion.Euler(0,j*51,0);
+                stone.gameObject.AddComponent<MeshCollider>().sharedMesh=stone.GetComponent<MeshFilter>().sharedMesh;
+            }
+        }
+    }
+    void CrawlTick(){
+        if(!driving||Y.Active==null||entrant!=null){crawlNext=0;return;}
+        var p=Car.transform.position;
+        if(crawlNext>0&&GameBalance.FlatDistance(p,CrawlGates[crawlNext])>42){crawlNext=0;UI.ShowToast("Trail left. Restart at green posts.",2);}
+        if(GameBalance.FlatDistance(p,CrawlGates[crawlNext])>3)return;
+        if(crawlNext==0)crawlStart=Time.time;
+        if(++crawlNext<CrawlGates.Length){UI.ShowToast("Rock trail   /   Gate "+crawlNext+" of 6",2);return;}
+        float duration=Time.time-crawlStart;
+        bool paid=Y.FinishTrail(Data,duration);
+        crawlNext=0;SaveProgress(false);
+        UI.ShowToast("Trail   "+duration.ToString("F1")+" s   /   Best "+Y.trailBest.ToString("F1")+(paid?"   +$180":""),4);
+    }
     void LakeDrive(float dt){
         var p=Car.transform.position;
         if(LakeBed(p.x,p.z)<=0)return;

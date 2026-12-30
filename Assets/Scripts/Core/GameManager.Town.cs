@@ -95,6 +95,7 @@ namespace JunkyardGarage
         BuildLakes(root);
             BuildPumps(root);
             Roadside(root);
+            BuildCrawl(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
@@ -434,6 +435,7 @@ namespace JunkyardGarage
                 shower.position=camComponent.transform.position;
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
+            CrawlTick();
             int k=Place();
             if(!driving&&GameKeys.Down(KeyCode.G)){
                 int bay=k>=0&&k<10?k:GameBalance.FlatDistance(Player.transform.position,GameBalance.BayZoneCenter)<=GameBalance.BayZoneRadius?Y.garage.FindIndex(c=>c!=Y.Active):-1;
