@@ -216,6 +216,8 @@ namespace JunkyardGarage {
         (a.runInStage,other.runInStage)=(other.runInStage,a.runInStage);
         (a.runInTime,other.runInTime)=(other.runInTime,a.runInTime);
         a.roadVerified=other.roadVerified=false;
+        (a.induction,other.induction)=(other.induction,a.induction);
+        (a.ownedBoost,other.ownedBoost)=(other.ownedBoost,a.ownedBoost);
         (a.engine,other.engine)=(other.engine,a.engine);
         (a.motorOrigin,other.motorOrigin)=(other.motorOrigin,a.motorOrigin);
         void TradeFlag(List<int> left,List<int> right){

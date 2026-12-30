@@ -70,6 +70,16 @@ namespace JunkyardGarage {
         }
         Tube(E(0,-.28f,.719f),E(0,-.28f,.775f),.103f,Black);
         FitStock(104,E(0,-.386f,.09f),P(.304f,.235f,.38f+.016f*car.transmission),Quaternion.Euler(0,90,0));
+        if(car.induction==1){
+            var t=E(.56f,-.11f,.34f);
+            Tube(t-V.forward*.06f,t+V.forward*.06f,.094f,Chrome,24,.045f);
+            Tube(t+V.forward*.061f,t+V.forward*.09f,.057f,Black,16);
+            Arc(u=>V.Lerp(t,E(.22f,-.062f,.45f),u)+V.up*.045f*Sin(PI*u),.03f,Steel,10);
+        }else if(car.induction==2){
+            Box(E(.29f,-.057f,.53f),P(.21f,.12f,.32f*span),Chrome);
+            for(int i=-3;i<=3;i++)Box(E(.29f,-.002f,.53f+i*.038f),P(.204f,.025f,.012f),Steel);
+            Tube(E(.29f,-.06f,.69f),E(.29f,-.06f,.734f),.059f,Black,18);
+        }
         Part(17,b);b=indices.Count;
         for(int s=-1;s<=1;s+=2){
             if(FitStock(112,E(.41f*s,-.29f,.45f),P(.46f*span,.27f,w*.18f),Quaternion.Euler(0,90*s,0)))continue;

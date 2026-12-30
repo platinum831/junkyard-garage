@@ -496,6 +496,14 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var boosted=new ProjectCar{model=34,induction=1};
+            Require(boosted.PowerFactor(3800)>1.5f&&boosted.PowerFactor(1000)==1,"Turbo spool");
+            boosted.induction=2;
+            Require(boosted.PowerFactor(1000)>1.25f&&boosted.PowerFactor(6500)<1,"Blower curve");
+            c.induction=1;Drive(1);c.induction=0;
+            Debug.Log("PASS induction curves");
+        }
+        {
             var benchCar=new ProjectCar{model=34};
             benchCar.DynoPull();
             float baseline=benchCar.dynoLast[6];

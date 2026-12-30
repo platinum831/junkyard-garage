@@ -209,7 +209,7 @@ namespace JunkyardGarage
         public float[] dynoBase,dynoLast;
         public float PowerFactor(float rpm){
             float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
-            return curve*(runInStage==0?1f:.65f);
+            return curve*BoostFactor(rpm)*(runInStage==0?1f:.65f);
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
@@ -221,6 +221,9 @@ namespace JunkyardGarage
             for(int i=0;i<12;i++)dynoLast[i]=torque*PowerFactor(1000+500*i);
             if(dynoBase==null||dynoBase.Length!=12)dynoBase=(float[])dynoLast.Clone();
         }
+        public int induction,ownedBoost;
+        public float BoostFactor(float rpm)=>induction==1?1+.42f*Mathf.InverseLerp(1700,3800,rpm):
+            induction==2?1.28f-.06f*Mathf.InverseLerp(3500,6500,rpm):1;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

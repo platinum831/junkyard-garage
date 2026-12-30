@@ -10,6 +10,14 @@ namespace JunkyardGarage {
     string raceReport;
     int rack;
     static bool Reusable(int i)=>i!=0&&i!=5&&i!=6&&i!=7;
+    static readonly string[] InductionNames={"Natural aspiration","Turbocharger","Supercharger"};
+    int BoostPrice(ProjectCar c,int id)=>id==0||(c.ownedBoost&(1<<id))!=0?0:id==1?850:1050;
+    bool FitBoost(ProjectCar c,int id){
+        if(id<0||id>2||id==c.induction||!CanSwap(c))return false;
+        int price=BoostPrice(c,id);
+        if(price>0&&!Y.Pay(Data,price,c))return false;
+        c.ownedBoost|=1<<id;c.induction=id;return true;
+    }
     void DrawDyno(ref float y,ProjectCar c){
         Row(ref y,"ENGINE DYNO   /   Simulated crank output","Park and assemble the vehicle before testing.","Run pull",()=>c.DynoPull(),CanSwap(c));
         if(c.dynoLast!=null&&c.dynoLast.Length==12&&c.dynoBase!=null&&c.dynoBase.Length==12){
@@ -30,6 +38,12 @@ namespace JunkyardGarage {
                 y+=140;
             }
             Row(ref y,"1000–6500 rpm   /   500 rpm steps","Grey bars show your stored baseline.","Set baseline",()=>c.dynoBase=(float[])c.dynoLast.Clone());
+        }
+        Note(ref y,"INDUCTION   /   Removed kits stay in storage");
+        for(int i=0;i<3;i++){
+            int id=i,price=BoostPrice(c,id);
+            Row(ref y,InductionNames[id],id==1?"Boost rises from 1700 to 3800 rpm":id==2?"Immediate low-speed torque":"Factory intake",
+                c.induction==id?"Installed":price==0?"Fit":"Fit $"+price,()=>FitBoost(c,id),CanSwap(c)&&c.induction!=id&&Data.money>=price);
         }
         // Performance controls
     }
