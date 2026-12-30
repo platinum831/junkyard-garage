@@ -56,7 +56,7 @@ Find a wreck, recover it safely and decide whether to rebuild or scrap it.
 
 - **Playtest** · Abandoned vehicles hidden throughout the map — Search off road, including northwest of the garage. Walk within 3.6 m and press E to recover a wreck. Hold M for the count.
 - **Playtest** · Barn finds with unknown mechanical conditions — Look for red barns northwest and southeast. Recover the vehicle with E and inspect it in My bays to reveal its faults.
-- **Planned** · Police impound auctions
+- **Playtest** · Police impound auctions — B → Junkyard. Bid against the salvage dealer on one police impound vehicle each day. Only a winning bid costs money.
 - **Planned** · Flood-damaged and fire-damaged vehicles
 - **Planned** · Functional rollback tow trucks
 - **Planned** · Chains, recovery straps and snatch blocks

@@ -480,6 +480,27 @@ namespace JunkyardGarage
             garage.Add(wreck);collectedSites|=1<<site;
             return wreck;
         }
+        public int auctionDay,auctionBid,auctionClosed;
+        public int ImpoundModel=>FindModels[(day+1)%6];
+        public int ImpoundPrice=>auctionDay==day&&auctionBid>0?auctionBid+50:150;
+        public bool ImpoundSold=>auctionClosed==day+1;
+        public bool BidImpound(SaveData wallet){
+            if(ImpoundSold||!RoomFor(new ProjectCar{model=ImpoundModel})||wallet.money<ImpoundPrice)return false;
+            int bid=ImpoundPrice;
+            auctionDay=day;
+            int rival=150+100*((day*7+3)%4);
+            if(bid<=rival){
+                auctionBid=bid+50;
+                message="Outbid by the salvage dealer at $"+auctionBid+". No charge.";
+                return true;
+            }
+            if(!Pay(wallet,bid))return false;
+            var lotCar=Generate(ImpoundModel,3+day%4);
+            lotCar.buy=bid;lotCar.rust=.12f;
+            garage.Add(lotCar);auctionClosed=day+1;
+            message="Impound auction won. "+lotCar.Name+" moved to My bays for $"+bid+".";
+            return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

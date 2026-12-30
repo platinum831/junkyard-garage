@@ -23,6 +23,19 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var auction=new YardEconomy{day=1,slots=2};
+            var cash=new SaveData{money=100};
+            Require(!auction.BidImpound(cash)&&cash.money==100,"Bid affordability");
+            cash.money=900;
+            Require(auction.BidImpound(cash)&&cash.money==900&&auction.ImpoundPrice==250,"Rival counterbid");
+            auction=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(auction));
+            for(int i=0;i<5&&!auction.ImpoundSold;i++)auction.BidImpound(cash);
+            Require(auction.garage.Count==1&&cash.money==900-auction.garage[0].buy&&!auction.BidImpound(cash),"One sale per auction");
+            auction.day++;
+            Require(!auction.ImpoundSold&&auction.ImpoundPrice==150,"Next auction");
+            Debug.Log("PASS impound bidding");
+        }
+        {
             var barnYard=new YardEconomy{slots=2};
             var mystery=barnYard.RecoverFind(6);
             Require(mystery.barnFind&&mystery.uninspected&&mystery.issues.Count>=2&&mystery.issues.Count<=7,"Barn condition");

@@ -59,8 +59,18 @@ namespace JunkyardGarage
         bool showReceipts,showLedger;
         void DrawSection(ref float y,ProjectCar c)
         {
+            if(page==0){
+                var impound=new ProjectCar{model=Y.ImpoundModel};
+                if(Y.ImpoundSold)Note(ref y,"POLICE IMPOUND   /   Sold. A new lot opens tomorrow.");
+                else{
+                    bool spaceFree=Y.RoomFor(impound);
+                    string leader=Y.ImpoundPrice==150?"Opening bid":"Rival bid $"+(Y.ImpoundPrice-50);
+                    Row(ref y,"Impound   /   "+impound.Name,spaceFree?leader+"   /   Pay only if you win":"Free a road bay to bid.",
+                        "Bid $"+Y.ImpoundPrice,()=>Y.BidImpound(Data),spaceFree&&Data.money>=Y.ImpoundPrice);
+                }
+            }
             if(page<=2&&c==null){
-                TextAt(0,0,620,page==1?"Your bays are empty. Visit the junkyard or take a customer job.":"No offers left. End the day for new stock.",20,Fog,80);return;
+                TextAt(0,y,620,page==1?"Your bays are empty. Visit the junkyard or take a customer job.":"No offers left. End the day for new stock.",20,Fog,80);return;
             }
             switch(page){
                 case 0:case 2:
