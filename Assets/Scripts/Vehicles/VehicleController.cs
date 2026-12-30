@@ -13,6 +13,8 @@ namespace JunkyardGarage
         public Rigidbody Body { get; private set; }
         public bool IsDriven { get; set; }
         public bool ControlEnabled { get; set; }
+        public System.Action<Collision> DerbyHit;
+        void OnCollisionEnter(Collision contact){DerbyHit?.Invoke(contact);}
         public float ForwardSpeed { get; private set; }
         public float CurrentSteer { get; private set; }
 

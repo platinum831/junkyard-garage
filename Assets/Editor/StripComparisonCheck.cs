@@ -23,6 +23,13 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var contender=new ProjectCar{model=34,paint=0x112233,clean=true,windowFilm=1};
+            Require(contender.ShowScore>=50,"Meet points");
+            Require(contender.SprintResult(1,12,true)==210&&contender.SprintResult(1,11,true)==0&&contender.bestSprint==11&&contender.bestET==0,"Separate sprint results");
+            Require(contender.DerbyAward(1)==450&&contender.DerbyAward(1)==0&&contender.DerbyAward(2)==450,"Daily derby payout");
+            Debug.Log("PASS meet sprint derby rewards");
+        }
+        {
             var trails=new YardEconomy{day=2};
             var payout=new SaveData{money=0};
             Require(trails.FinishTrail(payout,41)&&!trails.FinishTrail(payout,32)&&trails.trailBest==32&&payout.money==180,"Trail times and payout");

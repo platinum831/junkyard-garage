@@ -220,6 +220,10 @@ namespace JunkyardGarage {
     }
     void Motorsports(ref float y,ProjectCar c){
         if(!CompetitionCar(c)){Note(ref y,"Choose a privately owned passenger car for the quarter mile.");return;}
+        bool ready=c.RoadLegal&&!c.Incomplete&&c.Full&&Y.Active==null&&!Data.job.active;
+        Row(ref y,"Paddock meet   /   "+c.ShowScore+" points","50+ earns $150. Wash, paint or customize.","Enter meet",()=>{VisitMeet(c);GUIUtility.ExitGUI();},ready);
+        Row(ref y,"Eighth mile   /   "+(c.bestSprint>0?c.bestSprint.ToString("F2")+" s":"No time"),"201 m   /   $210 first win of the day","Stage sprint",()=>{sprint=true;StartStrip(c);GUIUtility.ExitGUI();},ready);
+        Row(ref y,"Demolition derby   /   $450","Ram nose-first. Stay inside the markers. R exits.","Enter derby",()=>{StartDerby(c);GUIUtility.ExitGUI();},ready);
         Note(ref y,"SOUTH STRIP    /    402 m    /    Stay in the right lane until the finish.");
         string pb=c.bestET>0?c.bestET.ToString("0.000")+" s":"No time";
         Row(ref y,"Quarter mile   /   Best "+pb,c.Full?"First win per car each day pays $350.":"Finish service repairs before entering.","Stage car",()=>{
@@ -241,16 +245,82 @@ namespace JunkyardGarage {
         Note(ref y,Mark(c.Full)+"Service      "+Mark(c.cage==4)+"Full cage      "+Mark(c.brakes>0)+"Brakes");
         Note(ref y,Mark(c.kit[2]>0)+"Wheels      "+Mark(c.paint>=0)+"Paint      Then beat the rival.");
     }
+    static readonly Vector3 MeetSpot=new Vector3(-195,.05f,-144);
+    static readonly Vector3 Arena=new Vector3(-167,.08f,-29);
+    bool sprint,derby;
+    float RaceLength=>sprint?Quarter*.5f:Quarter;
+    float lastImpact;
+    int myHull,theirHull;
+    Rigidbody opponent;
+    void ShowCars(Transform root){
+        for(int i=0;i<4;i++){
+            var guest=YardFleet.Create(new ProjectCar{model=new[]{1,5,34,0}[i],clean=true,paint=Catalog.paints[i+2].c},root);
+            guest.transform.SetPositionAndRotation(MeetSpot+new Vector3(i*4-6,0,6),Quaternion.Euler(0,166,0));
+        }
+        foreach(int side in new[]{-1,1}){
+            Piece(root,MeetSpot+Vector3.right*side*1.7f,new Vector3(.1f,.04f,6),0xffc052,true);
+            for(int j=-5;j<=5;j++)Piece(root,Arena+new Vector3(j*6,.3f,side*15),new Vector3(1,.6f,.4f),0xe99424);
+        }
+    }
+    void VisitMeet(ProjectCar c){
+        Dispatch(c,true);Car.Teleport(MeetSpot+Vector3.up*.2f,0);
+        int reward=0;
+        if(c.ShowScore>=50&&c.meetDay!=Y.day){reward=150;c.meetDay=Y.day;Data.money+=reward;}
+        UI.ShowToast("Meet score "+c.ShowScore+"/100   /   50 to place   +$"+reward,5);SaveProgress(false);
+    }
+    void DerbyContact(Collision hit){
+        if(!derby||hit.rigidbody!=opponent||Time.time<greenAt||Time.time-lastImpact<.7f)return;
+        float speed=hit.relativeVelocity.magnitude;
+        if(speed<2)return;
+        lastImpact=Time.time;
+        bool attacking=Vector3.Dot(Car.transform.forward,(opponent.position-Car.transform.position).normalized)>.55f;
+        int damage=Mathf.Clamp(Mathf.RoundToInt(speed*2.7f),7,45);
+        theirHull-=attacking?damage:damage/3;
+        myHull-=attacking?damage/3:damage;
+    }
+    void StartDerby(ProjectCar c){
+        Dispatch(c,true);entrant=c;derby=true;StoreTrailer();
+        Car.Teleport(Arena+new Vector3(-18,.16f,0),90);
+        rival=YardFleet.Create(new ProjectCar{model=5,paint=0xb73c27},null);
+        rival.transform.SetPositionAndRotation(Arena+Vector3.right*18,Quaternion.Euler(0,-90,0));
+        var hull=rival.gameObject.AddComponent<BoxCollider>();
+        hull.center=new Vector3(0,.69f,0);hull.size=new Vector3(1.93f,1.3f,4.55f);
+        opponent=rival.gameObject.AddComponent<Rigidbody>();opponent.mass=1350;
+        opponent.constraints=RigidbodyConstraints.FreezeRotationX|RigidbodyConstraints.FreezeRotationZ;
+        opponent.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+        Car.DerbyHit=DerbyContact;myHull=theirHull=100;lastImpact=-2;
+        greenAt=Time.time+3;Car.SetControlEnabled(false);
+    }
+    void DerbyTick(float elapsed){
+        var p=Car.transform.position-Arena;
+        var other=opponent.position-Arena;
+        if(Mathf.Abs(p.x)>31||Mathf.Abs(p.z)>16)myHull=0;
+        if(Mathf.Abs(other.x)>31||Mathf.Abs(other.z)>16)theirHull=0;
+        if(elapsed>=70||myHull<=0||theirHull<=0){
+            bool won=myHull>theirHull;
+            int reward=won?entrant.DerbyAward(Y.day):0;
+            Data.money+=reward;
+            FinishStrip((won?"Derby won":"Derby over")+"   +$"+reward);
+            SaveProgress(false);return;
+        }
+        var aim=Vector3.ProjectOnPlane(p-other,Vector3.up);
+        if(aim.sqrMagnitude<.01f)return;
+        opponent.rotation=Quaternion.RotateTowards(opponent.rotation,Quaternion.LookRotation(aim),95*Time.deltaTime);
+        var desired=opponent.transform.forward*(Mathf.Repeat(elapsed,6)<1.5f?-6:10);
+        opponent.velocity=Vector3.MoveTowards(opponent.velocity,desired,10*Time.deltaTime);
+    }
     void StartStrip(ProjectCar c){
         Dispatch(c,true);entrant=c;
         StoreTrailer();Car.Teleport(new Vector3(StripStart,.1f,-182.8f),90);
         rival=YardFleet.Create(new ProjectCar{model=23,paint=0x3396ac,clean=true},null);
         rival.transform.SetPositionAndRotation(new Vector3(StripStart,0,-177.2f),Quaternion.Euler(0,90,0));
-        greenAt=Time.time+3.5f;rivalTime=21f-Mathf.Min(3,Y.rank*.7f);
+        greenAt=Time.time+3.5f;rivalTime=sprint?13f-Mathf.Min(2,Y.rank*.4f):21f-Mathf.Min(3,Y.rank*.7f);
         Car.SetControlEnabled(false);toastUntil=0;
     }
     void FinishStrip(string result){
         if(rival){rival.gameObject.SetActive(false);Destroy(rival.gameObject);}
+        if(Car)Car.DerbyHit=null;
+        opponent=null;derby=sprint=false;
         entrant=null;raceReport=result;toastUntil=Time.time+5;
         if(driving&&Mode==GameMode.Playing)Car.SetControlEnabled(true);
     }
@@ -260,12 +330,18 @@ namespace JunkyardGarage {
         if(t<0){Car.SetControlEnabled(false);return;}
         if(!Car.ControlEnabled)Car.SetControlEnabled(true);
         var p=Car.transform.position;
+        if(derby){DerbyTick(t);return;}
         if(p.z> -180||p.z< -186||p.x<StripStart-4||t>60){FinishStrip("Run invalid   /   Left lane or timed out");return;}
         float u=Mathf.Clamp01(t/rivalTime);
-        rival.transform.position=new Vector3(StripStart+Quarter*(1.5f*u*u-.5f*u*u*u),0,-177.2f);
-        if(p.x<StripStart+Quarter)return;
+        rival.transform.position=new Vector3(StripStart+RaceLength*(1.5f*u*u-.5f*u*u*u),0,-177.2f);
+        if(p.x<StripStart+RaceLength)return;
         var c=entrant;
         bool win=t<rivalTime;
+        if(sprint){
+            int award=c.SprintResult(Y.day,t,win);
+            Data.money+=award;FinishStrip((win?"Sprint win":"Sprint finish")+"   "+t.ToString("F2")+" s    +$"+award);
+            SaveProgress(false);return;
+        }
         c.RecordStrip(t,Car.SpeedKmh);
         int prize=0;
         if(win&&c.paidRaceDay!=Y.day){c.paidRaceDay=Y.day;prize=350;}
@@ -292,7 +368,8 @@ namespace JunkyardGarage {
         Block(409,65,622,64,Ink);
         float t=Time.time-greenAt;
         string line=entrant==null?raceReport:t<0?"STAGED    /    "+Mathf.CeilToInt(-t)+"    /    Hold W for green":
-            "GO    /    "+t.ToString("0.00")+" s    /    "+Mathf.CeilToInt(StripStart+Quarter-Car.transform.position.x)+" m    /    Rival "+rivalTime.ToString("0.0")+" s";
+            "GO    /    "+t.ToString("0.00")+" s    /    "+Mathf.CeilToInt(StripStart+RaceLength-Car.transform.position.x)+" m    /    Rival "+rivalTime.ToString("0.0")+" s";
+        if(derby&&t>=0)line="Hull "+myHull+"   /   Rival "+theirHull+"   /   "+Mathf.CeilToInt(70-t)+" s    R quit";
         TextAt(433,77,590,line,21,t<0?Orange:Sea);
         GUI.matrix=before;
     }

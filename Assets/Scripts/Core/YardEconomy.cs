@@ -337,6 +337,19 @@ namespace JunkyardGarage
             fuelUsed-=delivered;wallet.money=Mathf.Max(0,wallet.money-2*delivered);
             return delivered;
         }
+        public int meetDay,sprintDay,derbyDay;
+        public float bestSprint;
+        public int ShowScore=>Mathf.Clamp((clean?20:0)+(paint>=0?20:0)+(graphics!=0?15:0)+(kit[2]>0?15:0)+
+            (windowFilm>0?10:0)+(pipeSize>0?10:0)+(suspensionKit>0?10:0)-Mathf.RoundToInt(rust*30),0,100);
+        public int SprintResult(int today,float seconds,bool won){
+            if(bestSprint<=0||seconds<bestSprint)bestSprint=seconds;
+            if(!won||sprintDay==today)return 0;
+            sprintDay=today;return 210;
+        }
+        public int DerbyAward(int today){
+            if(derbyDay==today)return 0;
+            derbyDay=today;return 450;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

@@ -96,6 +96,7 @@ namespace JunkyardGarage
             BuildPumps(root);
             Roadside(root);
             BuildCrawl(root);
+            ShowCars(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
