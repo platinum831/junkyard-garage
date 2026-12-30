@@ -23,6 +23,16 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var callYard=new YardEconomy{day=1};
+            var cash=new SaveData{money=0};
+            Require(callYard.Assist(cash)&&!callYard.Assist(cash)&&cash.money==125,"Single roadside payout");
+            callYard.day++;Require(callYard.RoadCall,"New call tomorrow");
+            var ai=new GameObject("AI test").transform;
+            Require((bool)Call("TrafficObstacle",ai,Vector3.forward*7)&&!(bool)Call("TrafficObstacle",ai,Vector3.back*2),"Vehicle obstacle direction");
+            Object.Destroy(ai.gameObject);
+            Debug.Log("PASS traffic and assistance");
+        }
+        {
             var tank=new ProjectCar{model=34};
             var wallet=new SaveData{money=6};
             tank.Burn(2000,1);

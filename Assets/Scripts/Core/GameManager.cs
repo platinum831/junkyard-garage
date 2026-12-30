@@ -932,6 +932,7 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            if(Y!=null&&NearCall()){PromptText="Hold E   Jump start   /   $125";return;}
             var fuelHint=PumpHint();if(fuelHint!=null){PromptText=fuelHint;return;}
             var foundHint=FindPrompt();
             if(foundHint!=null){PromptText=foundHint;return;}

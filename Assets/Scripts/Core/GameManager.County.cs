@@ -42,6 +42,7 @@ namespace JunkyardGarage {
             if(d>.055f)Block(X(spot.x)-3,Z(spot.z)-3,7,7,new Color(1,.24f,.1f));
         }
         foreach(var pump in Pumps)Place(pump.x,pump.z,"Fuel");
+        if(Y.RoadCall)Place(CallSite.x,CallSite.z,"Jump start   $125");
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);

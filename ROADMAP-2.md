@@ -72,7 +72,7 @@ Drive the same route in different seasons and handle a roadside emergency.
 - **Playtest** · Flooding and rising river levels — Rain and thaw raise Mill River. Hold M to check flood depth and affected roads. Water slows vehicles and reduces grip.
 - **Playtest** · Dynamic potholes and road deterioration — Wet weather, flooding and winter accelerate wear at twelve road sites. Watch for deep potholes marked red on M.
 - **Playtest** · Fuel stations with manually operated pumps — Park within 7 m of a Fuel marker. Exit, press E at the pump, walk back to the car and hold LMB. E stows the nozzle. An empty car has an emergency 2 L refill.
-- **Planned** · AI traffic and roadside breakdowns
+- **Playtest** · AI traffic and roadside breakdowns — Find the flashing pickup on M. Walk up and hold E for three seconds to earn $125. Traffic slows in rain and snow and yields to obstacles.
 - **Expand** · Off-road trails and rock crawling
 - **Expand** · Car meets, drag racing and demolition derbies
 - **Planned** · Wildlife and pedestrians

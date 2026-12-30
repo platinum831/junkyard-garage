@@ -61,6 +61,7 @@ namespace JunkyardGarage
             if(Y==null)return false;
             if(haul>=0||GameKeys.Down(KeyCode.F)&&NearbyTruck()>=0)return false;
             if(entrant!=null){RunStrip();return false;}
+            if(HelpDriver(Time.deltaTime))return true;
             if(PumpControl()||RollbackInput())return true;
             if(ClaimNearby()||WinchInput())return true;CustomerRoadTest();
             if(BayControls())return true;
@@ -231,7 +232,9 @@ namespace JunkyardGarage
         void OnGUI(){
             if(GameKeys.editing){DrawKeyboard();return;}
             if(Mode==GameMode.Playing && GameKeys.Held(KeyCode.M)){CountyMap();return;}
-            if(Mode==GameMode.Playing){if(!driving&&NearbyBay()!=null)GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");TimingBoard();SoilHud();WinchHud();return;}
+            if(Mode==GameMode.Playing){if(!driving&&NearbyBay()!=null)GUI.Label(new Rect(Screen.width*.5f-5,Screen.height*.5f-10,20,20),"+");TimingBoard();SoilHud();WinchHud();
+                if(assistTime>0)GUI.Box(new Rect(Screen.width/2-110,100,220,32),"Jump start   "+Mathf.FloorToInt(100*assistTime/3)+"%");
+                return;}
             if(Mode!=GameMode.Business&&Mode!=GameMode.Setup)return;
             if(label==null)label=new GUIStyle(GUI.skin.label){wordWrap=true,padding=new RectOffset()};
             if(onLift==null&&work==null)Block(0,0,Screen.width,Screen.height,Ink);

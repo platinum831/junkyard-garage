@@ -94,6 +94,7 @@ namespace JunkyardGarage
             }
         BuildLakes(root);
             BuildPumps(root);
+            Roadside(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
@@ -373,10 +374,54 @@ namespace JunkyardGarage
             }
             return false;
         }
+        readonly float[] lanePosition=new float[6],laneSpeed=new float[6];
+        Transform stranded,beacon;
+        float assistTime;
+        static readonly Vector3[] Calls={new Vector3(-88,.04f,-74),new Vector3(88,.04f,54),new Vector3(-36,.04f,96),new Vector3(170,.04f,-52)};
+        Vector3 CallSite=>Calls[Y.day%Calls.Length];
+        bool NearCall()=>Y.RoadCall&&!driving&&Player&&GameBalance.FlatDistance(Player.transform.position,CallSite)<3.5f;
+        void Roadside(Transform root){
+            assistTime=0;stranded=beacon=null;
+            for(int i=0;i<traffic.Count;i++){
+                lanePosition[i]=i*232f/traffic.Count;laneSpeed[i]=0;
+                Loop(traffic[i],lanePosition[i],29);
+            }
+            if(!Y.RoadCall)return;
+            stranded=YardFleet.Create(new ProjectCar{model=5,paint=0xb78842},root).transform;
+            stranded.position=CallSite;
+            beacon=Piece(stranded,new Vector3(0,2.05f,0),new Vector3(.48f,.13f,.2f),0xff8a18,true).transform;
+            for(int j=0;j<3;j++)
+                Piece(stranded,new Vector3(1.35f,.25f,-1.5f*j),new Vector3(.22f,.5f,.22f),0xf4661b);
+        }
+        bool HelpDriver(float dt){
+            if(!NearCall()||!GameKeys.Held(KeyCode.E)){assistTime=0;return false;}
+            assistTime+=dt;
+            if(assistTime>=3&&Y.Assist(Data)){
+                if(stranded)stranded.gameObject.SetActive(false);
+                assistTime=0;SaveProgress(false);UI.ShowToast("Jump start complete   +$125",3);
+            }
+            return true;
+        }
+        bool TrafficObstacle(Transform vehicle,Vector3 point){
+            Vector3 delta=vehicle.InverseTransformPoint(point);
+            return delta.z>0&&delta.z<10&&Mathf.Abs(delta.x)<2.15f;
+        }
+        void MoveTraffic(float dt){
+            if(beacon)beacon.gameObject.SetActive(Mathf.Repeat(Time.time,.9f)<.45f);
+            for(int i=0;i<traffic.Count;i++){
+                var a=traffic[i];
+                float gap=Mathf.Repeat(lanePosition[(i+1)%traffic.Count]-lanePosition[i],232);
+                bool stop=gap<8||Player&&TrafficObstacle(a,Player.transform.position)||Car&&HasVehicle&&TrafficObstacle(a,Car.transform.position);
+                float speed=stop?0:Y.snow>.2f?3:Y.rain?4.6f:7;
+                laneSpeed[i]=Mathf.MoveTowards(laneSpeed[i],speed,dt*(stop?9:2.7f));
+                lanePosition[i]=Mathf.Repeat(lanePosition[i]+laneSpeed[i]*dt,232);
+                Loop(a,lanePosition[i],29);
+            }
+        }
         bool TownInput(){
             if(GameKeys.Down(KeyCode.E)&&InteriorAction(true))return true;
             AudioSetup();if(!yardObjects||builtDay!=Y.day)RefreshTown();
-            for(int i=0;i<traffic.Count;i++)Loop(traffic[i],Time.time*7+i*39,29);
+            MoveTraffic(Time.deltaTime);
             for(int i=0;i<people.Count;i++){
                 var p=people[i];Loop(p,Time.time*1.35f+i*28,35.4f);
                 for(int j=2;j<6;j++){

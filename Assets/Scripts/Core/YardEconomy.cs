@@ -630,6 +630,12 @@ namespace JunkyardGarage
         public bool InFlood(Vector3 p)=>FloodDepth>0&&Mathf.Abs(p.x-126)<18+FloodDepth*65&&Mathf.Abs(p.z)<253;
         public int wearDay;
         public float RoadWear=>.018f+.019f*groundWet+.019f*snow+(Season==3?.012f:0);
+        public int assistedDay;
+        public bool RoadCall=>assistedDay!=day+1;
+        public bool Assist(SaveData s){
+            if(!RoadCall)return false;
+            assistedDay=day+1;s.money+=125;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
