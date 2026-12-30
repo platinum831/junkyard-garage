@@ -288,7 +288,27 @@ namespace JunkyardGarage
             c.diagnosed|=1<<i;c.inspections|=1<<i;
             Y.message=Catalog.problems[i].l+"   /   "+Observations[i];
         }
+        ProjectCar crusherCar;
+        int pressStroke;
+        void Crusher(ref float y,ProjectCar c){
+            if(crusherCar!=c||!Y.CanCrush(c))return;
+            int weight=Y.ScrapWeight(c);
+            Note(ref y,"SALVAGE PRESS   /   "+c.Name+"   /   "+weight+" kg");
+            Note(ref y,"Permanent removal after confirmation. Scrap pays $"+weight/5+(c.Off(17)?".":" plus one rebuildable engine core."));
+            Block(0,y,630,14,Slate);Block(0,y,210*pressStroke,14,Orange);y+=36;
+            if(Btn(0,y,260,"Cancel")){ClearPreview();GUIUtility.ExitGUI();}
+            if(pressStroke<3){
+                if(Btn(275,y,355,"Lower press   "+(pressStroke+1)+" / 3",true)){
+                    pressStroke++;PlayShopSound();GUIUtility.ExitGUI();
+                }
+            }else if(Btn(275,y,355,"Confirm permanent scrap",true)){
+                if(Y.Crush(Data,c)){selection=0;scroll=0;Changed();}
+                GUIUtility.ExitGUI();
+            }
+            y+=65;
+        }
         void Service(ref float y,ProjectCar c){
+            if(crusherCar==c&&Y.CanCrush(c)){Crusher(ref y,c);return;}
             bool active=c.uid==Y.active;
             if(!active){
                 TextAt(0,y,363,!c.Incomplete?(c.Type.c?"Heavy shop   /   Service":"Bay 01   /   First-person service"):"Parts off   /   Reassemble before use",17,Sea);
@@ -301,6 +321,9 @@ namespace JunkyardGarage
             if(c.bonus>0)Note(ref y,Wish(c));
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
+            if(Y.CanCrush(c))Row(ref y,"Crusher    /    $"+Y.ScrapWeight(c)/5,"Recycled so far   "+Y.scrapKg+" kg","Inspect scrap",()=>{
+                crusherCar=c;pressStroke=0;scroll=0;GUIUtility.ExitGUI();
+            });
             if(c.runInStage!=0)Note(ref y,c.RunInHint);
             if(c.Job&&c.Full)Note(ref y,c.roadVerified?"ROAD TEST    /    Passed":"Optional road test    /    Drive 100 m, reach 30 km/h and stop.");
             if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");

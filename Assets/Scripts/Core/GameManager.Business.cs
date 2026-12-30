@@ -125,6 +125,7 @@ namespace JunkyardGarage
             LeaveDesk();
         }
         void ClearPreview(){
+            crusherCar=null;pressStroke=0;
             if(preview){preview.gameObject.SetActive(false);Destroy(preview.gameObject);}
             previewCar=null;
             if(studio)studio.enabled=false;
@@ -175,6 +176,8 @@ namespace JunkyardGarage
                 floorFinish.SetVector("_Size",new Vector4(s.width/2,s.length/2,s.track/s.width,s.wheelBase/s.length));
                 studio.enabled=true;
             }
+            if(crusherCar!=null&&(workshop!=0||page!=1)){crusherCar=null;pressStroke=0;}
+            preview.transform.localScale=new Vector3(1,crusherCar==c?1-.26f*pressStroke:1,1);
             var bounds=preview.GetComponent<Renderer>().bounds;
             float radius=Mathf.Max(bounds.size.z,2,bounds.size.y*1.63f);
             var offset=Quaternion.Euler(0,-59f+Mathf.Sin(Time.unscaledTime*.35f)*26f,0)*new Vector3(.18f,.36f,1.33f);

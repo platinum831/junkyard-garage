@@ -544,6 +544,24 @@ namespace JunkyardGarage
             if(wreck==null){rollbackCargo=cargo;return null;}
             rollbackOwner=0;wallet.money+=250;return wreck;
         }
+        public int scrapKg,crushed;
+        public int ScrapWeight(ProjectCar c){
+            int weight=YardFleet.Class(c)==1?1180:760;
+            if(c.Off(17))weight-=170;
+            for(int i=0;i<4;i++)if(c.Off(i))weight-=20;
+            return Math.Max(100,Round(weight*(1-.45f*c.rust)));
+        }
+        public bool CanCrush(ProjectCar c)=>c!=null&&garage.Contains(c)&&c!=Active&&!c.Job&&!c.Type.c&&!c.Type.m&&
+            !c.onHook&&c.toolJob==0&&c.motorDepth==0&&c.uid!=rollbackOwner;
+        public bool Crush(SaveData data,ProjectCar c){
+            if(!CanCrush(c))return false;
+            int weight=ScrapWeight(c);
+            if(!c.Off(17))cores[4]++;
+            garage.Remove(c);crushed++;scrapKg+=weight;
+            data.money+=weight/5;
+            message="Recycled "+weight+" kg for $"+weight/5+".";
+            return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

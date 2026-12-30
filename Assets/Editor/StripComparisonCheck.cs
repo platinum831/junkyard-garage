@@ -23,6 +23,20 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var recycler=new YardEconomy{slots=2};
+            var wreck=recycler.RecoverFind(0);
+            var wallet=new SaveData{money=0};
+            int kg=recycler.ScrapWeight(wreck);
+            recycler.active=wreck.uid;
+            Require(!recycler.Crush(wallet,wreck),"Active car protected");
+            recycler.active=-1;wreck.fee=100;
+            Require(!recycler.Crush(wallet,wreck),"Customer protected");
+            wreck.fee=0;
+            Require(recycler.Crush(wallet,wreck)&&!recycler.Crush(wallet,wreck),"Scrap once");
+            Require(recycler.scrapKg==kg&&wallet.money==kg/5&&recycler.cores[4]==1&&recycler.garage.Count==0,"Scrap yields");
+            Debug.Log("PASS vehicle recycling");
+        }
+        {
             var towYard=new YardEconomy{slots=2,active=4};
             towYard.garage.Add(new ProjectCar{model=43,uid=4});
             var pay=new SaveData{money=0};
