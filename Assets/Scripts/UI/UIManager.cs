@@ -182,6 +182,10 @@ namespace JunkyardGarage
             if (driving)
             {
                 var car=game.Car;
+                if(car.BottleSeconds>=0){
+                    navHint.text=(car.Injecting?"BOOST":"N   Nitrous")+"   "+car.BottleSeconds.ToString("F1")+"s   /   "+
+                        (car.CoolantC>=108?"Too hot":car.BottleSeconds<=0?"Refill in Lab":"1800–6100 rpm");
+                }
                 int rpm=Mathf.RoundToInt(car.EngineRpm);
                 gearReadout.text=car.ForwardSpeed<-.2f?"R":car.ChangingGear?"-":car.BoxIndex==0?"D":car.DriveGear.ToString();
                 rpmReadout.text=rpm+" RPM";

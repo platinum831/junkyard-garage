@@ -496,6 +496,16 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var gas=new ProjectCar{nitrousKit=true,bottle=8};
+            Require(gas.Inject(true,1,1,0,900)==1&&gas.bottle==8,"Stationary lock");
+            Require(gas.Inject(true,1,1,15,3000)>1.34f&&gas.bottle==7,"Nitrous flow");
+            gas.coolantC=112;
+            Require(gas.Inject(true,1,1,18,3000)==1&&gas.bottle==7,"Thermal interlock");
+            gas.coolantC=80;gas.bottle=.5f;
+            Require(gas.Inject(true,1,1,15,3000)<1.2f&&gas.bottle==0&&gas.Inject(true,1,1,15,3000)==1,"Finite bottle");
+            Debug.Log("PASS nitrous delivery");
+        }
+        {
             var hotMotor=new ProjectCar{induction=1};
             var cooled=new ProjectCar{induction=1,cooling=2};
             for(int tick=0;tick<100;tick++){

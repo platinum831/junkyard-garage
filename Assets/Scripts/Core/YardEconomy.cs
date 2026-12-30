@@ -273,6 +273,16 @@ namespace JunkyardGarage
             float removal=(.042f+air*.016f+cooling*.025f)*(leak?.32f:1);
             coolantC=Mathf.Clamp(coolantC+dt*(heat-Mathf.Max(0,coolantC-75)*removal),20,140);
         }
+        public bool nitrousKit;
+        public float bottle;
+        public float Inject(bool held,float dt,float throttle,float speed,float rpm){
+            if(!held||!nitrousKit||runInStage!=0||coolantC>=108||bottle<=0||
+                dt<=0||throttle<.8f||speed<4||rpm<1800||rpm>6100)return 1;
+            float used=Mathf.Min(dt,bottle);
+            bottle-=used;
+            coolantC+=used*2.5f;
+            return 1+.35f*used/dt;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

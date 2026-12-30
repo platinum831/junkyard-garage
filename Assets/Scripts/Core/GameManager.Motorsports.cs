@@ -96,6 +96,12 @@ namespace JunkyardGarage {
             c.cooling==2?"Max cooling":"Upgrade $"+coolPrice,()=>{
                 if(Y.Pay(Data,coolPrice,c))c.cooling++;
             },CanSwap(c)&&c.cooling<2&&Data.money>=coolPrice);
+        int gasCost=c.nitrousKit?Mathf.CeilToInt((8-c.bottle)*10):640;
+        Row(ref y,c.nitrousKit?"Nitrous   /   "+c.bottle.ToString("F1")+" s left":"Nitrous kit   /   8 seconds",
+            "Hold N at full throttle, 1800–6100 rpm.",
+            gasCost==0?"Full":(c.nitrousKit?"Refill $":"Install $")+gasCost,()=>{
+                if(Y.Pay(Data,gasCost,c)){c.nitrousKit=true;c.bottle=8;}
+            },gasCost>0&&CanSwap(c)&&Data.money>=gasCost);
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

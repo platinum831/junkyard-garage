@@ -39,6 +39,10 @@ namespace JunkyardGarage
         int cog;
         float shiftLeft;
         public int DriveGear=>cog+1;
+        bool nitrousHeld;
+        float shot=1;
+        public float BottleSeconds=>tuning!=null&&tuning.nitrousKit?tuning.bottle:-1;
+        public bool Injecting=>shot>1;
         public float CoolantC=>tuning==null?0:tuning.coolantC;
         public float EngineRpm{get;private set;}
         public bool ChangingGear=>shiftLeft>0;
@@ -74,7 +78,7 @@ namespace JunkyardGarage
         float ThroughClutch(float wheelTorque,float throttle,float dt){
             ClutchSlip=0;
             if(wheelTorque!=0 && tuning!=null && !tuning.Type.m && !tuning.Type.c){
-                float demand=GameBalance.EngineTorque(Spec,state)*tuning.PowerFactor(EngineRpm)*Mathf.Abs(throttle);
+                float demand=GameBalance.EngineTorque(Spec,state)*tuning.PowerFactor(EngineRpm)*shot*Mathf.Abs(throttle);
                 float capacity=Spec.torque*tuning.ClutchLimit;
                 if(demand>capacity)ClutchSlip=1-capacity/demand;
             }
@@ -307,6 +311,7 @@ namespace JunkyardGarage
                 handbrake = GameKeys.Held(KeyCode.Space);
             }
 
+            nitrousHeld=active&&!handbrake&&GameKeys.Held(KeyCode.N);
             DriveStep(active,throttle,steerInput,handbrake,bike,dt);
         }
 
@@ -315,6 +320,7 @@ namespace JunkyardGarage
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             float driveFactor=TransmissionTorque(dt,topSpeed);
             if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
+            shot=tuning==null?1:tuning.Inject(active&&nitrousHeld&&!ChangingGear,dt,throttle,ForwardSpeed,EngineRpm);
             float reverseLimit=topSpeed*.45f;
             var ratios=Boxes[BoxIndex].ratios;
             topSpeed/=ratios[ratios.Length-1];
@@ -332,7 +338,7 @@ namespace JunkyardGarage
             if (active)
             {
                 float rearTorque = GameBalance.EngineTorque(Spec, state)*(tuning?.gear==1?1.2f:tuning?.gear==2?.86f:1f);
-                if(tuning!=null)rearTorque*=tuning.PowerFactor(EngineRpm);
+                if(tuning!=null)rearTorque*=tuning.PowerFactor(EngineRpm)*shot;
                 frontBrake = 0f;
                 rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 
