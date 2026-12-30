@@ -134,7 +134,7 @@ Start in a rental, earn certifications and separate personal spending from the b
 - **Playtest** · Mechanic training and certifications — Enroll at Technical college in Personal life for $120. Finish three matching repairs yourself for 15 percent off that specialty. Employee repairs do not count.
 - **Playtest** · Character clothing and protective equipment — Choose a jacket in the wardrobe. Paid colors cost $45 each. Buy the $95 visor and toggle it to reduce the flash and glare during welding.
 - **Playtest** · Optional hunger, fatigue and sleep — Enable hunger and fatigue in Personal life. Eat for $8 and rest in a bed or end the day. Walking and running slow above 65 percent hunger or fatigue. Disabled by default.
-- **Planned** · Personal and business bank accounts
+- **Playtest** · Personal and business bank accounts — P / Banking moves money between business and personal balances. Personal starts at zero. Fund rent before midnight. Personal car sales credit only your personal account.
 
 ## 10. Advanced vehicle simulation
 

@@ -1080,7 +1080,26 @@ namespace JunkyardGarage
         public int furniture;
         public static readonly int[] DecorPrice={220,160,95,65};
         public static readonly string[] Furnish={"Bed","Sofa","Dining table","Reading lamp"};
-        public bool PersonalPay(SaveData s,int price)=>Pay(s,price);
+        public int personalCash;
+        public bool PersonalPay(SaveData s,int price){
+            if(price<0||personalCash<price){
+                message="Not enough personal funds. Transfer in Personal life / Banking.";return false;
+            }
+            personalCash-=price;return true;
+        }
+        public bool TransferCash(SaveData s,int amount,bool toPersonal){
+            if(amount<=0)return false;
+            if(toPersonal){
+                if(amount>int.MaxValue-personalCash||!Pay(s,amount))return false;
+                personalCash+=amount;
+            }else{
+                if(!PersonalPay(s,amount))return false;
+                s.money+=amount;
+            }
+            TextPhone("Transfer $"+amount+" to "+(toPersonal?"personal":"business")+". Personal balance $"+personalCash);
+            message="Transfer complete. Business $"+Mathf.FloorToInt(s.money)+" / personal $"+personalCash;
+            return true;
+        }
         public bool BuyHome(SaveData s){
             if(homeowner||!PersonalPay(s,4800))return false;
             tenant=false;homeowner=true;message="Home purchased. Find it on M.";return true;
@@ -1098,9 +1117,9 @@ namespace JunkyardGarage
         public void CollectRent(SaveData wallet){
             if(!tenant||day<rentDay)return;
             if(PersonalPay(wallet,35))rentDay=day+1;
-            else tenant=false;
+            else{tenant=false;TextPhone("Lease ended. Rent requires $35 in personal funds.");}
         }
-        public void PersonalCredit(SaveData wallet,int amount){wallet.money+=amount;}
+        public void PersonalCredit(SaveData wallet,int amount){personalCash+=amount;}
         public int Retail(int model)=>Math.Max(600,C.cars[model].v);
         public ProjectCar BuyPersonal(SaveData wallet,int model){
             if(model<0||model>=C.cars.Length||C.cars[model].c||RoadCount>=slots||!PersonalPay(wallet,Retail(model)))return null;

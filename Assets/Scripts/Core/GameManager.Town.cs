@@ -426,6 +426,22 @@ namespace JunkyardGarage
                 RefreshTown();
             },available&&(pending?ticket.choice==option&&ticket.Ready:cost==0||Data.money>=cost&&Y.Freight.Count<16));
         }
+        int transferAmount=100;
+        void Banking(ref float y){
+            Note(ref y,"BANKING   /   Personal $"+Y.personalCash+"     Business $"+Mathf.FloorToInt(Data.money));
+            int[] choices={10,35,100,500,1000,5000};
+            for(int i=0;i<choices.Length;i++)
+                if(Btn(i*104,y,99,"$"+choices[i],transferAmount==choices[i]))transferAmount=choices[i];
+            y+=47;
+            if(Btn(0,y,307,"To personal $"+transferAmount,false,Data.money>=transferAmount)){
+                Y.TransferCash(Data,transferAmount,true);Changed();GUIUtility.ExitGUI();
+            }
+            if(Btn(312,y,307,"To business $"+transferAmount,false,Y.personalCash>=transferAmount)){
+                Y.TransferCash(Data,transferAmount,false);Changed();GUIUtility.ExitGUI();
+            }
+            y+=50;
+            Note(ref y,"Personal pays rent, home, meals, tuition, clothing, phone fuel and personal vehicles. Shop work uses business funds.");
+        }
         bool lifeScreen;
         static readonly Vector3 Residence=new Vector3(-74,0,46);
         void LifeDesk(ref float y){
@@ -433,7 +449,9 @@ namespace JunkyardGarage
                 phoneOpen=!phoneOpen;scroll=0;GUIUtility.ExitGUI();
             }
             y+=50;
+            Note(ref y,"Personal $"+Y.personalCash+" / Business $"+Mathf.FloorToInt(Data.money));
             if(phoneOpen){PhoneDesk(ref y);return;}
+            Banking(ref y);
             Row(ref y,"Optional hunger and fatigue","Above 65 percent, walking and running slow down.",Y.needsEnabled?"Disable":"Enable",()=>Y.needsEnabled=!Y.needsEnabled);
             if(Y.needsEnabled)Row(ref y,"Hunger "+Mathf.RoundToInt(Y.hunger)+"% / fatigue "+Mathf.RoundToInt(Y.fatigue)+"%",
                 "Meals restore 60 hunger. Rest at a bed or end the day.","Eat $8",()=>Y.Meal(Data),Y.hunger>0);
@@ -545,6 +563,7 @@ namespace JunkyardGarage
                     if(Y.AcceptBid(Data,car))RefreshTown();
                 },car!=Y.Active&&car!=payload&&car.Full&&!car.Incomplete&&!car.NeedsRetest&&!Y.Freight.Exists(b=>b.owner==car.uid));
             }
+            Banking(ref y);
             // Phone apps
             Note(ref y,"Messages / newest first");
             if(Y.inbox!=null)foreach(var sms in Y.inbox)Note(ref y,sms);

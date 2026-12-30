@@ -25,74 +25,85 @@ public static class StripComparisonCheck {
         {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
+            Require(!profile9.PersonalPay(bank9,1)&&!profile9.TransferCash(bank9,-2,true),"No personal overdraft");
+            Require(profile9.TransferCash(bank9,500,true)&&profile9.personalCash==500&&bank9.money==19500,"Draw funds");
+            Require(profile9.Enroll(bank9,0)&&bank9.money==19500&&profile9.personalCash==380,"Personal tuition");
+            Require(!profile9.TransferCash(bank9,381,false)&&profile9.TransferCash(bank9,100,false)&&bank9.money==19600,"Deposit guard");
+            var loaded9=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(profile9));
+            Require(loaded9.personalCash==280&&loaded9.enrolled==1&&loaded9.inbox.Count==2,"Account persistence");
+            Debug.Log("PASS Phase 9 player life");
+        }
+        {
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
+            var bank9=new SaveData{money=20000};
             profile9.AwakeHours(24);Require(profile9.hunger==0&&profile9.PaceFactor==1,"Optional needs default");
             profile9.needsEnabled=true;profile9.AwakeHours(24);
             Require(profile9.PaceFactor<.6f&&profile9.Meal(bank9)&&profile9.hunger==40,"Hunger and meal");
-            profile9.Slept(8);Require(profile9.fatigue==0&&profile9.PaceFactor==1&&bank9.money==19992,"Sleep recovery");
+            profile9.Slept(8);Require(profile9.fatigue==0&&profile9.PaceFactor==1&&profile9.personalCash==19992,"Sleep recovery");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
-            Require(profile9.Dress(bank9,1)&&profile9.Dress(bank9,0)&&profile9.Dress(bank9,1)&&bank9.money==19955,"Jacket purchase once");
-            Require(profile9.Dress(bank9,3)&&profile9.visor&&profile9.Dress(bank9,3)&&!profile9.visor&&bank9.money==19860,"Visor toggle");
+            Require(profile9.Dress(bank9,1)&&profile9.Dress(bank9,0)&&profile9.Dress(bank9,1)&&profile9.personalCash==19955,"Jacket purchase once");
+            Require(profile9.Dress(bank9,3)&&profile9.visor&&profile9.Dress(bank9,3)&&!profile9.visor&&profile9.personalCash==19860,"Visor toggle");
             var skin9=game.Player.GetComponentInChildren<SkinnedMeshRenderer>(true);
             game.Player.WearJacket(2);
             Require(skin9&&System.Array.Exists(skin9.sharedMesh.colors32,v=>v.r==245&&v.g==213&&v.b==43),"Visible jacket");
             game.Player.WearJacket(0);
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
             Require(profile9.Enroll(bank9,1)&&!profile9.Enroll(bank9,1),"One tuition fee");
             for(int i9=0;i9<4;i9++){
                 var training9=new ProjectCar{model=0};training9.issues.Add(6);training9.issues.Add(4);
                 profile9.Fix(bank9,training9,6,true,i9==0);
             }
-            Require(profile9.hoursLogged[1]==3&&profile9.TrainingRate(6)==.85f&&profile9.TrainingRate(4)==1&&bank9.money==19880,"Personal certification only");
+            Require(profile9.hoursLogged[1]==3&&profile9.TrainingRate(6)==.85f&&profile9.TrainingRate(4)==1&&profile9.personalCash==19880,"Personal certification only");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
-            bank9.money=profile9.ListingCost(2);
+            profile9.personalCash=profile9.ListingCost(2);
             var listed9=profile9.BuyListing(bank9,2);
-            Require(listed9!=null&&listed9.Full&&profile9.ListingSold(2)&&bank9.money==0,"Marketplace purchase");
-            Require(profile9.AcceptBid(bank9,listed9)&&!profile9.AcceptBid(bank9,listed9)&&bank9.money==profile9.PrivateBid(listed9),"Single private payment");
+            Require(listed9!=null&&listed9.Full&&profile9.ListingSold(2)&&profile9.personalCash==0,"Marketplace purchase");
+            Require(profile9.AcceptBid(bank9,listed9)&&!profile9.AcceptBid(bank9,listed9)&&profile9.personalCash==profile9.PrivateBid(listed9),"Single private payment");
             profile9.day++;Require(!profile9.ListingSold(2),"Fresh listings");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
             var ride9=new ProjectCar{model=0,uid=9,fuelUsed=8};
             profile9.garage.Add(ride9);profile9.active=9;
-            Require(profile9.CallFuel(bank9)&&ride9.fuelUsed==3&&bank9.money==19975,"Phone delivery");
+            Require(profile9.CallFuel(bank9)&&ride9.fuelUsed==3&&profile9.personalCash==19975,"Phone delivery");
             ride9.fuelUsed=10;Require(!profile9.CallFuel(bank9),"Daily service");
             for(int j=0;j<15;j++)profile9.TextPhone("SMS "+j);
             Require(profile9.inbox.Count==12&&profile9.inbox[0].EndsWith("14"),"Phone message history");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
-            int retail9=profile9.Retail(0);bank9.money=retail9;profile9.slots=1;
+            int retail9=profile9.Retail(0);profile9.personalCash=retail9;profile9.slots=1;
             var car9=profile9.BuyPersonal(bank9,0);
-            Require(car9.personal&&car9.Full&&bank9.money==0&&!profile9.CanCrush(car9),"Personal purchase");
+            Require(car9.personal&&car9.Full&&profile9.personalCash==0&&!profile9.CanCrush(car9),"Personal purchase");
             profile9.active=car9.uid;profile9.Sell(bank9,car9);Require(profile9.Active==car9,"Active vehicle protected");
-            profile9.active=-1;profile9.Sell(bank9,car9);Require(bank9.money==profile9.Price(car9)&&profile9.sold==0,"Personal sale");
+            profile9.active=-1;profile9.Sell(bank9,car9);Require(profile9.personalCash==profile9.Price(car9)&&profile9.sold==0,"Personal sale");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
-            Require(profile9.Lease(bank9,true)&&bank9.money==20000,"First rental day free");
+            Require(profile9.Lease(bank9,true)&&profile9.personalCash==20000,"First rental day free");
             profile9.day++;profile9.CollectRent(bank9);profile9.CollectRent(bank9);
-            Require(profile9.tenant&&bank9.money==19965,"Daily rent once");
-            bank9.money=0;profile9.day++;profile9.CollectRent(bank9);
-            Require(!profile9.tenant&&bank9.money==0,"No negative rent balance");
+            Require(profile9.tenant&&profile9.personalCash==19965,"Daily rent once");
+            profile9.personalCash=0;profile9.day++;profile9.CollectRent(bank9);
+            Require(!profile9.tenant&&profile9.personalCash==0,"No negative rent balance");
         }
         {
-            var profile9=new YardEconomy{day=1,slots=2};
+            var profile9=new YardEconomy{day=1,slots=2,personalCash=20000};
             var bank9=new SaveData{money=20000};
             Require(!profile9.FurnishHome(bank9,0)&&profile9.BuyHome(bank9)&&!profile9.BuyHome(bank9),"House deed");
             for(int j9=0;j9<4;j9++)Require(profile9.FurnishHome(bank9,j9)&&!profile9.FurnishHome(bank9,j9),"Furniture placement");
-            Require(profile9.furniture==15&&bank9.money==14660,"Home balance");
+            Require(profile9.furniture==15&&profile9.personalCash==14660,"Home balance");
         }
         {
             var ledger8=new YardEconomy{day=1};

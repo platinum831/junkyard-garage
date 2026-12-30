@@ -55,6 +55,8 @@ namespace JunkyardGarage {
         }
         StartCareer(practiceDifficulty,practiceTarget);
         if(startRental&&Y.Lease(Data,true)){
+            Y.TextPhone("Welcome home! First day free. Transfer $35 to personal before midnight for the next day.");
+            Y.message="First day free. P / Banking to fund tomorrow's $35 apartment rent.";
             Player.Teleport(Apartment+Vector3.up*.12f,180);
             RefreshTown();SaveProgress(false);
         }
