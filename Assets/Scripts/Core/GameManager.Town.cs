@@ -93,7 +93,73 @@ namespace JunkyardGarage
                 for(int j=-1;j<=1;j+=2)Piece(a,new Vector3(.296f*j,1,0),new Vector3(.145f,.58f,.194f),Catalog.paints[i%6].c);
             }
         BuildLakes(root);
+            BuildPumps(root);
             Decorate(root);
+        }
+        static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
+        int nozzle=-1;
+        LineRenderer hoseLine;
+        Transform nozzleGrip;
+        float pumped;
+        void BuildPumps(Transform root){
+            nozzle=-1;
+            foreach(var p in Pumps){
+                Piece(root,p+Vector3.up*.06f,new Vector3(2,.12f,2),0x727577);
+                var pump=Piece(root,p+Vector3.up*.99f,new Vector3(.84f,1.8f,.7f),0xb63922);
+                pump.AddComponent<BoxCollider>();
+                Piece(root,p+Vector3.up*1.38f,new Vector3(.9f,.55f,.76f),0x132d33);
+                Piece(root,p+Vector3.up*2.95f,new Vector3(3,.21f,3),0xffb624);
+                Piece(root,p+Vector3.up*2.32f,new Vector3(.18f,1,.18f),0x41444b);
+                Plaque(root,p+new Vector3(0,1.4f,-.39f),180,.78f,.33f,"$2 / L");
+            }
+            nozzleGrip=RigNode("Pump nozzle",root);
+            Piece(nozzleGrip,Vector3.zero,new Vector3(.08f,.19f,.1f),0x129463);
+            Piece(nozzleGrip,new Vector3(0,.1f,.1f),new Vector3(.04f,.04f,.26f),0xb6c0c4);
+            hoseLine=nozzleGrip.gameObject.AddComponent<LineRenderer>();
+            hoseLine.positionCount=3;hoseLine.widthMultiplier=.038f;
+            hoseLine.sharedMaterial=Mat.Lit(YardFleet.Tint(0x14171b));
+            nozzleGrip.gameObject.SetActive(false);
+        }
+        int PumpNear(){
+            if(driving||!Player||Y?.Active==null||!Car)return -1;
+            for(int i=0;i<Pumps.Length;i++)
+                if(GameBalance.FlatDistance(Player.transform.position,Pumps[i])<2.4f)return i;
+            return -1;
+        }
+        bool AtFiller()=>GameBalance.FlatDistance(Player.transform.position,Car.transform.position)<3.3f;
+        string PumpHint(){
+            if(Y?.Active==null||!Car||!Player||driving)return null;
+            if(nozzle>=0)return (AtFiller()?"Hold LMB to pump":"Walk to vehicle")+"   /   "+pumped.ToString("F1")+" L   $"+(2*pumped).ToString("F2")+"   /   E return";
+            if(PumpNear()>=0)return "E   Take nozzle   /   $2 per litre   /   Park within 7 m";
+            return AtFiller()&&Y.Active.Litres<=0?"E   Emergency 2 L reserve":null;
+        }
+        void ReturnNozzle(){
+            nozzle=-1;if(nozzleGrip)nozzleGrip.gameObject.SetActive(false);SaveProgress(false);
+        }
+        bool PumpControl(){
+            if(nozzle<0){
+                if(driving||Y.Active==null||!Car||!Player||!GameKeys.Down(KeyCode.E))return false;
+                int i=PumpNear();
+                if(i<0){
+                    if(!AtFiller()||Y.Active.Litres>0)return false;
+                    Y.Active.fuelUsed=Y.Active.Tank-2;SaveProgress(false);UI.ShowToast("2 L reserve added. Find Fuel on M.",3);return true;
+                }
+                if(GameBalance.FlatDistance(Car.transform.position,Pumps[i])>7){UI.ShowToast("Move the vehicle closer.",2);return true;}
+                nozzle=i;pumped=0;nozzleGrip.gameObject.SetActive(true);return true;
+            }
+            Vector3 anchor=Pumps[nozzle]+Vector3.up*1.2f;
+            if(driving||!Car||Y.Active==null||GameKeys.Down(KeyCode.E)||GameKeys.Down(KeyCode.Escape)||
+               GameKeys.Down(KeyCode.F)||GameKeys.Down(KeyCode.B)||Vector3.Distance(Player.transform.position,anchor)>8){
+                ReturnNozzle();return true;
+            }
+            var end=camComponent.transform.TransformPoint(.19f,-.13f,.52f);
+            nozzleGrip.SetPositionAndRotation(end,camComponent.transform.rotation);
+            hoseLine.SetPosition(0,anchor);hoseLine.SetPosition(1,(anchor+end)/2-Vector3.up*.55f);hoseLine.SetPosition(2,end);
+            if(AtFiller()&&Input.GetMouseButton(0)){
+                pumped+=Y.Active.Refuel(Data,Time.deltaTime);
+                if(Y.Active.fuelUsed<=0||Data.money<=0){ReturnNozzle();UI.ShowToast("Pump stopped   /   "+pumped.ToString("F1")+" L",3);}
+            }
+            return false;
         }
         void Decorate(Transform r){
             bool Has(int i)=>(Y.decor&(1<<i))!=0;

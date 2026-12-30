@@ -43,6 +43,7 @@ namespace JunkyardGarage
         float shot=1;
         public float BottleSeconds=>tuning!=null&&tuning.nitrousKit?tuning.bottle:-1;
         public bool Injecting=>shot>1;
+        public float FuelRemaining=>tuning?.Litres??-1;
         public float CoolantC=>tuning==null?0:tuning.coolantC;
         public float EngineRpm{get;private set;}
         public bool ChangingGear=>shiftLeft>0;
@@ -328,6 +329,10 @@ namespace JunkyardGarage
         private void DriveStep(bool active,float throttle,float steerInput,bool handbrake,bool bike,float dt)
         {
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
+            if(active&&tuning!=null){
+                tuning.Burn(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle));
+                if(tuning.Litres<=0)throttle=0;
+            }
             float driveFactor=TransmissionTorque(dt,topSpeed);
             if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
             shot=tuning==null?1:tuning.Inject(active&&nitrousHeld&&!ChangingGear,dt,throttle,ForwardSpeed,EngineRpm);

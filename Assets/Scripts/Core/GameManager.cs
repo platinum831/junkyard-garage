@@ -932,6 +932,7 @@ namespace JunkyardGarage
         private void UpdatePrompt()
         {
             PromptText = "";
+            var fuelHint=PumpHint();if(fuelHint!=null){PromptText=fuelHint;return;}
             var foundHint=FindPrompt();
             if(foundHint!=null){PromptText=foundHint;return;}
             if(InteriorAction(false))return;

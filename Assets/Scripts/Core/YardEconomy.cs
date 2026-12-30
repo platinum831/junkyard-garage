@@ -324,6 +324,19 @@ namespace JunkyardGarage
             return null;
         }
         public bool RoadLegal=>!Salvage||inspectedDay>0&&InspectionFault()==null;
+        public float fuelUsed;
+        public float Tank=>Type.m?18:Type.c?90:50;
+        public float Litres=>Mathf.Max(0,Tank-fuelUsed);
+        public void Burn(float metres,float throttle){
+            if(metres<=0||throttle<=0)return;
+            fuelUsed=Mathf.Min(Tank,fuelUsed+metres*(.001f+.002f*throttle));
+        }
+        public float Refuel(SaveData wallet,float seconds){
+            if(seconds<=0||wallet.money<=0)return 0;
+            float delivered=Mathf.Min(fuelUsed,seconds*4,wallet.money/2f);
+            fuelUsed-=delivered;wallet.money=Mathf.Max(0,wallet.money-2*delivered);
+            return delivered;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

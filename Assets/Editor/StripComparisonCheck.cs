@@ -23,6 +23,17 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var tank=new ProjectCar{model=34};
+            var wallet=new SaveData{money=6};
+            tank.Burn(2000,1);
+            Require(tank.Litres==44&&tank.Refuel(wallet,1)==3&&wallet.money==0,"Metered fuel");
+            wallet.money=100;
+            float dispensed=tank.Refuel(wallet,10);
+            Require(Mathf.Abs(dispensed-3)<.0001f&&Mathf.Abs(wallet.money-94)<.0001f&&tank.fuelUsed==0&&tank.Litres==50,"Auto shutoff "+dispensed.ToString("R")+" / "+wallet.money.ToString("R"));
+            tank.Burn(50000,1);Require(tank.Litres==0,"Empty tank");
+            Debug.Log("PASS manual pump");
+        }
+        {
             float dryWear=yard.RoadWear;
             yard.groundWet=1;yard.snow=1;
             Require(yard.RoadWear>dryWear,"Weather increases wear");
