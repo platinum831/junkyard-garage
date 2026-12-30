@@ -420,8 +420,17 @@ namespace JunkyardGarage
                 }
                 if(!fixedPart&&!c.materials&&Reusable(i)){
                     var order=Y.Pending(c,i);
-                    if(order==null)Row(ref y,p.l+" / physical part","Collect from Parts Dock (-47, -13)","Order $"+Mathf.Max(1,cost),()=>{Y.OrderPart(Data,c,i);RefreshTown();},Data.money>=Mathf.Max(1,cost)&&Y.Freight.Count<16);
-                    else{
+                    if(order==null){
+                        if(selectedBuyer!=c){selectedBuyer=c;catalogFit=c.model;}
+                        int fit=catalogFit;
+                        Row(ref y,"Fitment / "+Catalog.cars[fit].n,fit==c.model?"Matches project":"Different model / will not fit","Next model",()=>catalogFit=(fit+1)%Catalog.cars.Length);
+                        if(fit!=c.model)Row(ref y,"Recommended",c.Name,"Reset fit",()=>catalogFit=c.model);
+                        Row(ref y,p.l+" / physical part","Collect from Parts Dock (-47, -13)","Order $"+Mathf.Max(1,cost),()=>{Y.OrderPart(Data,c,i,fit);RefreshTown();},Data.money>=Mathf.Max(1,cost)&&Y.Freight.Count<16);
+                    }
+                    else if(order.model!=c.model){
+                        Row(ref y,"Wrong fit / "+Catalog.cars[order.model].n,"At dock press Shift + E on parcel to return","Mismatch",()=>{},false);
+                        continue;
+                    }else{
                         Row(ref y,order.Label,"Paid $"+order.price+" / "+(order.Ready?"Ready":"Deliver to bench"),order.Ready?"Fit order":order.unpacked?"Transport":"E to unpack",()=>{Y.InstallOrder(Data,c,order);RefreshTown();},order.Ready&&Y.tools[p.tool]>0);
                         continue;
                     }

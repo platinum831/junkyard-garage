@@ -966,13 +966,14 @@ namespace JunkyardGarage
         public List<Shipment> Freight=>consignments??(consignments=new List<Shipment>());
         public int nextShipment;
         public Shipment Pending(ProjectCar car,int part)=>Freight.Find(v=>v.owner==car.uid&&v.part==part);
-        public Shipment OrderPart(SaveData wallet,ProjectCar car,int part){
+        public Shipment OrderPart(SaveData wallet,ProjectCar car,int part,int model=-1){
+            if(model< -1||model>=C.cars.Length)return null;
             if(!garage.Contains(car)||!car.issues.Contains(part)||car.done.Contains(part)||car.materials||Pending(car,part)!=null)return null;
             int slot=0;
             while(Freight.Exists(box=>box.slot==slot))slot++;
             int price=Math.Max(1,FixCost(car,part));
             if(slot>=16||!Pay(wallet,price))return null;
-            var box=new Shipment{id=++nextShipment,owner=car.uid,model=car.model,part=part,price=price,slot=slot};
+            var box=new Shipment{id=++nextShipment,owner=car.uid,model=model<0?car.model:model,part=part,price=price,slot=slot};
             Freight.Add(box);message=box.Label+" delivered to Parts Dock. M for map.";return box;
         }
         public bool InstallOrder(SaveData wallet,ProjectCar car,Shipment box){
@@ -1009,6 +1010,11 @@ namespace JunkyardGarage
         public bool LoadBed(Shipment box,ProjectCar truck,Vector3 bed){
             if(box==null||HeldPart!=box||TruckCargo!=null||truck==null||truck.Type.c)return false;
             box.ground=bed;box.carrier=truck.uid;box.place=5;box.straps=0;return true;
+        }
+        public bool RefundOrder(SaveData wallet,Shipment box,Vector3 pos){
+            if(!Freight.Contains(box)||GameBalance.FlatDistance(pos,box.place==0?box.Origin:Shipment.Dock)>4)return false;
+            if(box.place!=0&&box.place!=1&&box.place!=3&&!(box.place==9&&GameBalance.FlatDistance(box.ground,Shipment.Dock)<4))return false;
+            wallet.money+=box.price;Freight.Remove(box);return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

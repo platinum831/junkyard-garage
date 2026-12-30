@@ -119,7 +119,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 - **Playtest** · Organize shelves, cabinets and storage containers — South of receiving at z=-22, use E to store a carried part on the shelf, in the cabinet or container. Each holds four items. Look down to select a lower slot.
 - **Playtest** · Secure cargo with ratchet straps — Carry a part or roll a hoist to an active tow-capable truck. Press E at the bed to load, E twice to tighten both straps and Left Shift + E to unload.
 - **Playtest** · Lose unsecured cargo while driving — Hard braking, cornering and speed can dislodge an unsecured order. Two straps prevent loss. Find dropped cargo on M and recover it with E.
-- **Planned** · Order incorrect parts and return them
+- **Playtest** · Order incorrect parts and return them — Select a model before ordering. Wrong fitment blocks installation. At the dock, hold Left Shift and press E on the box or carry an opened item back to the dock sign for a full refund.
 - **Planned** · Maintain a computerized inventory system
 
 ## 9. Player life and progression

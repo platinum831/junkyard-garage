@@ -305,6 +305,9 @@ namespace JunkyardGarage
                 if(distance<range){range=distance;near=package;}
             }
             var held=Y.HeldPart;
+            var returned=held??near;
+            if(returned!=null&&GameKeys.Held(KeyCode.LeftShift)&&GameKeys.Down(KeyCode.E)&&Y.RefundOrder(Data,returned,pos))
+                return UpdateShipment("Refunded $"+returned.price+" for "+returned.Label);
             if(held!=null){
                 var forward=Player.transform.forward;
                 if(held.visual){
@@ -384,6 +387,8 @@ namespace JunkyardGarage
             }
             trackedShipment=cargoBox.id;trackingSpeed=true;previousTruckVelocity=velocity;
         }
+        ProjectCar selectedBuyer;
+        int catalogFit;
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);

@@ -29,6 +29,19 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            var mismatch8=ledger8.OrderPart(cash8,auto8,1,1);
+            mismatch8.Unpack();mismatch8.SetDown(YardEconomy.Shipment.Bench);
+            Require(!ledger8.InstallOrder(cash8,auto8,mismatch8)&&!ledger8.RefundOrder(cash8,mismatch8,Vector3.zero),"Mismatch blocked");
+            ledger8.TakePart(mismatch8);
+            Require(ledger8.RefundOrder(cash8,mismatch8,YardEconomy.Shipment.Dock)&&!ledger8.RefundOrder(cash8,mismatch8,YardEconomy.Shipment.Dock)&&cash8.money==30000,"Return once");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var slip8=new YardEconomy.Shipment{place=5};
             Require(!slip8.ShiftCargo(15,1,5)&&slip8.ShiftCargo(65,10,1),"Unsecured cargo loss");
             slip8.Ratchet();Require(!slip8.ShiftCargo(65,6,1)&&slip8.ShiftCargo(110,18,1),"Single strap limits");
