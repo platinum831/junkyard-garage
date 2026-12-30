@@ -102,7 +102,7 @@ namespace JunkyardGarage {
             gasCost==0?"Full":(c.nitrousKit?"Refill $":"Install $")+gasCost,()=>{
                 if(Y.Pay(Data,gasCost,c)){c.nitrousKit=true;c.bottle=8;}
             },gasCost>0&&CanSwap(c)&&Data.money>=gasCost);
-        Note(ref y,"SUSPENSION    /    Change axle heights separately. Spring and damper rates are in Race.");
+        Note(ref y,"SUSPENSION    /    Change axle heights separately. Spring and damper rates are in Service.");
         for(int i=0;i<4;i++){
             int id=i,price=(c.ownedSuspension&(1<<i))!=0?0:new[]{0,260,420,680}[i];
             Row(ref y,new[]{"Factory","Street   −35 mm","Trail   +60 mm","Long travel   +120 mm"}[i],

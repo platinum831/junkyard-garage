@@ -48,7 +48,7 @@ Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 - **Playtest** · Differential swaps and locking differentials — Lab → Rear differential. Choose open, limited slip or a selectable locker. Press K at 10 km/h or slower to switch the locker.
 - **Playtest** · Engine overheating and cooling upgrades — Watch coolant temperature while driving. Above 108°C, ease off to restore power. Fit twin fans and an alloy radiator in the Lab.
 - **Playtest** · Functional nitrous systems — Install or refill an eight-second bottle in the Lab. Hold N at full throttle between 1800 and 6100 rpm once moving. Overheating and break-in disable injection.
-- **Playtest** · Custom suspension and lift kits — Lab → Suspension. Fit street, trail or long-travel kits and trim front and rear height independently by up to 20 mm.
+- **Playtest** · Custom suspension and lift kits — Lab → Suspension. Fit street, trail or long-travel kits and trim front and rear height independently by up to 20 mm. Adjust springs and damping in Service.
 
 ## 4. Recovery and salvage
 
