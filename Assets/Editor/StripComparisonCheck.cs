@@ -27,6 +27,29 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            float delivery10=sim10.FuelStep(.02f,2500,1,18,0);
+            Require(delivery10>.99f&&sim10.returnRate>0&&Mathf.Abs(sim10.fuelUsed-.02f*sim10.injectedRate)<.00001f,"Regulated feed and return balance");
+            sim10.ToggleLine(1);
+            Require(sim10.FuelStep(.02f,3000,1,18,0)==0&&sim10.feedRate==0,"Relay cut");
+            sim10.ToggleLine(1);sim10.filterClog=1;
+            for(int i=0;i<100;i++)delivery10=sim10.FuelStep(.02f,4500,1,25,0);
+            Require(delivery10<.4f,"Restricted supply");
+            sim10.FuelRepair(1);
+            for(int i=0;i<70;i++)delivery10=sim10.FuelStep(.02f,2000,.25f,10,0);
+            Require(delivery10>.95f,"Pressure recovery");
+            sim10.fuelUsed=sim10.Tank-.5f;sim10.FuelStep(.02f,3000,1,20,20);
+            Require(sim10.feedRate==0,"Low tank pickup starvation");
+            sim10.lineLeak=.5f;var reload10=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10));
+            Require(reload10.lineLeak==.5f&&reload10.railBar>0,"Fuel save");
+            reload10.fuelUsed=reload10.Tank;
+            Require(reload10.FuelStep(.02f,3000,1,20,0)==0,"Dry system");
+            Debug.Log("PASS Phase 10 fuel delivery");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             sim10.StrikeCorner(new Vector3(-1,0,1),20);
             sim10.StrikeCorner(new Vector3(1,0,-1),11);
             Require(sim10.CornerBill(0)==285&&sim10.ArmBias(0)==5&&sim10.CornerDamping(3)<1&&sim10.CornerSpring(3)==1,"Independent corner failures");
@@ -1254,6 +1277,16 @@ public static class StripComparisonCheck {
             return wheels[2].motorTorque/spec.torque;
         }
         Require(Mathf.Abs(Drive(1)-1)<.001f&&v.ClutchSlip==0,"Stock torque");
+        c.ToggleLine(1);
+        Require(Drive(1)==0,"Disconnected pump blocks wheel torque");
+        c.ToggleLine(1);
+        Require(Drive(1)>.99f&&v.MountMotion>0,"Reconnected drive and reacting mounts");
+        float fullTank=v.Body.mass;
+        v.Weigh(0,Vector3.zero);
+        float unladen=v.FrontFraction;
+        v.Weigh(500,Vector3.back);
+        Require(v.Body.mass>fullTank+490&&v.FrontFraction<unladen,"Physical loaded chassis");
+        v.Weigh(0,Vector3.zero);
         c.FreshEngine();
         Require(Mathf.Abs(Drive(1)-.65f)<.001f&&!c.RunIn(5,5,1200,true,false),"Fresh engine torque and idle lock");
         Require(c.RunIn(5,0,850,false,false),"Warm idle");

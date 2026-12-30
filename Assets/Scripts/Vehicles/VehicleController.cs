@@ -26,6 +26,7 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            if(local.z<0&&Mathf.Min(impact,deltaV)>10)tuning.lineLeak=Mathf.Clamp01(tuning.lineLeak+.35f);
             if(!Spec.twoWheeler&&Mathf.Abs(local.x)>Spec.track*.28f){
                 tuning.StrikeCorner(local,Mathf.Min(deltaV,impact));TuneSprings();
             }
@@ -67,6 +68,7 @@ namespace JunkyardGarage
         float shot=1;
         public float BottleSeconds=>tuning!=null&&tuning.nitrousKit?tuning.bottle:-1;
         public bool Injecting=>shot>1;
+        public float RailPressure=>tuning?.railBar??3.4f;
         public float FuelRemaining=>tuning?.Litres??-1;
         public float CoolantC=>tuning==null?0:tuning.coolantC;
         public float EngineRpm{get;private set;}
@@ -395,8 +397,9 @@ namespace JunkyardGarage
         {
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             if(active&&tuning!=null){
-                tuning.Burn(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle));
-                if(tuning.Litres<=0||!tuning.IgnitionLive)throttle=0;
+                float delivery=tuning.FuelStep(dt,EngineRpm,throttle,ForwardSpeed,Body.angularVelocity.y*ForwardSpeed);
+                // Fuel starvation limits propulsion while retaining the opposite-pedal brake.
+                if(throttle*ForwardSpeed>=0||Mathf.Abs(ForwardSpeed)<=1)throttle*=delivery;
             }
             float driveFactor=TransmissionTorque(dt,topSpeed);
             if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
@@ -467,6 +470,7 @@ namespace JunkyardGarage
                 Body.AddForce(-transform.up * downforce, ForceMode.Force);
             }
 
+            if(tuning!=null&&(!tuning.IgnitionLive||tuning.Litres<=0))motorTorque=0;
             motorTorque=ThroughClutch(motorTorque,throttle,dt);
             if(active&&tuning!=null){
                 tuning.AccrueWear(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle),handbrake?1:frontBrake>0?.8f:0,ClutchSlip,Mathf.Clamp01(Mathf.Abs(CurrentSteer)/30));

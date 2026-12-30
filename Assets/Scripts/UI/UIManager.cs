@@ -168,7 +168,7 @@ namespace JunkyardGarage
             navTitle.text=Bearings[heading]+"   /   "+(driving?"DRIVING":"ON FOOT");
             navTitle.color=Accent;
             if(driving&&game.Car.CoolantC>0){
-                navTitle.text=Bearings[heading]+"   /   "+Mathf.RoundToInt(game.Car.CoolantC)+"°C"+(game.Car.CoolantC>108?" HOT":"")+" / "+Mathf.CeilToInt(game.Car.FuelRemaining)+"L";
+                navTitle.text=Bearings[heading]+"   /   "+Mathf.RoundToInt(game.Car.CoolantC)+"°C"+(game.Car.CoolantC>108?" HOT":"")+" / "+Mathf.CeilToInt(game.Car.FuelRemaining)+"L / "+game.Car.RailPressure.ToString("F1")+" bar";
                 if(game.Car.CoolantC>108)navTitle.color=Danger;
             }
             if(!game.HasVehicle)navHint.text="B   Business   /   RMB   Look";

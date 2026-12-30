@@ -488,6 +488,13 @@ namespace JunkyardGarage
                     if(Y.Pay(Data,bill,c))c.RestoreCorner(corner);
                 },!active&&Data.money>=bill);
             }
+            Note(ref y,"Fuel rail "+c.railBar.ToString("F1")+" bar / pump "+Mathf.RoundToInt(c.feedRate*1000)+" ml/s / return "+Mathf.RoundToInt(c.returnRate*1000)+" ml/s");
+            for(int j=0;j<4;j++){
+                int partId=j,price10=new[]{115,35,150,60}[j];
+                Row(ref y,new[]{"Fuel pump","Filter","Injectors","Fuel line"}[j],(100*c.FuelFault(j)).ToString("F1")+(j==1?"% blocked":j==3?"% leak":"% wear"),"Replace $"+price10,()=>{
+                    if(Y.Pay(Data,price10,c))c.FuelRepair(partId);
+                },!active&&c.FuelFault(j)>0&&Data.money>=price10);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

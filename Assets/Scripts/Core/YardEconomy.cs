@@ -450,6 +450,37 @@ namespace JunkyardGarage
         public void RestoreCorner(int index){
             int keep=~(1<<index);failedSprings&=keep;failedDampers&=keep;bentArms&=keep;
         }
+        // Rail pressure in bar. Rail reserve is included in Litres, not extra fuel.
+        public float railBar=3.4f,pumpWear,filterClog,injectorWear,lineLeak;
+        public float feedRate,returnRate,injectedRate;
+        public float FuelStep(float dt,float rpm,float pedal,float speed,float lateral){
+            if(dt<=0)return 0;
+            float available=Litres;
+            float rail=Mathf.Min(available,Mathf.Clamp(railBar,0,4)*.012f);
+            float pickup=available<2?Mathf.Clamp01(1-Mathf.Abs(lateral)*.13f*(1-available/2)):1;
+            float pump=Connected(1)?.145f*(1-.92f*pumpWear)*(1-.94f*filterClog)*pickup:0;
+            float feed=Mathf.Min(Mathf.Max(0,available-rail),pump*dt);
+            rail+=feed;
+            float leak=Mathf.Min(rail,dt*lineLeak*.105f);
+            rail-=leak;
+            float pressure=Mathf.Clamp01(rail/.0408f);
+            float demand=.00045f+.00000078f*Mathf.Max(0,rpm)+Mathf.Abs(pedal)*(.009f+.0028f*Mathf.Abs(speed));
+            float inject=IgnitionLive?Mathf.Min(rail,demand*dt*Mathf.Sqrt(pressure)*(1-.75f*injectorWear)):0;
+            rail-=inject;
+            float returned=Mathf.Max(0,rail-.0408f);
+            railBar=(rail-returned)/.012f;
+            feedRate=feed/dt;returnRate=returned/dt;injectedRate=inject/dt;
+            fuelUsed=Mathf.Min(Tank,fuelUsed+leak+inject);
+            if(feed>0)pumpWear=Mathf.Clamp01(pumpWear+dt*(available<2?.0008f:.0001f));
+            filterClog=Mathf.Clamp01(filterClog+feed*.002f);
+            injectorWear=Mathf.Clamp01(injectorWear+inject*.0035f);
+            if(!IgnitionLive||Litres<=0)return 0;
+            return Mathf.Clamp01(inject/(dt*demand))*Mathf.InverseLerp(.15f,1,pressure);
+        }
+        public float FuelFault(int part)=>part==0?pumpWear:part==1?filterClog:part==2?injectorWear:lineLeak;
+        public void FuelRepair(int part){
+            if(part==0)pumpWear=0;else if(part==1)filterClog=0;else if(part==2)injectorWear=0;else lineLeak=0;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

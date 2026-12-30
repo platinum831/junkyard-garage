@@ -149,7 +149,7 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 - **Playtest** · Metal fatigue and weld failures — Rough driving and impacts fatigue metal and welds. Reinforce before failure. A failed weld removes the last cage or tube section. Use the existing welding tools to restore it.
 - **Playtest** · Vehicle weight distribution — Fuel, cages, upgrades, bucket loads, rollback cargo and dump loads change rigidbody mass and balance. Check active vehicle weight and front/rear percentages in Service after driving.
 - **Playtest** · Physical suspension component failures — Corner strikes can blow dampers, bend control arms and collapse springs. Severe wheel loads also damage dampers. Repair each affected corner in Service to restore suspension response.
-- **Planned** · Fully simulated fuel delivery systems
+- **Playtest** · Fully simulated fuel delivery systems — Watch rail pressure on the HUD. Low fuel in hard turns, pump wear, clogged filters, injector wear and crash leaks restrict delivery. Inspect flow and replace affected parts in Service.
 
 ## Recommended build order
 
