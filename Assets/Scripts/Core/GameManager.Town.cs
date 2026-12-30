@@ -73,6 +73,10 @@ namespace JunkyardGarage
             }
             y+=144;
             Note(ref y,(lot.Bays*30)+" m2 / "+(lot.finish==0?"First installation locks the layout.":"Layout locked."));
+            for(int j=0;j<YardEconomy.Parcel.Parts.Length;j++){
+                int part=j;
+                Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / install on foot with E","Buy $"+YardEconomy.Parcel.Costs[j],()=>Y.PurchaseKit(Data,lot,part),lot.Need(j)>0);
+            }
             // Parcel tools
         }
         void BuildSites(Transform root){
@@ -88,10 +92,53 @@ namespace JunkyardGarage
                         Piece(root,center+new Vector3(s*2.46f,.045f,0),new Vector3(.065f,.04f,6),0x40cbe3,true);
                         Piece(root,center+new Vector3(0,.045f,s*2.96f),new Vector3(5,.04f,.065f),0x40cbe3,true);
                     }
-                    // Bay construction
+                    AssembleBay(root,lot,n,center);
                 }
                 // Site fixtures
             }
+        }
+        Vector3 WorkPin(Vector3 center,int step)=>center+new Vector3(step%2==0?-1.9f:1.9f,0,step%4<2?2.4f:-2.4f);
+        void AssembleBay(Transform root,YardEconomy.Parcel lot,int n,Vector3 center){
+            int stage=lot.At(n);
+            void Panel(Vector3 offset,Vector3 size,int tint){
+                var wall=Piece(root,center+offset,size,tint);
+                wall.AddComponent<BoxCollider>();
+            }
+            if(stage>=1)Piece(root,center+Vector3.up*.045f,new Vector3(5,.09f,6),0x858889);
+            if(stage>=2)for(int s=-1;s<=1;s+=2){
+                for(int d=-1;d<=1;d+=2)Panel(new Vector3(s*2.36f,2,d*2.85f),new Vector3(.17f,4,.17f),0x413e39);
+                Panel(new Vector3(0,3.93f,s*2.85f),new Vector3(5,.22f,.18f),0xb47036);
+            }
+            if(stage>=3)Panel(Vector3.up*4.12f,new Vector3(5,.18f,6),0x405769);
+            if(stage>=4){
+                if(n%3==0||!lot.Planned(n-1))Panel(Vector3.left*2.42f+Vector3.up*2,new Vector3(.13f,4,6),0x747e78);
+                if(n%3==2||!lot.Planned(n+1))Panel(Vector3.right*2.42f+Vector3.up*2,new Vector3(.13f,4,6),0x747e78);
+                if(!lot.Planned(n+3))Panel(Vector3.back*2.91f+Vector3.up*2,new Vector3(5,4,.14f),0x747e78);
+            }
+            if(stage<YardEconomy.Parcel.Parts.Length){
+                var pin=WorkPin(center,stage);
+                Piece(root,pin+Vector3.up*.45f,new Vector3(.18f,.9f,.18f),0xff9c29,true);
+                Sign(pin+Vector3.right*.24f,"E / "+YardEconomy.Parcel.Parts[stage]);
+            }
+        }
+        bool SiteInput(){
+            if(driving||!Player||!GameKeys.Down(KeyCode.E))return false;
+            for(int id=0;id<3;id++){
+                var lot=Y.Lots[id];
+                if(!lot.owned)continue;
+                for(int n=0;n<9;n++)if(lot.Planned(n)){
+                    int step=lot.At(n);
+                    if(step>=YardEconomy.Parcel.Parts.Length)continue;
+                    var center=YardEconomy.Sites[id]+YardEconomy.Parcel.Offset(n);
+                    if(GameBalance.FlatDistance(Player.transform.position,WorkPin(center,step))>1.9f)continue;
+                    var part=YardEconomy.Parcel.Parts[step];
+                    if(lot.Install(n,step)){
+                        RefreshTown();SaveProgress(false);UI.ShowToast(part+" installed",2);
+                    }else UI.ShowToast("Order "+part+" in Business / Land office",3);
+                    return true;
+                }
+            }
+            return false;
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
@@ -552,6 +599,7 @@ namespace JunkyardGarage
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
             CrawlTick();
+            if(SiteInput())return true;
             int k=Place();
             if(!driving&&GameKeys.Down(KeyCode.G)){
                 int bay=k>=0&&k<10?k:GameBalance.FlatDistance(Player.transform.position,GameBalance.BayZoneCenter)<=GameBalance.BayZoneRadius?Y.garage.FindIndex(c=>c!=Y.Active):-1;

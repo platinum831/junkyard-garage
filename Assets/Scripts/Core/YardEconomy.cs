@@ -772,6 +772,19 @@ namespace JunkyardGarage
                 if(!owned||n<0||n>=9||finish!=0||(!Planned(n)&&Bays>=3+zone*3))return false;
                 plan^=1<<n;return true;
             }
+            public static readonly string[] Parts={"Slab","Frame","Roof","Siding"};
+            public static readonly int[] Costs={180,220,130,110};
+            public int[] stock=new int[7];
+            public int At(int n)=>Planned(n)?(finish>>(n*3))&7:0;
+            public bool Install(int n,int step){
+                if(!owned||!Planned(n)||step!=At(n)||step>=Parts.Length||stock[step]<1)return false;
+                stock[step]--;finish+=1<<(3*n);return true;
+            }
+            public int Need(int step){
+                int left=0;
+                for(int n=0;n<9;n++)if(Planned(n)&&At(n)<=step)left++;
+                return left-stock[step];
+            }
             public bool owned;
         }
         public Parcel[] parcels;
@@ -782,6 +795,10 @@ namespace JunkyardGarage
         public bool BuyLand(SaveData s,int id){
             if(id<0||id>=3||Lots[id].owned||!Pay(s,LandPrice(id)))return false;
             Lots[id].owned=true;message=Zones[id]+" deed registered. M for map.";return true;
+        }
+        public bool PurchaseKit(SaveData wallet,Parcel site,int part){
+            if(!site.owned||site.Need(part)<=0||!Pay(wallet,Parcel.Costs[part]))return false;
+            site.stock[part]++;return true;
         }
         ProjectCar Generate(int model,int count)
         {

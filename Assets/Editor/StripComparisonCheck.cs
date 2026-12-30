@@ -26,6 +26,18 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            deeds.BuyLand(funds7,0);plot7.ToggleBay(8,0);
+            Require(!plot7.Install(8,0),"Materials required");
+            for(int part7=0;part7<4;part7++){
+                Require(deeds.PurchaseKit(funds7,plot7,part7)&&!deeds.PurchaseKit(funds7,plot7,part7),"Buy once");
+                Require(plot7.Install(8,part7)&&plot7.At(8)==part7+1&&plot7.stock[part7]==0,"Installation order");
+            }
+            Require(funds7.money==17860&&!plot7.Install(8,0),"Shell cost");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             Require(!plot7.ToggleBay(1,0),"No build on unowned land");
             deeds.BuyLand(funds7,0);
             for(int n=0;n<3;n++)Require(plot7.ToggleBay(n,0),"Residential plan");
