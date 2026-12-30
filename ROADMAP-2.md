@@ -105,7 +105,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 - **Playtest** · Business loans and financing — Land office financing offers $2000 or $5000 with a 10 percent flat fee over 10 mornings. Shortfalls carry forward and early payoff is available.
 - **Playtest** · Utility bills and property taxes — Review daily parcel tax and service charges in Land office. Power costs $6, water $4 and compressed air $5 per connected bay each morning. Unpaid amounts carry over.
 - **Playtest** · Employees with individual skills — Hire a specialist for $150 per staffed site. Park matching work, own the right tools and keep bills current. Each morning repair costs $40. Skill grows every three repairs up to level three.
-- **Planned** · Multiple business locations
+- **Playtest** · Multiple business locations — Open each staffed shop for $400. E at the north-side desk manages that location. Spare staff serve walk-ins after project repairs. Check each branch income and unpaid bills in Land office.
 
 ## 8. Physical inventory and logistics
 

@@ -96,10 +96,15 @@ namespace JunkyardGarage
                 Note(ref y,"Hire one specialist per finished site. $40 per matching repair each morning. Tools required.");
                 for(int j=1;j<=3;j++){
                     int hire=j;
-                    Row(ref y,YardEconomy.StaffNames[j]+" / Lv "+Y.RankOf(j),YardEconomy.Trades[j],"Hire $150",()=>Y.StaffSite(Data,lot,hire),lot.ReadyBays>0&&Data.money>=150&&!System.Array.Exists(Y.Lots,p=>p.worker==hire));
+                    Row(ref y,YardEconomy.StaffNames[j]+" / Lv "+Y.RankOf(j),YardEconomy.Trades[j],"Hire $150",()=>{Y.StaffSite(Data,lot,hire);RefreshTown();},lot.ReadyBays>0&&Data.money>=150&&!System.Array.Exists(Y.Lots,p=>p.worker==hire));
                 }
             }else Row(ref y,YardEconomy.StaffNames[lot.worker]+" / Lv "+Y.RankOf(lot.worker)+" / "+Y.tradeXP[lot.worker]+" repairs",
-                YardEconomy.Trades[lot.worker]+" / Last shift "+lot.completedShift,"Release",()=>Y.StaffSite(Data,lot,0));
+                YardEconomy.Trades[lot.worker]+" / Last shift "+lot.completedShift,"Release",()=>{Y.StaffSite(Data,lot,0);RefreshTown();});
+            if(!lot.branch)Row(ref y,"Open "+YardEconomy.Zones[parcelId]+" branch","Requires staff, a finished bay and paid bills.","Open $400",()=>{Y.OpenLocation(Data,parcelId);RefreshTown();},lot.Staffed&&lot.arrears==0&&Data.money>=400);
+            else{
+                Note(ref y,(lot.Trading?"OPEN":"PAUSED / check staff and bills")+"   /   Walk-ins today $"+lot.netToday+"   /   Total $"+lot.revenue);
+                Note(ref y,"Your projects get priority. Spare capacity serves walk-ins for $"+(85+parcelId*30)+" each after wages.");
+            }
             // Parcel tools
         }
         void BuildSites(Transform root){
@@ -122,6 +127,21 @@ namespace JunkyardGarage
                     var stack=site+new Vector3(10,0,j*2-6);
                     for(int k=0;k<lot.stock[j];k++)
                         Piece(root,stack+Vector3.up*(.14f+.28f*k),new Vector3(1.25f,.26f,1.32f),j<4?0xab7647:0x467898);
+                }
+                if(lot.branch){
+                    var desk=site+new Vector3(-9,0,10);
+                    Sign(desk+Vector3.left*1.8f,lot.Trading?"OPEN / E":"PAUSED / E");
+                    Piece(root,desk+Vector3.up*.52f,new Vector3(2,.99f,.86f),0x3f5354).AddComponent<BoxCollider>();
+                    Piece(root,desk+Vector3.up*1.09f,new Vector3(2.2f,.14f,.94f),0xb58855);
+                    if(lot.Staffed){
+                        var employee=desk+Vector3.back*.92f;
+                        Piece(root,employee+Vector3.up*.97f,new Vector3(.49f,.8f,.3f),0x28465e);
+                        Piece(root,employee+Vector3.up*1.56f,Vector3.one*.36f,0xba825e);
+                        for(int s=-1;s<=1;s+=2){
+                            Piece(root,employee+new Vector3(.13f*s,.32f,0),new Vector3(.21f,.64f,.24f),0x282c35);
+                            Piece(root,employee+new Vector3(.32f*s,1.1f,.12f),new Vector3(.16f,.54f,.21f),0x28465e);
+                        }
+                    }
                 }
                 // Site fixtures
             }
@@ -157,6 +177,9 @@ namespace JunkyardGarage
             for(int id=0;id<3;id++){
                 var lot=Y.Lots[id];
                 if(!lot.owned)continue;
+                if(lot.branch&&GameBalance.FlatDistance(Player.transform.position,YardEconomy.Sites[id]+new Vector3(-9,0,10))<3){
+                    parcelId=id;estateMenu=true;OpenBusiness(5);return true;
+                }
                 if(lot.CarryCount>0&&GameBalance.FlatDistance(Player.transform.position,YardEconomy.Sites[id]+new Vector3(6.5f,0,11))<3){
                     lot.Receive(true);RefreshTown();SaveProgress(false);UI.ShowToast("Collected kits unloaded at "+YardEconomy.Zones[id],3);return true;
                 }

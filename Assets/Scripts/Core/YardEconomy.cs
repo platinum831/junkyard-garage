@@ -822,6 +822,9 @@ namespace JunkyardGarage
             }
             public int worker,completedShift;
             public bool Staffed=>worker>0&&ReadyBays>0;
+            public bool branch;
+            public int revenue,netToday,openedDay;
+            public bool Trading=>branch&&Staffed&&arrears==0;
             public bool owned;
         }
         public Parcel[] parcels;
@@ -896,6 +899,25 @@ namespace JunkyardGarage
                     tradeXP[worker]++;
                     if(++site.completedShift>=Math.Min(site.ReadyBays,RankOf(worker)))return;
                 }
+            }
+        }
+        public bool OpenLocation(SaveData wallet,int id){
+            var site=Lots[id];
+            if(!site.owned||site.branch||!site.Staffed||site.arrears>0||!Pay(wallet,400))return false;
+            site.branch=true;site.openedDay=day;return true;
+        }
+        public void TradeLocations(SaveData wallet){
+            for(int id=0;id<3;id++){
+                var site=Lots[id];
+                if(site.openedDay==day)continue;
+                site.openedDay=day;site.netToday=0;
+                if(!site.Trading)continue;
+                int capacity=Math.Min(site.ReadyBays,RankOf(site.worker))-site.completedShift;
+                int visits=Math.Min(capacity,1+(day+id)%3);
+                if(visits<=0)continue;
+                site.netToday=visits*(125+id*30-40);
+                tradeXP[site.worker]+=visits;
+                site.revenue+=site.netToday;wallet.money+=site.netToday;
             }
         }
         ProjectCar Generate(int model,int count)
@@ -1109,6 +1131,7 @@ namespace JunkyardGarage
             var queue=garage.Where(c=>!c.Type.c||heavyYard).SelectMany(c=>c.issues.Where(i=>!c.done.Contains(i)&&tools[C.problems[i].tool]>0).Select(i=>new {c,i})).OrderByDescending(a=>FixCost(a.c,a.i)).Take(crew[0]+levels[4]).ToArray();
             foreach(var a in queue)Fix(s,a.c,a.i,true);
             foreach(var site in Lots)WorkShift(s,site);
+            TradeLocations(s);
             message=News.t+"   /   "+lost+" expired   /   "+queue.Length+" crew repairs";
             Check(s);
         }

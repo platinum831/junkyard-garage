@@ -26,6 +26,26 @@ public static class StripComparisonCheck {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
+            for(int id7=0;id7<2;id7++){
+                var branch7=deeds.Lots[id7];branch7.owned=true;branch7.plan=1;branch7.finish=7;
+                Require(!deeds.OpenLocation(funds7,id7)&&deeds.StaffSite(funds7,branch7,id7+1)&&deeds.OpenLocation(funds7,id7),"Staffed launch");
+            }
+            deeds.day++;deeds.TradeLocations(funds7);deeds.TradeLocations(funds7);
+            Require(funds7.money==19100&&plot7.revenue==85&&deeds.Lots[1].revenue==115,"Independent location income once");
+            plot7.arrears=10;deeds.Lots[1].completedShift=1;deeds.day++;deeds.TradeLocations(funds7);
+            Require(funds7.money==19100,"Arrears and busy staff prevent trade");
+            var save7=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(deeds));
+            Require(save7.Lots[1].Trading&&save7.Lots[1].ReadyBays==1&&save7.Lots[0].revenue==85,"Branch persistence");
+            var testBay7=new GameObject("Phase 7 fitout");
+            Call("AssembleBay",testBay7.transform,save7.Lots[1],0,Vector3.zero);
+            Require(testBay7.GetComponentsInChildren<Light>().Length==1&&testBay7.GetComponentsInChildren<BoxCollider>().Length>=6,"Commissioned bay geometry");
+            UnityEngine.Object.Destroy(testBay7);
+            Debug.Log("PASS Phase 7 location operations");
+        }
+        {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
             plot7.owned=true;plot7.ToggleBay(0,0);
             Require(!deeds.StaffSite(funds7,plot7,1),"No staff before utilities");
             plot7.finish=7;Require(deeds.StaffSite(funds7,plot7,2),"Hire painter");
