@@ -208,6 +208,8 @@ namespace JunkyardGarage {
         if(!Y.garage.Contains(a)||!Y.garage.Contains(other)||!ExchangeReady(a)||!CompatibleDonor(other))return;
         if(a.motorOrigin==0)a.motorOrigin=a.uid;
         if(other.motorOrigin==0)other.motorOrigin=other.uid;
+        a.leakTested=a.leakFailed=other.leakTested=other.leakFailed=0;
+        a.meterChecks&=~(1<<4);other.meterChecks&=~(1<<4);
         (a.engine,other.engine)=(other.engine,a.engine);
         (a.motorOrigin,other.motorOrigin)=(other.motorOrigin,a.motorOrigin);
         void TradeFlag(List<int> left,List<int> right){
@@ -1190,6 +1192,31 @@ namespace JunkyardGarage {
         foreach(int id in CodeFaults)if((active&(1<<id))!=0)Diagnose(onLift,id);
         SaveProgress(false);
     }
+    int leakCylinder;
+    int LossPercent(int i,bool bad)=>bad?36+(onLift.uid&7):4+((onLift.uid&7)+i)%6;
+    void TestLeak(int i){
+        if(i<0||i>=Cylinders||TestBlock()!=null||!AirReady||psi<80)return;
+        psi-=8;
+        int bit=1<<i;
+        onLift.leakTested|=bit;
+        if(FaultPresent(4)&&i==(onLift.uid&0x7fffffff)%Cylinders){
+            onLift.leakFailed|=bit;Diagnose(onLift,4);
+        }else onLift.leakFailed&=~bit;
+        SaveProgress(false);PlayShopSound();
+    }
+    void DrawLeak(){
+        leakCylinder=Clamp(leakCylinder,0,Cylinders-1);
+        for(int i=0;i<Cylinders;i++){
+            float x=304+i*104;
+            if(Btn(x,310,96,"#"+(i+1),leakCylinder==i))leakCylinder=i;
+            bool bad=(onLift.leakFailed&(1<<i))!=0;
+            TextAt(x+3,375,94,(onLift.leakTested&(1<<i))==0?"--":LossPercent(i,bad)+"%",21,bad?Orange:Sea);
+        }
+        if(Btn(304,447,255,"Pressurize #"+(leakCylinder+1),true,TestBlock()==null&&AirReady&&psi>=80))TestLeak(leakCylinder);
+        TextAt(584,449,554,TestBlock()??(!AirReady?"Connect shop air":"Supply "+FloorToInt(psi)+" PSI   /   80 required"),18);
+        TextAt(304,532,820,"Saved air loss by cylinder    /    Target under 10%. Retest after repair.",19);
+        TextAt(304,598,820,"Compare high loss with the low cylinder in Compression.",18,Fog);
+    }
     void DrawScanner(){
         bool linked=!onLift.Off(20)&&!onLift.Off(17);
         if(Btn(304,314,260,"Read codes",false,linked))ScanCodes(false);
@@ -1281,6 +1308,8 @@ namespace JunkyardGarage {
             testMode=i;meterTime=0;GUIUtility.ExitGUI();
         }
         if(Btn(584,721,271,"OBD-II",testMode==4))testMode=4;
+        if(Btn(866,721,271,"Leak-down",testMode==5))testMode=5;
+        if(testMode==5){DrawLeak();return;}
         if(testMode==4){DrawScanner();return;}
         if(testMode==3){DrawProbes();return;}
         int bit=1<<Circuits[testMode];

@@ -119,7 +119,7 @@ namespace JunkyardGarage
         public int ProposedFee=>Math.Max(1,(fee*(100+5*quoteStep)+50)/100);
         public int CustomerLimit=>Math.Max(fee,(fee*(kind=="Rush"?115:kind=="Restoration"?110:105)+50)/100);
         public int[] jobCosts;
-        public int storedCodes;
+        public int storedCodes,leakTested,leakFailed;
         public int diagnosed,meterChecks,meterFailed;
         public int intermittent,baseline,verified;
         public bool Intermittent(int i)=>Job&&(intermittent&(1<<i))!=0;
@@ -469,7 +469,7 @@ namespace JunkyardGarage
             c.issues=new List<int>{fault};c.done.Clear();
             c.buy=c.spent=c.fee=c.tip=c.bonus=c.approvedFee=c.counterFee=c.lastOffer=c.quoteAttempts=c.estimate=0;
             c.jobCosts=null;c.quoted=c.roadVerified=false;
-            c.storedCodes=c.inspections=c.diagnosed=c.baseline=c.verified=c.meterChecks=c.meterFailed=0;
+            c.leakTested=c.leakFailed=c.storedCodes=c.inspections=c.diagnosed=c.baseline=c.verified=c.meterChecks=c.meterFailed=0;
             c.intermittent&=1<<fault;c.fieldWork=null;c.wishPaint=-1;c.wishEngine=0;
             if(fault==5){c.railMm=null;c.glassReplaced=0;}
             garage.Add(c);original.returnId=c.uid;
