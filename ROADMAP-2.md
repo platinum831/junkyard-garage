@@ -117,7 +117,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 - **Playtest** · Move engines using hoists — For engine orders, press E after unpacking to attach the rolling delivery hoist. Walk it to receiving and press E to lower the engine.
 - **Playtest** · Transport pallets using forklifts — Lower forklift tines beside a delivery, tap numpad 6 to secure it, then 8 to lift. At receiving use 2 to lower and tap 4 to unload. Unpack sealed cargo with E.
 - **Playtest** · Organize shelves, cabinets and storage containers — South of receiving at z=-22, use E to store a carried part on the shelf, in the cabinet or container. Each holds four items. Look down to select a lower slot.
-- **Planned** · Secure cargo with ratchet straps
+- **Playtest** · Secure cargo with ratchet straps — Carry a part or roll a hoist to an active tow-capable truck. Press E at the bed to load, E twice to tighten both straps and Left Shift + E to unload.
 - **Planned** · Lose unsecured cargo while driving
 - **Planned** · Order incorrect parts and return them
 - **Planned** · Maintain a computerized inventory system

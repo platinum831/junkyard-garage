@@ -926,13 +926,18 @@ namespace JunkyardGarage
             public bool Ready=>unpacked&&OnBench;
             public Vector3 Station=>Bench+new Vector3(slot%4*1.4f,.86f,-slot/4*1.45f);
             public void SetDown(Vector3 at){
-                place=9;ground=at;
+                straps=0;carrier=0;place=9;ground=at;
                 if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
             }
             public int bin;
             public static readonly string[] Stores={"Shelf","Cabinet","Container"};
             public static Vector3 StoreAt(int i)=>new Vector3(-17-4*i,0,-22);
             public static Vector3 BinAt(int i,int slot)=>StoreAt(i)+new Vector3((slot%2-.5f)*1.48f,.16f+(slot/2)*1.18f,0);
+            public int straps;
+            public bool Ratchet(){
+                if(place!=5||straps>=2)return false;
+                straps++;return true;
+            }
             public int carrier;
             public bool unpacked;
             public bool Unpack(){
@@ -990,6 +995,11 @@ namespace JunkyardGarage
             while(bin<4&&Freight.Exists(p=>p.place==6+store&&p.bin==bin))bin++;
             if(bin==4)return false;
             box.place=6+store;box.bin=bin;box.ground=Shipment.BinAt(store,bin);return true;
+        }
+        public Shipment TruckCargo=>Freight.Find(box=>box.place==5);
+        public bool LoadBed(Shipment box,ProjectCar truck,Vector3 bed){
+            if(box==null||HeldPart!=box||TruckCargo!=null||truck==null||truck.Type.c)return false;
+            box.ground=bed;box.carrier=truck.uid;box.place=5;box.straps=0;return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

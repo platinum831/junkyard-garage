@@ -245,6 +245,13 @@ namespace JunkyardGarage
                 if(box.OnBench)Piece(root,box.Station-Vector3.up*.43f,new Vector3(1.22f,.84f,1.24f),0x56606b);
                 DrawOrder(item,box);
                 if(box.place==3)ShippingHoist(item);
+                if(box.place==5)for(int i=0;i<box.straps;i++){
+                    float z=i==0?-.16f:.16f;
+                    float h=box.part==4?.76f:.46f;
+                    Piece(item,new Vector3(0,h,z),new Vector3(1.55f,.045f,.065f),0xfc841e,true);
+                    for(int s=-1;s<=1;s+=2)
+                        Piece(item,new Vector3(s*.75f,h*.5f,z),new Vector3(.045f,h,.065f),0xfc841e,true);
+                }
             }
             Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
             Piece(root,YardEconomy.Shipment.Bench+Vector3.up*.045f,new Vector3(2,.07f,1),0xe39c34);
@@ -289,7 +296,7 @@ namespace JunkyardGarage
             YardEconomy.Shipment near=null;
             float range=1.85f;
             foreach(var package in Y.Freight){
-                if(package.place==4)continue;
+                if(package.place==4||package.place==5)continue;
                 float distance=GameBalance.FlatDistance(pos,package.Position);
                 if(package.place>=6&&package.place<=8){
                     float eye=camComponent.transform.forward.y;
@@ -312,12 +319,22 @@ namespace JunkyardGarage
                         if(Y.StowPart(held,i))return UpdateShipment("Stored on "+YardEconomy.Shipment.Stores[i]);
                         UI.ShowToast("Storage full",2);return true;
                     }
+                    if(AtTailgate(pos)&&Y.LoadBed(held,Y.Active,CargoBed))return UpdateShipment("E twice at tailgate to strap / Shift + E unload");
                     var point=pos+forward;point.y=WorldBuilder.Grade(point.x,point.z);
                     held.SetDown(point);
                     return UpdateShipment(held.OnBench?"Ready in My bays / Service":"Set down "+held.Label);
                 }
                 if(GameKeys.Down(KeyCode.F)){UI.ShowToast("Set down the part with E first",2);return true;}
                 return false;
+            }
+            if(Y.TruckCargo!=null&&AtTailgate(pos)&&GameKeys.Down(KeyCode.E)){
+                var cargoBox=Y.TruckCargo;
+                if(GameKeys.Held(KeyCode.LeftShift)){
+                    var ground=pos;ground.y=WorldBuilder.Grade(pos.x,pos.z);
+                    cargoBox.SetDown(ground);return UpdateShipment(cargoBox.OnBench?"Delivered":"Unloaded at your feet");
+                }
+                if(cargoBox.Ratchet())return UpdateShipment(cargoBox.straps==2?"Both straps secure":"One strap / E to tighten second");
+                UI.ShowToast("Straps secure / Shift + E to unload",3);return true;
             }
             // Freight actions
             if(near==null||!GameKeys.Down(KeyCode.E))return false;
@@ -336,6 +353,20 @@ namespace JunkyardGarage
             Piece(item,new Vector3(0,.57f,-.77f),new Vector3(.12f,2.16f,.12f),0xbc3526);
             Piece(item,new Vector3(0,1.65f,-.36f),new Vector3(.12f,.12f,1),0xbc3526);
             Piece(item,new Vector3(0,1.15f,0),new Vector3(.045f,1,.045f),0x323837);
+        }
+        Vector3 CargoBed=>Car.transform.TransformPoint(new Vector3(0,1.03f,-Spec.length*.29f));
+        bool AtTailgate(Vector3 pos)=>Car&&haul<0&&Y.Active!=null&&TowTruck&&GameBalance.FlatDistance(pos,CargoBed)<2.45f;
+        void TrackShipment(){
+            var cargoBox=Y.TruckCargo;
+            if(cargoBox==null)return;
+            if(!Car||Y.Active?.uid!=cargoBox.carrier){
+                var pos=cargoBox.ground;pos.y=WorldBuilder.Grade(pos.x,pos.z);
+                cargoBox.SetDown(pos);UpdateShipment("Cargo unloaded before vehicle switch");return;
+            }
+            if(haul>=0)return;
+            cargoBox.ground=CargoBed;
+            if(cargoBox.visual)cargoBox.visual.SetPositionAndRotation(CargoBed,Car.transform.rotation);
+            // Cargo dynamics
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
@@ -798,6 +829,7 @@ namespace JunkyardGarage
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
             CrawlTick();
+            TrackShipment();
             if(FreightInput()||SiteInput())return true;
             int k=Place();
             if(!driving&&GameKeys.Down(KeyCode.G)){
