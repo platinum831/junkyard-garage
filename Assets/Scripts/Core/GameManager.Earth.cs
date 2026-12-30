@@ -188,6 +188,31 @@ namespace JunkyardGarage {
             load=Max(0,load-amount);
         }
     }
+    void FitPlant(HydraulicRig rig,int kind){
+        if(kind==0)return;
+        bool loader=kind==2;
+        float width=loader?2.65f:kind==3?3.6f:2.9f;
+        var blade=RigNode(ProjectCar.Machines[kind],rig.Tool);
+        blade.position=rig.Lip(false);
+        blade.localRotation=Quaternion.Euler(0,kind==3?22:0,0);
+        Piece(blade,new V(0,.06f,0),new V(width,.12f,.22f),0x43494b);
+        if(loader){
+            foreach(int side in new[]{-1,1})Piece(blade,new V(side*1.28f,.35f,-.43f),new V(.1f,.72f,.96f),0xe9a123);
+            Piece(blade,new V(0,.4f,-.9f),new V(width,.8f,.11f),0xdf9018);
+        }else Piece(blade,new V(0,.41f,-.09f),new V(width,.72f,.15f),0xd99721);
+    }
+    void PushBlade(V tip,int kind){
+        if(Car.SpeedKmh<.6f||V.Dot(Car.Body.velocity,Car.transform.forward)<=0)return;
+        var forward=Car.transform.forward;
+        var right=Car.transform.right;
+        bool grade=kind==3;
+        float moved=ShiftSoil(tip,Min(Time.deltaTime,.1f)*(grade?.28f:.85f),grade?1.7f:1.35f,true);
+        if(moved<=0)return;
+        V target=tip+(grade?right*2.2f:forward*2.1f);
+        float placed=ShiftSoil(target,moved,grade?1.4f:.95f,false);
+        if(placed<moved)ShiftSoil(tip,moved-placed,1.35f,false);
+        DirtMessage(grade?"Grading to right shoulder":"Pushing earth");
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -212,13 +237,15 @@ namespace JunkyardGarage {
         if(!rig||!rig.IsDigger)return;
         if(workingRig!=rig){
             workingRig=rig;
+            FitPlant(rig,Y.Active.plant);
             scoopLoad=Heap(rig.Tool,rig.Payload(false),V.zero);
             if(rig.Rear)hoeLoad=Heap(rig.Rear,rig.Payload(true),V.zero);
         }
         var c=Y.Active;
-        float cap=Capacity(c.model,false);
+        float cap=c.ScoopCapacity;
         V tip=rig.Lip(false);
-        Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
+        if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
+        else Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
         scoopLoad.localScale=rig.LoadSize(false)*Pow(Clamp01(c.frontSoil/cap),.33333f);
         if(rig.Rear){
             float rearCap=Capacity(c.model,true);
@@ -264,7 +291,8 @@ namespace JunkyardGarage {
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
         if(r.Rear)guide+="     Rear 5 / 0";
-        string status="Bucket  "+c.frontSoil.ToString("0.00")+" / "+Capacity(c.model,false).ToString("0.00")+" m\u00b3";
+        if(c.plant==1||c.plant==3)guide="2 lower / 8 raise    Drive forward to grade";
+        string status="Bucket  "+c.frontSoil.ToString("0.00")+" / "+c.ScoopCapacity.ToString("0.00")+" m\u00b3";
         if(r.Rear)status+="     Rear  "+c.rearSoil.ToString("0.00")+" / 0.25";
         int k=OverBed(r.Lip(false));if(k<0&&r.Rear)k=OverBed(r.Lip(true));
         string action=k>=0?"Over "+(k==0?"gold":"teal")+" bed   Raise above rails and tip":"Curl into dirt, lift and tip over a bed";

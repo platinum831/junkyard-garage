@@ -350,6 +350,9 @@ namespace JunkyardGarage
             if(derbyDay==today)return 0;
             derbyDay=today;return 450;
         }
+        public int plant;
+        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader"};
+        public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -362,7 +365,7 @@ namespace JunkyardGarage
         public bool Full => done.Count==issues.Count;
         public YardCatalog.Item Type => YardCatalog.Get.cars[model];
         public bool Wish => (wishEngine>0 && engine>=wishEngine)||(wishPaint>=0 && paint==wishPaint);
-        public string Name => custom ? "Custom " + Type.n.Replace("Custom ","") : Type.n;
+        public string Name => plant>0?Machines[plant]:custom ? "Custom " + Type.n.Replace("Custom ","") : Type.n;
     }
 
     [Serializable] public class YardEconomy
@@ -656,6 +659,12 @@ namespace JunkyardGarage
             if(trailBest<=0||seconds<trailBest)trailBest=seconds;
             if(trailPaid==day+1)return false;
             trailPaid=day+1;wallet.money+=180;return true;
+        }
+        public ProjectCar OrderPlant(SaveData s,int kind){
+            if(!heavyYard||MachineCount>=2||kind<1||kind>=ProjectCar.Machines.Length||!Pay(s,4500))return null;
+            var unit=Generate(kind==2?21:16,0);
+            unit.plant=kind;unit.buy=4500;garage.Add(unit);
+            message=unit.Name+" ready in My bays.";return unit;
         }
         ProjectCar Generate(int model,int count)
         {

@@ -81,7 +81,7 @@ Drive the same route in different seasons and handle a roadside emergency.
 
 Rent machinery, haul it to a job and complete a construction contract.
 
-- **Planned** · Bulldozers, wheel loaders and motor graders
+- **Playtest** · Bulldozers, wheel loaders and motor graders — Buy a chassis variant at West Works in the business menu. Dispatch from My bays. Lower the dozer or grader blade with 2 and drive forward, or load trucks with the larger wheel loader bucket.
 - **Planned** · Equipment rental dealership
 - **Planned** · Gravel, sand, asphalt and concrete materials
 - **Planned** · Road construction contracts

@@ -23,6 +23,16 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
+            var loader=worksYard.OrderPlant(wallet,2);
+            var bladeUnit=worksYard.OrderPlant(wallet,3);
+            Require(loader.Type.c&&loader.ScoopCapacity>1&&bladeUnit.Type.c&&worksYard.MachineCount==2,"Heavy chassis and bucket");
+            Require(worksYard.OrderPlant(wallet,1)==null&&wallet.money==11000,"West Works capacity");
+            worksYard.garage.Clear();
+            Require(worksYard.OrderPlant(wallet,1).Name=="Bulldozer","Dozer order");
+        }
+        {
             Call("RefreshTown");
             Transform FirstActor(string key)=>((System.Collections.Generic.List<Transform>)typeof(GameManager).GetField(key,flags).GetValue(game))[0];
             var doe=FirstActor("deer");
