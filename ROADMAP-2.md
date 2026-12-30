@@ -21,7 +21,7 @@ Strip a corroded door, fabricate a patch and finish it to match the neighboring 
 - **Playtest** · Paint booth ventilation and curing — In F6, press Y to start the exhaust fan. Keep it on for 12 seconds after clear coat to cure the finish.
 - **Playtest** · Window tinting — My bays → Paint → Glass tint offers Stock, Smoke, Carbon and Limo for owned vehicles with glass.
 - **Playtest** · Custom roll cage tube bending — My bays → Weld → Bend shapes the main hoop. Adjust the radius from 80 to 180 mm before welding both joints.
-- **Planned** · Chassis and tube-frame fabrication
+- **Playtest** · Chassis and tube-frame fabrication — After an F8 pass, plug in the MIG. In My bays → Weld, trace two seams per stage for lower rails, crossmembers and X bracing.
 
 ## 2. Diagnostics and mechanics
 

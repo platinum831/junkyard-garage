@@ -74,7 +74,15 @@ namespace JunkyardGarage
                 fitMm[2]=3*System.Math.Sign(railMm[i]);
             }
         }
-        public int frameChecks;
+        public int frameChecks,tubeStage;
+        public int TubeMass=>tubeStage>=3?48:tubeStage==2?34:tubeStage==1?22:0;
+        public bool FrameReady{
+            get{
+                if(Job||Type.m||Type.c||Incomplete||frameChecks!=15||railMm==null||railMm.Length!=4)return false;
+                foreach(int mm in railMm)if(System.Math.Abs(mm)>2)return false;
+                return true;
+            }
+        }
         public void EnsureRails(){
             if(railMm!=null&&railMm.Length==4)return;
             railMm=new int[4];frameChecks=0;

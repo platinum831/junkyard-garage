@@ -35,6 +35,16 @@ namespace JunkyardGarage
                 y+=54;
                 if(c.cage>0)Row(ref y,"Remove last section",Sections[c.cage-1]+"   /   No refund","Cut out",()=>{c.cage--;});
             }
+            if(!c.Type.m&&!c.Type.c){
+                Note(ref y,"TUBE CHASSIS   /   "+c.tubeStage+" of 3    +"+c.TubeMass+" kg");
+                if(!c.FrameReady)Note(ref y,"Reassemble and pass the four-point F8 survey first.");
+                else if(c.tubeStage<3){
+                    int price=FramePrices[c.tubeStage];
+                    Row(ref y,FrameNames[c.tubeStage],"Plug in the MIG and weld both seams.","Weld $"+price,
+                        ()=>StartFrameWeld(c),Data.money>=price);
+                }
+                if(c.tubeStage>0)Row(ref y,"Cut out "+FrameNames[c.tubeStage-1],"No steel refund","Remove",()=>{c.tubeStage--;},!c.Incomplete);
+            }
             Row(ref y,"Brake package","Stock / street / competition   •   +15% per level",c.brakes==2?"Reset":"Upgrade $150",()=>{
                 if(c.brakes==2)c.brakes=0;else if(Y.Pay(Data,150,c))c.brakes++;
             },c.brakes==2||Data.money>=150);

@@ -117,7 +117,32 @@ namespace JunkyardGarage
                 }
             }
         }
+        void FrameMember(int stage,int side,out V a,out V b){
+            float x=w*.58f,z=axle*.79f,y=r*.82f;
+            if(stage==0){a=P(side*x,y,-z-.13f);b=P(side*x,y,z+.13f);}
+            else if(stage==1){a=P(-x,y,side*z);b=P(x,y,side*z);}
+            else{a=P(side*x,y,-z);b=P(-side*x,y,z);}
+        }
+        public void FrameJoint(int stage,int side,out V point,out V axis){
+            FrameMember(stage,side,out var a,out var b);
+            point=V.Lerp(a,b,.23f);axis=(b-a).normalized;
+        }
+        void TubeChassis(bool jig){
+            int count=Clamp(car.tubeStage+(jig?1:0),0,3);
+            for(int stage=0;stage<count;stage++)
+            for(int side=-1;side<=1;side+=2){
+                FrameMember(stage,side,out var a,out var b);
+                FrameJoint(stage,side,out var p,out var axis);
+                bool pending=stage==car.tubeStage;
+                Tube(a,b,.034f,pending?Steel:0x394552,16);
+                Tube(p-axis*.013f,p+axis*.013f,.038f,pending?0xb06d36:Chrome,16);
+                if(stage==0)foreach(float end in new[]{.06f,.94f})
+                    Box(V.Lerp(a,b,end)+V.up*.04f,P(.15f,.035f,.16f),Steel);
+            }
+        }
+        public Mesh FrameJig(){TubeChassis(true);return Finish("Chassis welding jig");}
         public Mesh Body(){
+            if(car.tubeStage>0)TubeChassis(false);
             if(!Machine()){
                 if(car.model==5&&!car.siteTruck)OldPickup();
                 else if((car.model==0||car.model==1||car.model==34)&&!car.siteTruck)Automobile();

@@ -344,6 +344,32 @@ public static class StripComparisonCheck {
             for(int j=0;j<3&&jeep.fitMm[i]!=0;j++)Call("ShiftPanel",-System.Math.Sign(jeep.fitMm[i]));
         }
         Require(string.Join(",",SaveSystem.Load().yard.garage[0].fitMm)=="0,0,0","Three balanced gaps saved");
+        Set("gapMode",false);
+        game.Data.money=1200;
+        jeep.railMm[0]=3;
+        Call("StartFrameWeld",jeep);
+        Require(Get("work")==null,"Reject distorted chassis");
+        jeep.railMm[0]=-2;
+        yard.shopPlugs|=1;
+        Call("StartFrameWeld",jeep);
+        Require(Get("work")==jeep,"Frame jig open");
+        Call("EndWeld",false);
+        Require(jeep.tubeStage==0&&game.Data.money==1200,"Cancel without charge");
+        for(int stage=0;stage<3;stage++){
+            Call("StartFrameWeld",jeep);
+            for(int side=0;side<2;side++){
+                Require(Get("work")==jeep&&(int)Get("sideIndex")==side,"Frame seam ready");
+                Set("restartAt",0f);
+                var path=(Vector2[])Get("guide");
+                Call("WeldTick",path[0],false,false,.06f);
+                for(int i=0;i<=40&&Get("work")!=null&&(int)Get("sideIndex")==side;i++)
+                    Call("WeldTick",path[i],true,false,.06f);
+            }
+            Require(jeep.tubeStage==stage+1&&Get("work")==null,"Welded frame stage "+stage);
+        }
+        var built=SaveSystem.Load().yard.garage[0];
+        Require(built.TubeMass==48&&built.tubeStage==3&&game.Data.money==760,"Frame stages, cost and reload");
+        Debug.Log("PASS six chassis seams and save");
     }
 
     static void TestClutch(){

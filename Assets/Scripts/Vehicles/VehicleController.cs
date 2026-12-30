@@ -85,6 +85,7 @@ namespace JunkyardGarage
         {
             if(project){project.gameObject.SetActive(false);Destroy(project.gameObject);}
             visual.Root.gameObject.SetActive(false);
+            Body.mass=Spec.mass+car.TubeMass;
             tuning=car;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);

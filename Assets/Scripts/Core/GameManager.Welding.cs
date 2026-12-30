@@ -26,12 +26,20 @@ namespace JunkyardGarage {
         Destroy(gun.GetComponent<MeshFilter>().sharedMesh);
         Destroy(booth);booth=null;
     }
-    void StartWeld(ProjectCar c){
+    bool chassisWeld;
+    static readonly string[] FrameNames={"Lower frame rails","Crossmembers","X bracing"};
+    static readonly int[] FramePrices={180,120,140};
+    void StartWeld(ProjectCar c)=>BeginWeld(c,false);
+    void StartFrameWeld(ProjectCar c){
+        if(!c.FrameReady||c.tubeStage>=3||Data.money<FramePrices[c.tubeStage])return;
+        BeginWeld(c,true);
+    }
+    void BeginWeld(ProjectCar c,bool chassis){
         EnsureDriveBays();currentBay=c.Type.c?worksBay:townBay;
         if(!MigLive){Y.message="Open first-person service and plug in the bench MIG first.";UI.ShowToast(Y.message,4);return;}
         ClearPreview();
         FullBayCamera(true);
-        work=c;sideIndex=0;NewJoint();
+        chassisWeld=chassis;work=c;sideIndex=0;NewJoint();
     }
     void NewJoint(){
         ClearBooth();
@@ -41,7 +49,7 @@ namespace JunkyardGarage {
         booth=new GameObject("Fabrication bay");
         booth.transform.position=V.up*606;
         var builder=new Coachwork(work,VehicleCatalog.Get(YardFleet.Class(work)));
-        YardFleet.WorkMesh(booth,builder.Cabin(true));
+        YardFleet.WorkMesh(booth,chassisWeld?builder.FrameJig():builder.Cabin(true));
         gun=new GameObject("MIG torch");
         gun.transform.SetParent(booth.transform,false);
         YardFleet.WorkMesh(gun,builder.Gun());
@@ -55,12 +63,14 @@ namespace JunkyardGarage {
         }
         arcAudio.clip=arcClip;arcAudio.loop=true;arcAudio.volume=0;arcAudio.Play();
         int s=sideIndex==0?-1:1;
-        builder.Joint(work.cage,s,out var p,out var axis);
-        var normal=V.left*s;
+        V p,axis;
+        if(chassisWeld)builder.FrameJoint(work.tubeStage,s,out p,out axis);
+        else builder.Joint(work.cage,s,out p,out axis);
+        var normal=chassisWeld?V.up:V.left*s;
         var tangent=V.Cross(axis,normal);
         studio.enabled=true;studio.fieldOfView=46;studio.nearClipPlane=.008f;
         studio.transform.position=booth.transform.position+p+normal*.258f;
-        studio.transform.rotation=Quaternion.LookRotation(-normal,V.up);
+        studio.transform.rotation=Quaternion.LookRotation(-normal,chassisWeld?V.forward:V.up);
         for(int i=0;i<=Steps;i++){
             float a=Lerp(-1.27f,1.27f,(float)i/Steps);
             seam[i]=booth.transform.position+p+.038f*(normal*Cos(a)+tangent*Sin(a))+axis*(.003f*Cos(2*a));
@@ -75,6 +85,13 @@ namespace JunkyardGarage {
         ClearBooth();
         studio.nearClipPlane=.3f;
         ClearPreview();
+        if(chassisWeld){
+            chassisWeld=false;
+            if(finish&&c.FrameReady&&Y.Pay(Data,FramePrices[c.tubeStage],c)){
+                Y.message=FrameNames[c.tubeStage]+" installed.";c.tubeStage++;Changed();
+            }else Y.message="Chassis work cancelled. No charge.";
+            return;
+        }
         if(finish&&Y.Pay(Data,SteelCost[c.cage],c)){
             Y.message=Sections[c.cage]+" welded on both sides.";c.cage++;Changed();
         }else Y.message="Welding cancelled. No charge.";
@@ -134,8 +151,8 @@ namespace JunkyardGarage {
     void DrawWeld(){
 
         TextAt(36,18,460,"FABRICATION    /    "+work.Name,21,Orange);
-        TextAt(516,18,580,Sections[work.cage]+"     /     "+(sideIndex==0?"LEFT":"RIGHT")+"   "+(sideIndex+1)+" of 2",20);
-        TextAt(1120,18,292,"$"+SteelCost[work.cage]+" on completion",17,Sea);
+        TextAt(516,18,580,(chassisWeld?FrameNames[work.tubeStage]:Sections[work.cage])+"     /     "+(chassisWeld?"SEAM":sideIndex==0?"LEFT":"RIGHT")+"   "+(sideIndex+1)+" of 2",20);
+        TextAt(1120,18,292,"$"+(chassisWeld?FramePrices[work.tubeStage]:SteelCost[work.cage])+" on completion",17,Sea);
         Block(0,80,1440,5,Slate);Block(0,80,1440*(sideIndex+covered/(float)Steps)*.5f,5,Sea);
         if(!inspect){
             for(int i=0;i<Steps;i++)if(!filled[i]){
