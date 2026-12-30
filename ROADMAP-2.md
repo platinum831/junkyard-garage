@@ -40,7 +40,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 
 Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 
-- **Planned** · Engine dyno with horsepower and torque graphs
+- **Playtest** · Engine dyno with horsepower and torque graphs — My bays → Lab → Run pull. Compare torque and horsepower against the grey baseline bars, then use Set baseline to keep a run.
 - **Planned** · Turbocharger and supercharger installation
 - **Planned** · ECU tuning and fuel mapping
 - **Planned** · Custom exhaust fabrication

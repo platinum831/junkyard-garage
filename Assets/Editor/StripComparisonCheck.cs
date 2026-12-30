@@ -495,6 +495,15 @@ public static class StripComparisonCheck {
         }
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
+        {
+            var benchCar=new ProjectCar{model=34};
+            benchCar.DynoPull();
+            float baseline=benchCar.dynoLast[6];
+            benchCar.engine=2;benchCar.DynoPull();
+            Require(baseline>0&&benchCar.dynoLast[6]>baseline&&benchCar.dynoBase[6]==baseline,"Dyno repeat");
+            Require(JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(benchCar)).dynoBase.Length==12,"Dyno save");
+            Debug.Log("PASS dyno pulls");
+        }
         state.engineLevel=3;
         Require(Mathf.Abs(Drive(1)-1.05f)<.001f&&v.EngineRpm>850,"Factory limit and flare");
         Require(Mathf.Abs(Drive(-1)+.75f*1.05f)<.001f,"Reverse cap");

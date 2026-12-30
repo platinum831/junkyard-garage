@@ -206,6 +206,21 @@ namespace JunkyardGarage
             hoopRadius=mm;return true;
         }
         public int cage,cageFinish,brakes,gear,widthKit;
+        public float[] dynoBase,dynoLast;
+        public float PowerFactor(float rpm){
+            float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
+            return curve*(runInStage==0?1f:.65f);
+        }
+        public void DynoPull(){
+            var spec=VehicleCatalog.Get(YardFleet.Class(this));
+            float health=.35f+.65f*done.Count/Mathf.Max(1,issues.Count);
+            var state=new CarState{engineLevel=Math.Min(3,engine),condition=new[]{health,health,health,health}};
+            // Estimate crank torque from the game's per-wheel torque using a reference reduction.
+            float torque=GameBalance.EngineTorque(spec,state)*2f/4.1f;
+            dynoLast=new float[12];
+            for(int i=0;i<12;i++)dynoLast[i]=torque*PowerFactor(1000+500*i);
+            if(dynoBase==null||dynoBase.Length!=12)dynoBase=(float[])dynoLast.Clone();
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

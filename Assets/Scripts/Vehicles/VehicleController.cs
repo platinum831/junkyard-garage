@@ -73,7 +73,7 @@ namespace JunkyardGarage
         float ThroughClutch(float wheelTorque,float throttle,float dt){
             ClutchSlip=0;
             if(wheelTorque!=0 && tuning!=null && !tuning.Type.m && !tuning.Type.c){
-                float demand=GameBalance.EngineTorque(Spec,state)*Mathf.Abs(throttle);
+                float demand=GameBalance.EngineTorque(Spec,state)*tuning.PowerFactor(EngineRpm)*Mathf.Abs(throttle);
                 float capacity=Spec.torque*tuning.ClutchLimit;
                 if(demand>capacity)ClutchSlip=1-capacity/demand;
             }
@@ -328,7 +328,7 @@ namespace JunkyardGarage
             if (active)
             {
                 float rearTorque = GameBalance.EngineTorque(Spec, state)*(tuning?.gear==1?1.2f:tuning?.gear==2?.86f:1f);
-                if(tuning!=null&&tuning.runInStage!=0)rearTorque*=.65f;
+                if(tuning!=null)rearTorque*=tuning.PowerFactor(EngineRpm);
                 frontBrake = 0f;
                 rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 

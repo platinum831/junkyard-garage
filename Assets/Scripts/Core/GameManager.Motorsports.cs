@@ -10,7 +10,31 @@ namespace JunkyardGarage {
     string raceReport;
     int rack;
     static bool Reusable(int i)=>i!=0&&i!=5&&i!=6&&i!=7;
+    void DrawDyno(ref float y,ProjectCar c){
+        Row(ref y,"ENGINE DYNO   /   Simulated crank output","Park and assemble the vehicle before testing.","Run pull",()=>c.DynoPull(),CanSwap(c));
+        if(c.dynoLast!=null&&c.dynoLast.Length==12&&c.dynoBase!=null&&c.dynoBase.Length==12){
+            for(int graph=0;graph<2;graph++){
+                float Value(float[] data,int i)=>data[i]*(graph==0?1:(1000+500*i)/7121f);
+                float peak=0,prior=0;
+                for(int i=0;i<12;i++){
+                    peak=Mathf.Max(peak,Value(c.dynoLast,i));prior=Mathf.Max(prior,Value(c.dynoBase,i));
+                }
+                TextAt(0,y,632,(graph==0?"Torque   Nm":"Power   hp")+"     Peak "+peak.ToString("F0")+"     Baseline "+prior.ToString("F0")+"     Change "+(peak-prior).ToString("+0;-0;0"),17,Sea);
+                y+=42;
+                for(int i=0;i<12;i++){
+                    float x=i*52,scale=94/Mathf.Max(1,peak,prior);
+                    float a=Value(c.dynoBase,i)*scale,b=Value(c.dynoLast,i)*scale;
+                    Block(x,y+95-a,18,a,Fog);Block(x+19,y+95-b,19,b,graph==0?Sea:Orange);
+                    if(i%2==0)TextAt(x,y+95,87,(1000+500*i).ToString(),14,Fog);
+                }
+                y+=140;
+            }
+            Row(ref y,"1000–6500 rpm   /   500 rpm steps","Grey bars show your stored baseline.","Set baseline",()=>c.dynoBase=(float[])c.dynoLast.Clone());
+        }
+        // Performance controls
+    }
     void WorkshopLab(ref float y,ProjectCar c){
+        if(!c.Job&&!c.Type.m&&!c.Type.c)DrawDyno(ref y,c);
         Note(ref y,"INSPECTION    /    "+c.done.Count+" of "+c.issues.Count+" faults repaired");
         foreach(int issue in c.issues){
             int part=issue,bit=1<<part;
