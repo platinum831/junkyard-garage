@@ -351,7 +351,7 @@ namespace JunkyardGarage
             derbyDay=today;return 450;
         }
         public int plant;
-        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader","Forest harvester","Mobile crane","Forklift"};
+        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader","Forest harvester","Mobile crane","Forklift","Snowplow"};
         public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
         public bool rented;
         public float hoseWear;
@@ -736,6 +736,31 @@ namespace JunkyardGarage
             }
             return true;
         }
+        public int plowMask,plowStamp;
+        public int ClearedLanes{
+            get{
+                int count=0;
+                for(int i=0;i<12;i++)if((plowMask&(1<<i))!=0)count++;
+                return count;
+            }
+        }
+        public int Lane(Vector3 point){
+            int i=Mathf.FloorToInt((point.x+210)/3);
+            return i>=0&&i<12&&Mathf.Abs(point.z-2)<=1.65f?i:-1;
+        }
+        public float LocalSnow(Vector3 point){
+            int i=Lane(point);
+            return plowStamp==day+1&&i>=0&&(plowMask&(1<<i))!=0?0:snow;
+        }
+        public bool Plow(SaveData wallet,Vector3 edge,float forwardSpeed){
+            int i=Lane(edge);
+            if(i<0||Season!=3||snow<.1f||forwardSpeed<.3f||edge.y>.48f)return false;
+            if(plowStamp!=day+1){plowStamp=day+1;plowMask=0;}
+            if((plowMask&(1<<i))!=0)return false;
+            plowMask|=1<<i;
+            if(plowMask==4095)wallet.money+=750;
+            return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -934,6 +959,7 @@ namespace JunkyardGarage
         {
             day=++s.day;
             RecallRentals();
+            plowMask=0;
             if(roadLayer==2)roadLayer=0;
             int lost=garage.RemoveAll(c=>c.Job&&c.due<day);
             Roll(s);

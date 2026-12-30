@@ -200,7 +200,7 @@ namespace JunkyardGarage {
     void TireTracks(float dt){
         WearRoads();
         if(!Car||!Car.Body)return;
-        Car.SnowCover=Y.snow;
+        Car.SnowCover=Y.LocalSnow(Car.transform.position);
         Car.MudResistance=0;
         Car.SurfaceWetness=driving?Clamp01(Y.groundWet):0;
         if(!driving)return;

@@ -48,6 +48,7 @@ namespace JunkyardGarage {
         Place(-196,-144,"Meet");Place(-158,-29,"Derby");
         if(Y.heavyYard){Place(-178,-18,"Road");Place(-178,56,"Foundation");}
         if(Y.heavyYard)Place(-116,74,"Timber");
+        if(Y.heavyYard&&Y.Season==3)Place(-210,2,"Plow");
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);

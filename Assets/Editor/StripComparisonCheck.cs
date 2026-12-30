@@ -25,6 +25,16 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            var plowEntry=new Vector3(-209,.1f,2);
+            Require(!worksYard.Plow(wallet,plowEntry,3),"No summer plowing");
+            worksYard.seasonShift=3;worksYard.snow=.65f;
+            Require(!worksYard.Plow(wallet,plowEntry+Vector3.up,3)&&!worksYard.Plow(wallet,plowEntry,0),"Blade height and motion");
+            for(int i=0;i<12;i++)Require(worksYard.Plow(wallet,plowEntry+Vector3.right*3*i,2),"Clear winter segment");
+            Require(wallet.money==20750&&!worksYard.Plow(wallet,plowEntry,2)&&worksYard.LocalSnow(plowEntry)==0&&worksYard.LocalSnow(Vector3.zero)>0,"Plow pay and traction");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             for(int k=1;k<ProjectCar.Machines.Length;k++){
                 worksYard.garage.Clear();wallet.money=10000;
                 var liftUnit=worksYard.OrderPlant(wallet,k);

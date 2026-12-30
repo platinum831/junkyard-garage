@@ -85,6 +85,7 @@ namespace JunkyardGarage {
         earthworks.transform.SetParent(transform,false);
         if(!earthMaterial)earthMaterial=new Material(Mat.Lit(new Color(.37f,.195f,.083f),.08f));
         if(Y.bedSoil==null||Y.bedSoil.Length!=2)Y.bedSoil=new float[2];
+        if(Y.aggregate==null||Y.aggregate.Length!=2)Y.aggregate=new int[2];
         RestoreFleet();
         for(int k=0;k<2;k++){
             var truck=trucks[k]=YardFleet.Create(SiteTruck(k),earthworks.transform);
@@ -199,8 +200,14 @@ namespace JunkyardGarage {
         float width=loader?2.65f:kind==3?3.6f:2.9f;
         var blade=RigNode(ProjectCar.Machines[kind],rig.Tool);
         blade.position=rig.Lip(false);
-        blade.localRotation=Quaternion.Euler(0,kind==3?22:0,0);
+        blade.localRotation=Quaternion.Euler(0,kind==3||kind==7?22:0,0);
         Piece(blade,new V(0,.06f,0),new V(width,.12f,.22f),0x43494b);
+        if(kind==7){
+            Piece(blade,new V(0,.43f,-.08f),new V(3.35f,.86f,.18f),0xc53f22);
+            foreach(int side in new[]{-1,1})
+                Piece(blade,new V(side*1.6f,.76f,0),new V(.055f,1.5f,.055f),0xffca33);
+            return;
+        }
         if(kind==5||kind==6){
             bool crane=kind==5;
             if(crane){
@@ -349,6 +356,32 @@ namespace JunkyardGarage {
             UI.ShowToast(unit.lifted?"Load secured / lift with 8":unit.plant==5?"Beam +$800":"Pallet +$500",3);
         }
     }
+    readonly Transform[] drifts=new Transform[12],banks=new Transform[12];
+    void BuildPlowRoute(Transform root){
+        Sign(new V(-210,0,6),"PLOW START");
+        Sign(new V(-174,0,6),"PLOW END");
+        for(int i=0;i<12;i++){
+            drifts[i]=Piece(root,new V(-208.5f+3*i,.1f,2),new V(3,.16f,3.3f),0xe7f2ff).transform;
+            banks[i]=Piece(root,new V(-208.5f+3*i,.2f,5.4f),new V(3,.45f,1),0xd3dfed).transform;
+            banks[i].localRotation=Quaternion.Euler(20,0,0);
+        }
+        SnowRoute();
+    }
+    void SnowRoute(){
+        if(!drifts[0])return;
+        bool open=Y.Season==3&&Y.snow>=.1f;
+        for(int i=0;i<12;i++){
+            bool cleared=(Y.plowMask&(1<<i))!=0;
+            drifts[i].gameObject.SetActive(open&&!cleared);
+            banks[i].gameObject.SetActive(open&&cleared);
+        }
+    }
+    void DrivePlow(V tip){
+        if(Y.Season!=3||Y.snow<.1f){DirtMessage("Requires winter and 3 cm of snow");return;}
+        if(Y.Plow(Data,tip,V.Dot(Car.Body.velocity,Car.transform.forward))&&Y.plowMask==4095)
+            UI.ShowToast("West road cleared +$750",4);
+        DirtMessage("West road (-210,2) to (-174,2)  "+Y.ClearedLanes+"/12");
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -369,6 +402,7 @@ namespace JunkyardGarage {
             load.gameObject.SetActive(!Y.garage.Exists(u=>u.plant==k&&u.lifted));
             load.position=YardEconomy.WorkPoint(paid?-134:-116,k==5?52:36);
         }
+        SnowRoute();
         if(markedTree)markedTree.gameObject.SetActive(Y.logStamp!=Y.day+1&&!Y.garage.Exists(unit=>unit.timber));
         EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
@@ -396,7 +430,8 @@ namespace JunkyardGarage {
         }
         float cap=c.ScoopCapacity;
         V tip=rig.Lip(false);
-        if(c.plant==5||c.plant==6)LiftJob(c,rig);
+        if(c.plant==7)DrivePlow(tip);
+        else if(c.plant==5||c.plant==6)LiftJob(c,rig);
         else if(c.plant==4)Forestry(c,tip);
         else if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
         else Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
@@ -444,18 +479,21 @@ namespace JunkyardGarage {
         string line=distance>22?(depth<0?"Raised soil  ":"Ground cut  ")+Abs(depth).ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
+        if(c.plant==7)guide="2 lower / 8 raise / drive along centre";
         if(c.plant==5||c.plant==6)guide="6 attach / 8 lift / 2 lower / 4 release";
         if(c.plant==4)guide="6 cut / 8 lift / 2 lower / 4 unload";
         if(c.hoseWear>.8f)guide="Hydraulic hose "+RoundToInt(c.hoseWear*100)+"% worn";
         if(r.Rear)guide+="     Rear 5 / 0";
         if(c.plant==1||c.plant==3)guide="2 lower / 8 raise    Drive forward to grade";
         string status="Bucket  "+c.frontSoil.ToString("0.00")+" / "+c.ScoopCapacity.ToString("0.00")+" m\u00b3";
+        if(c.plant>0&&c.plant!=2)status=c.Name+" / hose "+RoundToInt(100*(1-c.hoseWear))+"%";
         if(r.Rear)status+="     Rear  "+c.rearSoil.ToString("0.00")+" / 0.25";
         int k=OverBed(r.Lip(false));if(k<0&&r.Rear)k=OverBed(r.Lip(true));
         string action=k>=0?"Over "+(k==0?"gold":"teal")+" bed   Raise above rails and tip":"Curl into dirt, lift and tip over a bed";
         if(k<0&&depth>0)action="Tip into the cut to backfill";
         if(r.Rear&&c.rearSoil>0)action="Rear   Hold 9 + 3 to lift, then 0 to empty";
         if(distance<22&&(Y.bedSoil[0]>=2.999f||Y.bedSoil[1]>=2.999f))action="F at cab to drive   /   ENTER sell for $150";
+        if(c.plant==1||c.plant==3)action=c.plant==1?"Push earth ahead":"Cast earth to the right";
         GUI.Box(new Rect(16,Screen.height*.39f,342,88),line+"\n"+status+"\n"+guide+"\n"+(Time.time<hintEnd?soilHint:action));
     }
  }
