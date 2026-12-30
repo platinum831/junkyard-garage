@@ -327,6 +327,15 @@ namespace JunkyardGarage
         }
         void Paint(ref float y,ProjectCar c){
             int wash=Mathf.RoundToInt((60+c.Value*.004f)*Y.Growth);
+            if(!c.Type.m&&!c.Job){
+                TextAt(0,y,135,"Glass tint");
+                for(int film=0;film<4;film++){
+                    if(Btn(134+film*124,y,119,new[]{"Stock","Smoke","Carbon","Limo"}[film],c.windowFilm==film)){
+                        c.windowFilm=film;Changed();GUIUtility.ExitGUI();
+                    }
+                }
+                y+=56;
+            }
             Row(ref y,"Car wash",c.mud>0?"Mud coverage "+Mathf.CeilToInt(c.mud*100)+"%":"Clean vehicles sell for 5% more.",c.clean?"Washed":"Wash   $"+wash,()=>{if(Y.Pay(Data,wash,c))c.WashBody();},!c.clean&&Data.money>=wash);
             for(int i=0;i<4;i++)if(Btn(158*i,y,151,new[]{"Base","Roof","Graphics","Rims"}[i],paintTarget==i))paintTarget=i;
             y+=62;

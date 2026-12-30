@@ -59,7 +59,15 @@ namespace JunkyardGarage
                 if(inner>0)Face(a+x*inner,b+x*inner,b+y*inner,a+y*inner,color,-x-y);
             }
         }
+        // Keep alpha 228 for glass classification. Red stores film density on flagged panes.
+        Color32 Film(Color32 source){
+            int grade=Clamp(car?.windowFilm??0,0,3);
+            if(source.a==228&&grade>0)return new Color32((byte)(grade*70),0,0,228);
+            return source;
+        }
         Mesh Finish(string name){
+            if(car!=null&&car.windowFilm>0)
+                for(int i=0;i<colors.Count;i++)colors[i]=Film(colors[i]);
             var mesh=new Mesh{name=name,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
             mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetColors(colors);var windows=new List<int>();var shell=new List<int>();
             for(int k=0;k<indices.Count;k+=3){

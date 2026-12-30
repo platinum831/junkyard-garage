@@ -142,6 +142,7 @@ namespace JunkyardGarage
             row.seconds=seconds;
             row.speed=Mathf.RoundToInt(speed);
         }
+        public int windowFilm;
         public int cage,cageFinish,brakes,gear,widthKit;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;

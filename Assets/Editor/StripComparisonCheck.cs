@@ -33,12 +33,14 @@ public static class StripComparisonCheck {
             Require(!GameManager.TryPaintHex(invalid,out _),"Reject invalid paint preview");
         Require(jeep.paint==0x03489f,"Preview leaves paint unchanged");
         Require(yard.SampleFinish(jeep,0),"Sample Jeep");
+        jeep.windowFilm=2;
         Set("paintTarget",1);
         try{Call("SetColor",jeep,yard.paintSample-1);}
         catch(System.Reflection.TargetInvocationException ex) when(ex.InnerException is ExitGUIException){}
         game.ContinueGame();
         yard=game.Data.yard;
         jeep=yard.garage[0];
+        Require(jeep.windowFilm==2,"Film saved with vehicle");
         Require(jeep.roof==0x03489f&&yard.paintSample==jeep.roof+1,"Applied paint after disk reload");
         Debug.Log("CAREER 1 paint applied and reloaded");
         var job=new ProjectCar{uid=++yard.serial,model=0,fee=1000,spent=1040,materials=true,owner="Test",kind="Rush",due=yard.day+3};
@@ -127,6 +129,14 @@ public static class StripComparisonCheck {
         game.OpenBusiness(1);
         jeep.rust=.4f;
         Call("EnterShop",jeep);
+        bool foundFilm=false;
+        foreach(var m in ((Component)typeof(GameManager).GetField("lifted",flags).GetValue(game)).GetComponentsInChildren<MeshFilter>(true)){
+            if(!m.sharedMesh||!m.sharedMesh.isReadable)continue;
+            foreach(var color in m.sharedMesh.colors32)
+                if(color.a==228&&color.r==140&&color.g==0)foundFilm=true;
+        }
+        Require(foundFilm,"Tinted vehicle glass mesh");
+        Debug.Log("PASS film on workshop glass");
         Call("OpenPanelWork");
         object Get(string name)=>typeof(GameManager).GetField(name,flags).GetValue(game);
         Require((bool)Get("panelWork"),"Open rusty Jeep panel");

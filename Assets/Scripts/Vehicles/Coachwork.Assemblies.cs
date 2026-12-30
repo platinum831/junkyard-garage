@@ -28,7 +28,7 @@ namespace JunkyardGarage {
             var cols=new List<Color32>();var shell=new List<int>();var glass=new List<int>();
             foreach(int src in pair.Value){
                 if(!table.TryGetValue(src,out int dst)){
-                    table[src]=dst=pts.Count;pts.Add(vertices[src]);ns.Add(normals[src]);cols.Add(colors[src]);
+                    table[src]=dst=pts.Count;pts.Add(vertices[src]);ns.Add(normals[src]);cols.Add(Film(colors[src]));
                 }
                 (colors[src].a==228?glass:shell).Add(dst);
             }
