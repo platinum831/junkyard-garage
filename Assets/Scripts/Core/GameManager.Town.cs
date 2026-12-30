@@ -48,6 +48,33 @@ namespace JunkyardGarage
                 Plaque(parent,p+Vector3.up*2.1f+offset,yaw+side,width,.5f,text);
             }
         }
+        bool estateMenu;
+        int parcelId;
+        void EstateDesk(ref float y){
+            for(int i=0;i<3;i++){
+                int id=i;
+                bool owned=Y.Lots[i].owned;
+                Row(ref y,YardEconomy.Zones[i], "North road / "+YardEconomy.Sites[i].x+", 158",owned?"Manage":"Buy $"+YardEconomy.LandPrice(i),()=>{
+                    if(owned||Y.BuyLand(Data,id)){
+                        parcelId=id;RefreshTown();SaveProgress(false);
+                    }
+                },owned||Data.money>=YardEconomy.LandPrice(i));
+            }
+            var lot=Y.Lots[parcelId];
+            if(!lot.owned)return;
+            Note(ref y,"Managing "+YardEconomy.Zones[parcelId]+" / 24 x 24 m");
+            // Parcel tools
+        }
+        void BuildSites(Transform root){
+            for(int i=0;i<3;i++){
+                var lot=Y.Lots[i];var site=YardEconomy.Sites[i];
+                Sign(site+new Vector3(8,0,11),YardEconomy.Zones[i]+(lot.owned?" / OWNED":" $"+YardEconomy.LandPrice(i)));
+                foreach(int a in new[]{-12,12})foreach(int b in new[]{-12,12})
+                    Piece(root,site+new Vector3(a,.55f,b),new Vector3(.15f,1.1f,.15f),lot.owned?0x48cb95:0xe99241);
+                if(!lot.owned)continue;
+                // Site fixtures
+            }
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
@@ -103,6 +130,7 @@ namespace JunkyardGarage
             if(Y.heavyYard)BuildWoodlot(root);
             if(Y.heavyYard)BuildLiftJobs(root);
             if(Y.heavyYard)BuildPlowRoute(root);
+            BuildSites(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

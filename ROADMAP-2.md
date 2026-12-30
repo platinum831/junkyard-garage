@@ -96,7 +96,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 
 Buy a parcel, source every building component and open a staffed second shop.
 
-- **Planned** · Purchase residential, commercial and industrial land
+- **Playtest** · Purchase residential, commercial and industrial land — B / Business / Land office. Buy any of three 24 m square parcels along the north road. M marks owned sites with a star.
 - **Planned** · Design buildings using a blueprint editor
 - **Planned** · Install foundations, framing, roofing and siding by hand
 - **Planned** · Run electrical wiring, plumbing and compressed air lines

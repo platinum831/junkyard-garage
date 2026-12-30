@@ -761,6 +761,18 @@ namespace JunkyardGarage
             if(plowMask==4095)wallet.money+=750;
             return true;
         }
+        [Serializable] public class Parcel {
+            public bool owned;
+        }
+        public Parcel[] parcels;
+        public Parcel[] Lots=>parcels??(parcels=new[]{new Parcel(),new Parcel(),new Parcel()});
+        public static readonly string[] Zones={"Residential","Commercial","Industrial"};
+        public static readonly Vector3[] Sites={new Vector3(-64,0,158),new Vector3(62,0,158),new Vector3(208,0,158)};
+        public static int LandPrice(int id)=>1500+1500*id;
+        public bool BuyLand(SaveData s,int id){
+            if(id<0||id>=3||Lots[id].owned||!Pay(s,LandPrice(id)))return false;
+            Lots[id].owned=true;message=Zones[id]+" deed registered. M for map.";return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

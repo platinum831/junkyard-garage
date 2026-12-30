@@ -143,6 +143,11 @@ namespace JunkyardGarage
                     }
                     break;
                 case 5:
+                    if(Btn(0,y,622,estateMenu?"Back to Business":"Land office   /   Parcels and facilities",true)){
+                        estateMenu=!estateMenu;scroll=0;GUIUtility.ExitGUI();
+                    }
+                    y+=55;
+                    if(estateMenu){EstateDesk(ref y);break;}
                     if(Btn(0,y,622,showLedger?"Back to business":"Project ledger   /   Last 7 trading days",true)){
                         showLedger=!showLedger;showReceipts=false;scroll=0;GUIUtility.ExitGUI();
                     }

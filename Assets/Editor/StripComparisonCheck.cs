@@ -23,6 +23,14 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var deeds=new YardEconomy{day=1};
+            var funds7=new SaveData{money=20000};
+            var plot7=deeds.Lots[0];
+            Require(deeds.BuyLand(funds7,0)&&!deeds.BuyLand(funds7,0)&&funds7.money==18500,"Deed cost and duplicate protection");
+            Require(deeds.BuyLand(funds7,1)&&deeds.BuyLand(funds7,2)&&funds7.money==11000,"Three land zones");
+            Require(JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(deeds)).Lots[2].owned,"Saved title");
+        }
+        {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
             var plowEntry=new Vector3(-209,.1f,2);
