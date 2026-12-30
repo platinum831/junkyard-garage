@@ -361,6 +361,7 @@ namespace JunkyardGarage
         }
         public bool timber;
         public bool lifted;
+        public bool personal;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -605,7 +606,7 @@ namespace JunkyardGarage
             for(int i=0;i<4;i++)if(c.Off(i))weight-=20;
             return Math.Max(100,Round(weight*(1-.45f*c.rust)));
         }
-        public bool CanCrush(ProjectCar c)=>c!=null&&garage.Contains(c)&&c!=Active&&!c.Job&&!c.Type.c&&!c.Type.m&&
+        public bool CanCrush(ProjectCar c)=>c!=null&&!c.personal&&garage.Contains(c)&&c!=Active&&!c.Job&&!c.Type.c&&!c.Type.m&&
             !c.onHook&&c.toolJob==0&&c.motorDepth==0&&c.uid!=rollbackOwner;
         public bool Crush(SaveData data,ProjectCar c){
             if(!CanCrush(c))return false;
@@ -1099,6 +1100,13 @@ namespace JunkyardGarage
             if(PersonalPay(wallet,35))rentDay=day+1;
             else tenant=false;
         }
+        public void PersonalCredit(SaveData wallet,int amount){wallet.money+=amount;}
+        public int Retail(int model)=>Math.Max(600,C.cars[model].v);
+        public ProjectCar BuyPersonal(SaveData wallet,int model){
+            if(model<0||model>=C.cars.Length||C.cars[model].c||RoadCount>=slots||!PersonalPay(wallet,Retail(model)))return null;
+            var car=Generate(model,0);car.clean=true;car.personal=true;car.buy=Retail(model);
+            garage.Add(car);message="Personal vehicle ready in My bays.";return car;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -1115,6 +1123,7 @@ namespace JunkyardGarage
         public int Price(ProjectCar c)
         {
             if(c.rented||c.warrantyOf>0)return 0;
+            if(c.personal)return Round(c.buy*.75f*(1-c.rust));
             if(c.plant!=0)return Round(3600*(1-c.rust)*(1-.25f*c.hoseWear));
             if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);
             float mods=c.glow>=0?.04f:0,kit=0,bike=0;
@@ -1285,6 +1294,9 @@ namespace JunkyardGarage
             if(c.rented||c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
             if(c.NeedsRetest){message="Pass the F7 stress retest before handover.";return;}
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
+            if(c.personal){
+                garage.Remove(c);PersonalCredit(s,price);message="Personal sale +$"+price;return;
+            }
             if(c.Job)FileReceipt(c,price,profit);
             RecordClose(c,price);
             garage.Remove(c);s.money+=price;points+=gain;earned+=gain;today[5]+=Math.Max(0,profit);

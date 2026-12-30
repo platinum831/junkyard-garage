@@ -437,6 +437,16 @@ namespace JunkyardGarage
             if(!Y.homeowner)Row(ref y,"Pine Lane apartment",Y.tenant?"$35 due day "+Y.rentDay+" / unpaid ends lease":"Rent $35 per day at (-55,72)",Y.tenant?"End lease":"Rent $35",()=>{
                 if(Y.tenant)Y.tenant=false;else Y.Lease(Data);RefreshTown();
             });
+            Note(ref y,"Personal showroom / road vehicles use a regular bay");
+            if(Btn(0,y,130,"Previous")||Btn(490,y,130,"Next")){
+                int direction=Event.current.mousePosition.x<250?-1:1;
+                do retailModel=(retailModel+direction+Catalog.cars.Length)%Catalog.cars.Length;while(Catalog.cars[retailModel].c);
+            }
+            TextAt(150,y,330,Catalog.cars[retailModel].n,18,Sea,42);y+=48;
+            Row(ref y,"Factory condition","Personal resale starts at 75% / "+Y.RoadCount+" of "+Y.slots+" bays","Buy $"+Y.Retail(retailModel),()=>{
+                var purchase=Y.BuyPersonal(Data,retailModel);
+                if(purchase!=null){RefreshTown();Page(1);selection=Y.garage.IndexOf(purchase);workshop=0;}
+            },Y.RoadCount<Y.slots);
             // Career services
         }
         void Dwelling(Transform root,Vector3 pos,string title,int furnishing,int tint){
@@ -472,6 +482,7 @@ namespace JunkyardGarage
             }
         }
         static readonly Vector3 Apartment=new Vector3(-55,0,72);
+        int retailModel;
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
