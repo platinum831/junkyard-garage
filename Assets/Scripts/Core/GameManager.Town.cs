@@ -236,7 +236,8 @@ namespace JunkyardGarage
                 if(GameBalance.FlatDistance(Player.transform.position,YardEconomy.Vendors[i])<3)return i;
             return -1;
         }
-        void BuildFreight(Transform root){
+        void BuildFreight(Transform parent){
+            var root=dispatchRoot=RigNode("Parts deliveries",parent);
             Sign(YardEconomy.Shipment.Dock+Vector3.left*2,"PARTS DOCK");
             foreach(var box in Y.Freight){
                 var item=RigNode(box.Label,root);item.position=box.Position;
@@ -246,9 +247,37 @@ namespace JunkyardGarage
         }
         void DrawOrder(Transform item,YardEconomy.Shipment box){
             float w=box.part==4?1.12f:.64f;
+            if(box.unpacked){
+                Piece(item,new Vector3(0,.045f,0),new Vector3(w,.09f,w*.82f),0x835f41);
+                Piece(item,Vector3.up*w*.32f,new Vector3(w*.82f,w*.49f,w*.61f),0x495866);
+                int fins=box.part==4?6:3;
+                for(int i=0;i<fins;i++)Piece(item,new Vector3(w*.76f*((i+.5f)/fins-.5f),w*.6f,0),new Vector3(.06f,.09f,w*.66f),0xb1c0c4);
+                Plaque(item,new Vector3(0,w*.34f,-w*.32f),0,w*.75f,.14f,"#"+box.id);
+                return;
+            }
             Piece(item,Vector3.up*w*.41f,new Vector3(w,w*.82f,w*.82f),0xba8350);
             Piece(item,Vector3.up*w*.825f,new Vector3(.09f,.012f,w*.83f),0xe8ce96);
             Plaque(item,new Vector3(0,w*.44f,-w*.42f),0,w*.94f,.17f,"#"+box.id);
+        }
+        Transform dispatchRoot;
+        bool UpdateShipment(string note){
+            if(dispatchRoot){dispatchRoot.gameObject.SetActive(false);Destroy(dispatchRoot.gameObject);}
+            BuildFreight(yardObjects.transform);
+            UI.ShowToast(note,3);SaveProgress(false);return true;
+        }
+        bool FreightInput(){
+            if(driving||!Player)return false;
+            var pos=Player.transform.position;
+            YardEconomy.Shipment near=null;
+            float range=1.85f;
+            foreach(var package in Y.Freight){
+                float distance=GameBalance.FlatDistance(pos,package.Position);
+                if(distance<range){range=distance;near=package;}
+            }
+            // Freight actions
+            if(near==null||!GameKeys.Down(KeyCode.E))return false;
+            if(near.Unpack())return UpdateShipment("Unpacked "+near.Label);
+            UI.ShowToast(near.Label,2);return true;
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
@@ -711,7 +740,7 @@ namespace JunkyardGarage
                 foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
             CrawlTick();
-            if(SiteInput())return true;
+            if(FreightInput()||SiteInput())return true;
             int k=Place();
             if(!driving&&GameKeys.Down(KeyCode.G)){
                 int bay=k>=0&&k<10?k:GameBalance.FlatDistance(Player.transform.position,GameBalance.BayZoneCenter)<=GameBalance.BayZoneRadius?Y.garage.FindIndex(c=>c!=Y.Active):-1;

@@ -112,7 +112,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 Track an order from the supplier to a garage shelf and finally onto a vehicle.
 
 - **Playtest** · Receive every purchased part as a physical item — My bays / Service offers physical orders for replaceable faults. Each paid order receives a numbered package at Parts Dock (-47,-13). Existing instant service remains available.
-- **Planned** · Open shipping boxes and unpack parts
+- **Playtest** · Open shipping boxes and unpack parts — Stand beside a numbered box on foot and press E to unpack it. Sealed parts cannot be fitted.
 - **Expand** · Carry small components by hand
 - **Expand** · Move engines using hoists
 - **Planned** · Transport pallets using forklifts

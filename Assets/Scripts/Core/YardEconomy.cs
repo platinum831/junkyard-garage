@@ -921,6 +921,11 @@ namespace JunkyardGarage
             }
         }
         [Serializable] public class Shipment {
+            public bool unpacked;
+            public bool Unpack(){
+                if(unpacked)return false;
+                unpacked=true;return true;
+            }
             public int id,owner,model,part,price,slot,place;
             public Vector3 ground;
             public string Label=>"#"+id+" "+YardCatalog.Get.problems[part].l;
@@ -944,7 +949,7 @@ namespace JunkyardGarage
             Freight.Add(box);message=box.Label+" delivered to Parts Dock. M for map.";return box;
         }
         public bool InstallOrder(SaveData wallet,ProjectCar car,Shipment box){
-            if(!Freight.Contains(box)||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
+            if(!Freight.Contains(box)||!box.unpacked||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
             Fix(wallet,car,box.part,true);
             if(!car.done.Contains(box.part))return false;
             car.spent+=box.price;

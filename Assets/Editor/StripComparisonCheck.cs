@@ -32,6 +32,7 @@ public static class StripComparisonCheck {
             var order8=ledger8.OrderPart(cash8,auto8,1);
             Require(order8!=null&&cash8.money==30000-order8.price&&ledger8.OrderPart(cash8,auto8,1)==null,"Unique paid shipment");
             Require(JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(ledger8)).Freight[0].id==order8.id,"Saved shipment");
+            Require(!ledger8.InstallOrder(cash8,auto8,order8)&&order8.Unpack()&&!order8.Unpack(),"Open box once before fitting");
             Require(ledger8.InstallOrder(cash8,auto8,order8)&&!ledger8.InstallOrder(cash8,auto8,order8)&&auto8.spent==order8.price,"Fit paid part once");
         }
         {
