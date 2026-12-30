@@ -409,11 +409,27 @@ namespace JunkyardGarage
         public void ToggleLine(int i){
             if(i>=0&&i<(Type.c?7:5))disconnected^=1<<i;
         }
+        public float odometerKm,bearingWear,padWear,discWear,treadWear;
+        public void AccrueWear(float metres,float load,float braking,float slip,float steer){
+            if(metres<=0)return;
+            float km=metres*.001f;
+            odometerKm+=km;
+            bearingWear=Mathf.Clamp01(bearingWear+km*(1+2*load)/240);
+            padWear=Mathf.Clamp01(padWear+km*braking/14);
+            discWear=Mathf.Clamp01(discWear+km*(.14f+slip*11)/90);
+            treadWear=Mathf.Clamp01(treadWear+km*(1+steer*1.4f+braking)/100);
+        }
+        public float WearLevel(int index)=>index==0?bearingWear:index==1?padWear:index==2?discWear:treadWear;
+        public bool Renew(int index){
+            if(index<0||index>3||WearLevel(index)<=0)return false;
+            if(index==0)bearingWear=0;else if(index==1)padWear=0;else if(index==2)discWear=0;else treadWear=0;
+            return true;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
         public float ClutchRating => clutch==2?1.65f:clutch==1?1.35f:1.05f;
-        public float ClutchLimit => ClutchRating*(ClutchFault?.55f:1f);
+        public float ClutchLimit => ClutchRating*(ClutchFault?.55f:1f)*(1-.48f*discWear);
         public int[] kit=new int[20],bike=new int[3];
         public List<int> issues=new List<int>(),done=new List<int>();
         public int warrantyOf;

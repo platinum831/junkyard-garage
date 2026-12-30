@@ -145,7 +145,7 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 - **Playtest** · Physical engine and transmission mounts — Two engine bushings and one transmission mount react to drivetrain torque. Hard impacts soften individual mounts. Park and replace damaged mounts for $65 each in Service.
 - **Playtest** · Individual wiring and hydraulic connections — Park and use Service to isolate ignition, pump relay, headlights or brake line. Heavy machines also require lift supply and bucket return. Check disconnected leads after hard hits.
 - **Playtest** · Dynamic tire deformation — Watch the tire contact patch flatten and the sidewalls bulge under wheel load, then recover as the suspension unloads. WheelCollider still handles road contact.
-- **Expand** · Persistent mechanical wear
+- **Playtest** · Persistent mechanical wear — Drive to accumulate odometer distance, bearing wear, brake pad wear, clutch wear and tire wear. Service shows saved percentages and individual replacement prices.
 - **Planned** · Metal fatigue and weld failures
 - **Planned** · Vehicle weight distribution
 - **Planned** · Physical suspension component failures

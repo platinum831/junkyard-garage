@@ -27,6 +27,17 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            float newLimit10=sim10.ClutchLimit;
+            sim10.AccrueWear(6000,1,1,.5f,1);
+            var savedWear10=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10));
+            Require(savedWear10.ClutchLimit<newLimit10&&savedWear10.padWear>.3f&&savedWear10.treadWear>.1f,"Wear retained");
+            Require(savedWear10.Renew(2)&&!savedWear10.Renew(2)&&savedWear10.ClutchLimit==newLimit10&&savedWear10.odometerKm>5.99f,"Selective repair");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             var fleet10=YardFleet.Create(sim10,game.transform);
             var tire10=fleet10.wheels[0].GetComponent<MeshFilter>().sharedMesh;
             tire10.RecalculateBounds();float base10=tire10.bounds.min.y;

@@ -385,6 +385,7 @@ namespace JunkyardGarage
 
             float motorTorque = 0f;
             float fullBrake = Spec.brakeTorque * (1f+.15f*(tuning?.brakes??0));
+            if(active&&tuning!=null)fullBrake*=1-.52f*tuning.padWear;
             float brakeScale = fullBrake / 6500f;
             float frontBrake = fullBrake;
             float rearBrake = fullBrake;
@@ -441,6 +442,10 @@ namespace JunkyardGarage
             }
 
             motorTorque=ThroughClutch(motorTorque,throttle,dt);
+            if(active&&tuning!=null){
+                tuning.AccrueWear(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle),handbrake?1:frontBrake>0?.8f:0,ClutchSlip,Mathf.Clamp01(Mathf.Abs(CurrentSteer)/30));
+                motorTorque*=1-.27f*tuning.bearingWear;
+            }
             MountStep(motorTorque,dt);
             if(tuning!=null)motorTorque*=tuning.MountDrive;
             if (bike)
@@ -472,7 +477,7 @@ namespace JunkyardGarage
             }
 
             // Lower rear lateral grip under handbrake so the back can step out.
-            float traction=(1-MudResistance*.62f)*(1-.46f*SnowCover);
+            float traction=(1-MudResistance*.62f)*(1-.46f*SnowCover)*(1-.4f*(tuning?.treadWear??0));
             bool braking=active&&(frontBrake>0f||handbrake);
             float longitudinal = braking
                 ? Mathf.Min(traction, Mathf.Max(.25f, 1f - .30f * SurfaceWetness - .58f * MudResistance))

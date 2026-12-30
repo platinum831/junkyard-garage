@@ -469,6 +469,12 @@ namespace JunkyardGarage
                 int line=lead;
                 Row(ref y,ProjectCar.Leads[line],c.Connected(line)?"Connected":"Open circuit / disconnected",c.Connected(line)?"Disconnect":"Reconnect",()=>c.ToggleLine(line),!active);
             }
+            Note(ref y,"Mechanical wear / "+c.odometerKm.ToString("F2")+" km");
+            for(int n=0;n<4;n++){
+                int component=n,fee=new[]{160,65,120,180}[n];
+                Row(ref y,new[]{"Engine bearings","Brake pads","Clutch disc","Tire set"}[n],(100*c.WearLevel(n)).ToString("F1")+"% worn",
+                    "Renew $"+fee,()=>{if(c.Renew(component)){Y.Pay(Data,fee,c);}},!active&&Data.money>=fee&&c.WearLevel(n)>0);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);
