@@ -382,7 +382,7 @@ namespace JunkyardGarage
         public void ImpactDamage(Vector3 local,Vector3 normal,float speed,float deltaV){
             float severity=Mathf.Clamp01((Mathf.Min(speed,deltaV)-3)/16f);
             if(severity<=0)return;
-            float energy=severity*severity;
+            float energy=severity*severity*(1+.4f*metalStress);
             float end=energy*Mathf.Abs(normal.z);
             if(local.z>=0)crushFront=Mathf.Clamp01(crushFront+end);
             else crushRear=Mathf.Clamp01(crushRear+end);
@@ -424,6 +424,17 @@ namespace JunkyardGarage
             if(index<0||index>3||WearLevel(index)<=0)return false;
             if(index==0)bearingWear=0;else if(index==1)padWear=0;else if(index==2)discWear=0;else treadWear=0;
             return true;
+        }
+        public float metalStress,jointStress;
+        public int brokenJoints;
+        public void StressCycle(float cycles){
+            if(cycles<=0)return;
+            metalStress=Mathf.Clamp01(metalStress+cycles*.2f);
+            if(cage==0&&tubeStage==0)return;
+            jointStress=Mathf.Clamp01(jointStress+cycles*(1+.5f*metalStress));
+            if(jointStress<1)return;
+            if(cage>0)cage--;else tubeStage--;
+            brokenJoints++;jointStress=0;
         }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;

@@ -26,6 +26,7 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            tuning.StressCycle(Mathf.Pow(Mathf.Clamp01((Mathf.Min(impact,deltaV)-5)/20),2)*.85f);
             if(deltaV>13&&impact>13){
                 int lead=local.z<0?1:local.x<0?2:3;
                 tuning.disconnected|=1<<lead;
@@ -444,6 +445,8 @@ namespace JunkyardGarage
             motorTorque=ThroughClutch(motorTorque,throttle,dt);
             if(active&&tuning!=null){
                 tuning.AccrueWear(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle),handbrake?1:frontBrake>0?.8f:0,ClutchSlip,Mathf.Clamp01(Mathf.Abs(CurrentSteer)/30));
+                float rough=Mathf.Abs(Body.angularVelocity.x)+Mathf.Abs(Body.angularVelocity.z);
+                if(rough>.65f)tuning.StressCycle(Mathf.Min(rough,3)*dt*.0025f);
                 motorTorque*=1-.27f*tuning.bearingWear;
             }
             MountStep(motorTorque,dt);

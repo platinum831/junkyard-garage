@@ -27,6 +27,18 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            sim10.cage=1;sim10.tubeStage=2;
+            sim10.StressCycle(.6f);
+            var stress10=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10));
+            stress10.StressCycle(.5f);
+            Require(stress10.brokenJoints==1&&stress10.cage==0&&stress10.tubeStage==2,"Saved fatigue and cage failure");
+            stress10.StressCycle(1);Require(stress10.tubeStage==1&&stress10.metalStress>0,"Chassis failure");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             float newLimit10=sim10.ClutchLimit;
             sim10.AccrueWear(6000,1,1,.5f,1);
             var savedWear10=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10));

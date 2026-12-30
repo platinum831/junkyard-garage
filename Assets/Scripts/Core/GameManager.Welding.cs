@@ -88,12 +88,12 @@ namespace JunkyardGarage {
         if(chassisWeld){
             chassisWeld=false;
             if(finish&&c.FrameReady&&Y.Pay(Data,FramePrices[c.tubeStage],c)){
-                Y.message=FrameNames[c.tubeStage]+" installed.";c.tubeStage++;Changed();
+                Y.message=FrameNames[c.tubeStage]+" installed.";c.tubeStage++;c.jointStress=0;Changed();
             }else Y.message="Chassis work cancelled. No charge.";
             return;
         }
         if(finish&&Y.Pay(Data,SteelCost[c.cage],c)){
-            Y.message=Sections[c.cage]+" welded on both sides.";c.cage++;Changed();
+            Y.message=Sections[c.cage]+" welded on both sides.";c.cage++;c.jointStress=0;Changed();
         }else Y.message="Welding cancelled. No charge.";
     }
     void WeldingInput(){
