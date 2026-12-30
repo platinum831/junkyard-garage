@@ -25,6 +25,16 @@ public static class StripComparisonCheck {
         {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
+            Require(profile9.Dress(bank9,1)&&profile9.Dress(bank9,0)&&profile9.Dress(bank9,1)&&bank9.money==19955,"Jacket purchase once");
+            Require(profile9.Dress(bank9,3)&&profile9.visor&&profile9.Dress(bank9,3)&&!profile9.visor&&bank9.money==19860,"Visor toggle");
+            var skin9=game.Player.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            game.Player.WearJacket(2);
+            Require(skin9&&System.Array.Exists(skin9.sharedMesh.colors32,v=>v.r==245&&v.g==213&&v.b==43),"Visible jacket");
+            game.Player.WearJacket(0);
+        }
+        {
+            var profile9=new YardEconomy{day=1,slots=2};
+            var bank9=new SaveData{money=20000};
             Require(profile9.Enroll(bank9,1)&&!profile9.Enroll(bank9,1),"One tuition fee");
             for(int i9=0;i9<4;i9++){
                 var training9=new ProjectCar{model=0};training9.issues.Add(6);training9.issues.Add(4);

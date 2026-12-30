@@ -41,6 +41,19 @@ namespace JunkyardGarage
         // Tools/Fleet/build_mechanic.py exports joint origins in metres, followed
         // by flat-shaded triangles with one rigid bone, RGB and millimetre coordinates.
         Mesh mechanicMesh;
+        Color32[] workshopColors;
+        int wornOutfit;
+        public void WearJacket(int index){
+            if(!mechanicMesh||wornOutfit==index)return;
+            if(workshopColors==null)workshopColors=mechanicMesh.colors32;
+            var tint=(Color32[])workshopColors.Clone();
+            if(index!=0)for(int i=0;i<tint.Length;i++){
+                var c=tint[i];
+                if(c.r>120&&c.r>c.g*1.8f&&c.g>c.b*1.4f)
+                    tint[i]=index==1?new Color32(47,107,164,c.a):new Color32(245,213,43,c.a);
+            }
+            mechanicMesh.colors32=tint;wornOutfit=index;
+        }
         Material mechanicMaterial;
         void OnDestroy(){
             if(mechanicMesh)Destroy(mechanicMesh);

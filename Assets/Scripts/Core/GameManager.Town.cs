@@ -459,6 +459,14 @@ namespace JunkyardGarage
                     (Y.licenses&(1<<j))!=0?"Certified -15%":(Y.enrolled&(1<<j))!=0?"Enrolled":"Enroll $120",
                     ()=>Y.Enroll(Data,course),(Y.enrolled&(1<<j))==0);
             }
+            Note(ref y,"Wardrobe / visor reduces the simulated welding flash");
+            for(int j=0;j<4;j++){
+                int item=j;
+                bool worn=j==3?Y.visor:j==Y.outfit;
+                bool owned=j==0||(Y.wardrobe&(1<<j))!=0;
+                Row(ref y,YardEconomy.Clothes[j],j==3?"Auto-darkening lens":"Jacket and sleeves",
+                    worn?(j==3?"Remove":"Equipped"):owned?"Wear":j==3?"Buy $95":"Buy $45",()=>Y.Dress(Data,item),!worn||j==3);
+            }
             // Career services
         }
         void Dwelling(Transform root,Vector3 pos,string title,int furnishing,int tint){
@@ -604,6 +612,7 @@ namespace JunkyardGarage
             Piece(root,StockPC+new Vector3(0,1.14f,-.19f),new Vector3(.76f,.07f,.24f),0x222831);
             Dwelling(root,Residence,Y.homeowner?"PINE LANE":"FOR SALE",Y.homeowner?Y.furniture:0,0x89715a);
             Dwelling(root,Apartment,Y.tenant?"FLAT 2 / HOME":"TO LET",Y.tenant?7:0,0x596f7a);
+            if(Player)Player.WearJacket(Y.outfit);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

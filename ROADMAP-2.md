@@ -132,7 +132,7 @@ Start in a rental, earn certifications and separate personal spending from the b
 - **Playtest** · Working cellphone with calls, messages and GPS — P opens the phone while playing without loaded trailer cargo. Call dispatch or request a 5 L fuel delivery. Pick a destination for a compass bearing, distance and map marker.
 - **Playtest** · Online vehicle marketplace — Phone / Auto Exchange refreshes three listings daily. Compare reported faults and prices. Accept buyer offers for parked, repaired personal vehicles with no outstanding orders.
 - **Playtest** · Mechanic training and certifications — Enroll at Technical college in Personal life for $120. Finish three matching repairs yourself for 15 percent off that specialty. Employee repairs do not count.
-- **Planned** · Character clothing and protective equipment
+- **Playtest** · Character clothing and protective equipment — Choose a jacket in the wardrobe. Paid colors cost $45 each. Buy the $95 visor and toggle it to reduce the flash and glare during welding.
 - **Planned** · Optional hunger, fatigue and sleep
 - **Planned** · Personal and business bank accounts
 

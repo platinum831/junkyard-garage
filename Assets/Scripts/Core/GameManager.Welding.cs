@@ -122,7 +122,7 @@ namespace JunkyardGarage {
         heat=Clamp01(heat+dt*(contact?(speed<12?.87f:.24f):-.69f));
         if(heat>=1)hot=true;else if(heat<.26f)hot=false;
         bool arc=contact&&!hot;
-        flash.intensity=arc?.19f+.035f*Sin(Time.unscaledTime*67):0;
+        flash.intensity=arc?(Y.visor?.042f:.19f+.035f*Sin(Time.unscaledTime*67)):0;
         arcAudio.volume=arc?.24f*Mix[4]:0;
         gun.transform.position=distance<15?V.Lerp(seam[nearest],seam[nearest+1],.5f):ray.GetPoint(.21f/Max(.2f,V.Dot(ray.direction,studio.transform.forward)));
         prompt=look?"Release right mouse to weld":hot?"Overheated  /  Release to cool":distance>=15?"Aim at the dotted seam":!trigger?"Hold left mouse and trace":speed>235?"Too fast  /  Fill the gaps":speed<9?"Keep moving":"Good travel speed";
@@ -161,7 +161,7 @@ namespace JunkyardGarage {
             }
             var pt=lastTip;
             if(flash.intensity>0){
-                for(int k=1;k<=6;k++)Block(pt.x-4*k,pt.y-4*k,8*k,8*k,new Color(.19f,.72f,1,.095f));
+                for(int k=1;k<=(Y.visor?2:6);k++)Block(pt.x-4*k,pt.y-4*k,8*k,8*k,new Color(.19f,.72f,1,.095f));
                 Block(pt.x-5,pt.y-5,10,10,Color.white);
                 for(int j=0;j<19;j++){
                     float t=Repeat(j*.317f+Time.unscaledTime*3,1);

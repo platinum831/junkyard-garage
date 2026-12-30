@@ -1162,6 +1162,16 @@ namespace JunkyardGarage
             int id=CourseFor(issue);
             return id>=0&&(licenses&(1<<id))!=0?.85f:1;
         }
+        public int outfit,wardrobe;
+        public bool visor;
+        public static readonly string[] Clothes={"Rust canvas","Blue denim","Safety yellow","Welding visor"};
+        public bool Dress(SaveData wallet,int id){
+            if(id<0||id>3)return false;
+            if(id>0&&(wardrobe&(1<<id))==0&&!PersonalPay(wallet,id==3?95:45))return false;
+            wardrobe|=1<<id;
+            if(id==3)visor=!visor;else outfit=id;
+            return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
