@@ -196,6 +196,17 @@ namespace JunkyardGarage
                             Row(ref y,ProjectCar.Machines[kind],kind==2?"1.65 m3 high capacity bucket":"Lower blade and drive forward to move earth","Buy $4500",()=>{Y.OrderPlant(Data,kind);RefreshTown();},Y.MachineCount<2&&Data.money>=4500);
                         }
                     }
+                    if(Y.heavyYard){
+                        for(int t=0;t<2;t++){
+                            int truck=t;
+                            if(Y.bedSoil==null||earthOwner!=Y)break;
+                            if(Y.bedSoil[t]>.0001f){Note(ref y,TruckName(t)+" / "+YardEconomy.Mix[Y.aggregate[t]]+" "+Y.bedSoil[t].ToString("0.0")+" m3");continue;}
+                            for(int m=1;m<=4;m++){
+                                int mix=m,price=100+m*50;
+                                Row(ref y,TruckName(t),"Deliver 3 m3 of "+YardEconomy.Mix[m],"Buy $"+price,()=>{if(Y.BuyMix(Data,truck,mix))FillBeds();},Data.money>=price&&haul!=truck);
+                            }
+                        }
+                    }
                     if(Y.heavyYard)Note(ref y,Y.soilPaidDay==Y.day?"County fill paid. Next contract tomorrow.":"County fill   /   Dump 3 m3 at least 50 m from the pit for $350.");
                     if(Y.heavyYard)Note(ref y,FreightOpen?"Haul to "+FreightSite+"  /  $"+FreightPay+". Load at West Works with L. M for route.":"Delivery complete. Next haul tomorrow.");
                     Row(ref y,Y.covered?Y.slots+" covered bays":"Gravel driveway","Protect vehicles from rust. Up to four bays.","Expand   $1500",()=>{if(Y.Pay(Data,1500)){Y.covered=true;Y.slots++;YardEconomy.Award(9);RefreshTown();}},Y.slots<4&&Data.money>=1500);

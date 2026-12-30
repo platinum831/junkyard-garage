@@ -25,6 +25,17 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            worksYard.bedSoil=new float[2];
+            for(int m=1;m<=4;m++){
+                Require(worksYard.BuyMix(wallet,0,m)&&worksYard.aggregate[0]==m,"Material delivery");
+                Require(!worksYard.BuyMix(wallet,0,2),"No mixed loads");
+                worksYard.bedSoil[0]=0;
+            }
+            Require(wallet.money==19100,"Material invoice");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             var lease=worksYard.OrderPlant(wallet,1,true);
             worksYard.Sell(wallet,lease);
             Require(wallet.money==19750&&worksYard.garage.Contains(lease),"Rental resale blocked");

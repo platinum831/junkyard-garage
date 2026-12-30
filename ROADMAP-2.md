@@ -83,7 +83,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 
 - **Playtest** · Bulldozers, wheel loaders and motor graders — Buy a chassis variant at West Works in the business menu. Dispatch from My bays. Lower the dozer or grader blade with 2 and drive forward, or load trucks with the larger wheel loader bucket.
 - **Playtest** · Equipment rental dealership — Rent at West Works for $250 until midnight. Return early from My bays. Rental upgrades are not refunded.
-- **Planned** · Gravel, sand, asphalt and concrete materials
+- **Playtest** · Gravel, sand, asphalt and concrete materials — Order 3 m3 of gravel, sand, asphalt or concrete for an empty site truck from Business. F at the cab, Page Up to dump. Recovered loose piles count as mixed soil.
 - **Planned** · Road construction contracts
 - **Planned** · Foundation excavation
 - **Planned** · Hydraulic hose failures and repairs

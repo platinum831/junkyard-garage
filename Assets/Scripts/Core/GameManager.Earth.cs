@@ -70,6 +70,7 @@ namespace JunkyardGarage {
         for(int k=0;k<2;k++){
             float fraction=Clamp01(Y.bedSoil[k]/BedCapacity);
             var t=bedLoads[k];
+            TintMix(t,Y.aggregate[k]);
             t.gameObject.SetActive(fraction>.0001f);
             t.localScale=new V(1.85f,.15f+fraction*.92f,2.84f);
             t.localPosition=new V(0,1.48f+fraction*.36f,0);
@@ -177,6 +178,7 @@ namespace JunkyardGarage {
             float amount=Min(load,-delta*cap/18f);
             if(k>=0){
                 if(bedLoads[k].parent.InverseTransformPoint(lip).y<2.04f){DirtMessage("Lift above the truck rails");return;}
+                if(Y.aggregate[k]!=0){DirtMessage("Empty purchased material first");return;}
                 amount=Min(amount,Max(0,BedCapacity-Y.bedSoil[k]));
                 Y.bedSoil[k]+=amount;FillBeds();
                 DirtMessage(Y.bedSoil[k]>=2.999f?"Full   F at cab to drive or ENTER to sell":"Loading truck "+(k+1));
@@ -256,7 +258,7 @@ namespace JunkyardGarage {
         if((GameKeys.Down(KeyCode.Return)||GameKeys.Down(KeyCode.KeypadEnter))&&V.Distance(Car.transform.position,Pit)<22)SendTruck();
     }
     void SendTruck(){
-        for(int k=0;k<2;k++)if(Y.bedSoil[k]>=2.999f&&V.Distance(trucks[k].transform.position,Pit)<22){
+        for(int k=0;k<2;k++)if(Y.aggregate[k]==0&&Y.bedSoil[k]>=2.999f&&V.Distance(trucks[k].transform.position,Pit)<22){
             Y.bedSoil[k]=0;Data.money+=150;FillBeds();DirtMessage("Truck dispatched   +$150");return;
         }
     }
@@ -271,7 +273,7 @@ namespace JunkyardGarage {
             GUI.Box(new Rect(16,Screen.height*.39f+68,345,28),ticket);
             string tip=bedAngle>20?"Unloading   /   Page Down to lower":"Hold Page Up to tip   /   Page Down to lower";
             if(Time.time<hintEnd)tip=soilHint;
-            GUI.Box(new Rect(16,Screen.height*.39f,345,65),TruckName(haul)+"    "+Y.bedSoil[haul].ToString("0.00")+" / 3 m\u00b3    "+RoundToInt(bedAngle)+" deg\n"+tip+"\nF   Park and exit");
+            GUI.Box(new Rect(16,Screen.height*.39f,345,65),TruckName(haul)+" "+YardEconomy.Mix[Y.aggregate[haul]]+" "+Y.bedSoil[haul].ToString("0.00")+" / 3 m\u00b3    "+RoundToInt(bedAngle)+" deg\n"+tip+"\nF   Park and exit");
             return;
         }
         if(!workingRig||!workingRig.gameObject.activeInHierarchy||!driving||!Car||!workingRig.transform.IsChildOf(Car.transform)||Y.Active==null||!Y.heavyYard)return;

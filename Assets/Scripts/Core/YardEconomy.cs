@@ -671,6 +671,12 @@ namespace JunkyardGarage
             if(Active?.rented==true)active=-1;
             garage.RemoveAll(c=>c.rented);
         }
+        public int[] aggregate=new int[2];
+        public static readonly string[] Mix={"Soil","Gravel","Sand","Asphalt","Concrete"};
+        public bool BuyMix(SaveData s,int truck,int mix){
+            if(!heavyYard||bedSoil==null||truck<0||truck>1||bedSoil[truck]>.0001f||mix<1||mix>4||!Pay(s,100+mix*50))return false;
+            aggregate[truck]=mix;bedSoil[truck]=3;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

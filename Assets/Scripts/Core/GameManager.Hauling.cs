@@ -5,6 +5,7 @@ using static UnityEngine.Mathf;
 namespace JunkyardGarage {
  [System.Serializable] public class SoilDrop {
     public V center;
+    public int mix;
     public float volume;
     [System.NonSerialized] public Transform mound;
  }
@@ -81,10 +82,13 @@ namespace JunkyardGarage {
         V at=Car.transform.TransformPoint(new V(0,0,-4.55f));
         float amount=Min(Y.bedSoil[haul],dt*1.55f*InverseLerp(20,52,bedAngle));
         if(!GroundForSoil(ref at)){DirtMessage("Move the tailgate over clear ground");return;}
-        float moved=ShiftSoil(at,amount,1.28f,false);
+        int mix=Y.aggregate[haul];
+        float moved=mix==0?ShiftSoil(at,amount,1.28f,false):LooseSoil(at,amount,false,mix);
         if(moved<=0)return;
         Y.bedSoil[haul]=Max(0,Y.bedSoil[haul]-moved);
+        if(Y.bedSoil[haul]<.0001f){Y.bedSoil[haul]=0;Y.aggregate[haul]=0;}
         Pour(outlet,moved,-1,at);FillBeds();
+        if(mix!=0)return;
         if(Y.CreditFill(Data,moved,FillDistance(at)))UI.ShowToast("County fill contract complete   +$350",4);
     }
     bool GroundForSoil(ref V at){
@@ -97,6 +101,13 @@ namespace JunkyardGarage {
         return best<float.PositiveInfinity;
     }
     // Outside the yard, keep sparse piles instead of allocating a county-sized grid.
+    void TintMix(Transform target,int mix){
+        var renderer=target.GetComponent<Renderer>();
+        if(!renderer)return;
+        var props=new MaterialPropertyBlock();
+        if(mix!=0)props.SetColor("_Color",mix==1?Color.gray:mix==2?new Color(.86f,.69f,.4f):mix==3?new Color(.1f,.11f,.12f):new Color(.78f,.76f,.71f));
+        renderer.SetPropertyBlock(props);
+    }
     void ShowDrop(SoilDrop drop){
         if(!drop.mound){
             var o=new GameObject("Dumped soil");
@@ -104,7 +115,7 @@ namespace JunkyardGarage {
             o.AddComponent<MeshFilter>().sharedMesh=PileShape();
             o.AddComponent<MeshRenderer>().sharedMaterial=earthMaterial;
             o.AddComponent<MeshCollider>().sharedMesh=pileShape;
-            drop.mound=o.transform;
+            drop.mound=o.transform;TintMix(drop.mound,drop.mix);
         }
         float radius=Pow(drop.volume*1.48f,1f/3f);
         drop.mound.position=drop.center+V.up*.01f;
@@ -123,9 +134,10 @@ namespace JunkyardGarage {
         pileShape=new Mesh{name="Soil slope",vertices=v,triangles=triangles};
         pileShape.RecalculateNormals();return pileShape;
     }
-    float LooseSoil(V point,float amount,bool cut){
+    float LooseSoil(V point,float amount,bool cut,int mix=0){
         SoilDrop closest=null;float best=float.PositiveInfinity;
         foreach(var drop in Y.drops){
+            if(!cut&&drop.mix!=mix)continue;
             float distance=GameBalance.FlatDistance(point,drop.center);
             float r=drop.mound.localScale.x;
             if(cut){
@@ -135,7 +147,7 @@ namespace JunkyardGarage {
         }
         if(closest==null){
             if(cut||!GroundForSoil(ref point))return 0;
-            closest=new SoilDrop{center=point};Y.drops.Add(closest);
+            closest=new SoilDrop{center=point,mix=mix};Y.drops.Add(closest);
         }
         if(cut)amount=Min(amount,closest.volume);
         closest.volume+=cut?-amount:amount;
