@@ -81,6 +81,15 @@ namespace JunkyardGarage {
             }
             y+=52;
         }
+        Note(ref y,"REAR DIFFERENTIAL   /   K toggles the locker below 10 km/h.");
+        for(int i=0;i<3;i++){
+            int id=i,price=id==0||(c.ownedDiff&(1<<i))!=0?0:id==1?420:690;
+            Row(ref y,new[]{"Open","Limited slip","Selectable locker"}[i],
+                i==0?"Free wheel speed difference":i==1?"Bias drive away from wheelspin":c.locker?"Locked":"Unlocked",
+                i==c.differential?"Installed":price==0?"Fit":"Fit $"+price,()=>{
+                    if(price==0||Y.Pay(Data,price,c)){c.differential=id;c.locker=false;c.ownedDiff|=1<<id;}
+                },CanSwap(c)&&id!=c.differential&&Data.money>=price);
+        }
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

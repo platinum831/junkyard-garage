@@ -396,8 +396,9 @@ namespace JunkyardGarage
 
                 wheels[0].motorTorque = motorTorque * Spec.frontDrive;
                 wheels[1].motorTorque = motorTorque * Spec.frontDrive;
-                wheels[2].motorTorque = motorTorque;
-                wheels[3].motorTorque = motorTorque;
+                float split=active&&tuning!=null?tuning.AxleTransfer(wheels[2].rpm,wheels[3].rpm,motorTorque):0;
+                wheels[2].motorTorque = motorTorque-split;
+                wheels[3].motorTorque = motorTorque+split;
 
                 wheels[0].brakeTorque = frontBrake;
                 wheels[1].brakeTorque = frontBrake;

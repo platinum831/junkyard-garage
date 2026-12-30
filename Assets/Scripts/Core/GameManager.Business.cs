@@ -65,6 +65,13 @@ namespace JunkyardGarage
             if(BayControls())return true;
             if(Y.Decision){OpenBusiness();return true;}
             if(GameKeys.Down(KeyCode.B)){OpenBusiness();return true;}
+            if(driving&&Y.Active!=null&&Y.Active.differential==2&&GameKeys.Down(KeyCode.K)){
+                if(Y.Active.ToggleLocker(Car.SpeedKmh)){
+                    UI.ShowToast(Y.Active.locker?"Rear differential locked":"Rear differential open",2);
+                    SaveProgress(false);
+                }else UI.ShowToast("Slow to 10 km/h to switch the locker.",2);
+                return true;
+            }
             if(driving&&GameKeys.Down(KeyCode.J)){Hitch();return true;}
             if(driving&&GameKeys.Down(KeyCode.L)){LoadMachine();return true;}
             return TownInput();

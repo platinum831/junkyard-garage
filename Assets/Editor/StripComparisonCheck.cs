@@ -496,6 +496,17 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var axleTest=new ProjectCar();
+            Require(axleTest.AxleTransfer(300,80,500)==0,"Open differential");
+            axleTest.differential=1;
+            float bias=axleTest.AxleTransfer(300,80,500);
+            Require(bias>0&&bias<250&&axleTest.AxleTransfer(80,300,500)==-bias,"Limited slip bias");
+            axleTest.differential=2;
+            Require(!axleTest.ToggleLocker(40)&&axleTest.ToggleLocker(5)&&axleTest.AxleTransfer(300,80,500)>bias,"Locker speed gate");
+            Require(axleTest.ToggleLocker(0)&&axleTest.AxleTransfer(300,80,500)==0,"Locker release");
+            Debug.Log("PASS differentials");
+        }
+        {
             c.toeSteps=3;c.camberSteps=-4;c.casterSteps=4;
             Drive(0);
             Require(Mathf.Abs(wheels[0].steerAngle-wheels[1].steerAngle-.6f)<.001f,"Mirrored toe");

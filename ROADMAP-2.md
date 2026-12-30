@@ -45,7 +45,7 @@ Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 - **Playtest** · ECU tuning and fuel mapping — Lab → ECU. Adjust fuel trim at 1200, 3500 and 6000 rpm. The engine blends these settings between points.
 - **Playtest** · Custom exhaust fabrication — Lab → Exhaust. Choose 50, 63 or 76 mm pipe and rear, dual or side outlets. Build the assembly and compare the flow on the dyno.
 - **Playtest** · Adjustable camber, caster and toe — Lab → Front alignment. Adjust camber, caster and toe per wheel. Use Stock to reset each setting.
-- **Planned** · Differential swaps and locking differentials
+- **Playtest** · Differential swaps and locking differentials — Lab → Rear differential. Choose open, limited slip or a selectable locker. Press K at 10 km/h or slower to switch the locker.
 - **Planned** · Engine overheating and cooling upgrades
 - **Planned** · Functional nitrous systems
 - **Expand** · Custom suspension and lift kits

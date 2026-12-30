@@ -248,6 +248,19 @@ namespace JunkyardGarage
         public int camberSteps,casterSteps,toeSteps;
         public float FrontGrip(float steer)=>Mathf.Clamp(1-.003f*Mathf.Abs(toeSteps)-.007f*Mathf.Abs(camberSteps)
             -.015f*camberSteps*Mathf.Clamp01(Mathf.Abs(steer)/18),.82f,1.09f);
+        public int differential,ownedDiff;
+        public bool locker;
+        public bool ToggleLocker(float kmh){
+            if(differential!=2||Mathf.Abs(kmh)>10)return false;
+            locker=!locker;return true;
+        }
+        public float AxleTransfer(float left,float right,float torque){
+            bool locked=differential==2&&locker;
+            if(!locked&&differential!=1)return 0;
+            float limit=locked?Mathf.Abs(torque)*.94f+160:Mathf.Abs(torque)*.46f;
+            // Opposed torques damp wheel speed differences without adding net drive torque.
+            return Mathf.Clamp((left-right)*(locked?5f:1.8f),-limit,limit);
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
