@@ -18,7 +18,7 @@ Strip a corroded door, fabricate a patch and finish it to match the neighboring 
 - **Playtest** · Body filler, sanding and primer stages
 - **Playtest** · Custom sheet metal fabrication
 - **Playtest** · Cut out and replace rusted sections directly on the vehicle — After cutting, hold LMB on the center ring to lift out the rusted steel before measuring the patch.
-- **Planned** · Paint booth ventilation and curing
+- **Playtest** · Paint booth ventilation and curing — In F6, press Y to start the exhaust fan. Keep it on for 12 seconds after clear coat to cure the finish.
 - **Planned** · Window tinting
 - **Planned** · Custom roll cage tube bending
 - **Planned** · Chassis and tube-frame fabrication

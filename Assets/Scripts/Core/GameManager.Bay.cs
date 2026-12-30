@@ -645,7 +645,16 @@ namespace JunkyardGarage {
         BuildMetalTools();DeployBooth();pulling=false;panelWork=spraying=true;metalPass=0;
         SetCursorLocked(false);metalHint=null;PaintSurface();
     }
+    bool extractor;
+    void ToggleExtractor(){extractor=!extractor;metalPass=0;ClickPawl(extractor?1.2f:.7f);}
     void SprayPass(bool correct,bool held,float dt){
+        if(!extractor||onLift.coatStep>=48){
+            mist.gameObject.SetActive(false);metalPass=0;
+            if(!extractor)return;
+            onLift.cureSeconds=Max(0,onLift.cureSeconds-dt);
+            if(onLift.cureSeconds<=0)FinishCure();
+            return;
+        }
         bool active=correct&&held&&AirReady;
         mist.gameObject.SetActive(active);
         if(!active){metalPass=0;return;}
@@ -664,14 +673,20 @@ namespace JunkyardGarage {
             ShopNotice("Primer sealed. Continue with base and clear coats.");
         }
         if(onLift.coatStep>=48){
+            onLift.cureSeconds=12;
+            mist.gameObject.SetActive(false);
+        }
+        PaintSurface();
+        if(onLift.coatStep%16==0)SaveProgress(false);
+    }
+    void FinishCure(){
             System.Array.Resize(ref onLift.panelColors,Zones.Length);
             onLift.panelColors[Zone]=BoothColor+1;
             FinishBlend();
             onLift.coatStep=0;panelWork=false;FinishSurface();
             if(onLift.issues.Contains(6)&&!onLift.done.Contains(6))Y.Fix(Data,onLift,6,true);
-            ShopNotice("Clear coat complete. "+Zones[Zone]+" saved.");
-        }else PaintSurface();
-        if(onLift.coatStep%16==0)SaveProgress(false);
+            ShopNotice("Clear coat cured. "+Zones[Zone]+" saved.");
+            SaveProgress(false);
     }
     void DrawSpray(){
         TextAt(30,16,470,Zones[Zone]+"    /    "+(onLift.coatStep<16?"PRIMER":onLift.coatStep<32?"BASE COAT":"CLEAR COAT"),20,Orange);
@@ -679,6 +694,8 @@ namespace JunkyardGarage {
         TextAt(625,16,475,"#"+BoothColor.ToString("X6")+"    /    "+onLift.coatStep+" of 48",20,Sea);
         TextAt(1120,16,290,"Air "+FloorToInt(psi)+" PSI",19,Fog);
         Block(0,68,30*onLift.coatStep,4,Sea);
+        Block(22,136,518,44,Ink);
+        TextAt(34,140,500,"Y   Exhaust fan   "+(extractor?"ON":"OFF")+(onLift.coatStep>=48?"    /    Cure "+CeilToInt(onLift.cureSeconds)+"s"+(extractor?"":" paused"):""),19,extractor?Sea:Orange);
         if(NeedsPrimer)TextAt(640,88,710,"Seal repaired metal   /   "+onLift.coatStep+" of 16 primer passes",18,Orange);
         Block(22,84,600,46,Ink);
         TextAt(34,89,580,(onLift.coatStep==0?"T   Blend into    /    ":"Blend locked    /    ")+BlendLabel(),18,Sea);
@@ -984,6 +1001,7 @@ namespace JunkyardGarage {
         HideSheet();
         if(scrap)scrap.gameObject.SetActive(false);
         panelSaveUntil=0;
+        extractor=false;
         if(paintBooth)paintBooth.gameObject.SetActive(false);spraying=false;
         if(!skin)return;
         skin.GetComponent<Renderer>().SetPropertyBlock(null);
@@ -1064,6 +1082,10 @@ namespace JunkyardGarage {
             abrasive.gameObject.SetActive(false);torchTip.gameObject.SetActive(false);clampTool.gameObject.SetActive(false);
             spatter.gameObject.SetActive(false);
             metalHint=range>2.25f?"Walk closer to "+Zones[Zone]:"Hold left mouse on the amber ring. Follow each pass.";
+            if(!extractor||onLift.coatStep>=48){
+                aimRing.gameObject.SetActive(false);bodyTool.gameObject.SetActive(false);
+                metalHint=!extractor?"Y   Start extraction to enable spraying and curing":"Leave the fan running until clear coat cures.";
+            }
             SprayPass(correct,held,dt);return;
         }
         if(pulling){
@@ -1112,6 +1134,7 @@ namespace JunkyardGarage {
                 bool gauge=GameKeys.Down(KeyCode.T);
                 if(x!=0||y!=0||gauge){SizeSheet(x,y,gauge);return true;}
             }else if(GameKeys.Down(KeyCode.T)){if(spraying)CycleBlend();else CycleMedia();return true;}
+            if(spraying&&GameKeys.Down(KeyCode.Y)){ToggleExtractor();return true;}
             if(spraying&&onLift.coatStep==0&&GameKeys.Down(KeyCode.R)){
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }

@@ -59,6 +59,7 @@ namespace JunkyardGarage
         public int blastMedia;
         public bool scrapRemoved;
         public int sheetMarks,sheetWidth,sheetHeight,sheetGauge,sheetCuts;
+        public float cureSeconds;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors,edgePaint;
         public int blendChoice;
