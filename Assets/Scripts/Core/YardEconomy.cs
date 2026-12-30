@@ -594,6 +594,7 @@ namespace JunkyardGarage
             float before=snow;
             if(Snowing)snow=Mathf.Min(1,snow+dt/70f);
             else if(Season!=3)snow=Mathf.Max(0,snow-dt/(Season==1?36f:75f));
+            Runoff(dt,Mathf.Max(0,before-snow));
             groundWet=Mathf.Clamp01(Mathf.MoveTowards(groundWet,rain&&!Snowing?1:0,dt/(rain&&!Snowing?24f:90f))+Mathf.Max(0,before-snow)*1.8f);
         }
         public int iceDay;
@@ -607,6 +608,13 @@ namespace JunkyardGarage
             iceStress[tile]=Mathf.Clamp01(iceStress[tile]+force);
             return iceStress[tile]>=1;
         }
+        public float riverRise;
+        public float FloodDepth=>Mathf.Max(0,riverRise-2);
+        public void Runoff(float dt,float thaw){
+            float rate=rain&&!Snowing?.043f:-.018f;
+            riverRise=Mathf.Clamp(riverRise+dt*rate+thaw*2.5f,0,2.38f);
+        }
+        public bool InFlood(Vector3 p)=>FloodDepth>0&&Mathf.Abs(p.x-126)<18+FloodDepth*65&&Mathf.Abs(p.z)<253;
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

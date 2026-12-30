@@ -19,6 +19,10 @@ namespace JunkyardGarage {
             Street(0,s*28,62,6);Street(s*28,0,6,56);Street(s*134,2,212,6);
         }
         Street(162,0,6,360);Street(-28,104,6,152);Street(0,-104,6,152);
+        if(Y.FloodDepth>0){
+            float bank=18+65*Y.FloodDepth;
+            Block(X(126-bank),Z(245),bank*2.88f,706,new Color(.15f,.56f,.74f,.64f));
+        }
         foreach(float z in new[]{-180,2,180})Block(X(108),Z(z)-5,52,10,Orange);
         void Place(float x,float z,string caption){
             Block(X(x)-4,Z(z)-4,8,8,Orange);
@@ -28,7 +32,7 @@ namespace JunkyardGarage {
         Place(-149,32,Y.heavyYard?"Heavy yard":"Heavy yard  $3,500");Place(-187,116,"Freight depot");Place(-164,-107,"Race shop");Place(-178,-54,"Slalom");
         Place(52,135,"River Inn");Place(194,53,"Marina");Place(205,-99,"Sawmill");
         Place(-8,-12,"Garage");Place(48,-52,"Parts");Place(48,-16,"Diner");
-        TextAt(X(108)+6,Z(102),220,"Mill River",16);
+        TextAt(X(108)+6,Z(102),240,Y.FloodDepth>0?"FLOOD   "+Mathf.RoundToInt(100*Y.FloodDepth)+" cm":"Mill River   +"+Y.riverRise.ToString("F1")+" m",16);
         int recovered=0;
         for(int i=0;i<FindSpots.Length;i++)if((Y.collectedSites&(1<<i))!=0)recovered++;
         TextAt(228,777,953,"Salvage   "+recovered+" / "+FindSpots.Length+"   ·   Search off road. Walk up and press E to recover.",17,Sea);

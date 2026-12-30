@@ -54,9 +54,25 @@ namespace JunkyardGarage {
             Car.MudResistance=.86f;Car.SurfaceWetness=1;
         }
     }
+    Transform riverSurface;
+    bool inFlood;
+    void RiverLevel(){
+        if(!riverSurface)riverSurface=transform.Find("Town/Mill River");
+        if(!riverSurface)return;
+        riverSurface.localPosition=new V(126,-2.25f+Y.riverRise,0);
+        riverSurface.localScale=new V(36+130*Y.FloodDepth,.5f,660);
+    }
+    void FloodDrive(){
+        bool wet=Y.InFlood(Car.transform.position);
+        if(wet&&!inFlood)UI.ShowToast("Flooded road   /   Water drag and reduced grip",3);
+        inFlood=wet;
+        if(!wet)return;
+        Car.SurfaceWetness=1;
+        Car.MudResistance=Max(Car.MudResistance,Y.FloodDepth*1.7f);
+    }
     void Soak(float dt){
         Y.ApplyVisibility();
-        Y.Accumulate(dt);
+        Y.Accumulate(dt);RiverLevel();
         Shader.SetGlobalFloat("_CountySnow",Y.snow);
         Shader.SetGlobalFloat("_CountySeason",Y.Season);
         Shader.SetGlobalFloat("_CountyWet",Y.groundWet);
@@ -125,7 +141,7 @@ namespace JunkyardGarage {
         Car.MudResistance=0;
         Car.SurfaceWetness=driving?Clamp01(Y.groundWet):0;
         if(!driving)return;
-        LakeDrive(dt);
+        LakeDrive(dt);FloodDrive();
         if(trackCar!=Car||trackWheels==null){
             trackCar=Car;trackWheels=Car.GetComponentsInChildren<WheelCollider>();
             lastPrint=new V[trackWheels.Length];spinTravel=new float[trackWheels.Length];

@@ -23,6 +23,18 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var river=new YardEconomy{rain=true,day=1};
+            river.Accumulate(30);
+            Require(river.riverRise>1&&river.FloodDepth==0,"Within banks");
+            river.Accumulate(40);
+            Require(river.InFlood(new Vector3(96,0,2))&&!river.InFlood(Vector3.zero),"Overbank limits");
+            river.rain=false;river.Accumulate(140);
+            Require(river.riverRise==0,"Flood recedes");
+            river.day=22;river.Accumulate(80);
+            Require(river.riverRise==0,"Snow stored until thaw");
+            Debug.Log("PASS river flood");
+        }
+        {
             var ice=new YardEconomy{day=22};
             Require(!ice.CrackIce(8,.6f)&&ice.CrackIce(8,.5f),"Ice fracture");
             var frozen=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(ice));

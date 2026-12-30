@@ -69,7 +69,7 @@ Drive the same route in different seasons and handle a roadside emergency.
 
 - **Playtest** · Four seasons with accumulating snow — B → Town → Next season. Start winter snowfall and check depth on M. Seasons change every seven business days.
 - **Playtest** · Frozen lakes and breakable ice — Look for the lakes north and south of town on M. Winter ice darkens under load, breaks into water and refreezes overnight.
-- **Planned** · Flooding and rising river levels
+- **Playtest** · Flooding and rising river levels — Rain and thaw raise Mill River. Hold M to check flood depth and affected roads. Water slows vehicles and reduces grip.
 - **Planned** · Dynamic potholes and road deterioration
 - **Planned** · Fuel stations with manually operated pumps
 - **Planned** · AI traffic and roadside breakdowns
