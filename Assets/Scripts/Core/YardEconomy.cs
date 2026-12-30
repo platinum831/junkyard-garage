@@ -213,7 +213,7 @@ namespace JunkyardGarage
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
-            float health=.35f+.65f*done.Count/Mathf.Max(1,issues.Count);
+            float health=Full?1:.35f+.65f*done.Count/Mathf.Max(1,issues.Count);
             var state=new CarState{engineLevel=Math.Min(3,engine),condition=new[]{health,health,health,health}};
             // Estimate crank torque from the game's per-wheel torque using a reference reduction.
             float torque=GameBalance.EngineTorque(spec,state)*2f/4.1f;
@@ -354,6 +354,11 @@ namespace JunkyardGarage
         public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader"};
         public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
         public bool rented;
+        public float hoseWear;
+        public bool HoseFailed=>hoseWear>=1;
+        public void PumpHours(float seconds){
+            if(seconds>0)hoseWear=Mathf.Min(1,hoseWear+seconds/300f);
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -695,6 +700,10 @@ namespace JunkyardGarage
             if(footingsPaid||ready<9)return false;
             footingsPaid=true;wallet.money+=950;return true;
         }
+        public bool ReplaceHose(SaveData s,ProjectCar unit){
+            if(!garage.Contains(unit)||!unit.Type.c||unit.hoseWear<=0||!Pay(s,85,unit))return false;
+            unit.hoseWear=0;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -711,6 +720,7 @@ namespace JunkyardGarage
         public int Price(ProjectCar c)
         {
             if(c.rented||c.warrantyOf>0)return 0;
+            if(c.plant!=0)return Round(3600*(1-c.rust)*(1-.25f*c.hoseWear));
             if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);
             float mods=c.glow>=0?.04f:0,kit=0,bike=0;
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;

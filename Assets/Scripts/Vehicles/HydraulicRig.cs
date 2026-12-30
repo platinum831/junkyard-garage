@@ -243,7 +243,14 @@ namespace JunkyardGarage {
         tool.localRotation=Quaternion.Euler(stick?lift+reach+curl:lift-curl,0,0);
         foreach(var update in cylinders)update();
     }
+    internal ProjectCar machine;
     public void Drive(){
+        if(machine!=null&&IsDigger){
+            if(machine.HoseFailed)return;
+            for(int n=0;n<=9;n++)if(GameKeys.Held((KeyCode)((int)KeyCode.Keypad0+n))){
+                machine.PumpHours(Time.fixedDeltaTime);break;
+            }
+        }
         float Axis(KeyCode p,KeyCode n)=>(GameKeys.Held(p)?1:0)-(GameKeys.Held(n)?1:0);
         Move(Axis(KeyCode.Keypad8,KeyCode.Keypad2),Axis(KeyCode.Keypad6,KeyCode.Keypad4),Time.fixedDeltaTime,Axis(KeyCode.Keypad9,KeyCode.Keypad7),Axis(KeyCode.Keypad3,KeyCode.Keypad1),Axis(KeyCode.Keypad5,KeyCode.Keypad0));
     }

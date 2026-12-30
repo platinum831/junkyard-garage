@@ -153,7 +153,7 @@ namespace JunkyardGarage
 
             hudCarName.text = game.HasVehicle?game.Spec.displayName.ToUpperInvariant():"EMPTY BAY";
             var project=game.Data.yard?.Active;
-            float condition = project==null?GameBalance.OverallCondition(game.Data.car):(float)project.done.Count/Mathf.Max(1,project.issues.Count);
+            float condition = project==null?GameBalance.OverallCondition(game.Data.car):project.Full?1:(float)project.done.Count/Mathf.Max(1,project.issues.Count);
             hudCarCond.text = (project==null?"Condition ":"Repairs complete ") + Mathf.RoundToInt(condition * 100f) + "%";
             if(!game.HasVehicle){hudCarCond.text="B   Find your first vehicle";condition=0;}
             hudCarBar.fillAmount = condition;

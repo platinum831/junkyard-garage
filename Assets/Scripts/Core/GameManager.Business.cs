@@ -85,7 +85,7 @@ namespace JunkyardGarage
             if(c.model==16){Spec.length=2.22f;Spec.wheelBase=1.392f;Spec.track=1.69f;}
             if(c.model==11){Spec.length=2.36f;Spec.wheelBase=1.425f;Spec.track=1.56f;}
             if(c.model==21){Spec.length=4.14f;Spec.wheelBase=2.57f;Spec.track=1.8f;}
-            float health=.35f+.65f*c.done.Count/Mathf.Max(1,c.issues.Count);
+            float health=c.Full?1:.35f+.65f*c.done.Count/Mathf.Max(1,c.issues.Count);
             var state=new CarState{engineLevel=Math.Min(3,c.engine),condition=new[]{health,health,health,health}};
             Car.Build(Spec,state);Car.FitProject(c);
         }

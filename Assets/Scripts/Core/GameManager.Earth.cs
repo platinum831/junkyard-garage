@@ -294,6 +294,11 @@ namespace JunkyardGarage {
             if(rig.Rear)hoeLoad=Heap(rig.Rear,rig.Payload(true),V.zero);
         }
         var c=Y.Active;
+        if(c.HoseFailed){
+            rig.stroke=rig.rearStroke=0;
+            DirtMessage("Hose burst / park and replace in Business");
+            return;
+        }
         float cap=c.ScoopCapacity;
         V tip=rig.Lip(false);
         if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
@@ -342,6 +347,7 @@ namespace JunkyardGarage {
         string line=distance>22?(depth<0?"Raised soil  ":"Ground cut  ")+Abs(depth).ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
+        if(c.hoseWear>.8f)guide="Hydraulic hose "+RoundToInt(c.hoseWear*100)+"% worn";
         if(r.Rear)guide+="     Rear 5 / 0";
         if(c.plant==1||c.plant==3)guide="2 lower / 8 raise    Drive forward to grade";
         string status="Bucket  "+c.frontSoil.ToString("0.00")+" / "+c.ScoopCapacity.ToString("0.00")+" m\u00b3";

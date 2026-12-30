@@ -25,6 +25,17 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            var pressureUnit=worksYard.OrderPlant(wallet,2);
+            Require(worksYard.Price(pressureUnit)==3600,"Dealer resale");
+            pressureUnit.PumpHours(299);
+            Require(!pressureUnit.HoseFailed,"Working hydraulics");
+            pressureUnit.PumpHours(2);
+            Require(pressureUnit.HoseFailed&&worksYard.ReplaceHose(wallet,pressureUnit)&&!pressureUnit.HoseFailed&&wallet.money==15415,"Hose service");
+            Require(!worksYard.ReplaceHose(wallet,pressureUnit),"No charge on fresh hose");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             Require(!worksYard.InspectFootings(wallet,8)&&worksYard.InspectFootings(wallet,9)&&!worksYard.InspectFootings(wallet,9)&&wallet.money==20950,"Nine foundation pads, one payment");
         }
         {
