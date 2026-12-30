@@ -923,7 +923,7 @@ namespace JunkyardGarage
         [Serializable] public class Shipment {
             [NonSerialized] public Transform visual;
             public bool OnBench=>place==2;
-            public bool Ready=>unpacked&&(OnBench||part==4&&place==0);
+            public bool Ready=>unpacked&&OnBench;
             public Vector3 Station=>Bench+new Vector3(slot%4*1.4f,.86f,-slot/4*1.45f);
             public void SetDown(Vector3 at){
                 place=9;ground=at;
@@ -968,6 +968,10 @@ namespace JunkyardGarage
         public bool TakePart(Shipment box){
             if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part==4||!box.unpacked)return false;
             box.place=1;return true;
+        }
+        public bool SlingEngine(Shipment box){
+            if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part!=4||!box.unpacked)return false;
+            box.place=3;return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

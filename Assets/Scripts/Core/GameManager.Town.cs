@@ -244,6 +244,7 @@ namespace JunkyardGarage
                 box.visual=item;
                 if(box.OnBench)Piece(root,box.Station-Vector3.up*.43f,new Vector3(1.22f,.84f,1.24f),0x56606b);
                 DrawOrder(item,box);
+                if(box.place==3)ShippingHoist(item);
             }
             Sign(YardEconomy.Shipment.Bench+Vector3.left*1.2f,"E / RECEIVING");
             Piece(root,YardEconomy.Shipment.Bench+Vector3.up*.045f,new Vector3(2,.07f,1),0xe39c34);
@@ -281,7 +282,13 @@ namespace JunkyardGarage
             var held=Y.HeldPart;
             if(held!=null){
                 var forward=Player.transform.forward;
-                if(held.visual)held.visual.SetPositionAndRotation(pos+Vector3.up*.99f+forward*.83f,Player.transform.rotation);
+                if(held.visual){
+                    var target=pos+Vector3.up*.99f+forward*.83f;
+                    if(held.place==3){
+                        target=pos+forward*1.5f;target.y=WorldBuilder.Grade(target.x,target.z)+.67f;
+                    }
+                    held.visual.SetPositionAndRotation(target,Player.transform.rotation);
+                }
                 if(GameKeys.Down(KeyCode.E)){
                     var point=pos+forward;point.y=WorldBuilder.Grade(point.x,point.z);
                     held.SetDown(point);
@@ -293,8 +300,20 @@ namespace JunkyardGarage
             // Freight actions
             if(near==null||!GameKeys.Down(KeyCode.E))return false;
             if(near.Unpack())return UpdateShipment("Unpacked "+near.Label);
+            if(Y.SlingEngine(near))return UpdateShipment("Engine on rolling hoist / E to lower at receiving");
             if(Y.TakePart(near))return UpdateShipment("Carrying "+near.Label+" / E at receiving (-19,-13)");
             UI.ShowToast(near.Label,2);return true;
+        }
+        void ShippingHoist(Transform item){
+            for(int side=-1;side<=1;side+=2){
+                Piece(item,new Vector3(.69f*side,-.5f,0),new Vector3(.11f,.12f,1.66f),0xbc3526);
+                for(int end=-1;end<=1;end+=2)
+                    Piece(item,new Vector3(.69f*side,-.59f,.76f*end),new Vector3(.13f,.16f,.16f),0x292932);
+            }
+            Piece(item,new Vector3(0,-.5f,-.77f),new Vector3(1.5f,.1f,.13f),0xbc3526);
+            Piece(item,new Vector3(0,.57f,-.77f),new Vector3(.12f,2.16f,.12f),0xbc3526);
+            Piece(item,new Vector3(0,1.65f,-.36f),new Vector3(.12f,.12f,1),0xbc3526);
+            Piece(item,new Vector3(0,1.15f,0),new Vector3(.045f,1,.045f),0x323837);
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
