@@ -971,7 +971,8 @@ namespace JunkyardGarage
             }
             public int id,owner,model,part,price,slot,place;
             public Vector3 ground;
-            public string Label=>"#"+id+" "+YardCatalog.Get.problems[part].l;
+            public int upgrade,category,choice;
+            public string Label=>"#"+id+" "+(upgrade==1?YardCatalog.Get.engines[choice].n:upgrade==2?YardCatalog.Get.kits[category].items[choice].n:YardCatalog.Get.problems[part].l);
             public static Vector3 Dock=>new Vector3(-47,0,-13);
             public static Vector3 Bench=>new Vector3(-19,0,-13);
             public Vector3 Origin=>Dock+new Vector3(slot%4*1.55f,0,-slot/4*1.65f);
@@ -981,7 +982,7 @@ namespace JunkyardGarage
         public List<Shipment> consignments;
         public List<Shipment> Freight=>consignments??(consignments=new List<Shipment>());
         public int nextShipment;
-        public Shipment Pending(ProjectCar car,int part)=>Freight.Find(v=>v.owner==car.uid&&v.part==part);
+        public Shipment Pending(ProjectCar car,int part)=>Freight.Find(v=>v.upgrade==0&&v.owner==car.uid&&v.part==part);
         public Shipment OrderPart(SaveData wallet,ProjectCar car,int part,int model=-1){
             if(model< -1||model>=C.cars.Length)return null;
             if(!garage.Contains(car)||!car.issues.Contains(part)||car.done.Contains(part)||car.materials||Pending(car,part)!=null)return null;
@@ -993,7 +994,7 @@ namespace JunkyardGarage
             Freight.Add(box);message=box.Label+" delivered to Parts Dock. M for map.";return box;
         }
         public bool InstallOrder(SaveData wallet,ProjectCar car,Shipment box){
-            if(!Freight.Contains(box)||!box.Ready||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
+            if(!Freight.Contains(box)||box.upgrade!=0||!box.Ready||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
             Fix(wallet,car,box.part,true);
             if(!car.done.Contains(box.part))return false;
             car.spent+=box.price;
@@ -1031,6 +1032,31 @@ namespace JunkyardGarage
             if(!Freight.Contains(box)||GameBalance.FlatDistance(pos,box.place==0?box.Origin:Shipment.Dock)>4)return false;
             if(box.place!=0&&box.place!=1&&box.place!=3&&!(box.place==9&&GameBalance.FlatDistance(box.ground,Shipment.Dock)<4))return false;
             wallet.money+=box.price;Freight.Remove(box);return true;
+        }
+        public Shipment Accessory(ProjectCar car,int kind,int category)=>Freight.Find(b=>b.owner==car.uid&&b.upgrade==kind&&b.category==category);
+        public bool UpgradeOrder(SaveData wallet,ProjectCar car,int kind,int category,int choice){
+            if(!garage.Contains(car)||car.Incomplete||car.rented||kind<1||kind>2)return false;
+            int price;
+            if(kind==1){
+                if(choice<=car.engine||choice>=C.engines.Length||category!=0||tools[4]==0||choice>=3&&tools[7]==0||car.issues.Contains(4)&&!car.done.Contains(4))return false;
+                price=C.engines[choice].cost;
+            }else{
+                if(category<0||category>=C.kits.Length||category>=car.kit.Length||choice<0||choice>=C.kits[category].items.Length||car.Job||car.Type.m||
+                    !car.custom&&category!=2||!YardFleet.Supports(car,category,choice))return false;
+                price=C.kits[category].items[choice].cost;
+            }
+            var ticket=Accessory(car,kind,category);
+            if(ticket==null){
+                int slot=0;
+                while(Freight.Exists(b=>b.slot==slot))slot++;
+                if(slot>=16||!Pay(wallet,price))return false;
+                Freight.Add(new Shipment{id=++nextShipment,slot=slot,price=price,owner=car.uid,model=car.model,part=kind==1?4:1,upgrade=kind,category=category,choice=choice});
+                message="Upgrade sent to Parts Dock. M for map.";return true;
+            }
+            if(ticket.choice!=choice||ticket.model!=car.model||!ticket.Ready)return false;
+            if(kind==1){car.engine=choice;car.motorOrigin=0;today[8]++;Award(7);}
+            else car.kit[category]=choice;
+            car.spent+=ticket.price;Freight.Remove(ticket);message="Installed "+ticket.Label;return true;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

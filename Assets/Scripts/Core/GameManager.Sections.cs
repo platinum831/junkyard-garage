@@ -452,9 +452,11 @@ namespace JunkyardGarage
             }
             for(int i=1;i<Catalog.engines.Length;i++){
                 int j=i;var e=Catalog.engines[i];
-                Row(ref y,e.n,"Hoist"+(i>=3?" + dyno":"")+"   /   +"+Mathf.RoundToInt(e.bonus*100)+"% resale",c.engine==i?"Installed":"Swap   $"+e.cost,()=>{
-                    if(Y.Pay(Data,e.cost,c)){c.engine=j;c.motorOrigin=0;Y.today[8]++;YardEconomy.Award(7);}
-                },!c.Incomplete&&c.engine<i&&Data.money>=e.cost&&Y.tools[4]>0&&(i<3||Y.tools[7]>0)&&(!c.issues.Contains(4)||c.done.Contains(4)));
+                var engineOrder=Y.Accessory(c,1,0);
+                Row(ref y,e.n,"Hoist"+(i>=3?" + dyno":"")+"   /   +"+Mathf.RoundToInt(e.bonus*100)+"% resale",
+                    c.engine==i?"Installed":engineOrder==null?"Order $"+e.cost:engineOrder.choice!=i?"Order pending":engineOrder.Ready?"Install":engineOrder.Location,
+                    ()=>{Y.UpgradeOrder(Data,c,1,0,j);RefreshTown();},
+                    !c.rented&&!c.Incomplete&&c.engine<i&&(engineOrder==null?Data.money>=e.cost&&Y.Freight.Count<16:engineOrder.choice==i&&engineOrder.Ready)&&Y.tools[4]>0&&(i<3||Y.tools[7]>0)&&(!c.issues.Contains(4)||c.done.Contains(4)));
             }
         }
         int sampleSlot;
@@ -552,7 +554,11 @@ namespace JunkyardGarage
                 for(int k=0;k<Catalog.kits[i].items.Length;k++){
                     int j=i,l=k;var item=Catalog.kits[i].items[k];
                     if(!YardFleet.Supports(c,i,k)||k==c.kit[i])continue;
-                    Row(ref y,item.n,KitNames[i]+"   /   +"+(100*item.bonus).ToString("0.#")+"%","Fit   $"+item.cost,()=>{if(Y.Pay(Data,item.cost,c))c.kit[j]=l;},Data.money>=item.cost);
+                    var kitOrder=Y.Accessory(c,2,j);
+                    Row(ref y,item.n,KitNames[i]+"   /   +"+(100*item.bonus).ToString("0.#")+"%",
+                        kitOrder==null?"Order $"+item.cost:kitOrder.choice!=l?"Order pending":kitOrder.Ready?"Install":kitOrder.Location,
+                        ()=>{Y.UpgradeOrder(Data,c,2,j,l);RefreshTown();},
+                        !c.rented&&!c.Incomplete&&(kitOrder==null?Data.money>=item.cost&&Y.Freight.Count<16:kitOrder.choice==l&&kitOrder.Ready));
                 }
             }
         }

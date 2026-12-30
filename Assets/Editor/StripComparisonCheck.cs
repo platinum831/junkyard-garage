@@ -29,6 +29,33 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            Require(ledger8.UpgradeOrder(cash8,auto8,2,2,1),"Body kit order");
+            var kit8=ledger8.Accessory(auto8,2,2);
+            Require(kit8!=null&&kit8.Unpack()&&ledger8.TakePart(kit8)&&auto8.kit[2]==0,"Boxed body kit");
+            kit8.SetDown(YardEconomy.Shipment.Bench);
+            Require(ledger8.UpgradeOrder(cash8,auto8,2,2,1)&&auto8.kit[2]==1&&ledger8.Freight.Count==0,"Body kit installation");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            auto8.issues.Clear();
+            Require(ledger8.UpgradeOrder(cash8,auto8,1,0,1),"Physical engine upgrade");
+            var crate8=ledger8.Accessory(auto8,1,0);float paid8=cash8.money;
+            Require(crate8!=null&&!ledger8.UpgradeOrder(cash8,auto8,1,0,1)&&auto8.engine==0,"No installation before delivery");
+            crate8.Unpack();ledger8.SlingEngine(crate8);crate8.SetDown(YardEconomy.Shipment.Bench);
+            Require(ledger8.UpgradeOrder(cash8,auto8,1,0,1)&&auto8.engine==1&&cash8.money==paid8,"Prepaid engine fitted");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var lookup8=ledger8.OrderPart(cash8,auto8,1);
             Require(lookup8.Matches("dock")&&lookup8.Matches("#1")&&!lookup8.Matches("shelf"),"Computer search");
             lookup8.Unpack();ledger8.TakePart(lookup8);ledger8.StowPart(lookup8,0);
