@@ -305,6 +305,16 @@ public static class StripComparisonCheck {
         Require((float)Call("ProbeVoltage")==0f,"Same terminal");
         Set("meterLoad",false);Set("blackLead",0);
         Debug.Log("PASS multimeter");
+        yard.garage.Add(sampleCar);
+        sampleCar.issues.Add(4);
+        Call("ScanCodes",false);
+        Require(sampleCar.storedCodes==24&&sampleCar.diagnosed==24,"Dual code scan");
+        sampleCar.done.Add(3);
+        Require((int)Call("ActiveCodes")==16&&sampleCar.storedCodes==24,"History retained");
+        Call("ScanCodes",true);
+        Require(sampleCar.storedCodes==16&&!sampleCar.done.Contains(4),"Cannot clear active codes");
+        yard.garage.Remove(sampleCar);
+        Debug.Log("PASS OBD history");
         Set("onLift",jeep);
         var bay=Get("currentBay");
         var center=(Vector3)bay.GetType().GetProperty("Center").GetValue(bay);
@@ -359,6 +369,7 @@ public static class StripComparisonCheck {
         }
         Require(string.Join(",",SaveSystem.Load().yard.garage[0].fitMm)=="0,0,0","Three balanced gaps saved");
         Set("gapMode",false);
+        int initialSpent=jeep.spent;
         game.Data.money=1200;
         jeep.railMm[0]=3;
         Call("StartFrameWeld",jeep);
@@ -382,7 +393,7 @@ public static class StripComparisonCheck {
             Require(jeep.tubeStage==stage+1&&Get("work")==null,"Welded frame stage "+stage);
         }
         var built=SaveSystem.Load().yard.garage[0];
-        Require(built.TubeMass==48&&built.tubeStage==3&&game.Data.money==760,"Frame stages, cost and reload");
+        Require(built.TubeMass==48&&built.tubeStage==3&&built.spent==initialSpent+440,"Frame stages, cost and reload "+built.TubeMass+" / "+built.tubeStage+" / "+(built.spent-initialSpent));
         Debug.Log("PASS six chassis seams and save");
     }
 

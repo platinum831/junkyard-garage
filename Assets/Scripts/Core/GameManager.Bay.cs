@@ -1176,6 +1176,36 @@ namespace JunkyardGarage {
         return post==3?battery-(running?.15f:.02f):battery;
     }
     float ProbeVoltage()=>PostVoltage(redLead)-PostVoltage(blackLead);
+    static readonly string[] FaultCodes={"P0562   System voltage low","P0300   Misfire detected","P0217   Engine overheated"};
+    static readonly int[] CodeFaults={3,4,12};
+    int ActiveCodes(){
+        int mask=0;
+        foreach(int id in CodeFaults)if(StressFailure(id))mask|=1<<id;
+        return mask;
+    }
+    void ScanCodes(bool clear){
+        if(onLift.Off(20)||onLift.Off(17))return;
+        int active=ActiveCodes();
+        onLift.storedCodes=clear?active:onLift.storedCodes|active;
+        foreach(int id in CodeFaults)if((active&(1<<id))!=0)Diagnose(onLift,id);
+        SaveProgress(false);
+    }
+    void DrawScanner(){
+        bool linked=!onLift.Off(20)&&!onLift.Off(17);
+        if(Btn(304,314,260,"Read codes",false,linked))ScanCodes(false);
+        if(Btn(576,314,260,"Clear resolved",false,linked))ScanCodes(true);
+        if(!linked){TextAt(304,407,835,"No connection. Fit engine and battery.",20,Orange);return;}
+        int active=ActiveCodes(),row=0;
+        for(int i=0;i<CodeFaults.Length;i++){
+            int bit=1<<CodeFaults[i];
+            if((onLift.storedCodes&bit)==0)continue;
+            bool live=(active&bit)!=0;
+            TextAt(304,402+54*row++,820,FaultCodes[i]+(live?"     /     ACTIVE":"     /     HISTORY"),20,live?Orange:Sea);
+        }
+        if(row==0)TextAt(304,402,820,"No stored codes. Read codes to check for current faults.",19);
+        TextAt(304,605,840,"Run Charging or Cooling first to expose intermittent faults.",18,Fog);
+        TextAt(304,647,840,"Clearing history does not repair a fault or complete a retest.",18,Fog);
+    }
     void DrawProbes(){
         for(int lead=0;lead<2;lead++){
             float y=317+lead*65;
@@ -1250,6 +1280,8 @@ namespace JunkyardGarage {
         for(int i=0;i<3;i++)if(Btn(302+i*282,231,271,MeterNames[i],i==testMode)){
             testMode=i;meterTime=0;GUIUtility.ExitGUI();
         }
+        if(Btn(584,721,271,"OBD-II",testMode==4))testMode=4;
+        if(testMode==4){DrawScanner();return;}
         if(testMode==3){DrawProbes();return;}
         int bit=1<<Circuits[testMode];
         bool saved=(onLift.meterChecks&bit)!=0,live=meterTime>0&&meterTime<1;

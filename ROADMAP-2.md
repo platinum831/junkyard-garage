@@ -28,7 +28,7 @@ Strip a corroded door, fabricate a patch and finish it to match the neighboring 
 Trace a fault, repair it to specification and verify the engine under load.
 
 - **Playtest** · Functional multimeter and electrical testing — F7 → Multimeter. Select both probes and toggle the electrical load to compare voltages.
-- **Planned** · OBD-II scanner with fault codes
+- **Playtest** · OBD-II scanner with fault codes — F7 → OBD-II. Read current faults and clear resolved codes after repairs.
 - **Expand** · Compression and leak-down testers
 - **Planned** · Individual engine bearing clearances
 - **Planned** · Torque specifications and bolt tightening sequences
