@@ -201,10 +201,15 @@ namespace JunkyardGarage
         public int trailerStyle,towPaint,towRims;
         public float groundWet;
         public int paintSample;
-        public bool SampleFinish(ProjectCar c,int target){
+        public int paintSample2,paintSample3;
+        public int StoredSample(int slot){
+            return slot==0?paintSample:slot==1?paintSample2:slot==2?paintSample3:0;
+        }
+        public bool SampleFinish(ProjectCar c,int target,int slot=0){
+            if(slot<0||slot>2||target<0||target>3)return false;
             int color=target==0?c.paint:target==1?c.roof:target==2?c.graphicColor:c.rims;
             if(color<0||color>0xffffff)return false;
-            paintSample=color+1;
+            if(slot==0)paintSample=color+1;else if(slot==1)paintSample2=color+1;else paintSample3=color+1;
             return true;
         }
         public int fogLevel;

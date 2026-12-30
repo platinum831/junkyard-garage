@@ -22,10 +22,16 @@ public static class StripComparisonCheck {
         void Set(string name,object v)=>typeof(GameManager).GetField(name,flags).SetValue(game,v);
         game.StartNewGame();
         var yard=game.Data.yard;
+        Require(!game.IsDriving&&yard.garage.Count==0&&VehicleCatalog.Daisy.price==300,"On foot, empty career and Daisy price");
         var jeep=new ProjectCar{model=34,uid=++yard.serial,paint=0x03489f};
         yard.garage.Add(jeep);
         game.OpenBusiness(1);
         Set("workshop",1);
+        Require(GameManager.TryPaintHex("Ab00fF",out int preview)&&preview==0xab00ff,"Mixed case paint preview");
+        Require(GameManager.TryPaintHex("000000",out preview)&&preview==0&&GameManager.TryPaintHex("FFFFFF",out preview)&&preview==0xffffff,"Black and white previews");
+        foreach(string invalid in new[]{"","12345"," 12345","abcdef0","FF00GG","12345\0"})
+            Require(!GameManager.TryPaintHex(invalid,out _),"Reject invalid paint preview");
+        Require(jeep.paint==0x03489f,"Preview leaves paint unchanged");
         Require(yard.SampleFinish(jeep,0),"Sample Jeep");
         Set("paintTarget",1);
         try{Call("SetColor",jeep,yard.paintSample-1);}
@@ -216,11 +222,15 @@ public static class StripComparisonCheck {
         Set("airSocket",0);
         Call("StartSpray");
         Require((bool)Get("spraying")&&zone==jeep.panelZone,"Primer handoff");
+        Call("CycleBlend");
+        int blend=jeep.blendChoice;
+        Require(blend!=0,"Select adjacent blend");
         pressure.SetValue(game,120f);
         for(int k=0;k<8;k++)Sweep(.15f);
         Call("SavePanelCheckpoint");
         restored=SaveSystem.Load().yard.garage[0];
         Require(restored.coatStep==8&&restored.panelStep==124&&restored.panelZone==zone,"Mid-primer reload");
+        Require(restored.blendChoice==blend,"Saved blend");
         Call("FinishSurface");
         Set("panelWork",false);
         jeep=restored;
@@ -228,6 +238,8 @@ public static class StripComparisonCheck {
         Set("onLift",jeep);
         Call("OpenPanelWork");
         Require((bool)Get("spraying")&&jeep.panelZone==zone&&jeep.coatStep==8,"Resume same spray target");
+        Call("CycleBlend");
+        Require(jeep.blendChoice==blend,"Blend locked after first pass");
         for(int k=0;k<8;k++)Sweep(.15f);
         Require(jeep.sheetCuts==0&&jeep.sheetMarks==0&&jeep.panelStep==0&&jeep.coatStep==16&&Mathf.Approximately(jeep.rust,.3f),"Primer seals once");
         pressure.SetValue(game,120f);
@@ -235,20 +247,51 @@ public static class StripComparisonCheck {
         Require(jeep.coatStep==0&&!jeep.Incomplete&&Mathf.Approximately(jeep.rust,.3f),"Base and clear finish");
         Debug.Log("PASS filler, 80 and 180 grit, primer, base and clear");
         jeep.railMm=new[]{-7,2,0,-2};
-        jeep.frameChecks=14;
+        Set("panelWork",false);
+        var bay=Get("currentBay");
+        var center=(Vector3)bay.GetType().GetProperty("Center").GetValue(bay);
+        var green=new Ray(center+new Vector3(2.23f,1.44f,.5f),Vector3.back);
+        Require((bool)Call("LiftControl",green,true)&&(float)Get("liftGoal")>1.2f,"Green button raises lift");
+        Call("MoveInShop",false,.5f);
+        Call("OpenRack");
+        Require(!(bool)Get("frameMode"),"Rack blocked while raising");
+        Call("MoveInShop",false,1f);
+        Call("OpenRack");
+        Require((bool)Get("frameMode"),"Raised lift opens rack");
+        jeep.frameChecks=0;
+        for(int i=3;i>0;i--){Set("datum",i);Call("ProbeRail");}
         Require(Call("ExportAlignment")==null,"Incomplete survey blocks report");
-        jeep.frameChecks=15;
+        Set("datum",0);
+        Call("ProbeRail");
         var before=(string)Call("ExportAlignment");
         string report=System.IO.File.ReadAllText(before);
         Require(report.Contains("CORRECTION REQUIRED")&&report.Contains("-7 mm<td>Pull right"),"Failed survey");
-        jeep.railMm[0]=-2;
-        jeep.frameChecks=14;
+        Call("PullRail",1);
         Require(Call("ExportAlignment")==null,"Remeasure after pull");
-        jeep.frameChecks=15;
+        restored=SaveSystem.Load().yard.garage[0];
+        Require(restored.frameChecks==14&&restored.railMm[0]==-2,"Pull invalidates only the moved point on disk");
+        Call("ProbeRail");
+        restored=SaveSystem.Load().yard.garage[0];
+        Require(restored.frameChecks==15&&string.Join(",",restored.railMm)=="-2,2,0,-2","Verified survey on disk");
+        jeep=restored;
+        yard.garage[0]=jeep;
+        Set("onLift",jeep);
         var after=(string)Call("ExportAlignment");
         Require(System.IO.File.ReadAllText(after).Contains("<h2>PASS</h2>")&&
             System.IO.File.ReadAllText(before)==report,"Tolerance boundary and preserved original");
         Debug.Log("PASS printable alignment reports");
+        Set("frameMode",false);
+        Call("OpenGaps");
+        Require((bool)Get("gapMode"),"Open panel fit");
+        for(int i=0;i<3;i++){
+            Set("gapPanel",i);
+            int step=jeep.fitMm[i]>0?-1:1;
+            int initial=jeep.fitMm[i];
+            Call("ShiftPanel",step);
+            Require(jeep.fitMm[i]==initial+step,"Move panel "+i);
+            for(int j=0;j<3&&jeep.fitMm[i]!=0;j++)Call("ShiftPanel",-System.Math.Sign(jeep.fitMm[i]));
+        }
+        Require(string.Join(",",SaveSystem.Load().yard.garage[0].fitMm)=="0,0,0","Three balanced gaps saved");
     }
 
     static void TestClutch(){
@@ -293,6 +336,15 @@ public static class StripComparisonCheck {
                 var panel=new ProjectCar{paint=0,roof=-1,rims=0xabcdef};
                 Require(yard.SampleFinish(panel,0)&&yard.paintSample==1&&!yard.SampleFinish(panel,1)&&yard.paintSample==1,"Black and bare finishes");
                 Require(yard.SampleFinish(panel,3)&&JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(yard)).paintSample==0xabcdf0,"Swatch reload");
+                var palette=JsonUtility.FromJson<YardEconomy>("{\"paintSample\":1}");
+                Require(palette.StoredSample(0)==1&&palette.StoredSample(1)==0&&palette.StoredSample(2)==0,"Legacy paint sample");
+                panel.graphicColor=0xffffff;
+                Require(palette.SampleFinish(panel,3,1)&&palette.SampleFinish(panel,2,2)&&!palette.SampleFinish(panel,1,1),"Independent sample slots");
+                palette=JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(palette));
+                Require(palette.StoredSample(0)==1&&palette.StoredSample(1)==0xabcdf0&&palette.StoredSample(2)==0x1000000,"Palette reload");
+                panel.roof=0x123456;
+                Require(palette.SampleFinish(panel,1,1)&&palette.StoredSample(1)==0x123457&&
+                    palette.StoredSample(0)==1&&palette.StoredSample(2)==0x1000000,"Replace only the selected slot");
                 Debug.Log("PASS phase 1");
             }
             {

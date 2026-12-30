@@ -319,6 +319,12 @@ namespace JunkyardGarage
                 },!c.Incomplete&&c.engine<i&&Data.money>=e.cost&&Y.tools[4]>0&&(i<3||Y.tools[7]>0)&&(!c.issues.Contains(4)||c.done.Contains(4)));
             }
         }
+        int sampleSlot;
+        public static bool TryPaintHex(string hex,out int rgb){
+            rgb=0;
+            return hex!=null && hex.Length==6 && hex.IndexOf('\0')<0 &&
+                int.TryParse(hex,System.Globalization.NumberStyles.AllowHexSpecifier,System.Globalization.CultureInfo.InvariantCulture,out rgb);
+        }
         void Paint(ref float y,ProjectCar c){
             int wash=Mathf.RoundToInt((60+c.Value*.004f)*Y.Growth);
             Row(ref y,"Car wash",c.mud>0?"Mud coverage "+Mathf.CeilToInt(c.mud*100)+"%":"Clean vehicles sell for 5% more.",c.clean?"Washed":"Wash   $"+wash,()=>{if(Y.Pay(Data,wash,c))c.WashBody();},!c.clean&&Data.money>=wash);
@@ -331,17 +337,29 @@ namespace JunkyardGarage
                 if(i%5==4)y+=85;
             }
             if(Catalog.paints.Length%5!=0)y+=85;
-            TextAt(0,y,90,"HEX #");customHex=GUI.TextField(new Rect(90,y,185,37),customHex,6);
-            int rgb;bool ok=int.TryParse(customHex,System.Globalization.NumberStyles.HexNumber,null,out rgb)&&customHex.Length==6;
+            TextAt(0,y,90,"HEX #");customHex=GUI.TextField(new Rect(90,y,108,37),customHex,6);
+            bool ok=TryPaintHex(customHex,out int rgb);
+            if(ok){
+                Block(207,y,68,37,Color.gray);
+                Block(209,y+2,64,33,YardFleet.Tint(rgb));
+            }else TextAt(207,y,78,"0–9 A–F");
             if(Btn(290,y,150,"Apply",false,ok))SetColor(c,rgb);
             if(Btn(450,y,175,"Reset"))SetColor(c,-1);
             y+=60;
-            Row(ref y,"Paint match",Y.paintSample==0?"Select a painted finish above.":"Stored #"+(Y.paintSample-1).ToString("X6"),"Sample",()=>{
-                Y.message=Y.SampleFinish(c,paintTarget)?"Paint sample saved":"Choose a painted finish first.";
+            for(int i=0;i<3;i++){
+                int sample=Y.StoredSample(i);
+                float x=i*212;
+                if(sample>0)Block(x,y,202,18,YardFleet.Tint(sample-1));
+                if(Btn(x,y+20,202,"Slot "+(i+1)+(sample==0?"  Empty":"  #"+(sample-1).ToString("X6")),sampleSlot==i))sampleSlot=i;
+            }
+            y+=78;
+            int stored=Y.StoredSample(sampleSlot);
+            Row(ref y,"Paint match",stored==0?"Select a painted finish above.":"Replace slot "+(sampleSlot+1)+" with selected finish",stored==0?"Sample":"Replace",()=>{
+                Y.message=Y.SampleFinish(c,paintTarget,sampleSlot)?"Paint sample saved":"Choose a painted finish first.";
             });
-            if(Y.paintSample>0){
-                Block(0,y,405,36,YardFleet.Tint(Y.paintSample-1));
-                if(Btn(444,y,190,"Apply sample"))SetColor(c,Y.paintSample-1);
+            if(stored>0){
+                Block(0,y,405,36,YardFleet.Tint(stored-1));
+                if(Btn(444,y,190,"Apply sample"))SetColor(c,stored-1);
                 y+=50;
             }
             if(c.wishPaint>=0)Row(ref y,"Customer paint",Wish(c),"Match",()=>c.paint=c.wishPaint);

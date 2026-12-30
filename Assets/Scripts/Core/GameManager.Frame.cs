@@ -13,7 +13,18 @@ namespace JunkyardGarage {
         if(onLift.Type.c||onLift.Type.m){ShopNotice("Frame rack fits cars and trucks only.");return;}
         if(!RackReady){ShopNotice("Finish tool work, stow jack and hoist, then raise fully using the post.");return;}
         ReturnGear();Highlight(null);SetCursorLocked(false);
-        frameMode=true;datum=0;rackNote="";
+        frameMode=true;
+        datum=ResumePoint(onLift);
+        rackNote=RackPass?"":Surveyed(datum)?"Largest correction selected.":"Next measurement selected.";
+    }
+    static int ResumePoint(ProjectCar car){
+        int point=0,largest=FrameTolerance;
+        for(int i=0;i<4;i++){
+            if((car.frameChecks&(1<<i))==0)return i;
+            int offset=Abs(car.railMm[i]);
+            if(offset>largest){largest=offset;point=i;}
+        }
+        return point;
     }
     bool Surveyed(int i)=>(onLift.frameChecks&(1<<i))!=0;
     bool RackPass{
