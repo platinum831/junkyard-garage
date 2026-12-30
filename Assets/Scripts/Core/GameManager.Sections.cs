@@ -418,6 +418,14 @@ namespace JunkyardGarage
                 if(!KnownFault(c,i)){
                     Row(ref y,Complaints[i],"Check the reported symptom before ordering parts.","Diagnose",()=>Diagnose(c,i));continue;
                 }
+                if(!fixedPart&&!c.materials&&Reusable(i)){
+                    var order=Y.Pending(c,i);
+                    if(order==null)Row(ref y,p.l+" / physical part","Collect from Parts Dock (-47, -13)","Order $"+Mathf.Max(1,cost),()=>{Y.OrderPart(Data,c,i);RefreshTown();},Data.money>=Mathf.Max(1,cost)&&Y.Freight.Count<16);
+                    else{
+                        Row(ref y,order.Label,"Paid $"+order.price+" / Parts Dock","Fit order",()=>{Y.InstallOrder(Data,c,order);RefreshTown();},Y.tools[p.tool]>0);
+                        continue;
+                    }
+                }
                 Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?(c.Job?"Done   $"+Y.RepairSpend(c,i):"Repaired"):Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
             }
             TransmissionShop(ref y,c);

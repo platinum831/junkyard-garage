@@ -236,6 +236,20 @@ namespace JunkyardGarage
                 if(GameBalance.FlatDistance(Player.transform.position,YardEconomy.Vendors[i])<3)return i;
             return -1;
         }
+        void BuildFreight(Transform root){
+            Sign(YardEconomy.Shipment.Dock+Vector3.left*2,"PARTS DOCK");
+            foreach(var box in Y.Freight){
+                var item=RigNode(box.Label,root);item.position=box.Position;
+                DrawOrder(item,box);
+            }
+            // Freight scenery
+        }
+        void DrawOrder(Transform item,YardEconomy.Shipment box){
+            float w=box.part==4?1.12f:.64f;
+            Piece(item,Vector3.up*w*.41f,new Vector3(w,w*.82f,w*.82f),0xba8350);
+            Piece(item,Vector3.up*w*.825f,new Vector3(.09f,.012f,w*.83f),0xe8ce96);
+            Plaque(item,new Vector3(0,w*.44f,-w*.42f),0,w*.94f,.17f,"#"+box.id);
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
@@ -293,6 +307,7 @@ namespace JunkyardGarage
             if(Y.heavyYard)BuildPlowRoute(root);
             BuildSites(root);
             BuildSuppliers(root);
+            BuildFreight(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

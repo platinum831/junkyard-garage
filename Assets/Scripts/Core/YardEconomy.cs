@@ -920,6 +920,38 @@ namespace JunkyardGarage
                 site.revenue+=site.netToday;wallet.money+=site.netToday;
             }
         }
+        [Serializable] public class Shipment {
+            public int id,owner,model,part,price,slot,place;
+            public Vector3 ground;
+            public string Label=>"#"+id+" "+YardCatalog.Get.problems[part].l;
+            public static Vector3 Dock=>new Vector3(-47,0,-13);
+            public static Vector3 Bench=>new Vector3(-19,0,-13);
+            public Vector3 Origin=>Dock+new Vector3(slot%4*1.55f,0,-slot/4*1.65f);
+            public Vector3 Position=>place==0?Origin:ground;
+            public bool Fits(ProjectCar car)=>model==car.model&&car.issues.Contains(part)&&!car.done.Contains(part);
+        }
+        public List<Shipment> consignments;
+        public List<Shipment> Freight=>consignments??(consignments=new List<Shipment>());
+        public int nextShipment;
+        public Shipment Pending(ProjectCar car,int part)=>Freight.Find(v=>v.owner==car.uid&&v.part==part);
+        public Shipment OrderPart(SaveData wallet,ProjectCar car,int part){
+            if(!garage.Contains(car)||!car.issues.Contains(part)||car.done.Contains(part)||car.materials||Pending(car,part)!=null)return null;
+            int slot=0;
+            while(Freight.Exists(box=>box.slot==slot))slot++;
+            int price=Math.Max(1,FixCost(car,part));
+            if(slot>=16||!Pay(wallet,price))return null;
+            var box=new Shipment{id=++nextShipment,owner=car.uid,model=car.model,part=part,price=price,slot=slot};
+            Freight.Add(box);message=box.Label+" delivered to Parts Dock. M for map.";return box;
+        }
+        public bool InstallOrder(SaveData wallet,ProjectCar car,Shipment box){
+            if(!Freight.Contains(box)||!garage.Contains(car)||!box.Fits(car)||tools[C.problems[box.part].tool]==0||car.NeedsDiagnosis(box.part)||car.Type.c&&!heavyYard)return false;
+            Fix(wallet,car,box.part,true);
+            if(!car.done.Contains(box.part))return false;
+            car.spent+=box.price;
+            if(car.Job)car.jobCosts[box.part]+=box.price;
+            Freight.Remove(box);return true;
+        }
+        // Freight logic
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

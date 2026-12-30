@@ -23,6 +23,18 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            var order8=ledger8.OrderPart(cash8,auto8,1);
+            Require(order8!=null&&cash8.money==30000-order8.price&&ledger8.OrderPart(cash8,auto8,1)==null,"Unique paid shipment");
+            Require(JsonUtility.FromJson<YardEconomy>(JsonUtility.ToJson(ledger8)).Freight[0].id==order8.id,"Saved shipment");
+            Require(ledger8.InstallOrder(cash8,auto8,order8)&&!ledger8.InstallOrder(cash8,auto8,order8)&&auto8.spent==order8.price,"Fit paid part once");
+        }
+        {
             var deeds=new YardEconomy{day=1};
             var funds7=new SaveData{money=20000};
             var plot7=deeds.Lots[0];
