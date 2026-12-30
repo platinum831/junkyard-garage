@@ -25,6 +25,15 @@ public static class StripComparisonCheck {
         {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
+            Require(profile9.Lease(bank9,true)&&bank9.money==20000,"First rental day free");
+            profile9.day++;profile9.CollectRent(bank9);profile9.CollectRent(bank9);
+            Require(profile9.tenant&&bank9.money==19965,"Daily rent once");
+            bank9.money=0;profile9.day++;profile9.CollectRent(bank9);
+            Require(!profile9.tenant&&bank9.money==0,"No negative rent balance");
+        }
+        {
+            var profile9=new YardEconomy{day=1,slots=2};
+            var bank9=new SaveData{money=20000};
             Require(!profile9.FurnishHome(bank9,0)&&profile9.BuyHome(bank9)&&!profile9.BuyHome(bank9),"House deed");
             for(int j9=0;j9<4;j9++)Require(profile9.FurnishHome(bank9,j9)&&!profile9.FurnishHome(bank9,j9),"Furniture placement");
             Require(profile9.furniture==15&&bank9.money==14660,"Home balance");

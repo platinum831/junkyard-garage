@@ -434,6 +434,9 @@ namespace JunkyardGarage
                 int id=i;bool placed=(Y.furniture&(1<<i))!=0;
                 Row(ref y,YardEconomy.Furnish[i],"Pine Lane",placed?"Placed":"Buy $"+YardEconomy.DecorPrice[i],()=>{if(Y.FurnishHome(Data,id))RefreshTown();},!placed);
             }
+            if(!Y.homeowner)Row(ref y,"Pine Lane apartment",Y.tenant?"$35 due day "+Y.rentDay+" / unpaid ends lease":"Rent $35 per day at (-55,72)",Y.tenant?"End lease":"Rent $35",()=>{
+                if(Y.tenant)Y.tenant=false;else Y.Lease(Data);RefreshTown();
+            });
             // Career services
         }
         void Dwelling(Transform root,Vector3 pos,string title,int furnishing,int tint){
@@ -468,6 +471,7 @@ namespace JunkyardGarage
                 glow.range=6;glow.color=new Color(1,.78f,.52f);
             }
         }
+        static readonly Vector3 Apartment=new Vector3(-55,0,72);
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
@@ -533,6 +537,7 @@ namespace JunkyardGarage
             Plaque(root,StockPC+Vector3.up*1.67f,0,1.42f,.68f,"E / INVENTORY");
             Piece(root,StockPC+new Vector3(0,1.14f,-.19f),new Vector3(.76f,.07f,.24f),0x222831);
             Dwelling(root,Residence,Y.homeowner?"PINE LANE":"FOR SALE",Y.homeowner?Y.furniture:0,0x89715a);
+            Dwelling(root,Apartment,Y.tenant?"FLAT 2 / HOME":"TO LET",Y.tenant?7:0,0x596f7a);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
@@ -685,6 +690,7 @@ namespace JunkyardGarage
             }
             return true;
             }
+            if(Y.tenant&&GameBalance.FlatDistance(at,Apartment+new Vector3(-3,0,1.6f))<1.9f)return Rest(7,"Apartment");
             if(Y.homeowner&&(Y.furniture&1)!=0&&GameBalance.FlatDistance(at,Residence+new Vector3(-3,0,1.6f))<1.9f)return Rest(6,"Home");
             if(WorldBuilder.rooms.TryGetValue("Riverside",out var inn)&&Near(inn,0,1,2.15f))
                 return Rest(4,"River Inn");

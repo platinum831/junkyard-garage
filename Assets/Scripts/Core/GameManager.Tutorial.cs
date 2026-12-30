@@ -54,6 +54,10 @@ namespace JunkyardGarage {
             practicing=false;
         }
         StartCareer(practiceDifficulty,practiceTarget);
+        if(startRental&&Y.Lease(Data,true)){
+            Player.Teleport(Apartment+Vector3.up*.12f,180);
+            RefreshTown();SaveProgress(false);
+        }
         OpenBusiness();
     }
     void CheckLesson(){

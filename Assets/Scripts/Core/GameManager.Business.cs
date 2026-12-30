@@ -341,6 +341,7 @@ namespace JunkyardGarage
             for(int i=0;i<picks.Length;i++)if(Btn(1108,354+51*i,273,Catalog.cars[picks[i]].n,showIndex==picks[i]))PickModel(picks[i]);
             if(Btn(1108,777,273,"Reset view")){azimuth=-51;elevation=14;zoom=1.56f;PickModel(showIndex);}
         }
+        bool startRental=true;
         void SetupView(){
             if(tutorialOffer){DrawOffer();return;}
             TextAt(75,122,1100,"Build your garage",44,Ivory,64);
@@ -353,6 +354,7 @@ namespace JunkyardGarage
                 int[] targets={10,20,50,100};
                 for(int i=0;i<4;i++)if(Btn(840+i*122,285,110,"$"+targets[i]+"k"))goalText=(targets[i]*1000).ToString();
             }
+            if(Btn(78,338,775,startRental?"Start in apartment / first day free, $35 daily after":"Start at garage / no lease",startRental))startRental=!startRental;
             int amount;bool valid=int.TryParse(goalText,out amount)&&amount>0;
             for(int i=0;i<4;i++){
                 float x=77+325*i;

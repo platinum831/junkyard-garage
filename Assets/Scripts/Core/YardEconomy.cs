@@ -1082,11 +1082,22 @@ namespace JunkyardGarage
         public bool PersonalPay(SaveData s,int price)=>Pay(s,price);
         public bool BuyHome(SaveData s){
             if(homeowner||!PersonalPay(s,4800))return false;
-            homeowner=true;message="Home purchased. Find it on M.";return true;
+            tenant=false;homeowner=true;message="Home purchased. Find it on M.";return true;
         }
         public bool FurnishHome(SaveData s,int id){
             if(!homeowner||id<0||id>=4||(furniture&(1<<id))!=0||!PersonalPay(s,DecorPrice[id]))return false;
             furniture|=1<<id;return true;
+        }
+        public bool tenant;
+        public int rentDay;
+        public bool Lease(SaveData wallet,bool introductory=false){
+            if(tenant||homeowner||!introductory&&!PersonalPay(wallet,35))return false;
+            tenant=true;rentDay=day+1;return true;
+        }
+        public void CollectRent(SaveData wallet){
+            if(!tenant||day<rentDay)return;
+            if(PersonalPay(wallet,35))rentDay=day+1;
+            else tenant=false;
         }
         ProjectCar Generate(int model,int count)
         {
@@ -1285,6 +1296,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            CollectRent(s);
             BillProperties(s);
             ServiceNote(s,false);
             foreach(var lot in Lots)lot.Receive(false);
