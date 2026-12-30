@@ -704,6 +704,12 @@ namespace JunkyardGarage
             if(!garage.Contains(unit)||!unit.Type.c||unit.hoseWear<=0||!Pay(s,85,unit))return false;
             unit.hoseWear=0;return true;
         }
+        public int permitStamp;
+        public bool LicensedHaul=>permitStamp==day+1;
+        public bool BuyPermit(SaveData s){
+            if(!heavyYard||LicensedHaul||!Pay(s,75))return false;
+            permitStamp=day+1;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

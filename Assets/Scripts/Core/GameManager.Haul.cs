@@ -268,6 +268,7 @@ public sealed partial class GameManager {
     bool DeliverFreight(){
         if(payload==null||!trailerBody||!FreightOpen||GameBalance.FlatDistance(Car.transform.position,FreightGate)>8)return false;
         if(Car.Body.velocity.magnitude>.55f||trailerBody.velocity.magnitude>.65f){UI.ShowToast("Stop the rig before unloading.",2);return true;}
+        if(payload.uid!=-500&&payload.Type.c&&!Y.LicensedHaul){UI.ShowToast("Renew equipment permit in Business.",4);return true;}
         Y.lastFreightDay=Y.day+1;Data.money+=FreightPay;
         ReleaseCargo();RefreshTown();SnapHook();SaveProgress(false);
         UI.ShowToast(FreightSite+" delivery +$"+FreightPay+". Cargo delivered.",5);return true;
@@ -296,6 +297,7 @@ public sealed partial class GameManager {
                 }
                 trailerBody.mass=1080;UI.ShowToast("Scrap loaded. L to unload or M for delivery.",4);
             }else{
+            if(!cars&&!Y.LicensedHaul){UI.ShowToast("Buy a daily transport permit in Business.",4);return;}
             var list=Y.garage.FindAll(c=>c.Type.c!=cars&&!c.Incomplete&&c!=Y.Active&&(!cars||(!c.Job&&VehicleCatalog.Get(YardFleet.Class(c)).length<5.6f)));
             if(list.Count==0){UI.ShowToast(cars?"No other assembled car under 5.6 m at home.":"No assembled equipment available.",3);return;}
             payload=list[loadIndex++%list.Count];cargo=YardFleet.Create(payload,trailerBody.transform).transform;

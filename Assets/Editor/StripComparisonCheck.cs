@@ -25,6 +25,13 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            Require(!worksYard.LicensedHaul&&worksYard.BuyPermit(wallet)&&!worksYard.BuyPermit(wallet)&&wallet.money==19925,"Permit fee once");
+            worksYard.day++;
+            Require(!worksYard.LicensedHaul&&worksYard.BuyPermit(wallet),"Permit renewal");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             var pressureUnit=worksYard.OrderPlant(wallet,2);
             Require(worksYard.Price(pressureUnit)==3600,"Dealer resale");
             pressureUnit.PumpHours(299);

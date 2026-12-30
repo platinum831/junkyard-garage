@@ -275,6 +275,9 @@ namespace JunkyardGarage {
             if(Time.time>=nextTerrain)FlushGround();
             return;
         }
+        if(payload!=null&&payload.rented&&!Y.garage.Contains(payload)&&trailerBody){
+            ReleaseCargo();UI.ShowToast("Dealer collected rental at midnight.",4);
+        }
         EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
         if(Time.time>=nextTerrain)FlushGround();
         if(dirtySoil&&Time.time>=nextBake){BakeSoil();dirtySoil=false;}

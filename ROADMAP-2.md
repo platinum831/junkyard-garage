@@ -87,7 +87,7 @@ Rent machinery, haul it to a job and complete a construction contract.
 - **Playtest** · Road construction contracts — Build the signed access road south of the pit at (-178, -18). Tip 3 m3 gravel then 3 m3 asphalt within 6 m for $1100 daily.
 - **Playtest** · Foundation excavation — Use M to find the foundation north of West Works. Dig 25 to 85 cm around each orange stake. Backfill deeper cuts. All nine pads pay $950 once.
 - **Playtest** · Hydraulic hose failures and repairs — Hydraulic controls wear the hose over five minutes of use. Park and replace it for $85 in Business before or after a loss of pressure.
-- **Planned** · Equipment transport permits
+- **Playtest** · Equipment transport permits — Buy a $75 day permit under Business before loading machinery with L. Renew after midnight to deliver. Cars and scrap are exempt.
 - **Planned** · Forestry and logging equipment
 - **Planned** · Working cranes and forklifts
 - **Planned** · Snowplowing contracts
