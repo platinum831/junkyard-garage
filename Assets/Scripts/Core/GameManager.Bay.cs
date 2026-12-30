@@ -72,6 +72,7 @@ namespace JunkyardGarage {
         instruction="Aim at a part and click to loosen its fasteners.";notice=Time.unscaledTime+2;
         Physics.SyncTransforms();PrepareMounts();InitFieldWork();SetupHands();BuildMotorCart();SetupRig();BuildJack();BuildSupports();
         BuildAir();panelWork=heatLock=spraying=false;panelHeat=0;reservoir=-1;testKit=false;exchanging=false;RefreshParts();Physics.SyncTransforms();
+        spillTimer=0;spillVisual=null;DrawSpills();
         ShowGlassDamage();
         if(onLift.toolJob>0)ShopNotice("F   Resume saved fasteners");
     }
@@ -440,6 +441,44 @@ namespace JunkyardGarage {
         standsSet=!standsSet;supports.gameObject.SetActive(standsSet);
         PlayShopSound();ShopNotice(standsSet?"Stands locked. N to settle onto them.":"Stands removed. N to lower.");
     }
+    Transform spillVisual;
+    float spillTimer;
+    int SpillSlot=>currentBay.heavy?2:0;
+    bool Dripping(int i)=>FluidLevel(i)>0&&!onLift.Off(i==0?17:21)&&
+        (i==0?FaultPresent(0):StressFailure(12));
+    void DrawSpills(){
+        if(Y.baySpills==null||Y.baySpills.Length!=4)System.Array.Resize(ref Y.baySpills,4);
+        if(!spillVisual){
+            spillVisual=RigNode("Fluid on floor",room.transform);
+            for(int i=0;i<2;i++)for(int j=0;j<4;j++)
+                AirShape(spillVisual,PrimitiveType.Cylinder,V.zero,V.one,i==0?0x281c14:0x439946);
+        }
+        for(int i=0;i<2;i++)for(int j=0;j<4;j++){
+            int amount=Y.baySpills[SpillSlot+i];
+            var spot=spillVisual.GetChild(i*4+j);
+            spot.gameObject.SetActive(amount>0);
+            float width=Min(1.15f,.17f+.105f*Sqrt(amount));
+            spot.localPosition=new V((i==0?-.43f:.44f)+width*.24f*Sin(j*2),.018f+j*.001f,(i==0?.68f:1.48f)+width*.21f*Cos(j*2));
+            spot.localScale=new V(width*(j==0?1:.62f),.002f,width*.73f);
+        }
+    }
+    void SpillTick(float dt){
+        spillTimer+=dt;
+        if(spillTimer<12)return;
+        spillTimer=0;
+        bool changed=false;
+        for(int i=0;i<2;i++)if(Dripping(i)){
+            int slot=SpillSlot+i;
+            Y.baySpills[slot]=Min(100,Y.baySpills[slot]+1);
+            onLift.fluidDeficit+=1<<(7*i);
+            changed=true;
+        }
+        if(changed){DrawSpills();SaveProgress(false);}
+    }
+    void AbsorbSpills(){
+        Y.baySpills[SpillSlot]=Y.baySpills[SpillSlot+1]=0;
+        DrawSpills();SaveProgress(false);
+    }
     int reservoir=-1;
     static readonly string[] FluidNames={"Engine oil","Coolant","Brake fluid","Transmission oil"};
     int FluidLevel(int i)=>100-((onLift.fluidDeficit>>(i*7))&127);
@@ -471,7 +510,9 @@ namespace JunkyardGarage {
             TextAt(1002,310,405,onLift.fluidDeficit==0?"I   Fluid service":"I   Refill before driving",18,onLift.fluidDeficit==0?Fog:Orange);
             return;
         }
-        Block(380,240,680,372,Ink);
+        Block(380,240,680,461,Ink);
+        if(Btn(405,618,230,"Absorb spills",false,Y.baySpills[SpillSlot]+Y.baySpills[SpillSlot+1]>0))AbsorbSpills();
+        TextAt(649,620,400,(Dripping(0)?"Oil leak   ":"")+(Dripping(1)?"Coolant leak":""),18,Orange);
         TextAt(405,252,640,"FLUID SERVICE    /    I   Next     Esc   Close",21,Orange);
         for(int i=0;i<4;i++){
             int y=320+i*54;
@@ -1423,6 +1464,7 @@ namespace JunkyardGarage {
     }
     void ShopInput(){
         UpdateAir(Time.unscaledDeltaTime);
+        if(!detail&&!stand&&!panelWork&&reservoir<0)SpillTick(Time.unscaledDeltaTime);
         if(glazing!=null){GlassInput();return;}
         if(carriedPlug>=0){
             if(GameKeys.Down(KeyCode.R)||GameKeys.Down(KeyCode.Escape)){ReleaseCord();return;}

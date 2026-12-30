@@ -371,6 +371,17 @@ public static class StripComparisonCheck {
         broken.ExtractStep();
         Require(broken.failedBolt==0&&broken.turns[0]==0,"Replacement ready");
         Debug.Log("PASS broken bolt extraction");
+        sampleCar.issues.Add(0);sampleCar.issues.Add(12);
+        yard.baySpills[2]=7;
+        Call("SpillTick",12f);
+        Require((int)Call("FluidLevel",0)==99&&(int)Call("FluidLevel",1)==99,"Oil and coolant drain");
+        Require(SaveSystem.Load().yard.baySpills[0]==1&&yard.baySpills[1]==1,"Puddles persist");
+        sampleCar.done.Add(0);sampleCar.done.Add(12);
+        Call("SpillTick",12f);
+        Require(yard.baySpills[0]==1&&yard.baySpills[1]==1,"Leak stopped");
+        Call("AbsorbSpills");
+        Require(yard.baySpills[0]==0&&yard.baySpills[1]==0&&yard.baySpills[2]==7&&sampleCar.fluidDeficit==129,"Separate bays and refill");
+        Debug.Log("PASS fluid loss and spills");
         yard.garage.Remove(sampleCar);
         Debug.Log("PASS OBD history");
         Set("onLift",jeep);

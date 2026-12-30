@@ -33,7 +33,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 - **Playtest** · Individual engine bearing clearances — On the engine stand, gauge each rod and main cap during reassembly. Select shells for 30–50 microns of clearance.
 - **Playtest** · Torque specifications and bolt tightening sequences — Follow the numbered bolt order. Set the torque dial to the displayed game target. Press Y to switch from impact to hand tightening for the final 20%.
 - **Playtest** · Stripped bolts and broken bolt extraction — Overtightening in close-up can strip or snap bolts. Use Y to choose drill or extractor and hold LMB over the marked fastener.
-- **Planned** · Fluid leaks that leave puddles
+- **Playtest** · Fluid leaks that leave puddles — Oil and coolant leaks leave separate puddles. Repair the fault, then press I to absorb spills and C to refill the selected reservoir.
 - **Planned** · Engine break-in procedures
 
 ## 3. Performance and customization

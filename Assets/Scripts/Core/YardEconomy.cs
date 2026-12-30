@@ -202,6 +202,7 @@ namespace JunkyardGarage
 
     [Serializable] public class YardEconomy
     {
+        public int[] baySpills=new int[4];
         public int shopPlugs,ceilingOff,bayColor,worksColor;
         public int bayBrightness,worksBrightness;
         public bool rgbOwned;
