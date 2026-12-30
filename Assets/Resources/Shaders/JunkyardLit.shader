@@ -18,7 +18,7 @@ Shader "Junkyard/Lit"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
 
-        float _Surface, _CountyWet;
+        float _Surface, _CountyWet, _CountySnow, _CountySeason;
         float _GroundOverlay,_TerrainReady;
         sampler2D _CountyCuts;
         float fleck(float2 p){
@@ -84,6 +84,16 @@ Shader "Junkyard/Lit"
                     float joint=smoothstep(.494,.499,max(seams.x,seams.y))*nearFade;
                     o.Albedo*=.72+.45*mottling+.085*grain-joint*.18;
                     o.Smoothness=.28+.28*mottling;
+                }
+                if(_Surface<1.5){
+                    if(_CountySeason==1)o.Albedo*=float3(1.21,1.04,.76);
+                    if(_CountySeason==2)o.Albedo*=float3(1.62,.87,.56);
+                    if(_CountySeason==3)o.Albedo*=float3(.82,.82,.87);
+                }
+                if(_Surface<1.5||_Surface>3.5){
+                    float snow=saturate(_CountySnow*1.85-mottling*.82);
+                    o.Albedo=lerp(o.Albedo,float3(.8,.88,.97)*(.86+.17*mottling),snow);
+                    o.Smoothness=lerp(o.Smoothness,.25,snow);
                 }
             }
             o.Alpha = _Color.a;

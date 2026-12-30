@@ -23,6 +23,16 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var climate=new YardEconomy{day=22,rain=true};
+            climate.Accumulate(35);
+            Require(climate.Snowing&&Mathf.Abs(climate.snow-.5f)<.01f,"Half snowpack");
+            climate.Accumulate(80);climate.rain=false;climate.Accumulate(80);
+            Require(climate.snow==1,"Winter cover");
+            climate.day=29;climate.Accumulate(35);
+            Require(climate.Season==0&&climate.snow<1&&climate.groundWet>0,"Spring thaw");
+            Debug.Log("PASS seasonal snow");
+        }
+        {
             var titles=new YardEconomy{day=5,slots=2};
             var find=titles.RecoverFind(0);
             find.issues.Add(3);

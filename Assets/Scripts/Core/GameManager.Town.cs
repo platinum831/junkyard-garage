@@ -77,8 +77,8 @@ namespace JunkyardGarage
             }
             if(Y.hydrant){Piece(root,Hydrant+Vector3.up*.5f,new Vector3(.42f,1,.42f),0xff4422);Sign(Hydrant,"BURST HYDRANT");}
             if(Y.rain){
-                shower=new GameObject("Rain").transform;shower.SetParent(root,false);
-                for(int i=0;i<185;i++)Piece(shower,new Vector3(Random.Range(-9f,9),Random.Range(-5f,6),Random.Range(-9f,9)),new Vector3(.012f,.28f,.012f),0x94b7c9,true);
+                shower=new GameObject(Y.Snowing?"Flurries":"Rain").transform;shower.SetParent(root,false);
+                for(int i=0;i<185;i++)Piece(shower,new Vector3(Random.Range(-9f,9),Random.Range(-5f,6),Random.Range(-9f,9)),Y.Snowing?Vector3.one*.052f:new Vector3(.012f,.28f,.012f),Y.Snowing?0xf2f8ff:0x94b7c9,true);
             }
             for(int i=0;i<6;i++){
                 var a=new GameObject("Traffic").transform;a.SetParent(root,false);traffic.Add(a);
@@ -320,7 +320,7 @@ namespace JunkyardGarage
             }
             if(shower){
                 shower.position=camComponent.transform.position;
-                foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*12;if(p.y< -5)p.y+=11;drop.localPosition=p;}
+                foreach(Transform drop in shower){var p=drop.localPosition;p.y-=Time.deltaTime*(Y.Snowing?1.8f:12);if(p.y< -5)p.y+=11;drop.localPosition=p;}
             }
             int k=Place();
             if(!driving&&GameKeys.Down(KeyCode.G)){

@@ -97,6 +97,7 @@ namespace JunkyardGarage
             TuneSprings();
         }
         public float MudResistance;
+        public float SnowCover;
         public float SurfaceWetness;
         private WheelCollider[] wheels;
         private Light[] headlights;
@@ -424,7 +425,7 @@ namespace JunkyardGarage
             }
 
             // Lower rear lateral grip under handbrake so the back can step out.
-            float traction=1-MudResistance*.62f;
+            float traction=(1-MudResistance*.62f)*(1-.46f*SnowCover);
             bool braking=active&&(frontBrake>0f||handbrake);
             float longitudinal = braking
                 ? Mathf.Min(traction, Mathf.Max(.25f, 1f - .30f * SurfaceWetness - .58f * MudResistance))

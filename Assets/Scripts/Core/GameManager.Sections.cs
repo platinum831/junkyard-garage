@@ -222,7 +222,8 @@ namespace JunkyardGarage
                     }
                     break;
                 case 7:
-                    Row(ref y,"Weather",(Y.rain?"Rain":"Clear")+" / soil "+Mathf.RoundToInt(100*Y.groundWet)+"% wet",Y.rain?"Clear skies":"Make it rain",()=>{Y.rain=!Y.rain;});
+                    Row(ref y,Y.SeasonName+"   /   "+Mathf.RoundToInt(Y.snow*30)+" cm snow","Seasons rotate every seven business days.","Next season",()=>Y.seasonShift=(Y.seasonShift+1)%4);
+                    Row(ref y,"Weather",(Y.Snowing?"Snow":Y.rain?"Rain":"Clear")+" / soil "+Mathf.RoundToInt(100*Y.groundWet)+"% wet",Y.rain?"Clear skies":Y.Season==3?"Make it snow":"Make it rain",()=>{Y.rain=!Y.rain;});
                     Row(ref y,"Visibility   /   "+(Y.fogLevel==2?"Dense fog":Y.fogLevel==1?"Mist":"Normal"),
                         "Independent of rainfall. Watch your stopping distance.","Cycle fog",()=>{Y.fogLevel=(Y.fogLevel+1)%3;Y.ApplyVisibility();});
                     Row(ref y,"Town lights","Clock "+Data.hour.ToString("0.0"),Data.hour>=18?"Morning":"Make it night",()=>{Data.hour=Data.hour>=18?8:20;Sky.Apply(Data.hour);});

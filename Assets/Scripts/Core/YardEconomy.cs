@@ -585,6 +585,17 @@ namespace JunkyardGarage
             if(fault!=null){c.inspectedDay=0;message="Inspection failed   /   "+fault;return false;}
             c.inspectedDay=Math.Max(1,day);message="Inspection passed. Rebuilt title issued.";return true;
         }
+        public int seasonShift;
+        public float snow;
+        public int Season=>(Math.Max(0,day-1)/7+seasonShift)%4;
+        public string SeasonName=>new[]{"Spring","Summer","Autumn","Winter"}[Season];
+        public bool Snowing=>Season==3&&rain;
+        public void Accumulate(float dt){
+            float before=snow;
+            if(Snowing)snow=Mathf.Min(1,snow+dt/70f);
+            else if(Season!=3)snow=Mathf.Max(0,snow-dt/(Season==1?36f:75f));
+            groundWet=Mathf.Clamp01(Mathf.MoveTowards(groundWet,rain&&!Snowing?1:0,dt/(rain&&!Snowing?24f:90f))+Mathf.Max(0,before-snow)*1.8f);
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

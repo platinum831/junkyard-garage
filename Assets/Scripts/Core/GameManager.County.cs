@@ -10,7 +10,7 @@ namespace JunkyardGarage {
         float Z(float z)=>439-1.44f*z;
         Block(190,28,1060,844,Ink);Block(190,28,1060,5,Orange);
         TextAt(228,44,800,"MILL RIVER   /   COUNTY ROAD MAP",23,Orange);
-        TextAt(1042,44,195,"NORTH   ↑",18);
+        TextAt(805,44,224,Y.SeasonName+"   "+Mathf.RoundToInt(Y.snow*30)+" cm",18,Sea);TextAt(1042,44,195,"NORTH   ↑",18);
         Block(X(-300),Z(245),864,706,new Color(.16f,.25f,.22f));
         Block(X(108),Z(245),36*1.44f,706,new Color(.11f,.44f,.56f));
         void Street(float x,float z,float width,float length)=>Block(X(x-width/2),Z(z+length/2),1.44f*width,1.44f*length,new Color(.63f,.68f,.65f));

@@ -19,7 +19,9 @@ namespace JunkyardGarage {
     }
     void Soak(float dt){
         Y.ApplyVisibility();
-        Y.groundWet=MoveTowards(Y.groundWet,Y.rain?1:0,dt/(Y.rain?24f:90f));
+        Y.Accumulate(dt);
+        Shader.SetGlobalFloat("_CountySnow",Y.snow);
+        Shader.SetGlobalFloat("_CountySeason",Y.Season);
         Shader.SetGlobalFloat("_CountyWet",Y.groundWet);
         if(earthMaterial){
             earthMaterial.SetFloat("_Surface",5);
@@ -82,6 +84,7 @@ namespace JunkyardGarage {
     }
     void TireTracks(float dt){
         if(!Car||!Car.Body)return;
+        Car.SnowCover=Y.snow;
         Car.MudResistance=0;
         Car.SurfaceWetness=driving?Clamp01(Y.groundWet):0;
         if(!driving)return;
