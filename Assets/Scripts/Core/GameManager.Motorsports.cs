@@ -45,6 +45,15 @@ namespace JunkyardGarage {
             Row(ref y,InductionNames[id],id==1?"Boost rises from 1700 to 3800 rpm":id==2?"Immediate low-speed torque":"Factory intake",
                 c.induction==id?"Installed":price==0?"Fit":"Fit $"+price,()=>FitBoost(c,id),CanSwap(c)&&c.induction!=id&&Data.money>=price);
         }
+        Note(ref y,"ECU   /   Fuel trim blends between RPM points. Compare pulls after each change.");
+        for(int i=0;i<3;i++){
+            int band=i;
+            TextAt(0,y,280,new[]{"1200","3500","6000"}[i]+" rpm   "+c.FuelBand(i).ToString("+0;-0;0")+"%");
+            for(int j=0;j<3;j++)if(Btn(283+118*j,y,112,new[]{"−1%","+1%","Reset"}[j],false,CanSwap(c))){
+                c.TrimFuel(band,j==2?-c.FuelBand(i):j==0?-1:1);Changed();GUIUtility.ExitGUI();
+            }
+            y+=51;
+        }
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

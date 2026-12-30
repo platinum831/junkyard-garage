@@ -496,6 +496,15 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var ecu=new ProjectCar{induction=1};
+            float original=ecu.PowerFactor(3500);
+            ecu.TrimFuel(1,10);
+            Require(ecu.PowerFactor(3500)>original&&ecu.FuelTrim(2350)==5&&ecu.FuelTrim(6000)==0,"ECU interpolation");
+            ecu.TrimFuel(2,50);ecu.TrimFuel(0,-50);
+            Require(ecu.fuelLow==-10&&ecu.fuelHigh==20,"ECU range");
+            Debug.Log("PASS ECU map");
+        }
+        {
             var boosted=new ProjectCar{model=34,induction=1};
             Require(boosted.PowerFactor(3800)>1.5f&&boosted.PowerFactor(1000)==1,"Turbo spool");
             boosted.induction=2;

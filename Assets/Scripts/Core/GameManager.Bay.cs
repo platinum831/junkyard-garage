@@ -216,6 +216,9 @@ namespace JunkyardGarage {
         (a.runInStage,other.runInStage)=(other.runInStage,a.runInStage);
         (a.runInTime,other.runInTime)=(other.runInTime,a.runInTime);
         a.roadVerified=other.roadVerified=false;
+        (a.fuelLow,other.fuelLow)=(other.fuelLow,a.fuelLow);
+        (a.fuelMid,other.fuelMid)=(other.fuelMid,a.fuelMid);
+        (a.fuelHigh,other.fuelHigh)=(other.fuelHigh,a.fuelHigh);
         (a.induction,other.induction)=(other.induction,a.induction);
         (a.ownedBoost,other.ownedBoost)=(other.ownedBoost,a.ownedBoost);
         (a.engine,other.engine)=(other.engine,a.engine);

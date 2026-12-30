@@ -209,7 +209,7 @@ namespace JunkyardGarage
         public float[] dynoBase,dynoLast;
         public float PowerFactor(float rpm){
             float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
-            return curve*BoostFactor(rpm)*(runInStage==0?1f:.65f);
+            return curve*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
@@ -224,6 +224,19 @@ namespace JunkyardGarage
         public int induction,ownedBoost;
         public float BoostFactor(float rpm)=>induction==1?1+.42f*Mathf.InverseLerp(1700,3800,rpm):
             induction==2?1.28f-.06f*Mathf.InverseLerp(3500,6500,rpm):1;
+        public int fuelLow,fuelMid,fuelHigh;
+        public int FuelBand(int band)=>band==0?fuelLow:band==1?fuelMid:fuelHigh;
+        public void TrimFuel(int band,int delta){
+            int val=Mathf.Clamp(FuelBand(band)+delta,-10,20);
+            if(band==0)fuelLow=val;else if(band==1)fuelMid=val;else fuelHigh=val;
+        }
+        public float FuelTrim(float rpm)=>rpm<3500?Mathf.Lerp(fuelLow,fuelMid,Mathf.InverseLerp(1200,3500,rpm)):
+            Mathf.Lerp(fuelMid,fuelHigh,Mathf.InverseLerp(3500,6000,rpm));
+        public float FuelFactor(float rpm){
+            float target=3+20*(BoostFactor(rpm)-1)+Mathf.InverseLerp(3000,6000,rpm)*3;
+            float error=FuelTrim(rpm)-target;
+            return Mathf.Clamp(1+.001f*(target*target-error*error),.72f,1.15f);
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
