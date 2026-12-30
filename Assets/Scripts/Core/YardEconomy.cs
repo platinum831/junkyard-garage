@@ -1172,6 +1172,21 @@ namespace JunkyardGarage
             if(id==3)visor=!visor;else outfit=id;
             return true;
         }
+        public bool needsEnabled;
+        public float hunger,fatigue;
+        public float PaceFactor=>!needsEnabled?1:1-.22f*Mathf.InverseLerp(65,100,hunger)-.28f*Mathf.InverseLerp(65,100,fatigue);
+        public void AwakeHours(float hours){
+            if(!needsEnabled||hours<=0)return;
+            hunger=Mathf.Min(100,hunger+hours*5);
+            fatigue=Mathf.Min(100,fatigue+hours*5.5f);
+        }
+        public void Slept(float hours){
+            if(needsEnabled)fatigue=Mathf.Max(0,fatigue-Mathf.Clamp(hours,0,24)*19);
+        }
+        public bool Meal(SaveData wallet){
+            if(!needsEnabled||hunger<=0||!PersonalPay(wallet,8))return false;
+            hunger=Mathf.Max(0,hunger-60);return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

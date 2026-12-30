@@ -434,6 +434,9 @@ namespace JunkyardGarage
             }
             y+=50;
             if(phoneOpen){PhoneDesk(ref y);return;}
+            Row(ref y,"Optional hunger and fatigue","Above 65 percent, walking and running slow down.",Y.needsEnabled?"Disable":"Enable",()=>Y.needsEnabled=!Y.needsEnabled);
+            if(Y.needsEnabled)Row(ref y,"Hunger "+Mathf.RoundToInt(Y.hunger)+"% / fatigue "+Mathf.RoundToInt(Y.fatigue)+"%",
+                "Meals restore 60 hunger. Rest at a bed or end the day.","Eat $8",()=>Y.Meal(Data),Y.hunger>0);
             Row(ref y,"Pine Lane house","West of town at (-74,46) / buy a bed to sleep",Y.homeowner?"Owned":"Buy $4800",()=>{if(Y.BuyHome(Data))RefreshTown();},!Y.homeowner);
             if(Y.homeowner)for(int i=0;i<4;i++){
                 int id=i;bool placed=(Y.furniture&(1<<i))!=0;
@@ -760,6 +763,7 @@ namespace JunkyardGarage
                 float hours=7-Data.hour;
                 if(hours<=0)hours+=24;
                 AdvanceClock(hours*GameBalance.DayLengthSeconds/24f);
+                Y.Slept(hours);
                 SaveProgress(false);
                 UI.ShowToast("Rested until 07:00",2);
             }

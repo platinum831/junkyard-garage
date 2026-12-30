@@ -133,7 +133,7 @@ Start in a rental, earn certifications and separate personal spending from the b
 - **Playtest** · Online vehicle marketplace — Phone / Auto Exchange refreshes three listings daily. Compare reported faults and prices. Accept buyer offers for parked, repaired personal vehicles with no outstanding orders.
 - **Playtest** · Mechanic training and certifications — Enroll at Technical college in Personal life for $120. Finish three matching repairs yourself for 15 percent off that specialty. Employee repairs do not count.
 - **Playtest** · Character clothing and protective equipment — Choose a jacket in the wardrobe. Paid colors cost $45 each. Buy the $95 visor and toggle it to reduce the flash and glare during welding.
-- **Planned** · Optional hunger, fatigue and sleep
+- **Playtest** · Optional hunger, fatigue and sleep — Enable hunger and fatigue in Personal life. Eat for $8 and rest in a bed or end the day. Walking and running slow above 65 percent hunger or fatigue. Disabled by default.
 - **Planned** · Personal and business bank accounts
 
 ## 10. Advanced vehicle simulation

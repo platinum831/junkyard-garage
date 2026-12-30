@@ -223,6 +223,7 @@ namespace JunkyardGarage
             }
 
             float dt = Time.deltaTime;
+            Y?.AwakeHours(dt*24f/GameBalance.DayLengthSeconds);
             AdvanceClock(dt);
             UpdateJob(dt);
 

@@ -243,6 +243,8 @@ namespace JunkyardGarage
                 {
                     wish.Normalize();
                 }
+                var session=GameManager.Instance;
+                if(session&&session.Data?.yard!=null)speed*=session.Data.yard.PaceFactor;
                 planar = wish * speed;
 
                 if (wish.sqrMagnitude > 0.001f)

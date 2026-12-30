@@ -25,6 +25,14 @@ public static class StripComparisonCheck {
         {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
+            profile9.AwakeHours(24);Require(profile9.hunger==0&&profile9.PaceFactor==1,"Optional needs default");
+            profile9.needsEnabled=true;profile9.AwakeHours(24);
+            Require(profile9.PaceFactor<.6f&&profile9.Meal(bank9)&&profile9.hunger==40,"Hunger and meal");
+            profile9.Slept(8);Require(profile9.fatigue==0&&profile9.PaceFactor==1&&bank9.money==19992,"Sleep recovery");
+        }
+        {
+            var profile9=new YardEconomy{day=1,slots=2};
+            var bank9=new SaveData{money=20000};
             Require(profile9.Dress(bank9,1)&&profile9.Dress(bank9,0)&&profile9.Dress(bank9,1)&&bank9.money==19955,"Jacket purchase once");
             Require(profile9.Dress(bank9,3)&&profile9.visor&&profile9.Dress(bank9,3)&&!profile9.visor&&bank9.money==19860,"Visor toggle");
             var skin9=game.Player.GetComponentInChildren<SkinnedMeshRenderer>(true);

@@ -234,6 +234,8 @@ namespace JunkyardGarage
         }
         void OnGUI(){
             if(GameKeys.editing){DrawKeyboard();return;}
+            if(Mode==GameMode.Playing&&Y!=null&&Y.needsEnabled)
+                GUI.Box(new Rect(Screen.width*.5f-145,105,290,28),"Hunger "+Mathf.RoundToInt(Y.hunger)+"%   /   Fatigue "+Mathf.RoundToInt(Y.fatigue)+"%");
             if(Mode==GameMode.Playing&&Y!=null&&Y.gps>0&&Player){
                 var gpsOrigin=driving&&Car?Car.transform.position:Player.transform.position;
                 var diff=PhonePoint(Y.gps)-gpsOrigin;
@@ -266,6 +268,7 @@ namespace JunkyardGarage
                 return;
             }
             if(Btn(1045,23,154,"End day")){
+                Y.Slept(8);
                 Data.hour=7.5f;bool hadProject=Y.Active!=null;Y.Next(Data);
                 if(hadProject&&Y.Active==null){Dispatch(null,false);OpenBusiness();}
                 Page(0);Changed();GUIUtility.ExitGUI();
