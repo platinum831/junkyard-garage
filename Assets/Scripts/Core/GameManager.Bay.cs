@@ -1164,6 +1164,38 @@ namespace JunkyardGarage {
         TextAt(30,815,1340,!pulling&&PanelPhase==3&&!MigLive?"Esc to leave. "+NeedMigPower:!pulling&&(PanelPhase<2||PanelPhase>=5)&&(!Connected||!CompressorLive)?ConnectHint:metalHint??"Find the amber ring on the left side.",20,Sea);
         TextAt(30,853,1370,(!pulling&&PanelPhase==0?"T   Grinder / sand / glass beads     ":"")+"N   Panel   /   WASD   Walk   /   RMB   Cursor   /   Ctrl   Crouch   /   F5   Save   /   B or Esc   Leave",18,Fog);
     }
+    int redLead=1,blackLead;
+    bool meterLoad;
+    static readonly string[] Posts={"Ground","Battery +","Alternator","Fuse feed"};
+    float PostVoltage(int post){
+        if(post==0)return 0;
+        bool running=meterLoad&&!onLift.Off(29);
+        bool weak=running&&StressFailure(3);
+        float battery=!running?12.6f:weak?11.7f:14.2f;
+        if(post==2)return running?battery+.1f:12.6f;
+        return post==3?battery-(running?.15f:.02f):battery;
+    }
+    float ProbeVoltage()=>PostVoltage(redLead)-PostVoltage(blackLead);
+    void DrawProbes(){
+        for(int lead=0;lead<2;lead++){
+            float y=317+lead*65;
+            TextAt(304,y,120,lead==0?"RED +":"BLACK -",20,lead==0?Orange:Ivory);
+            for(int k=0;k<4;k++)if(Btn(430+174*k,y,168,Posts[k],(lead==0?redLead:blackLead)==k)){
+                if(lead==0)redLead=k;else blackLead=k;
+            }
+        }
+        if(Btn(304,462,230,meterLoad?"Load ON":"Load OFF",meterLoad)){
+            meterLoad=!meterLoad;
+            if(meterLoad&&TestBlock()==null&&!onLift.Off(29)){
+                if(StressFailure(3))Diagnose(onLift,3);
+                else onLift.baseline|=1<<3;
+                SaveProgress(false);
+            }
+        }
+        TextAt(567,462,560,TestBlock()??(meterLoad&&onLift.Off(29)?"Alternator missing":ProbeVoltage().ToString("+0.00;-0.00;0.00")+" V DC"),24,Sea);
+        TextAt(304,550,837,"Compare battery + to ground. Target 13 V or more with load on.",19);
+        TextAt(304,613,837,"Repeat under load for intermittent faults. Verify repairs in Charging.",18,Fog);
+    }
     bool testKit;
     int testMode;
     float meterTime;
@@ -1198,10 +1230,11 @@ namespace JunkyardGarage {
     bool MeterControls(){
         if(!testKit){
             if(!GameKeys.Down(KeyCode.F7))return false;
-            ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;
+            ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;meterLoad=false;
         }else if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.F7)){
             testKit=false;return true;
         }
+        if(testMode>=3)return true;
         MeterTick(GameKeys.Held(KeyCode.Space),Time.unscaledDeltaTime);return true;
     }
     float Reading(int cylinder,bool bad){
@@ -1211,11 +1244,13 @@ namespace JunkyardGarage {
         return bad?6:15;
     }
     void DrawMeter(){
-        Block(266,144,908,575,Ink);
+        Block(266,144,908,652,Ink);
+        if(Btn(302,721,271,"Multimeter",testMode==3))testMode=3;
         TextAt(304,171,820,"DIAGNOSTIC KIT    /    "+onLift.Name,23,Orange);
         for(int i=0;i<3;i++)if(Btn(302+i*282,231,271,MeterNames[i],i==testMode)){
             testMode=i;meterTime=0;GUIUtility.ExitGUI();
         }
+        if(testMode==3){DrawProbes();return;}
         int bit=1<<Circuits[testMode];
         bool saved=(onLift.meterChecks&bit)!=0,live=meterTime>0&&meterTime<1;
         bool bad=live?StressFailure(Circuits[testMode]):(onLift.meterFailed&bit)!=0;
