@@ -31,6 +31,40 @@ namespace JunkyardGarage
         public HydraulicRig hydraulics;
         public bool ImportedBody{get;private set;}
         Transform[] tandem,steerPair;
+        sealed class ContactPatch {
+            public Mesh mesh;
+            public Vector3[] original,points;
+            public float radius,compression;
+        }
+        readonly ContactPatch[] patches=new ContactPatch[4];
+        public void FlexTire(int index,Vector3 ground,float force,float dt){
+            var wheel=wheels[index];var patch=patches[index];
+            if(patch==null){
+                var mesh=wheel.GetComponent<MeshFilter>().sharedMesh;
+                if(!mesh||!mesh.isReadable)return;
+                patch=patches[index]=new ContactPatch{mesh=mesh,original=mesh.vertices,points=mesh.vertices,radius=mesh.bounds.extents.y};
+            }
+            var axis=wheel.InverseTransformDirection(ground.normalized);
+            if(force<=0&&patch.compression==0)return;
+            float edge=0;
+            for(int j=0;j<patch.original.Length;j++)edge=Mathf.Max(edge,-Vector3.Dot(patch.original[j],axis));
+            float target=Mathf.Clamp(force*.000006f,0,edge*.14f);
+            if(target==0&&patch.compression==0)return;
+            patch.compression=Mathf.MoveTowards(patch.compression,target,.65f*dt);
+            var up=wheel.InverseTransformDirection(ground.normalized);
+            for(int j=0;j<patch.original.Length;j++){
+                var p=patch.original[j];
+                float bottom=-Vector3.Dot(p,up);
+                float lift=Mathf.Max(0,bottom-edge+patch.compression);
+                float bulge=Mathf.InverseLerp(.55f*patch.radius,patch.radius,bottom)*patch.compression;
+                if(patch.compression>0){
+                    p+=up*lift;p.x+=Mathf.Clamp(p.x*9,-1,1)*bulge*.33f;
+                }
+                patch.points[j]=p;
+            }
+            patch.mesh.vertices=patch.points;patch.mesh.RecalculateBounds();
+            wheel.localPosition-=Vector3.up*patch.compression*wheel.localScale.y;
+        }
         Mesh shell;
         Vector3[] originalShell,restShell,flexShell,velocityShell;
         float relax;

@@ -528,6 +528,8 @@ namespace JunkyardGarage
                     }
                     project.wheels[i].SetPositionAndRotation(position+transform.TransformDirection(project.offsets[i]),rotation);
                     project.wheels[i].localScale=Vector3.one*wheels[i].radius/Spec.wheelRadius;
+                    bool contact=wheels[i].GetGroundHit(out WheelHit patch);
+                    project.FlexTire(i,contact?patch.normal:Vector3.up,contact?patch.force:0,Time.deltaTime);
                 }else visual.WheelRoots[i].SetPositionAndRotation(position, rotation);
             }
         }

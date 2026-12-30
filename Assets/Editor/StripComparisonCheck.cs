@@ -27,6 +27,20 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            var fleet10=YardFleet.Create(sim10,game.transform);
+            var tire10=fleet10.wheels[0].GetComponent<MeshFilter>().sharedMesh;
+            tire10.RecalculateBounds();float base10=tire10.bounds.min.y;
+            fleet10.FlexTire(0,Vector3.up,6000,.1f);
+            Require(tire10.bounds.min.y>base10+.005f,"Tire contact compression "+base10+" -> "+tire10.bounds.min.y+" vertices "+tire10.vertexCount);
+            fleet10.FlexTire(0,Vector3.up,0,.1f);
+            Require(Mathf.Abs(tire10.bounds.min.y-base10)<.001f,"Tire unload");
+            UnityEngine.Object.Destroy(fleet10.gameObject);
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             sim10.ToggleLine(1);sim10.ToggleLine(2);
             Require(!sim10.IgnitionLive&&!sim10.Connected(2)&&sim10.Connected(3),"Independent circuits");
             sim10.ToggleLine(1);Require(sim10.IgnitionLive,"Reconnect pump");

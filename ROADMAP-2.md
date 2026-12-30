@@ -144,7 +144,7 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 - **Playtest** · Realistic crash damage — Impact speed and chassis impulse determine damage. Front and rear hits reduce drive power. Side impacts pull steering and weaken front braking. Repair mechanical damage separately from dents in Service.
 - **Playtest** · Physical engine and transmission mounts — Two engine bushings and one transmission mount react to drivetrain torque. Hard impacts soften individual mounts. Park and replace damaged mounts for $65 each in Service.
 - **Playtest** · Individual wiring and hydraulic connections — Park and use Service to isolate ignition, pump relay, headlights or brake line. Heavy machines also require lift supply and bucket return. Check disconnected leads after hard hits.
-- **Planned** · Dynamic tire deformation
+- **Playtest** · Dynamic tire deformation — Watch the tire contact patch flatten and the sidewalls bulge under wheel load, then recover as the suspension unloads. WheelCollider still handles road contact.
 - **Expand** · Persistent mechanical wear
 - **Planned** · Metal fatigue and weld failures
 - **Planned** · Vehicle weight distribution
