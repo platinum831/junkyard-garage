@@ -34,7 +34,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 - **Playtest** · Torque specifications and bolt tightening sequences — Follow the numbered bolt order. Set the torque dial to the displayed game target. Press Y to switch from impact to hand tightening for the final 20%.
 - **Playtest** · Stripped bolts and broken bolt extraction — Overtightening in close-up can strip or snap bolts. Use Y to choose drill or extractor and hold LMB over the marked fastener.
 - **Playtest** · Fluid leaks that leave puddles — Oil and coolant leaks leave separate puddles. Repair the fault, then press I to absorb spills and C to refill the selected reservoir.
-- **Planned** · Engine break-in procedures
+- **Playtest** · Engine break-in procedures — After engine repair or crankshaft refitting, idle for five seconds and complete two drive-and-coast cycles below 4000 rpm to restore full torque.
 
 ## 3. Performance and customization
 

@@ -226,6 +226,15 @@ namespace JunkyardGarage
             AdvanceClock(dt);
             UpdateJob(dt);
 
+            var motor=Y?.Active;
+            if(driving&&haul<0&&motor!=null&&motor.runInStage!=0&&Car.ControlEnabled){
+                bool gas=GameKeys.Held(KeyCode.W)||GameKeys.Held(KeyCode.UpArrow);
+                bool brake=GameKeys.Held(KeyCode.Space)||GameKeys.Held(KeyCode.S)||GameKeys.Held(KeyCode.DownArrow);
+                if(motor.RunIn(dt,Car.ForwardSpeed,Car.EngineRpm,gas,brake)){
+                    SaveProgress(false);
+                    UI.ShowToast(motor.runInStage==0?"Break-in complete. Full torque restored.":motor.RunInHint,3);
+                }
+            }
             autosaveTimer -= dt;
             if (autosaveTimer <= 0f)
             {
@@ -944,6 +953,10 @@ namespace JunkyardGarage
             bool nearCar = HasVehicle && !driving && GameBalance.FlatDistance(Player.transform.position, Car.transform.position) <= GameBalance.EnterCarRadius;
 
             if(!HasVehicle&&nearBay){PromptText="B   Buy a wreck or take a customer job";return;}
+            if(driving&&Y?.Active!=null&&Y.Active.runInStage!=0){
+                PromptText=Y.Active.RunInHint+"   /   "+Mathf.RoundToInt(Car.EngineRpm)+" rpm";
+                return;
+            }
             if (nearCar)
             {
                 PromptText = "F  \u2014  Drive " + Spec.displayName;

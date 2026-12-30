@@ -125,6 +125,7 @@ namespace JunkyardGarage {
         StartTool(new Mount{mesh=p.mesh,axis=p.axis,pins=p.points,tool=p.tool,mm=p.size,name=p.mesh.name},32+CurrentStep,building,true);
     }
     void FinishMotorStep(){
+        if(building&&HasStep&&stages[CurrentStep].mesh.name=="Crankshaft")onLift.FreshEngine();
         onLift.motorDepth+=building?-1:1;
         if(onLift.motorDepth==0)Y.message="Engine assembled. Return to the vehicle and fit it from the rack.";
         RefreshStand();SaveProgress(false);PlayShopSound();

@@ -276,6 +276,7 @@ namespace JunkyardGarage
             if(c.bonus>0)Note(ref y,Wish(c));
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));
+            if(c.runInStage!=0)Note(ref y,c.RunInHint);
             if(c.Job&&c.Full)Note(ref y,c.roadVerified?"ROAD TEST    /    Passed":"Optional road test    /    Drive 100 m, reach 30 km/h and stop.");
             if(c.Job)Note(ref y,"WORK ORDER    /    "+c.issues.Count(i=>KnownFault(c,i))+" of "+c.issues.Count+" identified    /    "+c.done.Count+" fixed");
             if(c.warrantyOf>0)Note(ref y,"Warranty for #"+c.warrantyOf+"    /    Shop spent $"+c.spent+"    /    Customer $0");

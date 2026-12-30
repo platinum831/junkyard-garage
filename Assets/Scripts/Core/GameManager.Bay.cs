@@ -213,6 +213,9 @@ namespace JunkyardGarage {
         a.meterChecks&=~(1<<4);other.meterChecks&=~(1<<4);
         (a.shells,other.shells)=(other.shells,a.shells);
         (a.gauged,other.gauged)=(other.gauged,a.gauged);
+        (a.runInStage,other.runInStage)=(other.runInStage,a.runInStage);
+        (a.runInTime,other.runInTime)=(other.runInTime,a.runInTime);
+        a.roadVerified=other.roadVerified=false;
         (a.engine,other.engine)=(other.engine,a.engine);
         (a.motorOrigin,other.motorOrigin)=(other.motorOrigin,a.motorOrigin);
         void TradeFlag(List<int> left,List<int> right){

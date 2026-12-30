@@ -482,6 +482,19 @@ public static class StripComparisonCheck {
             return wheels[2].motorTorque/spec.torque;
         }
         Require(Mathf.Abs(Drive(1)-1)<.001f&&v.ClutchSlip==0,"Stock torque");
+        c.FreshEngine();
+        Require(Mathf.Abs(Drive(1)-.65f)<.001f&&!c.RunIn(5,5,1200,true,false),"Fresh engine torque and idle lock");
+        Require(c.RunIn(5,0,850,false,false),"Warm idle");
+        for(int cycle=0;cycle<2;cycle++){
+            Require(!c.RunIn(4,12,4500,true,false),"High RPM ignored");
+            c.RunIn(2,12,2000,true,false);
+            var savedMotor=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(c));
+            Require(savedMotor.runInTime==2&&savedMotor.runInStage==c.runInStage,"Saved break-in");
+            Require(c.RunIn(2,12,2000,true,false)&&!c.RunIn(3,12,1800,false,true),"Load and brake lock");
+            Require(c.RunIn(3,10,1600,false,false),"Coasting");
+        }
+        Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
+        Debug.Log("PASS engine break-in");
         state.engineLevel=3;
         Require(Mathf.Abs(Drive(1)-1.05f)<.001f&&v.EngineRpm>850,"Factory limit and flare");
         Require(Mathf.Abs(Drive(-1)+.75f*1.05f)<.001f,"Reverse cap");

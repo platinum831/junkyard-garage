@@ -328,6 +328,7 @@ namespace JunkyardGarage
             if (active)
             {
                 float rearTorque = GameBalance.EngineTorque(Spec, state)*(tuning?.gear==1?1.2f:tuning?.gear==2?.86f:1f);
+                if(tuning!=null&&tuning.runInStage!=0)rearTorque*=.65f;
                 frontBrake = 0f;
                 rearBrake = throttle == 0f ? 35f * brakeScale : 0f;
 

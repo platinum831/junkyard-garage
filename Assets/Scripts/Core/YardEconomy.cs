@@ -131,6 +131,27 @@ namespace JunkyardGarage
                 turns[failedBolt-1]=0;failedBolt=extractionStep=0;
             }
         }
+        public int runInStage;
+        public float runInTime;
+        public void FreshEngine(){runInStage=1;runInTime=0;roadVerified=false;}
+        public string RunInHint{
+            get{
+                if(runInStage==0)return "";
+                string action=runInStage==1?"Idle while parked":runInStage%2==0?"Drive forward below 4000 rpm":"Release throttle and coast";
+                return "Break-in "+runInStage+"/5   "+action+"   "+Math.Ceiling((runInStage==1?5:runInStage%2==0?4:3)-runInTime)+"s";
+            }
+        }
+        public bool RunIn(float seconds,float speed,float rpm,bool gas,bool brake){
+            if(runInStage==0||Incomplete||seconds<=0)return false;
+            bool ready=runInStage==1?Math.Abs(speed)<.4f&&!gas:
+                speed>1&&!brake&&rpm<4000&&(runInStage%2==0?gas:!gas);
+            if(!ready)return false;
+            runInTime+=seconds;
+            if(runInTime<(runInStage==1?5:runInStage%2==0?4:3))return false;
+            runInTime=0;
+            if(++runInStage>5)runInStage=0;
+            return true;
+        }
         public int gauged;
         public int[] shells;
         public int Clearance(int i){
@@ -429,6 +450,7 @@ namespace JunkyardGarage
             if(c.Intermittent(i)){
                 c.verified&=~(1<<i);c.meterChecks&=~(1<<i);c.meterFailed&=~(1<<i);
             }
+            if(i==4)c.FreshEngine();
             c.done.Add(i);today[0]++;today[1]++;today[2]++;repairs++;
             if(i==6){painted++;today[6]++;}
             if(c.Full)Award(22);
