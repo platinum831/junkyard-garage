@@ -23,6 +23,18 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            float dryWear=yard.RoadWear;
+            yard.groundWet=1;yard.snow=1;
+            Require(yard.RoadWear>dryWear,"Weather increases wear");
+            Call("EarthTick");Call("WearRoads");
+            float depression=(float)Call("Depth",410,668);
+            Require(depression>0&&depression<=.19f,"Physical road depression");
+            Call("WearRoads");
+            Require((float)Call("Depth",410,668)==depression,"One wear update per day");
+            yard.groundWet=yard.snow=0;
+            Debug.Log("PASS road deterioration");
+        }
+        {
             var river=new YardEconomy{rain=true,day=1};
             river.Accumulate(30);
             Require(river.riverRise>1&&river.FloodDepth==0,"Within banks");

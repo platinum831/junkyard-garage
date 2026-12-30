@@ -135,7 +135,29 @@ namespace JunkyardGarage {
             Bank(p-margin,raised);
         }
     }
+    static readonly V[] BadPavement={
+        new V(-95,0,74),new V(97,0,-96),new V(163,0,72),new V(-61,0,181),
+        new V(-239,0,36),new V(64,0,-179),new V(-29,0,109),new V(241,0,-61),
+        new V(-126,0,3),new V(-1,0,-122),new V(202,0,1),new V(95,0,147)};
+    void WearRoads(){
+        if(terrainOwner!=Y||Y.wearDay==Y.day)return;
+        Y.wearDay=Y.day;
+        for(int i=0;i<BadPavement.Length;i++){
+            if(i>=2&&i%3!=Y.day%3)continue;
+            var spot=BadPavement[i];
+            int cx=RoundToInt((spot.x+300)/Cell),cz=RoundToInt((spot.z+260)/Cell);
+            float before=Depth(cx,cz);
+            if(before<0||before>=.19f)continue;
+            float next=Min(.19f,before+Y.RoadWear*(Y.InFlood(spot)?2:1));
+            for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+                float target=next*(1-.48f*x*x-.41f*z*z);
+                float old=Depth(cx+x,cz+z);
+                if(old>=0&&old<target)SetDepth(cx+x,cz+z,target);
+            }
+        }
+    }
     void TireTracks(float dt){
+        WearRoads();
         if(!Car||!Car.Body)return;
         Car.SnowCover=Y.snow;
         Car.MudResistance=0;

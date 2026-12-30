@@ -37,9 +37,13 @@ namespace JunkyardGarage {
         for(int i=0;i<FindSpots.Length;i++)if((Y.collectedSites&(1<<i))!=0)recovered++;
         TextAt(228,777,953,"Salvage   "+recovered+" / "+FindSpots.Length+"   ·   Search off road. Walk up and press E to recover.",17,Sea);
         foreach(var lake in Lakes)Block(X(lake.x)-20,Z(lake.z)-20,40,40,Y.Season==3?Ivory:new Color(.15f,.45f,.63f));
+        if(terrainOwner==Y)foreach(var spot in BadPavement){
+            float d=Depth(Mathf.RoundToInt((spot.x+300)/Cell),Mathf.RoundToInt((spot.z+260)/Cell));
+            if(d>.055f)Block(X(spot.x)-3,Z(spot.z)-3,7,7,new Color(1,.24f,.1f));
+        }
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
-        TextAt(230,813,880,"Green marker   /   Your position             Orange spans   /   Bridges             Release M to close",18,Sea);
+        TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);
         GUI.matrix=before;
     }
  }
