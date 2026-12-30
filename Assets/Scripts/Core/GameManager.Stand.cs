@@ -102,9 +102,26 @@ namespace JunkyardGarage {
         stand.SetActive(false);Destroy(stand);stand=null;DisposeMotor();PoseRig();
         SetCursorLocked(false);ShopNotice("Engine stand saved. T returns to it.");
     }
+    static int Journal(string part){
+        if(part.StartsWith("Rod cap ")&&int.TryParse(part.Substring(8),out int r)&&r>=1&&r<=4)return r-1;
+        if(part.StartsWith("Main cap ")&&int.TryParse(part.Substring(9),out int m)&&m>=1&&m<=5)return m+3;
+        return -1;
+    }
+    void DrawBearing(int i){
+        Block(26,638,665,151,Ink);
+        bool read=(onLift.gauged&(1<<i))!=0;
+        TextAt(42,650,625,(read?onLift.Clearance(i)+" microns":"Gauge required")+"   /   Target 30–50 microns",20,onLift.BearingOK(i)?Sea:Orange);
+        for(int j=0;j<3;j++){
+            if(Btn(42+j*210,709,200,new[]{"Gauge","Thinner +10","Thicker -10"}[j],false,j==0||read)){
+                onLift.FitBearing(i,j==0?0:j==1?-1:1);
+                SaveProgress(false);
+            }
+        }
+    }
     void StartMotorStep(){
         if(!HasStep)return;
         var p=stages[CurrentStep];
+        if(building&&onLift.toolJob==0&&!onLift.BearingOK(Journal(p.mesh.name)))return;
         StartTool(new Mount{mesh=p.mesh,axis=p.axis,pins=p.points,tool=p.tool,mm=p.size,name=p.mesh.name},32+CurrentStep,building,true);
     }
     void FinishMotorStep(){
@@ -132,7 +149,9 @@ namespace JunkyardGarage {
         string current=HasStep?stages[CurrentStep].mesh.name:building?"Assembled   /   T to return and install":"Bare block and pistons   /   Q to rebuild";
         TextAt(28,819,866,current,21,Sea);
         TextAt(28,858,1040,"E   Work on part    /    Q   Reverse order    /    X   Roll 90 degrees    /    RMB   Orbit    /    T   Vehicle",17,Fog);
-        if(HasStep&&Btn(1024,836,386,onLift.toolJob!=0?"Resume fasteners":building?"Fit next part":"Work on next part",true)){
+        int journal=HasStep&&building&&onLift.toolJob==0?Journal(current):-1;
+        if(journal>=0)DrawBearing(journal);
+        if(HasStep&&onLift.BearingOK(journal)&&Btn(1024,836,386,onLift.toolJob!=0?"Resume fasteners":building?"Fit next part":"Work on next part",true)){
             StartMotorStep();GUIUtility.ExitGUI();
         }
     }

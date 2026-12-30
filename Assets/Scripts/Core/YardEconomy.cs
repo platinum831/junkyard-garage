@@ -119,6 +119,22 @@ namespace JunkyardGarage
         public int ProposedFee=>Math.Max(1,(fee*(100+5*quoteStep)+50)/100);
         public int CustomerLimit=>Math.Max(fee,(fee*(kind=="Rush"?115:kind=="Restoration"?110:105)+50)/100);
         public int[] jobCosts;
+        public int gauged;
+        public int[] shells;
+        public int Clearance(int i){
+            int id=motorOrigin==0?uid:motorOrigin;
+            int stock=18+((id&1023)*17+i*13)%53;
+            return stock-10*(shells!=null&&i<shells.Length?shells[i]:0);
+        }
+        public bool FitBearing(int i,int change){
+            if(i<0||i>=9||toolJob!=0||Math.Abs(change)>1)return false;
+            if(change==0)gauged|=1<<i;
+            if((gauged&(1<<i))==0)return false;
+            if(shells==null||shells.Length!=9)Array.Resize(ref shells,9);
+            shells[i]=Math.Max(-3,Math.Min(3,shells[i]+change));
+            return true;
+        }
+        public bool BearingOK(int i)=>i<0||((gauged&(1<<i))!=0&&Clearance(i)>=30&&Clearance(i)<=50);
         public int storedCodes,leakTested,leakFailed;
         public int diagnosed,meterChecks,meterFailed;
         public int intermittent,baseline,verified;

@@ -30,7 +30,7 @@ Trace a fault, repair it to specification and verify the engine under load.
 - **Playtest** · Functional multimeter and electrical testing — F7 → Multimeter. Select both probes and toggle the electrical load to compare voltages.
 - **Playtest** · OBD-II scanner with fault codes — F7 → OBD-II. Read current faults and clear resolved codes after repairs.
 - **Playtest** · Compression and leak-down testers — F7 → Leak-down. Connect shop air at 80 PSI or higher, pressurize individual cylinders and compare with Compression.
-- **Planned** · Individual engine bearing clearances
+- **Playtest** · Individual engine bearing clearances — On the engine stand, gauge each rod and main cap during reassembly. Select shells for 30–50 microns of clearance.
 - **Planned** · Torque specifications and bolt tightening sequences
 - **Planned** · Stripped bolts and broken bolt extraction
 - **Planned** · Fluid leaks that leave puddles

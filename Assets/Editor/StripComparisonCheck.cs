@@ -326,6 +326,16 @@ public static class StripComparisonCheck {
         Call("TestLeak",low);
         Require(sampleCar.leakFailed==0&&sampleCar.leakTested!=0,"Verified leak repair");
         Debug.Log("PASS leak-down");
+        for(int i=0;i<9;i++){
+            Require(!sampleCar.BearingOK(i)&&!sampleCar.FitBearing(i,1),"Gauge first");
+            sampleCar.FitBearing(i,0);
+            for(int k=0;k<3&&!sampleCar.BearingOK(i);k++)
+                sampleCar.FitBearing(i,sampleCar.Clearance(i)<30?-1:1);
+            Require(sampleCar.BearingOK(i),"Journal "+i);
+        }
+        var bench=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sampleCar));
+        Require(bench.gauged==511&&bench.BearingOK(8)&&bench.BearingOK(0),"Bearing reload");
+        Debug.Log("PASS bearing shells");
         yard.garage.Remove(sampleCar);
         Debug.Log("PASS OBD history");
         Set("onLift",jeep);

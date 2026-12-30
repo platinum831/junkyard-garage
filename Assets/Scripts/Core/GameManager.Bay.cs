@@ -210,6 +210,8 @@ namespace JunkyardGarage {
         if(other.motorOrigin==0)other.motorOrigin=other.uid;
         a.leakTested=a.leakFailed=other.leakTested=other.leakFailed=0;
         a.meterChecks&=~(1<<4);other.meterChecks&=~(1<<4);
+        (a.shells,other.shells)=(other.shells,a.shells);
+        (a.gauged,other.gauged)=(other.gauged,a.gauged);
         (a.engine,other.engine)=(other.engine,a.engine);
         (a.motorOrigin,other.motorOrigin)=(other.motorOrigin,a.motorOrigin);
         void TradeFlag(List<int> left,List<int> right){
