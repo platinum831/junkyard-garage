@@ -43,8 +43,8 @@ namespace JunkyardGarage {
         Note(ref y,"INDUCTION   /   Removed kits stay in storage");
         for(int i=0;i<3;i++){
             int id=i,price=BoostPrice(c,id);
-            Row(ref y,InductionNames[id],id==1?"Boost rises from 1700 to 3800 rpm":id==2?"Immediate low-speed torque":"Factory intake",
-                c.induction==id?"Installed":price==0?"Fit":"Fit $"+price,()=>FitBoost(c,id),CanSwap(c)&&c.induction!=id&&Data.money>=price);
+            ModOrder(ref y,c,1,id,price,InductionNames[id],id==1?"Boost rises from 1700 to 3800 rpm":id==2?"Immediate low-speed torque":"Factory intake",
+                CanSwap(c)&&c.induction!=id,()=>{c.ownedBoost|=1<<id;FitBoost(c,id);});
         }
         Note(ref y,"ECU   /   Fuel trim blends between RPM points. Compare pulls after each change.");
         for(int i=0;i<3;i++){
@@ -65,10 +65,8 @@ namespace JunkyardGarage {
             y+=49;
         }
         int pipeCost=pipeDraft==0?0:80+pipeDraft*55+(routeDraft==1?95:0);
-        Row(ref y,"Cut, bend and fit pipe","Larger tubes trade low-end pull for flow.",
-            pipeDraft==0?"Refit stock":"Build $"+pipeCost,()=>{
-                if(pipeCost==0||Y.Pay(Data,pipeCost,c)){c.pipeSize=pipeDraft;c.pipeRoute=pipeDraft==0?0:routeDraft;}
-            },CanSwap(c)&&Data.money>=pipeCost&&(c.pipeSize!=pipeDraft||pipeDraft!=0&&c.pipeRoute!=routeDraft));
+        ModOrder(ref y,c,2,pipeDraft*10+routeDraft,pipeCost,sizes[pipeDraft]+" pipe / "+routes[routeDraft],"Larger tubes trade low-end pull for flow.",
+                CanSwap(c)&&(c.pipeSize!=pipeDraft||pipeDraft!=0&&c.pipeRoute!=routeDraft),()=>{c.pipeSize=pipeDraft;c.pipeRoute=pipeDraft==0?0:routeDraft;});
         Note(ref y,"FRONT ALIGNMENT    /    Negative camber adds corner grip. Toe-in is positive.");
         for(int i=0;i<3;i++){
             int value=i==0?c.camberSteps:i==1?c.casterSteps:c.toeSteps;
@@ -84,20 +82,16 @@ namespace JunkyardGarage {
         Note(ref y,"REAR DIFFERENTIAL   /   K toggles the locker below 10 km/h.");
         for(int i=0;i<3;i++){
             int id=i,price=id==0||(c.ownedDiff&(1<<i))!=0?0:id==1?420:690;
-            Row(ref y,new[]{"Open","Limited slip","Selectable locker"}[i],
+            ModOrder(ref y,c,3,id,price,new[]{"Open","Limited slip","Selectable locker"}[i],
                 i==0?"Free wheel speed difference":i==1?"Bias drive away from wheelspin":c.locker?"Locked":"Unlocked",
-                i==c.differential?"Installed":price==0?"Fit":"Fit $"+price,()=>{
-                    if(price==0||Y.Pay(Data,price,c)){c.differential=id;c.locker=false;c.ownedDiff|=1<<id;}
-                },CanSwap(c)&&id!=c.differential&&Data.money>=price);
+                CanSwap(c)&&id!=c.differential,()=>{c.differential=id;c.locker=false;c.ownedDiff|=1<<id;});
         }
         int coolPrice=c.cooling==0?220:390;
-        Row(ref y,"Cooling   /   "+new[]{"Factory","Twin fans","Alloy radiator + fans"}[c.cooling],
-            Mathf.RoundToInt(c.coolantC)+"°C   /   Power drops above 108°C",
-            c.cooling==2?"Max cooling":"Upgrade $"+coolPrice,()=>{
-                if(Y.Pay(Data,coolPrice,c))c.cooling++;
-            },CanSwap(c)&&c.cooling<2&&Data.money>=coolPrice);
+        ModOrder(ref y,c,4,c.cooling,coolPrice,c.cooling==0?"Twin fans":"Alloy radiator + fans",
+            Mathf.RoundToInt(c.coolantC)+" C / Power drops above 108 C",CanSwap(c)&&c.cooling<2,()=>c.cooling++);
         int gasCost=c.nitrousKit?Mathf.CeilToInt((8-c.bottle)*10):640;
-        Row(ref y,c.nitrousKit?"Nitrous   /   "+c.bottle.ToString("F1")+" s left":"Nitrous kit   /   8 seconds",
+        if(!c.nitrousKit)ModOrder(ref y,c,5,1,gasCost,"Nitrous kit","Hold N at full throttle",CanSwap(c),()=>{c.nitrousKit=true;c.bottle=8;});
+        else Row(ref y,c.nitrousKit?"Nitrous   /   "+c.bottle.ToString("F1")+" s left":"Nitrous kit   /   8 seconds",
             "Hold N at full throttle, 1800–6100 rpm.",
             gasCost==0?"Full":(c.nitrousKit?"Refill $":"Install $")+gasCost,()=>{
                 if(Y.Pay(Data,gasCost,c)){c.nitrousKit=true;c.bottle=8;}
@@ -105,11 +99,9 @@ namespace JunkyardGarage {
         Note(ref y,"SUSPENSION    /    Change axle heights separately. Spring and damper rates are in Service.");
         for(int i=0;i<4;i++){
             int id=i,price=(c.ownedSuspension&(1<<i))!=0?0:new[]{0,260,420,680}[i];
-            Row(ref y,new[]{"Factory","Street   −35 mm","Trail   +60 mm","Long travel   +120 mm"}[i],
+            ModOrder(ref y,c,6,id,price,new[]{"Factory","Street -35 mm","Trail +60 mm","Long travel +120 mm"}[i],
                 new[]{"Standard travel","15% less travel","20% more travel","40% more travel"}[i],
-                i==c.suspensionKit?"Installed":price==0?"Refit":"Fit $"+price,()=>{
-                    if(price==0||Y.Pay(Data,price,c)){c.suspensionKit=id;c.ownedSuspension|=1<<id;c.frontRide=c.rearRide=0;}
-                },CanSwap(c)&&i!=c.suspensionKit&&Data.money>=price);
+                CanSwap(c)&&i!=c.suspensionKit,()=>{c.suspensionKit=id;c.ownedSuspension|=1<<id;c.frontRide=c.rearRide=0;});
         }
         for(int i=0;i<2;i++){
             TextAt(0,y,264,(i==0?"Front":"Rear")+"   "+Mathf.RoundToInt(c.RideOffset(i)*1000)+" mm");
@@ -183,8 +175,8 @@ namespace JunkyardGarage {
         Note(ref y,CanSwap(c)?"TRANSMISSION    /    Automatic shifting. Refit owned units free.":"TRANSMISSION    /    Park, reassemble and repair the clutch first.");
         for(int j=0;j<VehicleController.Boxes.Length;j++){
             int id=j,price=SwapPrice(c,id);var b=VehicleController.Boxes[id];
-            Row(ref y,b.name,b.description,id==c.transmission?"Installed":price==0?"Refit":"Install   $"+price,
-                ()=>InstallBox(c,id),CanSwap(c)&&id!=c.transmission&&Data.money>=price);
+            ModOrder(ref y,c,7,id,price,b.name,b.description,CanSwap(c)&&id!=c.transmission,
+                ()=>{c.ownedBoxes|=1<<id;InstallBox(c,id);});
         }
         Row(ref y,"Spring stiffness   /   "+(100+15*c.springTune)+"%","Cycle stock, firm and soft","Change",()=>c.springTune=c.springTune==1?-1:c.springTune+1,CanSwap(c));
         Row(ref y,"Damping   /   "+(100+15*c.damperTune)+"%","Independent of spring stiffness","Change",()=>c.damperTune=c.damperTune==1?-1:c.damperTune+1,CanSwap(c));
@@ -193,10 +185,9 @@ namespace JunkyardGarage {
         Note(ref y,"CLUTCH   /   Peak engine "+peak+"% of stock   /   Capacity "+limit+"%"+(c.ClutchFault?"   /   Repair clutch first":peak>limit?"   /   Slip risk":"   /   Within rating"));
         for(int i=0;i<ClutchNames.Length;i++){
             int id=i,cost=ClutchPrice(c,id);
-            Row(ref y,ClutchNames[id]+" clutch   /   "+(105+30*id)+"% of stock torque",
-                peak>105+30*id?"May slip at full power":"Rated for current engine",
-                id==c.clutch?"Installed":cost==0?"Refit":"Fit   $"+cost,()=>FitClutch(c,id),
-                id!=c.clutch&&CanSwap(c)&&Data.money>=cost);
+            ModOrder(ref y,c,8,id,cost,ClutchNames[id]+" clutch / "+(105+30*id)+"% of stock torque",
+                peak>105+30*id?"May slip at full power":"Rated for current engine",id!=c.clutch&&CanSwap(c),
+                ()=>{c.ownedClutches|=1<<id;FitClutch(c,id);});
         }
     }
     void StripComparison(ref float y,ProjectCar c){

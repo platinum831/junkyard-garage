@@ -971,8 +971,9 @@ namespace JunkyardGarage
             }
             public int id,owner,model,part,price,slot,place;
             public Vector3 ground;
+            public string product;
             public int upgrade,category,choice;
-            public string Label=>"#"+id+" "+(upgrade==1?YardCatalog.Get.engines[choice].n:upgrade==2?YardCatalog.Get.kits[category].items[choice].n:YardCatalog.Get.problems[part].l);
+            public string Label=>"#"+id+" "+(upgrade==3?product:upgrade==1?YardCatalog.Get.engines[choice].n:upgrade==2?YardCatalog.Get.kits[category].items[choice].n:YardCatalog.Get.problems[part].l);
             public static Vector3 Dock=>new Vector3(-47,0,-13);
             public static Vector3 Bench=>new Vector3(-19,0,-13);
             public Vector3 Origin=>Dock+new Vector3(slot%4*1.55f,0,-slot/4*1.65f);
@@ -1057,6 +1058,21 @@ namespace JunkyardGarage
             if(kind==1){car.engine=choice;car.motorOrigin=0;today[8]++;Award(7);}
             else car.kit[category]=choice;
             car.spent+=ticket.price;Freight.Remove(ticket);message="Installed "+ticket.Label;return true;
+        }
+        public bool SupplyMod(SaveData wallet,ProjectCar car,int group,int option,int cost,string title){
+            if(car.Job||!garage.Contains(car)||cost<0)return false;
+            var ticket=Accessory(car,3,group);
+            if(ticket!=null){
+                if(ticket.choice!=option||!ticket.Ready||ticket.model!=car.model)return false;
+                car.spent+=ticket.price;Freight.Remove(ticket);message="Installed "+title;return true;
+            }
+            if(cost==0)return true;
+            int slot=0;
+            while(Freight.Exists(b=>b.slot==slot))slot++;
+            if(slot>=16||!Pay(wallet,cost))return false;
+            Freight.Add(new Shipment{id=++nextShipment,slot=slot,price=cost,owner=car.uid,model=car.model,part=1,upgrade=3,category=group,choice=option,product=title});
+            message=title+" sent to Parts Dock. Return here after receiving.";
+            return false;
         }
         // Freight logic
         ProjectCar Generate(int model,int count)

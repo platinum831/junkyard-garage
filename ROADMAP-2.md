@@ -111,7 +111,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 
 Track an order from the supplier to a garage shelf and finally onto a vehicle.
 
-- **Playtest** · Receive every purchased part as a physical item — My bays / Service offers physical orders for replaceable faults. Each paid order receives a numbered package at Parts Dock (-47,-13). Existing instant service remains available. Engine swaps and body kits ship through the dock. Return to the original upgrade row after receiving the part.
+- **Playtest** · Receive every purchased part as a physical item — My bays / Service offers physical orders for replaceable faults. Each paid order receives a numbered package at Parts Dock (-47,-13). Existing instant service remains available. Engine swaps, body kits, performance parts and bike and cosmetic upgrades ship through the dock. Owned refits are free. Return to the original upgrade row after receiving the part.
 - **Playtest** · Open shipping boxes and unpack parts — Stand beside a numbered box on foot and press E to unpack it. Sealed parts cannot be fitted.
 - **Playtest** · Carry small components by hand — Press E again to pick up an unpacked small part. Walk to the yellow receiving marker (-19,-13), press E to set it down and fit it in My bays / Service.
 - **Playtest** · Move engines using hoists — For engine orders, press E after unpacking to attach the rolling delivery hoist. Walk it to receiving and press E to lower the engine.

@@ -521,15 +521,15 @@ namespace JunkyardGarage
             if(c.Job){Note(ref y,"Customer vehicles cannot receive permanent mods.");return;}
             if(c.Type.m)for(int i=0;i<3;i++){
                 int j=i,l=c.bike[i];var b=Catalog.bikes[i];int cost=Mathf.RoundToInt(c.Value*b.cost[Math.Min(2,l+1)]*Y.Growth);
-                Row(ref y,b.n,b.lv[l],l==2?"Max level":"Upgrade   $"+cost,()=>{if(Y.Pay(Data,cost,c))c.bike[j]++;},l<2&&Data.money>=cost);
+                ModOrder(ref y,c,10+j,l,cost,b.n,b.lv[l],l<2,()=>c.bike[j]++);
             }
             for(int i=0;i<Catalog.graphics.Length;i++){
                 var item=Catalog.graphics[i];int bit=1<<i,cost=Mathf.RoundToInt(item.rate*c.Value*Y.Growth);bool owned=(c.graphics&bit)!=0;
-                Row(ref y,item.n,item.d,owned?"Installed":"Add   $"+cost,()=>{if(Y.Pay(Data,cost,c))c.graphics|=bit;},!owned&&Data.money>=cost);
+                ModOrder(ref y,c,20+i,bit,cost,item.n,item.d,!owned,()=>c.graphics|=bit);
             }
             for(int i=0;i<Catalog.glows.Length;i++){
                 int j=i,cost=c.glow<0?Mathf.RoundToInt(.07f*c.Value*Y.Growth):0;
-                Row(ref y,Catalog.glows[i].n+" underglow","Free color changes after installation",i==c.glow?"Installed":"Fit   $"+cost,()=>{if(Y.Pay(Data,cost,c))c.glow=j;},i!=c.glow&&Data.money>=cost);
+                ModOrder(ref y,c,9,j,cost,Catalog.glows[i].n+" underglow","Free color changes after installation",i!=c.glow,()=>c.glow=j);
             }
         }
         void Parts(ref float y,ProjectCar c){

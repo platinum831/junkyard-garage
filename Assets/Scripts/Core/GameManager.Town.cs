@@ -417,6 +417,15 @@ namespace JunkyardGarage
             for(int i=0;i<Y.spares.Length;i++)if(Y.spares[i]+Y.cores[i]>0)
                 Note(ref y,Catalog.problems[i].l+" / "+Y.spares[i]+" rebuilt / "+Y.cores[i]+" cores");
         }
+        void ModOrder(ref float y,ProjectCar car,int group,int option,int cost,string title,string description,bool available,System.Action fit){
+            var ticket=Y.Accessory(car,3,group);
+            bool pending=ticket!=null;
+            string button=!available?"Unavailable":pending?ticket.choice!=option?"Other pending":ticket.Ready?"Install":ticket.Location:cost==0?"Refit":"Order $"+cost;
+            Row(ref y,title,description,button,()=>{
+                if(Y.SupplyMod(Data,car,group,option,cost,title))fit();
+                RefreshTown();
+            },available&&(pending?ticket.choice==option&&ticket.Ready:cost==0||Data.money>=cost&&Y.Freight.Count<16));
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
