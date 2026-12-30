@@ -456,6 +456,14 @@ namespace JunkyardGarage
             if(c.ImpactBill>0)Row(ref y,"Crash damage / mechanical","Front "+Mathf.RoundToInt(c.crushFront*100)+"%  Rear "+Mathf.RoundToInt(c.crushRear*100)+"%  Side "+Mathf.RoundToInt(Mathf.Abs(c.crushSide)*100)+"%","Repair $"+c.ImpactBill,()=>{
                 if(Y.Pay(Data,c.ImpactBill,c))c.crushFront=c.crushRear=c.crushSide=0;
             },c!=Y.Active&&Data.money>=c.ImpactBill);
+            for(int m=0;m<3;m++){
+                int mount=m;
+                float damage=m==0?c.leftMount:m==1?c.rightMount:c.boxMount;
+                Row(ref y,new[]{"Left engine mount","Right engine mount","Transmission mount"}[m],Mathf.RoundToInt(damage*100)+"% damaged",
+                    damage>0?"Replace $65":"Secure",()=>{
+                        if(Y.Pay(Data,65,c)){if(mount==0)c.leftMount=0;else if(mount==1)c.rightMount=0;else c.boxMount=0;}
+                    },damage>0&&c!=Y.Active&&Data.money>=65);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

@@ -389,6 +389,18 @@ namespace JunkyardGarage
             if(Mathf.Abs(normal.x)>.05f)crushSide=Mathf.Sign(local.x)*Mathf.Clamp01(Mathf.Abs(crushSide)+energy*Mathf.Abs(normal.x));
         }
         public float CrashPower=>1-.62f*crushFront-.16f*crushRear;
+        public float leftMount,rightMount,boxMount;
+        public bool LooseMount=>leftMount>=1||rightMount>=1||boxMount>=1;
+        public float MountDrive=>1-.22f*Mathf.Max(leftMount,rightMount)-.32f*boxMount;
+        public void MountShock(Vector3 at,float delta){
+            float step=Mathf.Clamp01((delta-7)/17);
+            if(at.z<0)boxMount=Mathf.Clamp01(boxMount+step);
+            else if(at.x<0)leftMount=Mathf.Clamp01(leftMount+step);
+            else rightMount=Mathf.Clamp01(rightMount+step);
+        }
+        public static float Bushing(float travel,float speed,float damage){
+            return (travel*63000+speed*1800)*(1-.92f*damage)+Mathf.Sign(travel)*Mathf.Max(0,Mathf.Abs(travel)-.04f)*120000;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

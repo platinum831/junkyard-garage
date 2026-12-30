@@ -27,6 +27,16 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            sim10.MountShock(new Vector3(-1,0,1),24);
+            Require(sim10.LooseMount&&sim10.rightMount==0&&sim10.boxMount==0&&sim10.MountDrive<1,"Independent engine mounts");
+            Require(ProjectCar.Bushing(.02f,0,1)<ProjectCar.Bushing(.02f,0,0)&&ProjectCar.Bushing(-.02f,0,0)<0,"Restoring force");
+            sim10.MountShock(Vector3.back,24);Require(sim10.MountDrive<.5f,"Gearbox mount damage");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             sim10.ImpactDamage(Vector3.forward,Vector3.back,25,1);
             Require(sim10.ImpactBill==0,"Glancing contact");
             sim10.ImpactDamage(Vector3.forward,Vector3.back,19,19);

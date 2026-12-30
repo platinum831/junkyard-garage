@@ -26,6 +26,7 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            tuning.MountShock(local,Mathf.Min(impact,deltaV));
         }
         public float ForwardSpeed { get; private set; }
         public float CurrentSteer { get; private set; }
@@ -106,10 +107,29 @@ namespace JunkyardGarage
             if(project){project.gameObject.SetActive(false);Destroy(project.gameObject);}
             visual.Root.gameObject.SetActive(false);
             Body.mass=Spec.mass+car.TubeMass;
+            engineRoll=rollSpeed=gearTravel=gearVelocity=0;
             tuning=car;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
             TuneSprings();
+        }
+        float engineRoll,rollSpeed,gearTravel,gearVelocity;
+        public float MountMotion=>Mathf.Abs(engineRoll)+Mathf.Abs(gearTravel);
+        void MountStep(float torque,float dt){
+            if(tuning==null||Spec.twoWheeler||tuning.Type.c)return;
+            float left=ProjectCar.Bushing(engineRoll,rollSpeed,tuning.leftMount);
+            float right=ProjectCar.Bushing(-engineRoll,-rollSpeed,tuning.rightMount);
+            float gearbox=ProjectCar.Bushing(gearTravel,gearVelocity,tuning.boxMount);
+            float input=Mathf.Clamp(torque,-2500,2500);
+            rollSpeed+=dt*(input*.72f-left+right)/115;
+            engineRoll=Mathf.Clamp(engineRoll+rollSpeed*dt,-.085f,.085f);
+            gearVelocity+=dt*(input*.44f-gearbox)/85;
+            gearTravel=Mathf.Clamp(gearTravel+gearVelocity*dt,-.085f,.085f);
+            void React(float x,float z,float force){
+                Body.AddForceAtPosition(transform.up*Mathf.Clamp(force,-2800,2800),transform.TransformPoint(x,.45f,z));
+            }
+            React(-.37f,.62f,left);React(.37f,.62f,right);React(0,-.44f,gearbox);
+            Body.AddForce(-transform.up*(Mathf.Clamp(left,-2800,2800)+Mathf.Clamp(right,-2800,2800)+Mathf.Clamp(gearbox,-2800,2800)));
         }
         public float MudResistance;
         public float SnowCover;
@@ -415,6 +435,8 @@ namespace JunkyardGarage
             }
 
             motorTorque=ThroughClutch(motorTorque,throttle,dt);
+            MountStep(motorTorque,dt);
+            if(tuning!=null)motorTorque*=tuning.MountDrive;
             if (bike)
             {
                 // Index 0 is the front wheel, index 1 is the rear wheel.
