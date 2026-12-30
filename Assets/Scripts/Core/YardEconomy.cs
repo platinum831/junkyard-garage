@@ -245,6 +245,9 @@ namespace JunkyardGarage
             if(pipeRoute==1)gain+=.015f;
             return Mathf.Lerp(1-.014f*(pipeSize-1),1+gain*(induction==0?.68f:1),flow);
         }
+        public int camberSteps,casterSteps,toeSteps;
+        public float FrontGrip(float steer)=>Mathf.Clamp(1-.003f*Mathf.Abs(toeSteps)-.007f*Mathf.Abs(camberSteps)
+            -.015f*camberSteps*Mathf.Clamp01(Mathf.Abs(steer)/18),.82f,1.09f);
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

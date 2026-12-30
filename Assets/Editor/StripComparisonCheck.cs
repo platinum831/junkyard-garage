@@ -496,6 +496,16 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            c.toeSteps=3;c.camberSteps=-4;c.casterSteps=4;
+            Drive(0);
+            Require(Mathf.Abs(wheels[0].steerAngle-wheels[1].steerAngle-.6f)<.001f,"Mirrored toe");
+            Require(wheels[0].sidewaysFriction.stiffness<1&&c.FrontGrip(20)>1,"Camber tradeoff");
+            step.Invoke(v,new object[]{true,0f,1f,false,false,.02f});
+            Require(v.CurrentSteer<3&&v.CurrentSteer>2,"Caster response");
+            c.toeSteps=c.camberSteps=c.casterSteps=0;Drive(0);
+            Debug.Log("PASS front alignment");
+        }
+        {
             var pipe=new ProjectCar{model=34,pipeSize=3,induction=1};
             Require(pipe.ExhaustFactor(1300)<1&&pipe.ExhaustFactor(6000)>1.08f,"Pipe flow");
             pipe.pipeRoute=1;Require(pipe.ExhaustFactor(6000)>1.09f,"Dual exhaust");

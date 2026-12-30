@@ -317,7 +317,9 @@ namespace JunkyardGarage
             var ratios=Boxes[BoxIndex].ratios;
             topSpeed/=ratios[ratios.Length-1];
             float steerLimit = Mathf.Lerp(Spec.steerLow, Spec.steerHigh, Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / Mathf.Max(1f, topSpeed)));
-            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit + (tuning==null ? 0f : tuning.TrackingBias), (bike ? 190f : 150f) * dt);
+            float caster=bike||tuning==null?0:tuning.casterSteps*.5f;
+            float response=bike?190f:150f+caster*(Mathf.Abs(steerInput)<.01f?12:-4);
+            CurrentSteer = Mathf.MoveTowards(CurrentSteer, steerInput * steerLimit + (tuning==null ? 0f : tuning.TrackingBias), response * dt);
 
             float motorTorque = 0f;
             float fullBrake = Spec.brakeTorque * (1f+.15f*(tuning?.brakes??0));
@@ -388,8 +390,9 @@ namespace JunkyardGarage
             else
             {
                 // Front wheels: index 0 (FL), 1 (FR). Rear wheels: index 2 (RL), 3 (RR).
-                wheels[0].steerAngle = CurrentSteer;
-                wheels[1].steerAngle = CurrentSteer;
+                float toe=.1f*(tuning?.toeSteps??0);
+                wheels[0].steerAngle = CurrentSteer+toe;
+                wheels[1].steerAngle = CurrentSteer-toe;
 
                 wheels[0].motorTorque = motorTorque * Spec.frontDrive;
                 wheels[1].motorTorque = motorTorque * Spec.frontDrive;
@@ -416,8 +419,9 @@ namespace JunkyardGarage
                 var curve=wheel.forwardFriction;
                 if(Mathf.Abs(curve.stiffness-longitudinal)>.001f){curve.stiffness=longitudinal;wheel.forwardFriction=curve;}
             }
-            SetSidewaysStiffness(wheels[0],traction);
-            if(!bike)SetSidewaysStiffness(wheels[1],traction);
+            float frontGrip=traction*(bike||tuning==null?1:tuning.FrontGrip(CurrentSteer));
+            SetSidewaysStiffness(wheels[0],frontGrip);
+            if(!bike)SetSidewaysStiffness(wheels[1],frontGrip);
             float rearStiffness = (handbrake && active) ? (bike ? 0.8f : 0.62f) : 1f;
             if (bike)
             {
@@ -452,6 +456,10 @@ namespace JunkyardGarage
                 Quaternion rotation;
                 wheels[i].GetWorldPose(out position, out rotation);
                 if(project){
+                    if(!Spec.twoWheeler&&i<2&&tuning!=null){
+                        float tilt=(i==0?1:-1)*tuning.camberSteps*.5f+Mathf.Sin(CurrentSteer*Mathf.Deg2Rad)*tuning.casterSteps*.5f;
+                        rotation=Quaternion.AngleAxis(tilt,transform.forward)*rotation;
+                    }
                     project.wheels[i].SetPositionAndRotation(position+transform.TransformDirection(project.offsets[i]),rotation);
                     project.wheels[i].localScale=Vector3.one*wheels[i].radius/Spec.wheelRadius;
                 }else visual.WheelRoots[i].SetPositionAndRotation(position, rotation);

@@ -69,6 +69,18 @@ namespace JunkyardGarage {
             pipeDraft==0?"Refit stock":"Build $"+pipeCost,()=>{
                 if(pipeCost==0||Y.Pay(Data,pipeCost,c)){c.pipeSize=pipeDraft;c.pipeRoute=pipeDraft==0?0:routeDraft;}
             },CanSwap(c)&&Data.money>=pipeCost&&(c.pipeSize!=pipeDraft||pipeDraft!=0&&c.pipeRoute!=routeDraft));
+        Note(ref y,"FRONT ALIGNMENT    /    Negative camber adds corner grip. Toe-in is positive.");
+        for(int i=0;i<3;i++){
+            int value=i==0?c.camberSteps:i==1?c.casterSteps:c.toeSteps;
+            float degrees=i==0?.5f*value:i==1?5+.5f*value:.1f*value;
+            TextAt(0,y,266,new[]{"Camber","Caster","Toe per wheel"}[i]+"   "+degrees.ToString("F1")+"°");
+            for(int j=0;j<3;j++)if(Btn(278+j*121,y,114,new[]{"−","+","Stock"}[j],false,CanSwap(c))){
+                int step=j==2?0:Mathf.Clamp(value+(j==0?-1:1),i==2?-5:-8,i==0?4:i==2?5:8);
+                if(i==0)c.camberSteps=step;else if(i==1)c.casterSteps=step;else c.toeSteps=step;
+                Changed();GUIUtility.ExitGUI();
+            }
+            y+=52;
+        }
         // Performance controls
     }
     void WorkshopLab(ref float y,ProjectCar c){

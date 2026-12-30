@@ -44,7 +44,7 @@ Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 - **Playtest** · Turbocharger and supercharger installation — Lab → Induction. Fit a turbo for high-rpm boost or a supercharger for low-end torque. Swap back to stored kits for free.
 - **Playtest** · ECU tuning and fuel mapping — Lab → ECU. Adjust fuel trim at 1200, 3500 and 6000 rpm. The engine blends these settings between points.
 - **Playtest** · Custom exhaust fabrication — Lab → Exhaust. Choose 50, 63 or 76 mm pipe and rear, dual or side outlets. Build the assembly and compare the flow on the dyno.
-- **Planned** · Adjustable camber, caster and toe
+- **Playtest** · Adjustable camber, caster and toe — Lab → Front alignment. Adjust camber, caster and toe per wheel. Use Stock to reset each setting.
 - **Planned** · Differential swaps and locking differentials
 - **Planned** · Engine overheating and cooling upgrades
 - **Planned** · Functional nitrous systems
