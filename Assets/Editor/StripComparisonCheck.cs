@@ -25,6 +25,15 @@ public static class StripComparisonCheck {
         {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
+            bank9.money=profile9.ListingCost(2);
+            var listed9=profile9.BuyListing(bank9,2);
+            Require(listed9!=null&&listed9.Full&&profile9.ListingSold(2)&&bank9.money==0,"Marketplace purchase");
+            Require(profile9.AcceptBid(bank9,listed9)&&!profile9.AcceptBid(bank9,listed9)&&bank9.money==profile9.PrivateBid(listed9),"Single private payment");
+            profile9.day++;Require(!profile9.ListingSold(2),"Fresh listings");
+        }
+        {
+            var profile9=new YardEconomy{day=1,slots=2};
+            var bank9=new SaveData{money=20000};
             var ride9=new ProjectCar{model=0,uid=9,fuelUsed=8};
             profile9.garage.Add(ride9);profile9.active=9;
             Require(profile9.CallFuel(bank9)&&ride9.fuelUsed==3&&bank9.money==19975,"Phone delivery");

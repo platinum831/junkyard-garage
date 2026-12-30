@@ -1118,6 +1118,28 @@ namespace JunkyardGarage
             if(Active==null||Active.fuelUsed<5||callStamp==day+1||!PersonalPay(wallet,25))return false;
             Active.fuelUsed-=5;callStamp=day+1;TextPhone("Fuel service delivered 5 L to "+Active.Name+" for $25.");return true;
         }
+        public int marketStamp,marketSold;
+        public int ListingModel(int slot){
+            int id=(day*5+slot*7)%C.cars.Length;
+            while(C.cars[id].c)id=(id+1)%C.cars.Length;
+            return id;
+        }
+        public bool ListingSold(int slot)=>marketStamp==day+1&&(marketSold&(1<<slot))!=0;
+        public int ListingCost(int slot)=>Retail(ListingModel(slot))*(55+slot*10)/100;
+        public ProjectCar BuyListing(SaveData wallet,int slot){
+            if(slot<0||slot>2||ListingSold(slot)||RoadCount>=slots||!PersonalPay(wallet,ListingCost(slot)))return null;
+            if(marketStamp!=day+1){marketStamp=day+1;marketSold=0;}
+            marketSold|=1<<slot;
+            var ride=Generate(ListingModel(slot),2-slot);
+            ride.buy=ListingCost(slot);ride.personal=true;garage.Add(ride);
+            TextPhone("Keys for "+ride.Name+" delivered. Check My bays.");return ride;
+        }
+        public int PrivateBid(ProjectCar car)=>Math.Max(0,Round(car.buy*(.78f+((car.uid+day)%5)*.025f)*(1-car.rust)));
+        public bool AcceptBid(SaveData wallet,ProjectCar car){
+            if(!garage.Contains(car)||!car.personal||car==Active||car.Incomplete||!car.Full||car.NeedsRetest||Freight.Exists(p=>p.owner==car.uid))return false;
+            int payment=PrivateBid(car);garage.Remove(car);PersonalCredit(wallet,payment);
+            TextPhone("Buyer collected "+car.Name+". Paid $"+payment);return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

@@ -515,6 +515,18 @@ namespace JunkyardGarage
                 }
             }
             y+=98;
+            Note(ref y,"AUTO EXCHANGE / private listings refresh each morning");
+            for(int n=0;n<3;n++){
+                int slot=n;
+                Row(ref y,Catalog.cars[Y.ListingModel(slot)].n,(2-n)+" reported faults / personal purchase",
+                    Y.ListingSold(n)?"Sold":"Buy $"+Y.ListingCost(n),()=>{if(Y.BuyListing(Data,slot)!=null)RefreshTown();},
+                    !Y.ListingSold(n)&&Y.RoadCount<Y.slots);
+            }
+            foreach(var car in Y.garage)if(car.personal){
+                Row(ref y,"Offer / "+car.Name,"Park, repair and clear orders before accepting.","Sell $"+Y.PrivateBid(car),()=>{
+                    if(Y.AcceptBid(Data,car))RefreshTown();
+                },car!=Y.Active&&car!=payload&&car.Full&&!car.Incomplete&&!car.NeedsRetest&&!Y.Freight.Exists(b=>b.owner==car.uid));
+            }
             // Phone apps
             Note(ref y,"Messages / newest first");
             if(Y.inbox!=null)foreach(var sms in Y.inbox)Note(ref y,sms);
