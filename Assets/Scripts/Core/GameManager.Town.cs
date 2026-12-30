@@ -79,9 +79,10 @@ namespace JunkyardGarage
                 int part=j;
                 int quote=YardEconomy.KitQuote(j,vendor);
                 if(quote<0)continue;
-                Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / install on foot with E","Buy $"+quote,()=>Y.PurchaseKit(Data,lot,part,vendor),lot.Need(j)>0&&Data.money>=quote);
+                Row(ref y,YardEconomy.Parcel.Parts[j]+" / "+lot.stock[j]+" on site","Outstanding "+Mathf.Max(0,lot.Need(j))+" / "+lot.transit[j]+" carried / "+lot.orders[j]+" due",(vendor<0?"Tomorrow $":"Pick up $")+quote,()=>Y.PurchaseKit(Data,lot,part,vendor),lot.Need(j)>0&&Data.money>=quote);
             }
             Note(ref y,"Utilities / "+lot.ReadyBays+" commissioned bays. Press E at both ends of each run.");
+            Note(ref y,"Next morning "+lot.ArrivalCount+" kits / Collected "+lot.CarryCount+" kits. Unload with E at the parcel sign.");
             // Parcel tools
         }
         void BuildSites(Transform root){
@@ -98,6 +99,12 @@ namespace JunkyardGarage
                         Piece(root,center+new Vector3(0,.045f,s*2.96f),new Vector3(5,.04f,.065f),0x40cbe3,true);
                     }
                     AssembleBay(root,lot,n,center);
+                }
+                if(lot.CarryCount>0)Sign(site+new Vector3(5,0,11),"E / UNLOAD "+lot.CarryCount);
+                for(int j=0;j<lot.stock.Length;j++)if(lot.stock[j]>0){
+                    var stack=site+new Vector3(10,0,j*2-6);
+                    for(int k=0;k<lot.stock[j];k++)
+                        Piece(root,stack+Vector3.up*(.14f+.28f*k),new Vector3(1.25f,.26f,1.32f),j<4?0xab7647:0x467898);
                 }
                 // Site fixtures
             }
@@ -133,6 +140,9 @@ namespace JunkyardGarage
             for(int id=0;id<3;id++){
                 var lot=Y.Lots[id];
                 if(!lot.owned)continue;
+                if(lot.CarryCount>0&&GameBalance.FlatDistance(Player.transform.position,YardEconomy.Sites[id]+new Vector3(6.5f,0,11))<3){
+                    lot.Receive(true);RefreshTown();SaveProgress(false);UI.ShowToast("Collected kits unloaded at "+YardEconomy.Zones[id],3);return true;
+                }
                 for(int n=0;n<9;n++)if(lot.Planned(n)){
                     int step=lot.At(n);
                     if(step>=YardEconomy.Parcel.Parts.Length)continue;

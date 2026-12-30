@@ -783,7 +783,7 @@ namespace JunkyardGarage
             public int Need(int step){
                 int left=0;
                 for(int n=0;n<9;n++)if(Planned(n)&&At(n)<=step)left++;
-                return left-stock[step];
+                return left-stock[step]-orders[step]-transit[step];
             }
             public int lines;
             public bool Started(int n)=>(lines&(1<<n))!=0;
@@ -795,6 +795,13 @@ namespace JunkyardGarage
             }
             public int ReadyBays{
                 get{int count=0;for(int n=0;n<9;n++)if(At(n)==7)count++;return count;}
+            }
+            public int[] transit=new int[7],orders=new int[7];
+            public int ArrivalCount=>orders.Sum();
+            public int CarryCount=>transit.Sum();
+            public void Receive(bool pickup){
+                var loads=pickup?transit:orders;
+                for(int j=0;j<7;j++){stock[j]+=loads[j];loads[j]=0;}
             }
             public bool owned;
         }
@@ -809,7 +816,9 @@ namespace JunkyardGarage
         }
         public bool PurchaseKit(SaveData wallet,Parcel site,int part,int vendor=-1){
             if(KitQuote(part,vendor)<0||!site.owned||site.Need(part)<=0||!Pay(wallet,KitQuote(part,vendor)))return false;
-            site.stock[part]++;return true;
+            if(vendor<0)site.orders[part]++;
+            else site.transit[part]++;
+            return true;
         }
         public static readonly Vector3[] Vendors={new Vector3(-64,0,11),new Vector3(72,0,11)};
         public static readonly string[] Shops={"Builders Supply","County Hardware"};
@@ -1016,6 +1025,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            foreach(var lot in Lots)lot.Receive(false);
             RecallRentals();
             plowMask=0;
             if(roadLayer==2)roadLayer=0;

@@ -101,7 +101,7 @@ Buy a parcel, source every building component and open a staffed second shop.
 - **Playtest** · Install foundations, framing, roofing and siding by hand — Buy the individual slab, frame, roof and siding kits for each planned bay. Walk to each orange installation post and press E. The first slab locks the blueprint.
 - **Playtest** · Run electrical wiring, plumbing and compressed air lines — After siding, purchase wiring, water pipe and air line kits. Press E at the supply post and again at the opposite socket for each run. Wiring powers the ceiling light.
 - **Playtest** · Hardware and building supply stores — Use M to find Builders Supply (-64,11) and County Hardware (72,11). Press E at a counter and select your parcel. Store orders save $15 per kit.
-- **Planned** · Material pickups and scheduled deliveries
+- **Playtest** · Material pickups and scheduled deliveries — Counter purchases travel in your inventory. Walk to the owned parcel sign and press E to unload. Orders placed away from stores arrive at midnight.
 - **Planned** · Business loans and financing
 - **Planned** · Utility bills and property taxes
 - **Planned** · Employees with individual skills
