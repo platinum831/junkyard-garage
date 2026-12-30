@@ -25,6 +25,16 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            var lease=worksYard.OrderPlant(wallet,1,true);
+            worksYard.Sell(wallet,lease);
+            Require(wallet.money==19750&&worksYard.garage.Contains(lease),"Rental resale blocked");
+            worksYard.active=lease.uid;
+            worksYard.RecallRentals();
+            Require(worksYard.Active==null&&worksYard.MachineCount==0,"Dealer collection");
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             var loader=worksYard.OrderPlant(wallet,2);
             var bladeUnit=worksYard.OrderPlant(wallet,3);
             Require(loader.Type.c&&loader.ScoopCapacity>1&&bladeUnit.Type.c&&worksYard.MachineCount==2,"Heavy chassis and bucket");

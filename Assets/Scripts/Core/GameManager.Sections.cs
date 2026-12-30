@@ -192,6 +192,7 @@ namespace JunkyardGarage
                     if(Y.heavyYard){
                         for(int index=1;index<ProjectCar.Machines.Length;index++){
                             int kind=index;
+                            Row(ref y,"Rent "+ProjectCar.Machines[kind],"Dealer collects at midnight. Modifications lost.","Rent $250",()=>{Y.OrderPlant(Data,kind,true);RefreshTown();},Y.MachineCount<2&&Data.money>=250);
                             Row(ref y,ProjectCar.Machines[kind],kind==2?"1.65 m3 high capacity bucket":"Lower blade and drive forward to move earth","Buy $4500",()=>{Y.OrderPlant(Data,kind);RefreshTown();},Y.MachineCount<2&&Data.money>=4500);
                         }
                     }
@@ -332,6 +333,10 @@ namespace JunkyardGarage
                 if(!c.RoadLegal)Note(ref y,"Uncertified sale pays 60%. Repair, pass F7 and F8, then inspect. Cosmetic paint faults are exempt.");
             }
             Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},active||!c.Incomplete&&c.RoadLegal);
+            if(c.rented){
+                Row(ref y,"Rental until midnight","Park before returning. No resale or refund.","Return rental",()=>{Y.garage.Remove(c);RefreshTown();GUIUtility.ExitGUI();},!active&&payload!=c);
+                return;
+            }
             if(c.bonus>0)Note(ref y,Wish(c));
             Row(ref y,c.Job?"Customer handover":"Sell vehicle",c.Job?(c.Full&&c.NeedsRetest?"F7 retest required. Due day ":"Finish all repairs. Due day ")+c.due:"Net $"+(Y.Price(c)-c.buy-c.spent),
                 (c.Job?"Deliver":"Sell")+"   $"+Y.Price(c),()=>{Y.Sell(Data,c);scroll=0;},!active&&!c.Incomplete&&!c.NeedsRetest&&(!c.Job||c.Full));

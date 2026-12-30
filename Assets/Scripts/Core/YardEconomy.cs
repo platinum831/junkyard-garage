@@ -353,6 +353,7 @@ namespace JunkyardGarage
         public int plant;
         public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader"};
         public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
+        public bool rented;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -660,11 +661,15 @@ namespace JunkyardGarage
             if(trailPaid==day+1)return false;
             trailPaid=day+1;wallet.money+=180;return true;
         }
-        public ProjectCar OrderPlant(SaveData s,int kind){
-            if(!heavyYard||MachineCount>=2||kind<1||kind>=ProjectCar.Machines.Length||!Pay(s,4500))return null;
+        public ProjectCar OrderPlant(SaveData s,int kind,bool rent=false){
+            if(!heavyYard||MachineCount>=2||kind<1||kind>=ProjectCar.Machines.Length||!Pay(s,rent?250:4500))return null;
             var unit=Generate(kind==2?21:16,0);
-            unit.plant=kind;unit.buy=4500;garage.Add(unit);
+            unit.plant=kind;unit.rented=rent;unit.buy=rent?250:4500;garage.Add(unit);
             message=unit.Name+" ready in My bays.";return unit;
+        }
+        public void RecallRentals(){
+            if(Active?.rented==true)active=-1;
+            garage.RemoveAll(c=>c.rented);
         }
         ProjectCar Generate(int model,int count)
         {
@@ -681,7 +686,7 @@ namespace JunkyardGarage
         }
         public int Price(ProjectCar c)
         {
-            if(c.warrantyOf>0)return 0;
+            if(c.rented||c.warrantyOf>0)return 0;
             if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);
             float mods=c.glow>=0?.04f:0,kit=0,bike=0;
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;
@@ -848,7 +853,7 @@ namespace JunkyardGarage
         }
         public void Sell(SaveData s,ProjectCar c)
         {
-            if(c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
+            if(c.rented||c.Incomplete||!garage.Contains(c)||c.uid==active||(c.Job&&!c.Full))return;
             if(c.NeedsRetest){message="Pass the F7 stress retest before handover.";return;}
             int price=Price(c),profit=price-c.buy-c.spent,gain=profit>0?profit/5+1:0;
             if(c.Job)FileReceipt(c,price,profit);
@@ -862,6 +867,7 @@ namespace JunkyardGarage
         public void Next(SaveData s)
         {
             day=++s.day;
+            RecallRentals();
             int lost=garage.RemoveAll(c=>c.Job&&c.due<day);
             Roll(s);
             if(!covered)foreach(var c in garage)if(!c.Job)c.rust=Math.Min(.5f,c.rust+.03f+News.rust);
