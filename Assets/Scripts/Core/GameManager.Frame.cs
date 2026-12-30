@@ -14,6 +14,9 @@ namespace JunkyardGarage {
         if(!RackReady){ShopNotice("Finish tool work, stow jack and hoist, then raise fully using the post.");return;}
         ReturnGear();Highlight(null);SetCursorLocked(false);
         frameMode=true;
+        GuideRack();
+    }
+    void GuideRack(){
         datum=ResumePoint(onLift);
         rackNote=RackPass?"":Surveyed(datum)?"Largest correction selected.":"Next measurement selected.";
     }
@@ -123,6 +126,7 @@ namespace JunkyardGarage {
             TextAt(690,521,530,$"Front {w+d[1]-d[0]:F0} mm      Rear {w+d[3]-d[2]:F0} mm",19);
             TextAt(690,570,530,$"1 to 4   {Diag(w+d[3]-d[0]):F1} mm      2 to 3   {Diag(w+d[1]-d[2]):F1} mm",18);
         }else TextAt(690,521,530,"Measure all points to compare diagonals.",18,Fog);
+        if(Btn(990,625,210,onLift.frameChecks!=15?"Next reading":"Find correction",false,!RackPass))GuideRack();
         if(Btn(690,625,290,"Open printable report",false,onLift.frameChecks==15)){
             try{
                 var path=ExportAlignment();

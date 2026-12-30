@@ -261,13 +261,21 @@ public static class StripComparisonCheck {
         jeep.frameChecks=0;
         for(int i=3;i>0;i--){Set("datum",i);Call("ProbeRail");}
         Require(Call("ExportAlignment")==null,"Incomplete survey blocks report");
-        Set("datum",0);
+        Call("GuideRack");
+        Require((int)Get("datum")==0&&jeep.frameChecks==14,"Guide selects missing reading without measuring");
         Call("ProbeRail");
+        Set("datum",2);
+        Call("GuideRack");
+        Require((int)Get("datum")==0&&jeep.railMm[0]==-7,"Guide selects correction without pulling");
         var before=(string)Call("ExportAlignment");
         string report=System.IO.File.ReadAllText(before);
         Require(report.Contains("CORRECTION REQUIRED")&&report.Contains("-7 mm<td>Pull right"),"Failed survey");
         Call("PullRail",1);
         Require(Call("ExportAlignment")==null,"Remeasure after pull");
+        Set("datum",1);
+        Call("GuideRack");
+        Require((int)Get("datum")==0&&jeep.frameChecks==14,"Guide returns to pulled point");
+        Debug.Log("PASS guided rack navigation");
         restored=SaveSystem.Load().yard.garage[0];
         Require(restored.frameChecks==14&&restored.railMm[0]==-2,"Pull invalidates only the moved point on disk");
         Call("ProbeRail");
