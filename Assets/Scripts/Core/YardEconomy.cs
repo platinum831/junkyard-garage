@@ -401,6 +401,14 @@ namespace JunkyardGarage
         public static float Bushing(float travel,float speed,float damage){
             return (travel*63000+speed*1800)*(1-.92f*damage)+Mathf.Sign(travel)*Mathf.Max(0,Mathf.Abs(travel)-.04f)*120000;
         }
+        public int disconnected;
+        public static readonly string[] Leads={"Ignition feed","Pump relay","Left headlight","Right headlight","Brake hydraulic line","Lift supply","Bucket return"};
+        public bool Connected(int i)=>(disconnected&(1<<i))==0;
+        public bool HydraulicsLive=>Connected(5)&&Connected(6)&&!HoseFailed;
+        public bool IgnitionLive=>Connected(0)&&Connected(1);
+        public void ToggleLine(int i){
+            if(i>=0&&i<(Type.c?7:5))disconnected^=1<<i;
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

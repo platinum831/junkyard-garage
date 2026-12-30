@@ -247,7 +247,7 @@ namespace JunkyardGarage {
     internal ProjectCar machine;
     public void Drive(){
         if(machine!=null&&IsDigger){
-            if(machine.HoseFailed)return;
+            if(!machine.HydraulicsLive)return;
             for(int n=0;n<=9;n++)if(GameKeys.Held((KeyCode)((int)KeyCode.Keypad0+n))){
                 machine.PumpHours(Time.fixedDeltaTime);break;
             }

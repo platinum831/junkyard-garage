@@ -27,6 +27,18 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            sim10.ToggleLine(1);sim10.ToggleLine(2);
+            Require(!sim10.IgnitionLive&&!sim10.Connected(2)&&sim10.Connected(3),"Independent circuits");
+            sim10.ToggleLine(1);Require(sim10.IgnitionLive,"Reconnect pump");
+            sim10.model=16;sim10.ToggleLine(6);
+            Require(!sim10.HydraulicsLive&&sim10.Connected(5),"Hydraulic return");
+            sim10.ToggleLine(6);Require(sim10.HydraulicsLive,"Hydraulic continuity");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             sim10.MountShock(new Vector3(-1,0,1),24);
             Require(sim10.LooseMount&&sim10.rightMount==0&&sim10.boxMount==0&&sim10.MountDrive<1,"Independent engine mounts");
             Require(ProjectCar.Bushing(.02f,0,1)<ProjectCar.Bushing(.02f,0,0)&&ProjectCar.Bushing(-.02f,0,0)<0,"Restoring force");

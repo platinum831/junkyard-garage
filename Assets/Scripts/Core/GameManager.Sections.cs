@@ -464,6 +464,11 @@ namespace JunkyardGarage
                         if(Y.Pay(Data,65,c)){if(mount==0)c.leftMount=0;else if(mount==1)c.rightMount=0;else c.boxMount=0;}
                     },damage>0&&c!=Y.Active&&Data.money>=65);
             }
+            Note(ref y,"Connections / park before disconnecting or reconnecting");
+            for(int lead=0;lead<(c.Type.c?7:5);lead++){
+                int line=lead;
+                Row(ref y,ProjectCar.Leads[line],c.Connected(line)?"Connected":"Open circuit / disconnected",c.Connected(line)?"Disconnect":"Reconnect",()=>c.ToggleLine(line),!active);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

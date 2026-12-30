@@ -26,6 +26,11 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            if(deltaV>13&&impact>13){
+                int lead=local.z<0?1:local.x<0?2:3;
+                tuning.disconnected|=1<<lead;
+                if(tuning.Type.c&&deltaV>17)tuning.disconnected|=1<<5;
+            }
             tuning.MountShock(local,Mathf.Min(impact,deltaV));
         }
         public float ForwardSpeed { get; private set; }
@@ -286,7 +291,7 @@ namespace JunkyardGarage
             {
                 if (headlights[i] != null)
                 {
-                    headlights[i].enabled = on;
+                    headlights[i].enabled = on&&(tuning==null||tuning.Connected(2+i));
                 }
             }
         }
@@ -365,7 +370,7 @@ namespace JunkyardGarage
             float topSpeed = GameBalance.MaxSpeed(Spec, state)*(tuning?.gear==1?.965f:tuning?.gear==2?1.16f:1f);
             if(active&&tuning!=null){
                 tuning.Burn(Mathf.Abs(ForwardSpeed)*dt,Mathf.Abs(throttle));
-                if(tuning.Litres<=0)throttle=0;
+                if(tuning.Litres<=0||!tuning.IgnitionLive)throttle=0;
             }
             float driveFactor=TransmissionTorque(dt,topSpeed);
             if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
@@ -419,6 +424,7 @@ namespace JunkyardGarage
                 // Limit service braking on slick ground, keeping parking and handbrake controls independent.
                 if (frontBrake > 0f)
                 {
+                    if(tuning!=null&&!tuning.Connected(4)){frontBrake=0;rearBrake*=.3f;}
                     float efficiency = Mathf.Clamp(1f - .36f * SurfaceWetness - .69f * MudResistance, .22f, 1f);
                     frontBrake *= efficiency*(1-.35f*Mathf.Abs(tuning?.crushSide??0));
                     rearBrake *= efficiency;

@@ -448,9 +448,9 @@ namespace JunkyardGarage {
             if(rig.Rear)hoeLoad=Heap(rig.Rear,rig.Payload(true),V.zero);
         }
         var c=Y.Active;
-        if(c.HoseFailed){
+        if(!c.HydraulicsLive){
             rig.stroke=rig.rearStroke=0;
-            DirtMessage("Hose burst / park and replace in Business");
+            DirtMessage(c.HoseFailed?"Hose burst / park and replace in Business":"Reconnect hydraulic lines in Service");
             return;
         }
         float cap=c.ScoopCapacity;
