@@ -896,7 +896,7 @@ namespace JunkyardGarage
                     if(project.done.Contains(issue)||project.NeedsDiagnosis(issue)||tools[C.problems[issue].tool]==0)continue;
                     if(!Trades[worker].Split(' ').Contains(C.problems[issue].k))continue;
                     if(!Pay(wallet,40))return;
-                    Fix(wallet,project,issue,true);
+                    Fix(wallet,project,issue,true,true);
                     tradeXP[worker]++;
                     if(++site.completedShift>=Math.Min(site.ReadyBays,RankOf(worker)))return;
                 }
@@ -1140,6 +1140,28 @@ namespace JunkyardGarage
             int payment=PrivateBid(car);garage.Remove(car);PersonalCredit(wallet,payment);
             TextPhone("Buyer collected "+car.Name+". Paid $"+payment);return true;
         }
+        public int enrolled,licenses;
+        public int[] hoursLogged=new int[3];
+        public static readonly string[] Courses={"Powertrain","Body repair","Chassis"};
+        public int CourseFor(int issue){
+            for(int i=1;i<=3;i++)if(Trades[i].Split(' ').Contains(C.problems[issue].k))return i-1;
+            return -1;
+        }
+        public bool Enroll(SaveData wallet,int id){
+            if(id<0||id>2||(enrolled&(1<<id))!=0||!PersonalPay(wallet,120))return false;
+            enrolled|=1<<id;return true;
+        }
+        public void LogPractice(int issue){
+            int id=CourseFor(issue);
+            if(id<0||(enrolled&(1<<id))==0||(licenses&(1<<id))!=0)return;
+            if(++hoursLogged[id]>=3){
+                licenses|=1<<id;TextPhone(Courses[id]+" certified. Matching repairs now cost 15% less.");
+            }
+        }
+        public float TrainingRate(int issue){
+            int id=CourseFor(issue);
+            return id>=0&&(licenses&(1<<id))!=0?.85f:1;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();
@@ -1151,7 +1173,7 @@ namespace JunkyardGarage
         public int FixCost(ProjectCar c,int i)
         {
             var p=C.problems[i];
-            return c.materials?0:Round(c.Value*p.c*(1-.06f*levels[0])*(1-.08f*levels[3])*(1-.04f*levels[10])*(1-.1f*Math.Max(0,tools[p.tool]-1))*(1+repairDelta+(News?.rep??0))*Growth);
+            return c.materials?0:Round(TrainingRate(i)*c.Value*p.c*(1-.06f*levels[0])*(1-.08f*levels[3])*(1-.04f*levels[10])*(1-.1f*Math.Max(0,tools[p.tool]-1))*(1+repairDelta+(News?.rep??0))*Growth);
         }
         public int Price(ProjectCar c)
         {
@@ -1199,7 +1221,7 @@ namespace JunkyardGarage
             if(c.NeedsDiagnosis(i)||spares[i]<=0||(c.inspections&(1<<i))==0||!c.issues.Contains(i)||c.done.Contains(i)||tools[C.problems[i].tool]==0)return false;
             spares[i]--;Fix(s,c,i,true);return true;
         }
-        public void Fix(SaveData s,ProjectCar c,int i,bool free=false)
+        public void Fix(SaveData s,ProjectCar c,int i,bool free=false,bool automated=false)
         {
             if(c.Type.c&&!heavyYard)return;
             if(!c.issues.Contains(i)||c.done.Contains(i)||(!free&&tools[C.problems[i].tool]==0))return;
@@ -1215,6 +1237,7 @@ namespace JunkyardGarage
                 c.verified&=~(1<<i);c.meterChecks&=~(1<<i);c.meterFailed&=~(1<<i);
             }
             if(i==4)c.FreshEngine();
+            if(!automated)LogPractice(i);
             c.done.Add(i);today[0]++;today[1]++;today[2]++;repairs++;
             if(i==6){painted++;today[6]++;}
             if(c.Full)Award(22);
@@ -1355,7 +1378,7 @@ namespace JunkyardGarage
             if(levels[7]>0)s.money+=C.buildings[7].items.Take(levels[7]).Sum(level=>level.inc);
             Refresh();market=Mathf.Clamp(market+News.mkt,.7f,1.4f);
             var queue=garage.Where(c=>!c.Type.c||heavyYard).SelectMany(c=>c.issues.Where(i=>!c.done.Contains(i)&&tools[C.problems[i].tool]>0).Select(i=>new {c,i})).OrderByDescending(a=>FixCost(a.c,a.i)).Take(crew[0]+levels[4]).ToArray();
-            foreach(var a in queue)Fix(s,a.c,a.i,true);
+            foreach(var a in queue)Fix(s,a.c,a.i,true,true);
             foreach(var site in Lots)WorkShift(s,site);
             TradeLocations(s);
             message=News.t+"   /   "+lost+" expired   /   "+queue.Length+" crew repairs";

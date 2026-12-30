@@ -452,6 +452,13 @@ namespace JunkyardGarage
                 var purchase=Y.BuyPersonal(Data,retailModel);
                 if(purchase!=null){RefreshTown();Page(1);selection=Y.garage.IndexOf(purchase);workshop=0;}
             },Y.RoadCount<Y.slots);
+            Note(ref y,"Technical college / finish three matching repairs yourself to certify");
+            for(int j=0;j<3;j++){
+                int course=j;
+                Row(ref y,YardEconomy.Courses[j]+" / "+Y.hoursLogged[j]+" of 3",YardEconomy.Trades[j+1],
+                    (Y.licenses&(1<<j))!=0?"Certified -15%":(Y.enrolled&(1<<j))!=0?"Enrolled":"Enroll $120",
+                    ()=>Y.Enroll(Data,course),(Y.enrolled&(1<<j))==0);
+            }
             // Career services
         }
         void Dwelling(Transform root,Vector3 pos,string title,int furnishing,int tint){

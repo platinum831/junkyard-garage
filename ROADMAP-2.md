@@ -131,7 +131,7 @@ Start in a rental, earn certifications and separate personal spending from the b
 - **Playtest** · Purchase personal vehicles — Cycle road models in the Personal showroom. Buy a ready-to-drive vehicle and dispatch it from My bays. Personal sales start at 75 percent and give no business points.
 - **Playtest** · Working cellphone with calls, messages and GPS — P opens the phone while playing without loaded trailer cargo. Call dispatch or request a 5 L fuel delivery. Pick a destination for a compass bearing, distance and map marker.
 - **Playtest** · Online vehicle marketplace — Phone / Auto Exchange refreshes three listings daily. Compare reported faults and prices. Accept buyer offers for parked, repaired personal vehicles with no outstanding orders.
-- **Planned** · Mechanic training and certifications
+- **Playtest** · Mechanic training and certifications — Enroll at Technical college in Personal life for $120. Finish three matching repairs yourself for 15 percent off that specialty. Employee repairs do not count.
 - **Planned** · Character clothing and protective equipment
 - **Planned** · Optional hunger, fatigue and sleep
 - **Planned** · Personal and business bank accounts
