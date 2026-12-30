@@ -23,6 +23,13 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var profile9=new YardEconomy{day=1,slots=2};
+            var bank9=new SaveData{money=20000};
+            Require(!profile9.FurnishHome(bank9,0)&&profile9.BuyHome(bank9)&&!profile9.BuyHome(bank9),"House deed");
+            for(int j9=0;j9<4;j9++)Require(profile9.FurnishHome(bank9,j9)&&!profile9.FurnishHome(bank9,j9),"Furniture placement");
+            Require(profile9.furniture==15&&bank9.money==14660,"Home balance");
+        }
+        {
             var ledger8=new YardEconomy{day=1};
             var cash8=new SaveData{money=30000};
             var auto8=new ProjectCar{model=0,uid=1234};

@@ -265,6 +265,11 @@ namespace JunkyardGarage
                     }
                     break;
                 case 7:
+                    if(Btn(0,y,620,lifeScreen?"Back to Town":"Personal life / Home and career",true)){
+                        lifeScreen=!lifeScreen;scroll=0;GUIUtility.ExitGUI();
+                    }
+                    y+=55;
+                    if(lifeScreen){LifeDesk(ref y);break;}
                     Row(ref y,Y.SeasonName+"   /   "+Mathf.RoundToInt(Y.snow*30)+" cm snow","Seasons rotate every seven business days.","Next season",()=>Y.seasonShift=(Y.seasonShift+1)%4);
                     Row(ref y,"Weather",(Y.Snowing?"Snow":Y.rain?"Rain":"Clear")+" / soil "+Mathf.RoundToInt(100*Y.groundWet)+"% wet",Y.rain?"Clear skies":Y.Season==3?"Make it snow":"Make it rain",()=>{Y.rain=!Y.rain;});
                     Row(ref y,"Visibility   /   "+(Y.fogLevel==2?"Dense fog":Y.fogLevel==1?"Mist":"Normal"),

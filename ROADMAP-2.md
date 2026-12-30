@@ -126,7 +126,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 
 Start in a rental, earn certifications and separate personal spending from the business.
 
-- **Planned** · Buy and furnish a house
+- **Playtest** · Buy and furnish a house — B / Town / Personal life lets you buy the Pine Lane house at (-74,46). Add a bed, sofa, dining table and lamp. Press E twice at your bed to rest.
 - **Planned** · Rent an apartment when starting
 - **Expand** · Purchase personal vehicles
 - **Planned** · Working cellphone with calls, messages and GPS

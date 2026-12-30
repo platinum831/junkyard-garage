@@ -1075,6 +1075,19 @@ namespace JunkyardGarage
             return false;
         }
         // Freight logic
+        public bool homeowner;
+        public int furniture;
+        public static readonly int[] DecorPrice={220,160,95,65};
+        public static readonly string[] Furnish={"Bed","Sofa","Dining table","Reading lamp"};
+        public bool PersonalPay(SaveData s,int price)=>Pay(s,price);
+        public bool BuyHome(SaveData s){
+            if(homeowner||!PersonalPay(s,4800))return false;
+            homeowner=true;message="Home purchased. Find it on M.";return true;
+        }
+        public bool FurnishHome(SaveData s,int id){
+            if(!homeowner||id<0||id>=4||(furniture&(1<<id))!=0||!PersonalPay(s,DecorPrice[id]))return false;
+            furniture|=1<<id;return true;
+        }
         ProjectCar Generate(int model,int count)
         {
             var c=new ProjectCar{model=model,uid=++serial};c.Trailer();

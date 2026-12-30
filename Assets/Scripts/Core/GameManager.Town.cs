@@ -426,6 +426,48 @@ namespace JunkyardGarage
                 RefreshTown();
             },available&&(pending?ticket.choice==option&&ticket.Ready:cost==0||Data.money>=cost&&Y.Freight.Count<16));
         }
+        bool lifeScreen;
+        static readonly Vector3 Residence=new Vector3(-74,0,46);
+        void LifeDesk(ref float y){
+            Row(ref y,"Pine Lane house","West of town at (-74,46) / buy a bed to sleep",Y.homeowner?"Owned":"Buy $4800",()=>{if(Y.BuyHome(Data))RefreshTown();},!Y.homeowner);
+            if(Y.homeowner)for(int i=0;i<4;i++){
+                int id=i;bool placed=(Y.furniture&(1<<i))!=0;
+                Row(ref y,YardEconomy.Furnish[i],"Pine Lane",placed?"Placed":"Buy $"+YardEconomy.DecorPrice[i],()=>{if(Y.FurnishHome(Data,id))RefreshTown();},!placed);
+            }
+            // Career services
+        }
+        void Dwelling(Transform root,Vector3 pos,string title,int furnishing,int tint){
+            var house=RigNode(title,root);house.position=pos;
+            void Board(float x,float y,float z,float w,float h,float d,int color){
+                Piece(house,new Vector3(x,y,z),new Vector3(w,h,d),color).AddComponent<BoxCollider>();
+            }
+            Board(0,.02f,0,9,.04f,7,0x976d4b);
+            Board(0,1.6f,3.5f,9,3.2f,.2f,tint);
+            for(int s=-1;s<=1;s+=2){
+                Board(s*4.5f,1.6f,0,.2f,3.2f,7,tint);
+                Board(s*2.75f,1.6f,-3.5f,3.5f,3.2f,.2f,tint);
+                Board(s*2.75f,1.6f,-3.63f,1.9f,1.3f,.08f,0x536e7b);
+                Board(s*2.75f,1.6f,-3.7f,.09f,1.3f,.08f,0xe9dec2);
+            }
+            Board(0,2.9f,-3.5f,2,.6f,.2f,tint);
+            Board(0,3.28f,0,9.6f,.22f,7.6f,0x38444f);
+            Plaque(house,new Vector3(0,2.91f,-3.64f),0,3,.49f,title);
+            if((furnishing&1)!=0){
+                Board(-3,.32f,1.6f,1.85f,.58f,2.7f,0x587787);
+                Board(-3,.7f,2.5f,1.58f,.18f,.55f,0xf5e6cd);
+            }
+            if((furnishing&2)!=0){
+                Board(2,.31f,2.5f,3,.6f,1.1f,0xb25936);Board(2,.83f,2.93f,3,.55f,.25f,0xa35130);
+            }
+            if((furnishing&4)!=0){
+                Board(2,.8f,-1,2,.12f,1.2f,0xcc9258);Board(2,.43f,-1,.4f,.8f,.4f,0x573e30);
+            }
+            if((furnishing&8)!=0){
+                Board(-3,.8f,-1.5f,.09f,1.6f,.09f,0x363132);
+                var glow=Piece(house,new Vector3(-3,1.65f,-1.5f),Vector3.one*.46f,0xffda8a,true).AddComponent<Light>();
+                glow.range=6;glow.color=new Color(1,.78f,.52f);
+            }
+        }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();
             if(yardObjects)Destroy(yardObjects);
@@ -490,6 +532,7 @@ namespace JunkyardGarage
             Piece(root,StockPC+Vector3.up*1.32f,new Vector3(.16f,.45f,.16f),0x252831);
             Plaque(root,StockPC+Vector3.up*1.67f,0,1.42f,.68f,"E / INVENTORY");
             Piece(root,StockPC+new Vector3(0,1.14f,-.19f),new Vector3(.76f,.07f,.24f),0x222831);
+            Dwelling(root,Residence,Y.homeowner?"PINE LANE":"FOR SALE",Y.homeowner?Y.furniture:0,0x89715a);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};
@@ -642,6 +685,7 @@ namespace JunkyardGarage
             }
             return true;
             }
+            if(Y.homeowner&&(Y.furniture&1)!=0&&GameBalance.FlatDistance(at,Residence+new Vector3(-3,0,1.6f))<1.9f)return Rest(6,"Home");
             if(WorldBuilder.rooms.TryGetValue("Riverside",out var inn)&&Near(inn,0,1,2.15f))
                 return Rest(4,"River Inn");
             if(WorldBuilder.rooms.TryGetValue("House5",out var cottage)&&Near(cottage,0,1,2.15f))

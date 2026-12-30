@@ -58,6 +58,7 @@ namespace JunkyardGarage {
             var markerPos=tracked.visual?tracked.visual.position:tracked.Position;
             Place(markerPos.x,markerPos.z,"Order #"+tracked.id);
         }
+        Place(-74,46,Y.homeowner?"Home":"For sale");
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);
