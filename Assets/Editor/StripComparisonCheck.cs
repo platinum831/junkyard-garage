@@ -178,6 +178,14 @@ public static class StripComparisonCheck {
                 }
                 Call("WorkRay",new Ray(Vector3.up*500,Vector3.up),true,.3f);
                 Require(jeep.sheetMarks==0,"Off-target measurement");
+                Require(!jeep.scrapRemoved,"Miss leaves scrap in place");
+                var centerPt=(Vector3)typeof(GameManager).GetProperty("WorkCenter",flags).GetValue(game);
+                var axis=(Vector3)typeof(GameManager).GetProperty("Outside",flags).GetValue(game);
+                var grab=new Ray(centerPt+axis,-axis);
+                Call("WorkRay",grab,true,.2f);
+                Require(!jeep.scrapRemoved,"Short grab");
+                Call("WorkRay",grab,true,.3f);
+                Require(SaveSystem.Load().yard.garage[0].scrapRemoved&&jeep.sheetMarks==0,"Cutout removed before measuring");
                 for(int i=0;i<4;i++)AimPatch();
                 Require(jeep.sheetMarks==4&&jeep.panelStep==44,"Measure all four corners");
                 AimPatch();

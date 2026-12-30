@@ -57,6 +57,7 @@ namespace JunkyardGarage
         [NonSerialized] public bool siteTruck;
         public int glassPart,glassStage,glassBits,glassReplaced;
         public int blastMedia;
+        public bool scrapRemoved;
         public int sheetMarks,sheetWidth,sheetHeight,sheetGauge,sheetCuts;
         public int panelStep,panelZone,dentPulls,coatStep,paintMix;
         public int[] panelColors,edgePaint;

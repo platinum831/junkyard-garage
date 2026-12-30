@@ -828,18 +828,30 @@ namespace JunkyardGarage {
         if(gauge)onLift.sheetGauge=(onLift.sheetGauge+1)%3;
         metalPass=0;UpdateSheet();
     }
+    Transform scrap;
+    bool LooseScrap=>!onLift.scrapRemoved&&onLift.sheetMarks==0;
     void SheetRay(Ray ray,bool held,float dt){
         bool measure=onLift.sheetMarks<4;
         bool ready=measure||SheetFits;
         bodyTool.gameObject.SetActive(false);spatter.gameObject.SetActive(false);
         aimRing.gameObject.SetActive(ready);
         if(!ready){metalPass=0;return;}
-        V point=WorkPoint(SheetTarget);
+        V point=LooseScrap?WorkCenter:WorkPoint(SheetTarget);
         if(measure&&SkinPoint(point,out var sample))point=sample.point;
         else if(!measure)point+=Outside*.065f;
         aimRing.position=point+Outside*.009f;
         aimRing.rotation=Quaternion.FromToRotation(V.left,Outside);
         aimRing.localScale=V.one*unitSize*.55f;
+        if(LooseScrap){
+            if(!scrap){
+                scrap=Piece(room.transform,V.zero,V.one,0x934723).transform;
+                var col=scrap.GetComponent<Collider>();
+                if(col)col.enabled=false;
+            }
+            scrap.gameObject.SetActive(true);
+            scrap.SetPositionAndRotation(point+Outside*(.004f+.15f*metalPass),Quaternion.LookRotation(Outside,UpperPanel?V.right:V.up));
+            scrap.localScale=new V(OpeningWidth*.001f,OpeningHeight*.001f,.004f);
+        }
         var plane=new Plane(Outside,point);
         if(!held||V.Dot(ray.origin-point,Outside)<=0||!plane.Raycast(ray,out float distance)||distance>2.25f||
             V.Distance(ray.GetPoint(distance),point)>unitSize*.76f||
@@ -847,6 +859,13 @@ namespace JunkyardGarage {
             metalPass=0;return;
         }
         metalPass+=dt;
+        if(LooseScrap){
+            if(metalPass>=.45f){
+                scrap.gameObject.SetActive(false);
+                metalPass=0;onLift.scrapRemoved=true;ClickPawl(.7f);SaveProgress(false);
+            }
+            return;
+        }
         if(metalPass<(measure?.12f:.24f))return;
         metalPass=0;ClickPawl(measure?1.4f:.65f);
         if(measure){
@@ -859,6 +878,7 @@ namespace JunkyardGarage {
     }
     void DrawSheet(){
         var c=onLift;
+        if(LooseScrap){TextAt(30,17,1200,"REMOVE CUTOUT   /   Hold LMB on the center ring to lift out the rusted steel",20,Orange);return;}
         bool measure=c.sheetMarks<4;
         TextAt(30,17,1200,"PATCH FABRICATION   /   "+Zones[Zone]+"   /   "+(measure?"Measure "+c.sheetMarks+" of 4":"Shear "+c.sheetCuts+" of 4"),20,Orange);
         if(!measure){
@@ -886,6 +906,7 @@ namespace JunkyardGarage {
         float dwell=Blasting?(GlassBeads?.18f:.08f):phase==2?.24f:phase==4?.20f:phase==6?.16f:.115f;
         if(metalPass<dwell)return;
         metalPass=0;onLift.panelStep++;
+        if(onLift.panelStep==44)onLift.scrapRemoved=false;
         if(phase==3)panelHeat+=onLift.sheetGauge==1?.11f:onLift.sheetGauge==2?.16f:.13f;
         ClickPawl(phase==3?1.4f:.77f);
         if(NeedsPrimer){
@@ -961,6 +982,7 @@ namespace JunkyardGarage {
     }
     void FinishSurface(){
         HideSheet();
+        if(scrap)scrap.gameObject.SetActive(false);
         panelSaveUntil=0;
         if(paintBooth)paintBooth.gameObject.SetActive(false);spraying=false;
         if(!skin)return;

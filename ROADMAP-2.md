@@ -17,7 +17,7 @@ Strip a corroded door, fabricate a patch and finish it to match the neighboring 
 - **Playtest** · Sandblasting and media blasting
 - **Playtest** · Body filler, sanding and primer stages
 - **Playtest** · Custom sheet metal fabrication
-- **Expand** · Cut out and replace rusted sections directly on the vehicle
+- **Playtest** · Cut out and replace rusted sections directly on the vehicle — After cutting, hold LMB on the center ring to lift out the rusted steel before measuring the patch.
 - **Planned** · Paint booth ventilation and curing
 - **Planned** · Window tinting
 - **Planned** · Custom roll cage tube bending
