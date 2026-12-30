@@ -190,7 +190,7 @@ namespace JunkyardGarage {
             load=Max(0,load-amount);
         }
     }
-    void FitPlant(HydraulicRig rig,int kind){
+    internal void FitPlant(HydraulicRig rig,int kind){
         if(kind==0)return;
         bool loader=kind==2;
         if(!loader){
@@ -201,12 +201,31 @@ namespace JunkyardGarage {
         blade.position=rig.Lip(false);
         blade.localRotation=Quaternion.Euler(0,kind==3?22:0,0);
         Piece(blade,new V(0,.06f,0),new V(width,.12f,.22f),0x43494b);
+        if(kind==5||kind==6){
+            bool crane=kind==5;
+            if(crane){
+                Piece(blade,new V(0,1.2f,0),new V(.27f,2.4f,.3f),0xf2a32a);
+                Piece(blade,new V(0,2.38f,1),new V(.28f,.28f,2.4f),0xf2a32a);
+                Piece(blade,new V(0,1.45f,2),new V(.042f,1.86f,.042f),0x262728);
+                Piece(blade,new V(0,.52f,2),new V(.24f,.26f,.19f),0xc94724);
+            }else{
+                for(int side=-1;side<=1;side+=2){
+                    Piece(blade,new V(side*.49f,.85f,0),new V(.14f,1.7f,.14f),0x25282c);
+                    Piece(blade,new V(side*.49f,0,.8f),new V(.14f,.09f,1.7f),0x393d42);
+                }
+            }
+            rig.implementLoad=MakeLiftLoad(blade,kind);
+            rig.implementLoad.localPosition=V.forward*(crane?2:.85f);
+            rig.implementLoad.gameObject.SetActive(rig.machine.lifted);
+            return;
+        }
         if(kind==4){
             for(int side=-1;side<=1;side+=2){
                 Piece(blade,new V(0,.37f,.46f+side*.38f),new V(.45f,.75f,.14f),0xf69622);
                 Piece(blade,new V(0,.69f,.46f+side*.28f),new V(.43f,.15f,.27f),0x393e43);
             }
-            heldTimber=Piece(blade,new V(0,.39f,.46f),new V(3.8f,.43f,.43f),0x714325).transform;
+            rig.implementLoad=Piece(blade,new V(0,.39f,.46f),new V(3.8f,.43f,.43f),0x714325).transform;
+            rig.implementLoad.gameObject.SetActive(rig.machine.timber);
             return;
         }
         if(loader){
@@ -297,6 +316,39 @@ namespace JunkyardGarage {
             UI.ShowToast(unit.timber?"Trunk secured. Lift with 8.":"Timber delivered +$650",3);
         }
     }
+    readonly Transform[] stockLoads=new Transform[2];
+    Transform MakeLiftLoad(Transform root,int kind){
+        var load=RigNode(kind==5?"Steel beam":"Parts pallet",root);
+        if(kind==5){
+            Piece(load,V.up*.26f,new V(4,.42f,.09f),0x565f66);
+            foreach(float h in new[]{.06f,.46f})Piece(load,V.up*h,new V(4,.08f,.43f),0x717a81);
+        }else{
+            Piece(load,V.up*.13f,new V(1.55f,.18f,1.27f),0xbd8340);
+            Piece(load,V.up*.65f,new V(1.4f,.86f,1.17f),0x92856b);
+            for(int i=-1;i<=1;i+=2)Piece(load,new V(.45f*i,.65f,0),new V(.07f,.87f,1.2f),0x2e3e40);
+        }
+        return load;
+    }
+    void BuildLiftJobs(Transform root){
+        for(int k=5;k<=6;k++){
+            int z=k==5?52:36;
+            var load=stockLoads[k-5]=MakeLiftLoad(root,k);
+            load.position=YardEconomy.WorkPoint(-116,z);
+            Sign(load.position+V.right*3,k==5?"BEAM":"PALLET");
+            V pad=YardEconomy.WorkPoint(-134,z);
+            Sign(pad+V.left*3,"UNLOAD");
+            Piece(root,pad+V.up*.03f,new V(4.7f,.06f,3),0xf4ae30);
+        }
+    }
+    void LiftJob(ProjectCar unit,HydraulicRig rig){
+        if(Y.LiftPaid(unit.plant)){DirtMessage("Lift paid / return tomorrow");return;}
+        V hook=rig.implementLoad.position;
+        DirtMessage((unit.lifted?"4 unload at -134,":"6 hook at -116,")+(unit.plant==5?"52":"36")+" / lower first");
+        if(GameKeys.Down(unit.lifted?KeyCode.Keypad4:KeyCode.Keypad6)&&Y.RigLoad(Data,unit,hook)){
+            rig.implementLoad.gameObject.SetActive(unit.lifted);
+            UI.ShowToast(unit.lifted?"Load secured / lift with 8":unit.plant==5?"Beam +$800":"Pallet +$500",3);
+        }
+    }
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
@@ -309,6 +361,13 @@ namespace JunkyardGarage {
         }
         if(payload!=null&&payload.rented&&!Y.garage.Contains(payload)&&trailerBody){
             ReleaseCargo();UI.ShowToast("Dealer collected rental at midnight.",4);
+        }
+        for(int k=5;k<=6;k++){
+            var load=stockLoads[k-5];
+            if(!load)continue;
+            bool paid=Y.LiftPaid(k);
+            load.gameObject.SetActive(!Y.garage.Exists(u=>u.plant==k&&u.lifted));
+            load.position=YardEconomy.WorkPoint(paid?-134:-116,k==5?52:36);
         }
         if(markedTree)markedTree.gameObject.SetActive(Y.logStamp!=Y.day+1&&!Y.garage.Exists(unit=>unit.timber));
         EnsureEarth();SurveyFootings();Fall();TireTracks(Time.deltaTime);
@@ -325,7 +384,7 @@ namespace JunkyardGarage {
         if(!rig||!rig.IsDigger)return;
         if(workingRig!=rig){
             workingRig=rig;
-            FitPlant(rig,Y.Active.plant);
+            heldTimber=rig.implementLoad;
             scoopLoad=Heap(rig.Tool,rig.Payload(false),V.zero);
             if(rig.Rear)hoeLoad=Heap(rig.Rear,rig.Payload(true),V.zero);
         }
@@ -337,7 +396,8 @@ namespace JunkyardGarage {
         }
         float cap=c.ScoopCapacity;
         V tip=rig.Lip(false);
-        if(c.plant==4)Forestry(c,tip);
+        if(c.plant==5||c.plant==6)LiftJob(c,rig);
+        else if(c.plant==4)Forestry(c,tip);
         else if(c.plant==1||c.plant==3)PushBlade(tip,c.plant);
         else Transfer(tip,rig.stroke,rig.Angle(false),cap,ref c.frontSoil);
         scoopLoad.localScale=rig.LoadSize(false)*Pow(Clamp01(c.frontSoil/cap),.33333f);
@@ -384,6 +444,7 @@ namespace JunkyardGarage {
         string line=distance>22?(depth<0?"Raised soil  ":"Ground cut  ")+Abs(depth).ToString("0.00")+" m     Yard  "+RoundToInt(distance)+" m":
             "Gold  "+Y.bedSoil[0].ToString("0.00")+" / 3     Teal  "+Y.bedSoil[1].ToString("0.00")+" / 3 m\u00b3";
         string guide="6 curl / 4 tip     8 raise / 2 lower";
+        if(c.plant==5||c.plant==6)guide="6 attach / 8 lift / 2 lower / 4 release";
         if(c.plant==4)guide="6 cut / 8 lift / 2 lower / 4 unload";
         if(c.hoseWear>.8f)guide="Hydraulic hose "+RoundToInt(c.hoseWear*100)+"% worn";
         if(r.Rear)guide+="     Rear 5 / 0";

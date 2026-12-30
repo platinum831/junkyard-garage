@@ -25,6 +25,25 @@ public static class StripComparisonCheck {
         {
             var worksYard=new YardEconomy{heavyYard=true};
             var wallet=new SaveData{money=20000};
+            for(int k=1;k<ProjectCar.Machines.Length;k++){
+                worksYard.garage.Clear();wallet.money=10000;
+                var liftUnit=worksYard.OrderPlant(wallet,k);
+                var demoFleet=YardFleet.Create(liftUnit,game.transform);
+                var actuator=demoFleet.hydraulics;
+                Require(actuator&&actuator.Tool.Find(liftUnit.Name),"Attachment fitted "+k);
+                float lowLip=actuator.Lip(false).y;
+                actuator.Move(1,0,.3f);
+                Require(actuator.Lip(false).y>lowLip,"Working hydraulic lift "+k);
+                UnityEngine.Object.Destroy(demoFleet.gameObject);
+                if(k!=5&&k!=6)continue;
+                int rackZ=k==5?52:36;
+                Require(worksYard.RigLoad(wallet,liftUnit,YardEconomy.WorkPoint(-116,rackZ))&&liftUnit.lifted,"Secure load");
+                Require(worksYard.RigLoad(wallet,liftUnit,YardEconomy.WorkPoint(-134,rackZ))&&worksYard.LiftPaid(k)&&wallet.money==(k==5?6300:6000),"Deliver load");
+            }
+        }
+        {
+            var worksYard=new YardEconomy{heavyYard=true};
+            var wallet=new SaveData{money=20000};
             var harvester=worksYard.OrderPlant(wallet,4);
             var pineSpot=YardEconomy.WorkPoint(-116,74);
             Require(!worksYard.TimberJob(wallet,harvester,Vector3.zero)&&worksYard.TimberJob(wallet,harvester,pineSpot),"Marked timber");

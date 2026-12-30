@@ -193,7 +193,7 @@ namespace JunkyardGarage
                         for(int index=1;index<ProjectCar.Machines.Length;index++){
                             int kind=index;
                             Row(ref y,"Rent "+ProjectCar.Machines[kind],"Dealer collects at midnight. Modifications lost.","Rent $250",()=>{Y.OrderPlant(Data,kind,true);RefreshTown();},Y.MachineCount<2&&Data.money>=250);
-                            Row(ref y,ProjectCar.Machines[kind],kind==4?"Cut at (-116,74), deliver west for $650":kind==2?"1.65 m3 high capacity bucket":"Lower blade and drive forward to move earth","Buy $4500",()=>{Y.OrderPlant(Data,kind);RefreshTown();},Y.MachineCount<2&&Data.money>=4500);
+                            Row(ref y,ProjectCar.Machines[kind],kind==5?"Beam at (-116,52) / $800":kind==6?"Pallet at (-116,36) / $500":kind==4?"Cut at (-116,74), deliver west for $650":kind==2?"1.65 m3 high capacity bucket":"Lower blade and drive forward to move earth","Buy $4500",()=>{Y.OrderPlant(Data,kind);RefreshTown();},Y.MachineCount<2&&Data.money>=4500);
                         }
                     }
                     if(Y.heavyYard){

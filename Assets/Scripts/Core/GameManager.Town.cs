@@ -101,6 +101,7 @@ namespace JunkyardGarage
             if(Y.heavyYard)BuildRoadSite(root);
             if(Y.heavyYard)BuildFootings(root);
             if(Y.heavyYard)BuildWoodlot(root);
+            if(Y.heavyYard)BuildLiftJobs(root);
             Decorate(root);
         }
         static readonly Vector3[] Pumps={new Vector3(-104,0,58),new Vector3(154,0,105)};

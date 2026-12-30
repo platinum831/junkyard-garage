@@ -103,6 +103,7 @@ namespace JunkyardGarage
                 fleet.hydraulics=obj.AddComponent<HydraulicRig>();
                 fleet.hydraulics.machine=c;
                 fleet.hydraulics.Fit(builder);
+                if(c.plant>0&&GameManager.Instance)GameManager.Instance.FitPlant(fleet.hydraulics,c.plant);
                 if(c.model==11)fleet.wheelDrop=.088f*builder.machineScale;
                 fleet.axleShift=(c.model==19?2.1f:c.model==11?.46f:.58f)*builder.machineScale-spec.wheelBase*.5f;
             }

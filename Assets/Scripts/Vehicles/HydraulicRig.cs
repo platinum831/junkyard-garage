@@ -243,6 +243,7 @@ namespace JunkyardGarage {
         tool.localRotation=Quaternion.Euler(stick?lift+reach+curl:lift-curl,0,0);
         foreach(var update in cylinders)update();
     }
+    internal Transform implementLoad;
     internal ProjectCar machine;
     public void Drive(){
         if(machine!=null&&IsDigger){

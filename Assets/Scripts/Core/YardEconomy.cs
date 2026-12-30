@@ -351,7 +351,7 @@ namespace JunkyardGarage
             derbyDay=today;return 450;
         }
         public int plant;
-        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader","Forest harvester"};
+        public static readonly string[] Machines={"Stock","Bulldozer","Wheel loader","Motor grader","Forest harvester","Mobile crane","Forklift"};
         public float ScoopCapacity=>plant==2?1.65f:model==11?.2f:model==16?.5f:1f;
         public bool rented;
         public float hoseWear;
@@ -360,6 +360,7 @@ namespace JunkyardGarage
             if(seconds>0)hoseWear=Mathf.Min(1,hoseWear+seconds/300f);
         }
         public bool timber;
+        public bool lifted;
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);
@@ -719,6 +720,20 @@ namespace JunkyardGarage
             if(GameBalance.FlatDistance(tip,new Vector3(machine.timber?-134:-116,0,74))>3)return false;
             machine.timber=!machine.timber;
             if(!machine.timber){wallet.money+=650;logStamp=day+1;}
+            return true;
+        }
+        public int craneStamp,forkStamp;
+        public bool LiftPaid(int kind)=>(kind==5?craneStamp:forkStamp)==day+1;
+        public bool RigLoad(SaveData wallet,ProjectCar unit,Vector3 hook){
+            int k=unit.plant;
+            if(k<5||k>6||LiftPaid(k)||(!unit.lifted&&garage.Exists(u=>u.plant==k&&u.lifted)))return false;
+            var pad=WorkPoint(unit.lifted?-134:-116,k==5?52:36);
+            if(GameBalance.FlatDistance(pad,hook)>2.5f||Mathf.Abs(hook.y-pad.y)>1.4f)return false;
+            unit.lifted=!unit.lifted;
+            if(!unit.lifted){
+                if(k==5)craneStamp=day+1;else forkStamp=day+1;
+                wallet.money+=k==5?800:500;
+            }
             return true;
         }
         ProjectCar Generate(int model,int count)
