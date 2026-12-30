@@ -52,6 +52,7 @@ namespace JunkyardGarage {
         for(int id=0;id<3;id++)Place(YardEconomy.Sites[id].x,158,(Y.Lots[id].Trading?"Open ":Y.Lots[id].owned?"* ":"")+YardEconomy.Zones[id]);
         for(int id=0;id<2;id++)Place(YardEconomy.Vendors[id].x,11,YardEconomy.Shops[id]);
         Place(-47,-13,"Parts dock");
+        foreach(var lostBox in Y.Freight)if(lostBox.lost)Place(lostBox.ground.x,lostBox.ground.z,"Lost #"+lostBox.id);
         Vector3 p=driving?Car.transform.position:Player.transform.position;
         Block(X(p.x)-9,Z(p.z)-9,18,18,Ink);Block(X(p.x)-6,Z(p.z)-6,12,12,Sea);
         TextAt(230,813,880,"Green   You     /     Orange   Bridges     /     Red   Potholes     /     Release M to close",18,Sea);

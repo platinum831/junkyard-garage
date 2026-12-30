@@ -29,6 +29,18 @@ public static class StripComparisonCheck {
             auto8.issues.Add(1);auto8.issues.Add(4);
             ledger8.garage.Add(auto8);
             for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
+            var slip8=new YardEconomy.Shipment{place=5};
+            Require(!slip8.ShiftCargo(15,1,5)&&slip8.ShiftCargo(65,10,1),"Unsecured cargo loss");
+            slip8.Ratchet();Require(!slip8.ShiftCargo(65,6,1)&&slip8.ShiftCargo(110,18,1),"Single strap limits");
+            slip8.Ratchet();Require(!slip8.ShiftCargo(135,24,4)&&slip8.slide==0,"Both straps secure");
+        }
+        {
+            var ledger8=new YardEconomy{day=1};
+            var cash8=new SaveData{money=30000};
+            var auto8=new ProjectCar{model=0,uid=1234};
+            auto8.issues.Add(1);auto8.issues.Add(4);
+            ledger8.garage.Add(auto8);
+            for(int tool8=0;tool8<ledger8.tools.Length;tool8++)ledger8.tools[tool8]=1;
             var tied8=ledger8.OrderPart(cash8,auto8,1);tied8.Unpack();
             Require(ledger8.TakePart(tied8)&&ledger8.LoadBed(tied8,auto8,Vector3.zero)&&ledger8.TruckCargo==tied8,"Bed load");
             Require(tied8.Ratchet()&&tied8.Ratchet()&&!tied8.Ratchet(),"Two tie downs");

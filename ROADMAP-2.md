@@ -118,7 +118,7 @@ Track an order from the supplier to a garage shelf and finally onto a vehicle.
 - **Playtest** · Transport pallets using forklifts — Lower forklift tines beside a delivery, tap numpad 6 to secure it, then 8 to lift. At receiving use 2 to lower and tap 4 to unload. Unpack sealed cargo with E.
 - **Playtest** · Organize shelves, cabinets and storage containers — South of receiving at z=-22, use E to store a carried part on the shelf, in the cabinet or container. Each holds four items. Look down to select a lower slot.
 - **Playtest** · Secure cargo with ratchet straps — Carry a part or roll a hoist to an active tow-capable truck. Press E at the bed to load, E twice to tighten both straps and Left Shift + E to unload.
-- **Planned** · Lose unsecured cargo while driving
+- **Playtest** · Lose unsecured cargo while driving — Hard braking, cornering and speed can dislodge an unsecured order. Two straps prevent loss. Find dropped cargo on M and recover it with E.
 - **Planned** · Order incorrect parts and return them
 - **Planned** · Maintain a computerized inventory system
 

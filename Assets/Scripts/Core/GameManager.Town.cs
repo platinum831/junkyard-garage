@@ -356,6 +356,9 @@ namespace JunkyardGarage
         }
         Vector3 CargoBed=>Car.transform.TransformPoint(new Vector3(0,1.03f,-Spec.length*.29f));
         bool AtTailgate(Vector3 pos)=>Car&&haul<0&&Y.Active!=null&&TowTruck&&GameBalance.FlatDistance(pos,CargoBed)<2.45f;
+        Vector3 previousTruckVelocity;
+        int trackedShipment;
+        bool trackingSpeed;
         void TrackShipment(){
             var cargoBox=Y.TruckCargo;
             if(cargoBox==null)return;
@@ -366,7 +369,20 @@ namespace JunkyardGarage
             if(haul>=0)return;
             cargoBox.ground=CargoBed;
             if(cargoBox.visual)cargoBox.visual.SetPositionAndRotation(CargoBed,Car.transform.rotation);
-            // Cargo dynamics
+            if(!driving||!Car.Body||Time.deltaTime<=0){trackingSpeed=false;return;}
+            Vector3 velocity=Car.Body.velocity;
+            if(trackingSpeed&&trackedShipment==cargoBox.id){
+                var acceleration=(velocity-previousTruckVelocity)/Time.deltaTime;
+                float force=Mathf.Min(24,Mathf.Max(0,-Vector3.Dot(Car.transform.forward,acceleration))+Mathf.Abs(Vector3.Dot(Car.transform.right,acceleration)));
+                if(cargoBox.ShiftCargo(Car.SpeedKmh,force,Time.deltaTime)){
+                    Vector3 spill=Car.transform.position-Car.transform.forward*(Spec.length*.5f+1.3f);
+                    spill.y=WorldBuilder.Grade(spill.x,spill.z);
+                    cargoBox.SetDown(spill);cargoBox.lost=!cargoBox.OnBench;
+                    UpdateShipment("Cargo fell off / M to locate "+cargoBox.Label);trackingSpeed=false;return;
+                }
+                if(cargoBox.visual)cargoBox.visual.position-=Car.transform.forward*cargoBox.slide*.78f;
+            }
+            trackedShipment=cargoBox.id;trackingSpeed=true;previousTruckVelocity=velocity;
         }
         void RefreshTown(){
             Unhook();recoverable.Clear();parked.Clear();

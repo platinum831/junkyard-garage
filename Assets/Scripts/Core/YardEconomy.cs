@@ -926,17 +926,26 @@ namespace JunkyardGarage
             public bool Ready=>unpacked&&OnBench;
             public Vector3 Station=>Bench+new Vector3(slot%4*1.4f,.86f,-slot/4*1.45f);
             public void SetDown(Vector3 at){
-                straps=0;carrier=0;place=9;ground=at;
+                straps=0;slide=0;lost=false;carrier=0;place=9;ground=at;
                 if(GameBalance.FlatDistance(at,Bench)<3){place=2;ground=Station;}
             }
             public int bin;
             public static readonly string[] Stores={"Shelf","Cabinet","Container"};
             public static Vector3 StoreAt(int i)=>new Vector3(-17-4*i,0,-22);
             public static Vector3 BinAt(int i,int slot)=>StoreAt(i)+new Vector3((slot%2-.5f)*1.48f,.16f+(slot/2)*1.18f,0);
+            public float slide;
+            public bool lost;
+            public bool ShiftCargo(float speed,float force,float seconds){
+                if(place!=5||straps>=2||speed<2||seconds<=0)return false;
+                float threshold=straps==0?4f:8f;
+                float risk=Mathf.Max(0,force-threshold)*.26f+Mathf.Max(0,speed-(straps==0?50:85))*.012f;
+                slide=Mathf.Clamp01(slide+seconds*(risk>0?risk:-.18f));
+                return slide>=1;
+            }
             public int straps;
             public bool Ratchet(){
                 if(place!=5||straps>=2)return false;
-                straps++;return true;
+                straps++;slide=0;return true;
             }
             public int carrier;
             public bool unpacked;
@@ -977,17 +986,17 @@ namespace JunkyardGarage
         public Shipment HeldPart=>Freight.Find(p=>p.place==1||p.place==3);
         public bool TakePart(Shipment box){
             if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part==4||!box.unpacked)return false;
-            box.place=1;return true;
+            box.lost=false;box.place=1;return true;
         }
         public bool SlingEngine(Shipment box){
             if(box==null||!Freight.Contains(box)||HeldPart!=null||box.part!=4||!box.unpacked)return false;
-            box.place=3;return true;
+            box.lost=false;box.place=3;return true;
         }
         public Shipment ForkCargo=>Freight.Find(p=>p.place==4);
         public bool LoadPallet(ProjectCar truck,Shipment box,Vector3 hook){
             if(truck==null||truck.plant!=6||truck.lifted||ForkCargo!=null||!Freight.Contains(box)||(box.place!=0&&box.place!=9))return false;
             if(Vector3.Distance(hook,box.Position)>1.45f||hook.y-box.Position.y>.8f)return false;
-            box.ground=box.Position;box.carrier=truck.uid;box.place=4;return true;
+            box.ground=box.Position;box.lost=false;box.carrier=truck.uid;box.place=4;return true;
         }
         public bool StowPart(Shipment box,int store){
             if(box==null||HeldPart!=box||store<0||store>=3)return false;
