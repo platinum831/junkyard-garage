@@ -31,7 +31,49 @@ namespace JunkyardGarage
         public HydraulicRig hydraulics;
         public bool ImportedBody{get;private set;}
         Transform[] tandem,steerPair;
+        Mesh shell;
+        Vector3[] originalShell,restShell,flexShell,velocityShell;
+        float relax;
+        void RestShape(){
+            if(!shell){
+                shell=GetComponent<MeshFilter>().sharedMesh;
+                if(!shell||!shell.isReadable)return;
+                originalShell=shell.vertices;
+                restShell=(Vector3[])originalShell.Clone();
+            }
+            for(int i=0;i<originalShell.Length;i++){
+                var p=originalShell[i];var offset=Vector3.zero;
+                foreach(var d in source.dents){
+                    float falloff=Mathf.Clamp01(1-(p-d.center).sqrMagnitude/(d.radius*d.radius+.00001f));
+                    offset+=d.push*(falloff*falloff);
+                }
+                restShell[i]=p+Vector3.ClampMagnitude(offset,.55f);
+            }
+        }
+        void ApplyShape(Vector3[] points){
+            shell.vertices=points;shell.RecalculateBounds();shell.RecalculateNormals();
+        }
+        public void Crush(Vector3 contact,Vector3 normal,float speed){
+            if(speed<3||source==null||normal.sqrMagnitude<.01f)return;
+            float depth=Mathf.Clamp((speed-2)*.022f,.02f,.38f);
+            source.RecordDent(contact,normal.normalized*depth,.76f+depth*2);
+            RestShape();if(originalShell==null)return;
+            if(flexShell==null){flexShell=shell.vertices;velocityShell=new Vector3[flexShell.Length];}
+            for(int i=0;i<flexShell.Length;i++)velocityShell[i]+=(restShell[i]-flexShell[i])*32;
+            relax=.65f;
+        }
+        public void Flex(float dt){
+            if(relax<=0)return;
+            dt=Mathf.Clamp(dt,0,.033f);relax-=dt;
+            if(relax<=0){ApplyShape(restShell);flexShell=velocityShell=null;return;}
+            for(int i=0;i<flexShell.Length;i++){
+                velocityShell[i]+=((restShell[i]-flexShell[i])*420-velocityShell[i]*23)*dt;
+                flexShell[i]+=velocityShell[i]*dt;
+            }
+            ApplyShape(flexShell);
+        }
         void LateUpdate(){
+            Flex(Time.deltaTime);
             if(tandem==null)return;
             for(int i=0;i<2;i++){
                 var original=wheels[i+2];
@@ -91,6 +133,7 @@ namespace JunkyardGarage
             fleet.source=c;
             var builder=new Coachwork(c,spec){separated=parts,buildAttachments=true};
             fleet.AttachOwned(obj,builder.Body());fleet.ImportedBody=builder.importedBody;
+            if(c.dents!=null&&c.dents.Count>0){fleet.RestShape();if(fleet.restShell!=null)fleet.ApplyShape(fleet.restShell);}
             if(c.siteTruck){
                 var bed=fleet.tippingBed=new GameObject("Rear hinge").transform;
                 bed.SetParent(obj.transform,false);bed.localPosition=new Vector3(0,1.41f,-3.3f);

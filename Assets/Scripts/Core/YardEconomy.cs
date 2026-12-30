@@ -362,6 +362,21 @@ namespace JunkyardGarage
         public bool timber;
         public bool lifted;
         public bool personal;
+        [Serializable] public class Dent {
+            public Vector3 center,push;
+            public float radius;
+        }
+        public List<Dent> dents=new List<Dent>();
+        public void RecordDent(Vector3 center,Vector3 push,float radius){
+            if(dents==null)dents=new List<Dent>();
+            var dent=dents.Find(d=>(d.center-center).sqrMagnitude<.25f);
+            if(dent==null){
+                if(dents.Count>=16)return;
+                dent=new Dent{center=center};dents.Add(dent);
+            }
+            dent.push=Vector3.ClampMagnitude(dent.push+push,.48f);
+            dent.radius=Mathf.Max(dent.radius,radius);
+        }
         public int springTune,damperTune;
         public int transmission,ownedBoxes,clutch,ownedClutches;
         public bool ClutchFault => issues.Contains(13)&&!done.Contains(13);

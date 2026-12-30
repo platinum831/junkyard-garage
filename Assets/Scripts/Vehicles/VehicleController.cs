@@ -14,7 +14,16 @@ namespace JunkyardGarage
         public bool IsDriven { get; set; }
         public bool ControlEnabled { get; set; }
         public System.Action<Collision> DerbyHit;
-        void OnCollisionEnter(Collision contact){DerbyHit?.Invoke(contact);}
+        void OnCollisionEnter(Collision contact){
+            DerbyHit?.Invoke(contact);
+            if(!project||tuning==null||contact.contactCount==0||tuning.siteTruck)return;
+            var hit=contact.GetContact(0);
+            float impact=Mathf.Abs(Vector3.Dot(contact.relativeVelocity,hit.normal));
+            if(impact<3||hit.normal.y>.78f)return;
+            var local=transform.InverseTransformPoint(hit.point);
+            var normal=transform.InverseTransformDirection(hit.normal);
+            project.Crush(local,normal,impact);
+        }
         public float ForwardSpeed { get; private set; }
         public float CurrentSteer { get; private set; }
 

@@ -23,6 +23,21 @@ public static class StripComparisonCheck {
         game.StartNewGame();
         var yard=game.Data.yard;
         {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
+            var shell10=YardFleet.Create(sim10,game.transform);
+            var mesh10=shell10.GetComponent<MeshFilter>().sharedMesh;
+            Vector3 point10=mesh10.vertices[0];
+            shell10.Crush(point10,Vector3.back,12);
+            for(int i10=0;i10<50;i10++)shell10.Flex(.02f);
+            Require(mesh10.vertices[0].z<point10.z-.1f,"Permanent crush");
+            var clone10=YardFleet.Create(JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10)),game.transform);
+            Require(Vector3.Distance(mesh10.vertices[0],clone10.GetComponent<MeshFilter>().sharedMesh.vertices[0])<.001f,"Persistent shape");
+            UnityEngine.Object.Destroy(shell10.gameObject);UnityEngine.Object.Destroy(clone10.gameObject);
+        }
+        {
             var profile9=new YardEconomy{day=1,slots=2};
             var bank9=new SaveData{money=20000};
             Require(!profile9.PersonalPay(bank9,1)&&!profile9.TransferCash(bank9,-2,true),"No personal overdraft");

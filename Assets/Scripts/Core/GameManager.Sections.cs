@@ -447,6 +447,12 @@ namespace JunkyardGarage
                 }
                 Row(ref y,p.l,c.Job?Observations[i]+"   /   "+Catalog.tools[p.tool].n:Catalog.tools[p.tool].n,fixedPart?(c.Job?"Done   $"+Y.RepairSpend(c,i):"Repaired"):Y.tools[p.tool]==0?"Tool locked":"Repair   $"+cost,()=>Y.Fix(Data,c,i),!fixedPart&&Y.tools[p.tool]>0&&Data.money>=cost);
             }
+            if(c.dents!=null&&c.dents.Count>0){
+                int straightening=45*c.dents.Count;
+                Row(ref y,"Body deformation / "+c.dents.Count+" impact zones","Park to restore the original body shape.","Straighten $"+straightening,()=>{
+                    if(Y.Pay(Data,straightening,c)){c.dents.Clear();RefreshTown();}
+                },c!=Y.Active&&Data.money>=straightening);
+            }
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

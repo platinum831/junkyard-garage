@@ -140,7 +140,7 @@ Start in a rental, earn certifications and separate personal spending from the b
 
 Check that damage, wear and repairs stay consistent across a save and reload.
 
-- **Planned** · Soft-body vehicle deformation
+- **Playtest** · Soft-body vehicle deformation — Body mesh vertices flex toward a permanent dent after an impact. Park and straighten the shell in My bays / Service. Collision detection still uses the rigid chassis.
 - **Planned** · Realistic crash damage
 - **Planned** · Physical engine and transmission mounts
 - **Planned** · Individual wiring and hydraulic connections
