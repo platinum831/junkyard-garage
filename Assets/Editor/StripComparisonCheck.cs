@@ -27,6 +27,15 @@ public static class StripComparisonCheck {
             var yard10=new YardEconomy{day=1,slots=2};
             yard10.garage.Add(sim10);
             var funds10=new SaveData{money=10000};
+            var mass10=VehicleController.Balance(1000,Vector3.zero,500,new Vector3(0,1.5f,-1.5f));
+            Require(Mathf.Abs(mass10.z+.5f)<.001f&&Mathf.Abs(mass10.y-.5f)<.001f,"Loaded rear axle and raised center");
+            Require(VehicleController.Balance(1000,Vector3.zero,0,Vector3.left)==Vector3.zero,"Unloaded balance");
+        }
+        {
+            var sim10=new ProjectCar{model=0,uid=99};
+            var yard10=new YardEconomy{day=1,slots=2};
+            yard10.garage.Add(sim10);
+            var funds10=new SaveData{money=10000};
             sim10.cage=1;sim10.tubeStage=2;
             sim10.StressCycle(.6f);
             var stress10=JsonUtility.FromJson<ProjectCar>(JsonUtility.ToJson(sim10));

@@ -405,6 +405,23 @@ namespace JunkyardGarage {
     void EarthTick(){
         if(Data==null||Y==null)return;
         Soak(Time.deltaTime);
+        if(Car&&driving){
+            float kg=0;V load=V.zero;
+            if(haul>=0&&Y.bedSoil!=null){
+                int mix=Y.aggregate[haul];
+                kg=Y.bedSoil[haul]*(mix==4?2350:mix==3?2200:mix==1?1650:mix==2?1550:1450);
+                load=new V(0,1.4f+Sin(bedAngle*Deg2Rad),-1.2f);
+            }else if(rollingWreck&&Y.rollbackCargo>0){
+                kg=wreckMass;
+                load=Car.transform.InverseTransformPoint(rollingWreck.position)+V.up*.6f;
+            }else if(Y.TruckCargo!=null){
+                kg=Y.TruckCargo.part==4?230:32;load=new V(0,1.2f,-Spec.length*.29f);
+            }else if(Y.Active!=null&&(Y.Active.lifted||Y.Active.timber||Y.ForkCargo!=null)){
+                kg=Y.Active.timber?380:Y.Active.plant==5?480:210;
+                load=workingRig&&workingRig.implementLoad?Car.transform.InverseTransformPoint(workingRig.implementLoad.position):V.forward*2;
+            }
+            Car.Weigh(kg,load);
+        }
         if(earthworks)earthworks.SetActive(Y.heavyYard);
         if(!earthMaterial)earthMaterial=new Material(Mat.Lit(new Color(.37f,.195f,.083f),.08f));
         if(!Y.heavyYard){

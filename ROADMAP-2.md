@@ -147,7 +147,7 @@ Check that damage, wear and repairs stay consistent across a save and reload.
 - **Playtest** · Dynamic tire deformation — Watch the tire contact patch flatten and the sidewalls bulge under wheel load, then recover as the suspension unloads. WheelCollider still handles road contact.
 - **Playtest** · Persistent mechanical wear — Drive to accumulate odometer distance, bearing wear, brake pad wear, clutch wear and tire wear. Service shows saved percentages and individual replacement prices.
 - **Playtest** · Metal fatigue and weld failures — Rough driving and impacts fatigue metal and welds. Reinforce before failure. A failed weld removes the last cage or tube section. Use the existing welding tools to restore it.
-- **Planned** · Vehicle weight distribution
+- **Playtest** · Vehicle weight distribution — Fuel, cages, upgrades, bucket loads, rollback cargo and dump loads change rigidbody mass and balance. Check active vehicle weight and front/rear percentages in Service after driving.
 - **Planned** · Physical suspension component failures
 - **Planned** · Fully simulated fuel delivery systems
 

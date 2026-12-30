@@ -80,6 +80,7 @@ namespace JunkyardGarage {
         Unhook();hiddenCars.Remove(t);recoverable.Remove(t);t.gameObject.SetActive(false);
         SaveProgress(false);RefreshTown();UI.ShowToast(found.Name+" recovered. Open My bays to inspect it.",4);return true;
     }
+    float wreckMass;
     Transform rollbackDeck,rollingWreck;
     float deckCycle;
     bool unloading;
@@ -110,7 +111,7 @@ namespace JunkyardGarage {
         var cargoCar=new ProjectCar{model=YardEconomy.FindModels[Y.rollbackCargo-1],mud=.72f};
         rollingWreck=YardFleet.Create(cargoCar,rollbackDeck).transform;
         rollingWreck.localPosition=V.up*.08f;rollingWreck.localRotation=Quaternion.identity;
-        Car.Body.mass+=VehicleCatalog.Get(YardFleet.Class(cargoCar)).mass;
+        wreckMass=VehicleCatalog.Get(YardFleet.Class(cargoCar)).mass;Car.Body.mass+=wreckMass;
     }
     bool RollbackInput(){
         if(!HasRollback||!driving||!rollbackDeck)return false;

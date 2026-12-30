@@ -479,6 +479,7 @@ namespace JunkyardGarage
                 "Failures "+c.brokenJoints+" / re-weld lost sections in Fabrication","Reinforce $145",()=>{
                     if(Y.Pay(Data,145,c)){c.metalStress=0;c.jointStress=0;}
                 },!active&&(c.metalStress>0||c.jointStress>0)&&Data.money>=145);
+            if(active&&Car&&Car.Body&&!c.Type.m)Note(ref y,"Running weight "+Mathf.RoundToInt(Car.Body.mass)+" kg / Front "+Mathf.RoundToInt(Car.FrontFraction*100)+"% / Rear "+Mathf.RoundToInt(100-Car.FrontFraction*100)+"%");
             TransmissionShop(ref y,c);
             foreach(int issue in c.towIssues){
                 var p=Catalog.problems[issue];bool done=c.towDone.Contains(issue);

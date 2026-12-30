@@ -137,6 +137,27 @@ namespace JunkyardGarage
             React(-.37f,.62f,left);React(.37f,.62f,right);React(0,-.44f,gearbox);
             Body.AddForce(-transform.up*(Mathf.Clamp(left,-2800,2800)+Mathf.Clamp(right,-2800,2800)+Mathf.Clamp(gearbox,-2800,2800)));
         }
+        public float FrontFraction=>Mathf.Clamp01(.5f+Body.centerOfMass.z/Mathf.Max(.5f,Spec.wheelBase));
+        public static Vector3 Balance(float empty,Vector3 center,float load,Vector3 point){
+            return (empty*center+load*point)/Mathf.Max(1,empty+load);
+        }
+        public void Weigh(float payloadKg,Vector3 localLoad){
+            if(!Body||Spec==null||tuning==null||Spec.twoWheeler)return;
+            float kg=Spec.mass;
+            var center=new Vector3(0,Spec.centerOfMassY,.02f);
+            void Add(float extra,Vector3 point){
+                if(extra<=0)return;
+                center=Balance(kg,center,extra,point);kg+=extra;
+            }
+            Add(tuning.TubeMass+12*tuning.cage,new Vector3(0,1,0));
+            Add(tuning.engine*17,new Vector3(0,.45f,Spec.wheelBase*.4f));
+            Add(tuning.Litres*.74f,new Vector3(0,.25f,-Spec.wheelBase*.33f));
+            Add(tuning.frontSoil*1450,new Vector3(0,1,Spec.length*.6f));
+            Add(tuning.rearSoil*1450,new Vector3(0,1,-Spec.length*.6f));
+            Add(payloadKg,localLoad);
+            if(Mathf.Abs(Body.mass-kg)>.1f)Body.mass=kg;
+            if((Body.centerOfMass-center).sqrMagnitude>.000001f)Body.centerOfMass=center;
+        }
         public float MudResistance;
         public float SnowCover;
         public float SurfaceWetness;
