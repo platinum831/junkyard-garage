@@ -360,8 +360,23 @@ namespace JunkyardGarage
             if(crusherCar==c&&Y.CanCrush(c)){Crusher(ref y,c);return;}
             bool active=c.uid==Y.active;
             if(!active){
-                TextAt(0,y,363,!c.Incomplete?(c.Type.c?"Heavy shop   /   Service":"Bay 01   /   First-person service"):"Parts off   /   Reassemble before use",17,Sea);
-                if(Btn(372,y,261,!c.Incomplete?"Work on vehicle":"Resume assembly",true)){
+                string status=c.Type.c?"Heavy shop   /   Service":"Bay "+(Y.garage.IndexOf(c)+1).ToString("00")+"   /   First-person service";
+                string action="Work on vehicle";
+                if(c.coatStep>0){
+                    status=c.coatStep>=48?"F6   /   Clear coat curing":"F6   /   Paint pass "+c.coatStep+" of 48";
+                    action="Resume painting";
+                }else if(c.panelStep>16){
+                    status=c.panelStep==PreparedPanel?"F6   /   Ready for primer":"B   /   Panel repair in progress";
+                    action="Resume bodywork";
+                }else if(c.fluidDeficit!=0){
+                    status="I   /   Refill missing fluids";
+                    action="Resume service";
+                }else if(c.Incomplete){
+                    status="Parts off   /   Reassemble before use";
+                    action="Resume assembly";
+                }
+                TextAt(0,y,363,status,17,Sea);
+                if(Btn(372,y,261,action,true)){
                     EnterShop(c);GUIUtility.ExitGUI();
                 }
                 y+=56;
