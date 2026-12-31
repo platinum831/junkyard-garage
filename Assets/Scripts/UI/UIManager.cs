@@ -173,13 +173,13 @@ namespace JunkyardGarage
                 navTitle.text=Bearings[heading]+"   /   "+Mathf.RoundToInt(game.Car.CoolantC)+"°C"+(game.Car.CoolantC>108?" HOT":"")+" / "+Mathf.CeilToInt(game.Car.FuelRemaining)+"L / "+game.Car.RailPressure.ToString("F1")+" bar";
                 if(game.Car.CoolantC>108)navTitle.color=Danger;
             }
-            if(!game.HasVehicle)navHint.text="B   Business   /   RMB   Look";
+            if(!game.HasVehicle)navHint.text="B   Business   /   Mouse   Look";
             else if(driving)
                 navHint.text="Hold RMB   Orbit   /   C   Camera   /   M   Map";
             else{
                 float angle=Vector3.SignedAngle(actor.forward,delta,Vector3.up);
                 string side=Mathf.Abs(angle)<24?"ahead":Mathf.Abs(angle)>150?"behind":angle>0?"right":"left";
-                navHint.text="Vehicle   "+Mathf.RoundToInt(delta.magnitude)+" m "+side+"   /   RMB   Look";
+                navHint.text="Vehicle   "+Mathf.RoundToInt(delta.magnitude)+" m "+side+"   /   Mouse   Look";
             }
             if (driving)
             {
@@ -301,8 +301,8 @@ namespace JunkyardGarage
             navHint=UIFactory.TopLeftText(nav.transform,"Context",22,46,348,26,"",17,Cream,TextAnchor.MiddleLeft,FontStyle.Normal,false);
             hudSpeedCard.SetActive(false);
 
-            UIFactory.Text(root, "ControlsHint", GameKeys.Hint("WASD move  |  RMB look  |  F car  |  E use  |  Tab jobs  |  Esc menu",0),
-                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 26f), new Vector2(620f, 24f), 16, Muted, TextAnchor.LowerRight, FontStyle.Normal, false);
+            UIFactory.Text(root, "ControlsHint", GameKeys.Hint("WASD move  |  Mouse look  |  F car  |  E use  |  Tab jobs  |  Esc menu",0),
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 4f), new Vector2(620f, 24f), 16, Muted, TextAnchor.LowerRight, FontStyle.Normal, false);
         }
 
         private void BuildToast()
@@ -457,7 +457,7 @@ namespace JunkyardGarage
             UIFactory.TopLeftText(w, "B1", x, 152f, wd, 92f, GameKeys.Hint("Repair and upgrade your ride in Bay 01. Use the Vehicles tab to buy a tow truck or a motorcycle. Take a job with Tab, drive to the pickup, then to the drop-off before time runs out. Get paid.",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H2", x, 250f, wd, 24f, "ON FOOT", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
-            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, GameKeys.Hint("WASD move  \u00B7  Hold RMB to look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
+            UIFactory.TopLeftText(w, "B2", x, 278f, wd, 52f, GameKeys.Hint("WASD move  \u00B7  Move mouse to look  \u00B7  Shift run  \u00B7  Space jump\nF enter or leave the car  \u00B7  E open the garage or job board",0), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
 
             UIFactory.TopLeftText(w, "H3", x, 356f, wd, 24f, "DRIVING", 17, Accent, TextAnchor.MiddleLeft, FontStyle.Bold, false);
             UIFactory.TopLeftText(w, "B3", x, 384f, wd, 80f, GameKeys.Hint("W / S accelerate, brake, and reverse  \u00B7  A / D steer  \u00B7  Space handbrake\nC change camera (third person or first person)  \u00B7  F leave the car (slow down first)\nE open the garage or job board when the car is stopped",1), 21, Cream, TextAnchor.UpperLeft, FontStyle.Normal, true);
