@@ -159,8 +159,9 @@ namespace JunkyardGarage {
         onLift.leakTested=onLift.leakFailed=0;onLift.meterChecks&=~(1<<4);
         confirmCore=false;RefreshStand();SaveProgress(false);PlayShopSound();return true;
     }
+    bool EmptyStockCore=>onLift.Build.missing==(1<<EngineBuild.Groups.Length)-2&&onLift.Build.grade[0]==0&&onLift.Build.damage[0]==0;
     bool StartBareBuild(){
-        if(onLift.Job||onLift.rented||onLift.toolJob!=0||onLift.motorDepth!=stages.Count||!Y.Pay(Data,EngineBuild.Price(0,0),onLift))return false;
+        if(EmptyStockCore||onLift.Job||onLift.rented||onLift.toolJob!=0||onLift.motorDepth!=stages.Count||!Y.Pay(Data,EngineBuild.Price(0,0),onLift))return false;
         onLift.NewLongBlock();
         onLift.Build.missing=(1<<EngineBuild.Groups.Length)-2;
         confirmCore=false;building=true;RefreshStand();SaveProgress(false);return true;
@@ -189,7 +190,7 @@ namespace JunkyardGarage {
         }
         TextAt(38,742,1365,"Stroker adds low-end torque. Cams favor high rpm. Reinforce rods for boost, springs for revs and gaskets for heat.",17,Fog);
         TextAt(38,778,1365,confirmCore?"Replace ALL internals with an empty stock block? Buy all 11 sets before assembly.":"Prices cover each complete set. Strip to the indicated step to change it. Q reverses the stand sequence.",18,confirmCore?Orange:Sea);
-        if(Btn(38,825,524,confirmCore?"Confirm new block / $460":"Start from bare block / $460",confirmCore,onLift.motorDepth==stages.Count&&!onLift.Job&&!onLift.rented&&onLift.toolJob==0&&Data.money>=460)){
+        if(Btn(38,825,524,EmptyStockCore?"Bare block fitted":confirmCore?"Confirm new block / $460":"Start from bare block / $460",confirmCore,!EmptyStockCore&&onLift.motorDepth==stages.Count&&!onLift.Job&&!onLift.rented&&onLift.toolJob==0&&Data.money>=460)){
             if(confirmCore)StartBareBuild();else confirmCore=true;
             GUIUtility.ExitGUI();
         }

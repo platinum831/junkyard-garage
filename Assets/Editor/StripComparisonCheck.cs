@@ -962,6 +962,7 @@ public static class StripComparisonCheck {
             Require(!(bool)Call("StartBareBuild"),"Cannot buy an unaffordable core");
             game.Data.money=20000;
             Require((bool)Call("StartBareBuild")&&jeep.EngineDead&&(bool)Call("NeedsBenchPart"),"Bare build blocks partial assembly");
+            Require(!(bool)Call("StartBareBuild")&&game.Data.money==19540,"No duplicate bare block charge");
             for(int g=0;g<12;g++)Require((bool)Call("FitInternal",g,2),"Race internals fit "+g);
             Require(!jeep.EngineDead&&jeep.Build.Output(6200)>1.2f&&jeep.runInStage==1,"Complete build requires break-in");
             Require(!(bool)Call("FitInternal",2,2),"No duplicate purchase");
