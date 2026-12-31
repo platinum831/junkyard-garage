@@ -1120,6 +1120,11 @@ public static class StripComparisonCheck {
         Require((int)Call("ActiveCodes")==16&&sampleCar.storedCodes==24,"History retained");
         Call("ScanCodes",true);
         Require(sampleCar.storedCodes==16&&!sampleCar.done.Contains(4),"Cannot clear active codes");
+        Require((string)Get("scannerResult")=="Resolved codes cleared.","OBD clear confirmation");
+        sampleCar.done.Add(4);
+        Call("ScanCodes",false);
+        Require((string)Get("scannerResult")=="Scan complete. No active faults."&&sampleCar.storedCodes==16,"Clean scan retains history");
+        sampleCar.done.Remove(4);
         int low=sampleCar.uid%4;
         Set("testMode",0);
         Require((float)Call("Reading",low,true)<140,"Low compression");

@@ -1246,10 +1246,14 @@ namespace JunkyardGarage {
         foreach(int id in CodeFaults)if(StressFailure(id))mask|=1<<id;
         return mask;
     }
+    string scannerResult;
     void ScanCodes(bool clear){
         if(onLift.Off(20)||onLift.Off(17))return;
         int active=ActiveCodes();
+        bool resolved=(onLift.storedCodes&~active)!=0;
         onLift.storedCodes=clear?active:onLift.storedCodes|active;
+        scannerResult=clear?(resolved?"Resolved codes cleared.":"No resolved codes to clear."):
+            active==0?"Scan complete. No active faults.":"Scan complete. Active faults found.";
         foreach(int id in CodeFaults)if((active&(1<<id))!=0)Diagnose(onLift,id);
         SaveProgress(false);
     }
@@ -1290,7 +1294,8 @@ namespace JunkyardGarage {
             bool live=(active&bit)!=0;
             TextAt(304,402+54*row++,820,FaultCodes[i]+(live?"     /     ACTIVE":"     /     HISTORY"),20,live?Orange:Sea);
         }
-        if(row==0)TextAt(304,402,820,"No stored codes. Read codes to check for current faults.",19);
+        if(row==0&&scannerResult==null)TextAt(304,402,820,"No stored codes. Read codes to check for current faults.",19);
+        if(scannerResult!=null)TextAt(304,402+54*row,820,scannerResult,19,Sea);
         TextAt(304,605,840,"Run Charging or Cooling first to expose intermittent faults.",18,Fog);
         TextAt(304,647,840,"Clearing history does not repair a fault or complete a retest.",18,Fog);
     }
@@ -1348,7 +1353,7 @@ namespace JunkyardGarage {
     bool MeterControls(){
         if(!testKit){
             if(!GameKeys.Down(KeyCode.F7))return false;
-            ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;meterLoad=false;
+            ReturnGear();Highlight(null);SetCursorLocked(false);testKit=true;meterTime=0;testMode=0;meterLoad=false;scannerResult=null;
         }else if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.F7)){
             testKit=false;return true;
         }
@@ -1363,10 +1368,10 @@ namespace JunkyardGarage {
     }
     void DrawMeter(){
         Block(266,144,908,652,Ink);
-        if(Btn(302,721,271,"Multimeter",testMode==3))testMode=3;
+        if(Btn(302,721,271,"Multimeter",testMode==3)){scannerResult=null;testMode=3;}
         TextAt(304,171,820,"DIAGNOSTIC KIT    /    "+onLift.Name,23,Orange);
         for(int i=0;i<3;i++)if(Btn(302+i*282,231,271,MeterNames[i],i==testMode)){
-            testMode=i;meterTime=0;GUIUtility.ExitGUI();
+            scannerResult=null;testMode=i;meterTime=0;GUIUtility.ExitGUI();
         }
         if(Btn(584,721,271,"OBD-II",testMode==4))testMode=4;
         if(Btn(866,721,271,"Leak-down",testMode==5))testMode=5;
