@@ -974,6 +974,10 @@ public static class StripComparisonCheck {
             jeep.engineBuild=null;jeep.spent=spentBefore;game.Data.money=cashBefore;
             Debug.Log("PASS engine stand catalog, bare build, damage, rebuild and reload");
         }
+        var cleanBuild=new ProjectCar{model=0,buy=2000};
+        int cleanPrice=yard.Price(cleanBuild);
+        cleanBuild.issues.Add(4);cleanBuild.done.Add(4);
+        Require(cleanPrice>0&&cleanPrice==yard.Price(cleanBuild),"Fault-free engine build has full resale value");
         bool foundFilm=false;
         foreach(var m in ((Component)typeof(GameManager).GetField("lifted",flags).GetValue(game)).GetComponentsInChildren<MeshFilter>(true)){
             if(!m.sharedMesh||!m.sharedMesh.isReadable)continue;

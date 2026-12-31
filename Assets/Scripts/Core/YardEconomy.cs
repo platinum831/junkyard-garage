@@ -1426,7 +1426,7 @@ namespace JunkyardGarage
             for(int i=0;i<C.graphics.Length;i++)if((c.graphics&(1<<i))!=0)mods+=C.graphics[i].bonus;
             for(int i=0;i<c.kit.Length;i++)kit+=C.kits[i].items[c.kit[i]].bonus;
             for(int i=0;i<3;i++)bike+=C.bikes[i].bonus[c.bike[i]];
-            return Round((c.RoadLegal?1f:.6f)*c.Value*(.4f+.6f*c.done.Count/c.issues.Count)*(1+(tools[7]==0?0:.06f+.04f*tools[7]))*
+            return Round((c.RoadLegal?1f:.6f)*c.Value*(c.issues.Count==0?1f:.4f+.6f*c.done.Count/c.issues.Count)*(1+(tools[7]==0?0:.06f+.04f*tools[7]))*
                 (1+.08f*levels[1])*(1+.04f*crew[2])*(1+(c.Full?.08f*levels[2]:0))*(1+C.engines[c.engine].bonus)*
                 (1+bike)*(1+mods)*(1+kit)*(c.clean?1.05f:1)*(1+(c.custom?.1f*levels[9]:0))*market*
                 (1+saleDelta+(News?.mkt??0)+(c.Full?(News?.full??0):0))*(1-c.rust)*Growth+(c.towIssues.Count>0?c.Value*.22f*c.towDone.Count/c.towIssues.Count*market:0));
