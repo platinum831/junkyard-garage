@@ -1475,6 +1475,20 @@ namespace JunkyardGarage {
         if(Input.GetMouseButtonDown(1))shopPointer=!shopPointer;
         return !shopPointer;
     }
+    // Keep the spray target readable at shallow viewing angles and small window sizes.
+    void DrawSprayGuide(){
+        if(!spraying||!extractor||!aimRing||!aimRing.gameObject.activeInHierarchy||onLift.coatStep>=48)return;
+        var uv=studio.WorldToViewportPoint(aimRing.position);
+        if(uv.z<=0||uv.x<0||uv.x>1||uv.y<0||uv.y>1)return;
+        var p=BayPoint(uv);
+        for(int side=-1;side<=1;side+=2){
+            float dx=p.x+side*16,dy=p.y+side*16;
+            Block(dx-7,p.y-4,14,8,Ink);
+            Block(p.x-4,dy-7,8,14,Ink);
+            Block(dx-5,p.y-2,10,4,Orange);
+            Block(p.x-2,dy-5,4,10,Orange);
+        }
+    }
     void DrawShopAim(){
         if(Cursor.lockState!=CursorLockMode.Locked)return;
         Block(717,447,6,6,Ink);
@@ -1584,6 +1598,7 @@ namespace JunkyardGarage {
         Highlight(null);ghost=-1;selected=null;RefreshParts();SaveProgress(false);PlayShopSound();
     }
     void DrawShop(){
+        if(panelWork)DrawSprayGuide();
         if(!stand&&!detail&&!toolBelt)DrawShopAim();
         if(glazing!=null){DrawGlass();return;}
 
