@@ -151,11 +151,13 @@ namespace JunkyardGarage
             hudObjectiveTitle.text = game.ObjectiveTitle;
             hudObjectiveText.text = game.Data.job.active ? game.ObjectiveText : "B   Garage business     /     Tab   Delivery jobs";
 
-            hudCarName.text = game.HasVehicle?game.Spec.displayName.ToUpperInvariant():"EMPTY BAY";
+            var bays=game.Data.yard?.garage;
+            bool parked=!game.HasVehicle&&bays!=null&&bays.Count>0;
+            hudCarName.text = game.HasVehicle?game.Spec.displayName.ToUpperInvariant():parked?bays[0].Name.ToUpperInvariant():"EMPTY BAY";
             var project=game.Data.yard?.Active;
             float condition = project==null?GameBalance.OverallCondition(game.Data.car):project.Full?1:(float)project.done.Count/Mathf.Max(1,project.issues.Count);
             hudCarCond.text = (project==null?"Condition ":"Repairs complete ") + Mathf.RoundToInt(condition * 100f) + "%";
-            if(!game.HasVehicle){hudCarCond.text="B   Find your first vehicle";condition=0;}
+            if(!game.HasVehicle){hudCarCond.text=parked?"B   My bays / Select vehicle":"B   Find your first vehicle";condition=0;}
             hudCarBar.fillAmount = condition;
             hudCarBar.color = condition < 0.40f ? Danger : (condition < 0.75f ? Warn : Good);
 

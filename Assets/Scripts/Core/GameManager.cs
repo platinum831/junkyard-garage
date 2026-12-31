@@ -844,7 +844,7 @@ namespace JunkyardGarage
         public void EnterCar()
         {
             // Site trucks belong to West Works and are independent of the active project.
-            if(haul<0&&!HasVehicle){UI.ShowToast("Press B to find your first vehicle.",3);return;}
+            if(haul<0&&!HasVehicle){UI.ShowToast(Data.yard?.garage?.Count>0?"Press B and choose My bays to drive a vehicle.":"Press B to find your first vehicle.",3);return;}
             if(haul<0&&Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
             driving = true;
             Data.wasDriving = true;
