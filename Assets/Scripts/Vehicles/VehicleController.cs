@@ -372,12 +372,12 @@ namespace JunkyardGarage
             renderer.sharedMaterial=Mat.Transparent(steam?new Color(.82f,.9f,.96f,.36f):new Color(.12f,.13f,.15f,.48f));
             cloud.transform.position=outlet;
             cloud.transform.localScale=Vector3.one*.12f;
-            Destroy(cloud,1.55f);
-            StartCoroutine(DriftPuff(cloud.transform,outlet,Time.time));
+            StartCoroutine(DriftPuff(cloud.transform,outlet,Time.unscaledTime));
         }
         static System.Collections.IEnumerator DriftPuff(Transform puff,Vector3 start,float born){
             while(puff){
-                float age=Time.time-born;
+                float age=Time.unscaledTime-born;
+                if(age>=1.55f){Destroy(puff.gameObject);yield break;}
                 float radius=.12f+.55f*Mathf.Sin(Mathf.Clamp01(age/1.55f)*Mathf.PI);
                 puff.localScale=Vector3.one*radius;
                 puff.position=start+new Vector3(age*(.24f+.15f*Mathf.Sin(born*7)),age*1.3f,-.16f*age);

@@ -1598,6 +1598,12 @@ public static class StripComparisonCheck {
         for(int frame=0;frame<50&&!saved.EngineDead;frame++)yield return null;
         Require(saved.EngineDead&&game.Car.EngineRpm==0&&!saved.IgnitionLive,"Overheated vehicle stalls in physics");
         Require(GameObject.Find("Head gasket steam")!=null,"Visible gasket failure");
+        float oldScale=Time.timeScale;
+        Time.timeScale=0;
+        yield return new WaitForSecondsRealtime(1.7f);
+        yield return null;
+        Time.timeScale=oldScale;
+        Require(!GameObject.Find("Head gasket steam"),"Steam clears during paused service");
         game.SaveProgress(false);
         Require(SaveSystem.Load().yard.Active.EngineDead,"Failed engine remains disabled on disk");
         Debug.Log("PASS engine stall, steam and persistent destruction");
