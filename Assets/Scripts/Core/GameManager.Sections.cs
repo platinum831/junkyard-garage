@@ -536,7 +536,11 @@ namespace JunkyardGarage
             for(int i=0;i<Catalog.paints.Length;i++){
                 var p=Catalog.paints[i];float x=i%5*125;
                 Block(x,y,116,32,YardFleet.Tint(p.c));
-                if(Btn(x,y+32,116,p.n))SetColor(c,p.c);
+                bool swatch=GUI.Button(new Rect(x,y,116,32),GUIContent.none,GUIStyle.none);
+                if(Btn(x,y+32,116,p.n)||swatch){
+                    customHex=p.c.ToString("X6");
+                    SetColor(c,p.c);
+                }
                 if(i%5==4)y+=85;
             }
             if(Catalog.paints.Length%5!=0)y+=85;
