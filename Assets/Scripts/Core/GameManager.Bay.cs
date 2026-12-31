@@ -1178,6 +1178,20 @@ namespace JunkyardGarage {
         panelSaveMessage=ok?Zones[Zone]+" saved   /   "+step+(spraying?" of 48":pulling?" of 8":" of "+PreparedPanel):"Save failed. Try F5 again.";
         panelSaveUntil=Time.unscaledTime+2.5f;
     }
+    void NextWorkPanel(){
+        bool wasSpraying=spraying, fanRunning=extractor;
+        onLift.blendChoice=0;
+        FinishSurface();
+        if(!ChooseZone(1)){panelWork=false;return;}
+        if(wasSpraying){
+            spraying=true;
+            DeployBooth();
+            extractor=fanRunning;
+        }
+        metalPass=0;
+        metalHint=null;
+        PaintSurface();
+    }
     bool PanelControls(){
         if(panelWork){
             if(GameKeys.Down(KeyCode.F5)){SavePanelCheckpoint();return true;}
@@ -1192,11 +1206,7 @@ namespace JunkyardGarage {
                 onLift.paintMix=(onLift.paintMix+1)%(Mixes.Length+(onLift.paint>=0?1:0));metalPass=0;PaintSurface();return true;
             }
             if(GameKeys.Down(KeyCode.N)&&onLift.panelStep==0&&onLift.dentPulls==0&&onLift.coatStep==0){
-                bool wasSpraying=spraying;onLift.blendChoice=0;
-                FinishSurface();
-                if(!ChooseZone(1)){panelWork=false;return true;}
-                if(wasSpraying){spraying=true;DeployBooth();}
-                metalPass=0;PaintSurface();return true;
+                NextWorkPanel();return true;
             }
             if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.B)||GameKeys.Down(KeyCode.F6)){
                 panelWork=false;FinishSurface();SaveProgress(false);return true;

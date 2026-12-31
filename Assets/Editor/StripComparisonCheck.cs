@@ -1083,6 +1083,18 @@ public static class StripComparisonCheck {
         Call("ToggleExtractor");
         Call("SprayPass",false,false,8f);
         Debug.Log("PASS extraction and clear curing");
+        Call("StartSpray");
+        Require((bool)Get("spraying")&&!(bool)Get("extractor"),"New booth session starts with fan off");
+        Call("ToggleExtractor");
+        int priorZone=jeep.panelZone;
+        Call("NextWorkPanel");
+        Require(jeep.panelZone!=priorZone&&(bool)Get("extractor"),"Panel switch preserves running fan");
+        Call("ToggleExtractor");
+        Call("NextWorkPanel");
+        Require(!(bool)Get("extractor"),"Panel switch preserves stopped fan");
+        Call("ToggleExtractor");
+        Call("FinishSurface");
+        Require(!(bool)Get("extractor"),"Exiting turns off extraction");
         Require(jeep.coatStep==0&&!jeep.Incomplete&&Mathf.Approximately(jeep.rust,.3f),"Base and clear finish");
         Debug.Log("PASS filler, 80 and 180 grit, primer, base and clear");
         jeep.railMm=new[]{-7,2,0,-2};
