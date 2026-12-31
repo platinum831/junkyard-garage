@@ -12,7 +12,7 @@ Engine playtest · Steam and smoke now clear while servicing the vehicle.
 
 Engine playtest · Gasket replacement now restores the normal 82°C service temperature.
 
-Engine playtest · HUD and stand agree below failure. Hands-on with staged teardown and heat damage, the compact reached 111% / 129% torque at 2,000 / 6,000 rpm, stalled on gasket failure and restarted after repair. Arrow strokes worked at 110 Nm. Very fast mouse drags still need verification.
+Engine playtest · HUD and stand agree below failure. Hands-on with staged teardown and heat damage, the compact reached 111% / 129% torque at 2,000 / 6,000 rpm, stalled on gasket failure and restarted after repair. Arrow strokes worked at 110 Nm. Windows career retest on Old Pickup: four hood bolts removed and installed at 45 Nm with 24 mouse strokes. Manual engine internals remain pending. Separate Unity Play Mode teardown and reassembly passed 818 bolt operations and 436 other tool operations across stock, rebuilt four-cylinder, crate V8, twin-turbo V8, pro race and stock motorcycle layouts.
 
 Mouse ratchet · Track press, drag and release positions between frames. Test a fast stroke and ignore duplicate releases.
 

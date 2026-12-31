@@ -987,6 +987,55 @@ public static class StripComparisonCheck {
             Require(jeep.EngineDead&&!donorMotor.EngineDead&&donorMotor.Build.grade[6]==2,"Damage and modifications follow swapped engines");
             Call("ExchangeEngine",donorMotor);
             yard.garage.Remove(donorMotor);
+            // Stand integration coverage, separate from the manual career playthrough.
+            int savedEngine=jeep.engine,savedModel=jeep.model;
+            var catalog=YardCatalog.Get.engines;
+            for(int variant=0;variant<=catalog.Length;variant++){
+                jeep.model=variant==catalog.Length?57:savedModel;
+                jeep.engine=variant%catalog.Length;
+                Call("OpenStand");
+                var sequence=(System.Collections.IList)Get("stages");
+                int bolts=0,grips=0;
+                for(int pass=0;pass<2;pass++){
+                    bool fit=pass==1;
+                    Set("building",fit);Call("RefreshStand");
+                    for(int step=0;step<sequence.Count;step++){
+                        var part=sequence[fit?sequence.Count-1-step:step];
+                        string title=((Mesh)part.GetType().GetField("mesh").GetValue(part)).name;
+                        bool bolt=(int)part.GetType().GetField("size").GetValue(part)>0;
+                        string context=variant+" "+title+" fit="+fit;
+                        int journal=(int)typeof(GameManager).GetMethod("Journal",flags|System.Reflection.BindingFlags.Static).Invoke(null,new object[]{title});
+                        if(fit&&journal>=0){
+                            Require(jeep.FitBearing(journal,0),context+" gauge");
+                            for(int n=0;n<3&&!jeep.BearingOK(journal);n++)
+                                Require(jeep.FitBearing(journal,jeep.Clearance(journal)<30?-1:1),context+" shell");
+                        }
+                        Call("StartMotorStep");
+                        var seats=(System.Collections.IList)Get("sockets");
+                        Require(jeep.toolJob>=32&&seats.Count>0,context+" open");
+                        if(bolt&&fit)Set("torqueDial",typeof(GameManager).GetProperty("SpecTorque",flags).GetValue(game));
+                        for(int k=0;k<seats.Count;k++){
+                            int idx=fit&&bolt?(int)typeof(GameManager).GetMethod("NextFastener",flags|System.Reflection.BindingFlags.Static).Invoke(null,new object[]{jeep.turns}):k;
+                            var seat=seats[idx];
+                            var head=(Transform)seat.GetType().GetField("head").GetValue(seat);
+                            for(int stroke=0;stroke<(bolt?3:1);stroke++){
+                                var at=(Vector2)Call("ScreenPoint",head.position);
+                                var delta=bolt?new Vector2(fit?110:-110,0):new Vector2(0,110);
+                                Call("RatchetPointer",EventType.MouseDown,at);
+                                Call("RatchetPointer",EventType.MouseDrag,at+delta*.5f);
+                                Call("RatchetPointer",EventType.MouseUp,at+delta);
+                            }
+                            Require(jeep.turns[idx]>=1,context+" fastener "+idx+" progress "+jeep.turns[idx]);
+                            if(bolt)bolts++;else grips++;
+                        }
+                        Call("CompleteTool");
+                        Require(jeep.motorDepth==(fit?sequence.Count-step-1:step+1),context+" complete");
+                    }
+                }
+                Debug.Log("PASS mouse sequence "+variant+" "+catalog[jeep.engine].n+" stages "+sequence.Count+" bolt operations "+bolts+" grips "+grips);
+                Call("LeaveStand");
+            }
+            jeep.engine=savedEngine;jeep.model=savedModel;
             jeep.removed=jeep.motorDepth=jeep.runInStage=0;
             jeep.engineBuild=null;jeep.spent=spentBefore;game.Data.money=cashBefore;
             Debug.Log("PASS engine stand catalog, bare build, damage, rebuild and reload");
