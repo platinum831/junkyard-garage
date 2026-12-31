@@ -947,7 +947,10 @@ public static class StripComparisonCheck {
             Call("StartMotorStep");
             Call("Stroke",0,105f,true);
             Require(jeep.turns[0]==0,"Reverse stroke ignored");
-            Call("Stroke",0,-105f,true);
+            Call("RatchetPointer",EventType.MouseDown,new Vector2(720,450));
+            Call("RatchetPointer",EventType.MouseDrag,new Vector2(665,450));
+            Call("RatchetPointer",EventType.MouseUp,new Vector2(560,450));
+            Call("RatchetPointer",EventType.MouseUp,new Vector2(500,450));
             Require(jeep.turns[0]>.33f&&jeep.turns[0]<.34f,"Fast release counts exactly one stroke");
             Call("CancelTool");
             Require(jeep.toolJob==32,"Pulley can resume");

@@ -329,7 +329,16 @@ namespace JunkyardGarage {
         }
         if(targetMount.mm>0&&GameKeys.Down(KeyCode.Y)){impact=!impact;latched=-1;swinging=false;handle.gameObject.SetActive(false);impactGun.gameObject.SetActive(false);}
         if(GameKeys.Down(KeyCode.Escape)){CancelTool();return;}
-        DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
+        if(impact)DriveTool(BayMouse(),Input.GetMouseButtonDown(0),Input.GetMouseButton(0));
+        else if(!swinging)DriveTool(BayMouse(),false,false);
+        else if(!Application.isFocused){swinging=false;sweep=0;latched=-1;handle.gameObject.SetActive(false);}
+    }
+    // A press, several drags and release can all arrive between two Updates.
+    // IMGUI delivers the original positions in the same coordinates as the bolt markers.
+    void RatchetPointer(EventType kind,Vector2 point){
+        if(kind==EventType.MouseDown)DriveTool(point,true,true);
+        else if(swinging&&(kind==EventType.MouseDrag||kind==EventType.MouseUp))
+            DriveTool(point,false,kind==EventType.MouseDrag);
     }
     void DriveTool(Vector2 mouse,bool down,bool held){
         if(down){
@@ -341,7 +350,7 @@ namespace JunkyardGarage {
             }
             if(Tightening&&nearest!=NextFastener(onLift.turns))nearest=-1;
             if(nearest>=0){latched=nearest;sweep=0;ClickPawl(1.07f);}
-            swinging=latched>=0;prevTool=mouse;
+            swinging=nearest>=0;prevTool=mouse;
         }
         if(latched<0)return;
         if(!impact&&!held&&!down&&!swinging){
@@ -373,6 +382,9 @@ namespace JunkyardGarage {
         handle.localScale=new V(radius,radius*length,radius);
     }
     void DrawTools(){
+        var pointer=Event.current;
+        if(!impact&&onLift.failedBolt==0&&pointer.button==0)
+            RatchetPointer(pointer.rawType,pointer.mousePosition);
         if(onLift.failedBolt>0){
             int i=onLift.failedBolt-1;
             var point=ScreenPoint(sockets[i].head.position);
