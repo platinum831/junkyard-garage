@@ -1375,6 +1375,8 @@ public static class StripComparisonCheck {
             var legacyCar=JsonUtility.FromJson<ProjectCar>("{}");
             Require(!legacyCar.EngineDead&&legacyCar.Build.Output(4500)==1,"Legacy engine defaults to healthy stock");
             var stockMotor=new EngineBuild();
+            var wornRod=new EngineBuild();wornRod.damage[2]=.999f;
+            Require(wornRod.Status.Contains("99%")&&wornRod.Ready,"Live rods must not read 100% damage");
             stockMotor.Stress(600,3000,.6f,90,0,0,0,false,false);
             Require(stockMotor.Ready&&stockMotor.Output(3000)==1,"Cruising preserves healthy engine");
             var abuse=new EngineBuild();

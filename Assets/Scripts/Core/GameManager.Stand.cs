@@ -177,7 +177,7 @@ namespace JunkyardGarage {
             int y=181+46*i,depth=StripTo(i);
             bool open=depth>0&&onLift.motorDepth>=depth&&onLift.toolJob==0&&!onLift.Job&&!onLift.rented;
             TextAt(38,y,226,EngineBuild.Groups[i],18);
-            TextAt(266,y,105,b.Absent(i)?"Missing":b.damage[i]>=1?"Broken":Mathf.FloorToInt(b.damage[i]*100)+"%",17,b.Absent(i)||b.damage[i]>.5f?Orange:Sea);
+            TextAt(266,y,105,b.Absent(i)?"Missing":b.damage[i]>=1?"Broken":b.WearPercent(i)+"%",17,b.Absent(i)||b.damage[i]>.5f?Orange:Sea);
             TextAt(373,y,150,open?"Exposed":depth==0?"N/A":onLift.Job||onLift.rented?"Locked":"Strip to "+depth,17,Fog);
             for(int level=0;level<3;level++){
                 int price=EngineBuild.Price(i,level);

@@ -60,7 +60,8 @@ namespace JunkyardGarage
         }
         public static int Price(int i,int level)=>Costs[i]*(level==0?1:level==1?2:4);
         public static string Label(int i,int level)=>level==0?"Stock":level==1?Sport[i]:Race[i];
-        public string Status=>missing!=0?"Parts missing":Failed>=0?"FAILED / "+Groups[Failed]:damage[Weakest]>0?Groups[Weakest]+" / "+Mathf.CeilToInt(100*damage[Weakest])+"% damage":"Healthy";
+        public int WearPercent(int index)=>Mathf.FloorToInt(100*damage[index]);
+        public string Status=>missing!=0?"Parts missing":Failed>=0?"FAILED / "+Groups[Failed]:damage[Weakest]>0?Groups[Weakest]+" / "+WearPercent(Weakest)+"% damage":"Healthy";
         public float Output(float rpm){
             if(!Ready)return 0;
             float high=Mathf.InverseLerp(2000,6000,rpm);
