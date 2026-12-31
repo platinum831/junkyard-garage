@@ -154,7 +154,8 @@ namespace JunkyardGarage {
         if(!Y.Pay(Data,EngineBuild.Price(i,grade),onLift))return false;
         b.grade[i]=grade;b.damage[i]=0;b.missing&=~(1<<i);
         if(i==0||i==1||i==2){onLift.gauged=0;onLift.shells=null;onLift.bearingWear=0;}
-        if(i<=5){onLift.FreshEngine();onLift.coolantC=82;}
+        if(i<=5)onLift.FreshEngine();
+        if(i<=5||i==8)onLift.coolantC=82;
         onLift.dynoLast=null;onLift.roadVerified=false;
         onLift.leakTested=onLift.leakFailed=0;onLift.meterChecks&=~(1<<4);
         confirmCore=false;RefreshStand();SaveProgress(false);PlayShopSound();return true;

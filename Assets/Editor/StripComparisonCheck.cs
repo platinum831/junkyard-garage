@@ -973,6 +973,8 @@ public static class StripComparisonCheck {
             Require((bool)Call("FitInternal",2,0)&&jeep.EngineDead,"Rod alone cannot fix broken block");
             foreach(int g in new[]{0,1,3})Require((bool)Call("FitInternal",g,0),"Replace collision damage");
             Require(!jeep.EngineDead,"Rebuilt bottom end");
+            jeep.coolantC=129;jeep.Build.Hurt(8,4);
+            Require(jeep.EngineDead&&(bool)Call("FitInternal",8,1)&&!jeep.EngineDead&&jeep.coolantC==82,"Gasket service cools the engine");
             Call("LeaveStand");
             jeep.motorDepth=0;
             var donorMotor=new ProjectCar{model=jeep.model,uid=9876,removed=1<<17};
