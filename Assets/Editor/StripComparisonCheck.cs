@@ -944,6 +944,17 @@ public static class StripComparisonCheck {
             jeep.removed=1<<17;
             Call("OpenStand");
             Require(!(bool)Call("FitInternal",1,2),"Cannot replace installed crank");
+            Call("StartMotorStep");
+            Call("Stroke",0,105f,true);
+            Require(jeep.turns[0]==0,"Reverse stroke ignored");
+            Call("Stroke",0,-105f,true);
+            Require(jeep.turns[0]>.33f&&jeep.turns[0]<.34f,"Fast release counts exactly one stroke");
+            Call("CancelTool");
+            Require(jeep.toolJob==32,"Pulley can resume");
+            Call("StartMotorStep");
+            Call("Stroke",0,-105f,true);Call("Stroke",0,-105f,true);
+            Call("CompleteTool");
+            Require(jeep.motorDepth==1&&jeep.toolJob==0,"Three quick strokes remove crank pulley");
             var steps=(System.Collections.IList)Get("stages");
             for(int g=0;g<12;g++)Require((int)Call("StripTo",g)>0,"Stand exposes engine set "+g);
             jeep.motorDepth=steps.Count;

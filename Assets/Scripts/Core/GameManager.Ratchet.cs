@@ -229,7 +229,7 @@ namespace JunkyardGarage {
         var seat=sockets[index];
         float prior=sweep;
         float move=targetMount.mm==0?delta:installing?delta:-delta;
-        sweep=release?0:Clamp(sweep+move,0,105);
+        sweep=Clamp(sweep+move,0,105);
         if(sweep>prior){
             seat.travel=Min(TightenLimit(index),seat.travel+(sweep-prior)/(targetMount.mm==0?100:310));
             onLift.turns[index]=seat.travel;PositionBolt(index);
@@ -241,7 +241,7 @@ namespace JunkyardGarage {
         if(seat.travel>=1){
             ClickPawl(.66f);latched=-1;handle.gameObject.SetActive(false);sweep=0;swinging=false;
             SaveProgress(false);
-        }else if(release&&seat.travel>0)SaveProgress(false);
+        }else if(release){sweep=0;if(seat.travel>0)SaveProgress(false);}
     }
 
     Vector2 prevTool;
@@ -344,6 +344,13 @@ namespace JunkyardGarage {
             swinging=latched>=0;prevTool=mouse;
         }
         if(latched<0)return;
+        if(!impact&&!held&&!down&&!swinging){
+            var strokeKey=targetMount.mm==0?KeyCode.DownArrow:installing?KeyCode.RightArrow:KeyCode.LeftArrow;
+            if(GameKeys.Down(strokeKey)){
+                Stroke(latched,strokeKey==KeyCode.LeftArrow?-105:105,true);
+                if(latched<0)return;
+            }
+        }
         if(impact){
             if(held)AirStroke(Time.unscaledDeltaTime);
             else {latched=-1;impactGun.gameObject.SetActive(false);SaveProgress(false);}
@@ -393,7 +400,7 @@ namespace JunkyardGarage {
             Block(p.x-d,p.y+d,2*d,3,Slate);
             Block(p.x-d,p.y+d,2*d*seat.travel,3,Sea);
         }
-        string help=threaded?"Click a bolt, then drag "+(installing?"RIGHT":"LEFT")+". Release and repeat.":"Click a grip and drag down to pull.";
+        string help=threaded?"Select bolt, drag or tap "+(installing?"RIGHT":"LEFT")+" arrow. Repeat.":"Select grip, drag down or tap Down arrow.";
         AirPanel();
         if(Tightening&&left>0){
             Block(24,703,944,91,Ink);
