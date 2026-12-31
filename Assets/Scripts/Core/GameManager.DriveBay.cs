@@ -180,6 +180,7 @@ namespace JunkyardGarage {
         roadService=false;
     }
     void FinishDriveBay(bool drive,bool walk){
+        if(drive&&onLift.EngineDead){ShopNotice("Engine failure. Pull the engine and rebuild it on the stand.");return;}
         if(drive&&(onLift.Incomplete||liftHeight>.02f||liftGoal>.02f)){
             ShopNotice(onLift.Incomplete?"Finish assembly before driving.":"Lower the lift using the post first.");return;
         }

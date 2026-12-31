@@ -188,6 +188,12 @@ namespace JunkyardGarage
                     navHint.text=(car.Injecting?"BOOST":"N   Nitrous")+"   "+car.BottleSeconds.ToString("F1")+"s   /   "+
                         (car.CoolantC>=108?"Too hot":car.BottleSeconds<=0?"Refill in Lab":"1800–6100 rpm");
                 }
+                if(project?.engineBuild!=null){
+                    var motor=project.Build;
+                    if(!motor.Ready){navTitle.text="ENGINE STOPPED";navHint.text=motor.Status+" / B   My bays";}
+                    else if(motor.damage[motor.Weakest]>=.5f)navHint.text=motor.Status+" / Lift off";
+                    else if(project.coolantC>110)navHint.text="Overheating / "+Mathf.RoundToInt(project.coolantC)+" C / Lift off";
+                }
                 int rpm=Mathf.RoundToInt(car.EngineRpm);
                 gearReadout.text=car.ForwardSpeed<-.2f?"R":car.ChangingGear?"-":car.BoxIndex==0?"D":car.DriveGear.ToString();
                 rpmReadout.text=rpm+" RPM";

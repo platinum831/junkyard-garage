@@ -26,6 +26,10 @@ namespace JunkyardGarage
             if(deltaV<2)return;
             project.Crush(local,normal,Mathf.Min(impact,deltaV));
             tuning.ImpactDamage(local,normal,impact,deltaV);
+            if(local.z>Spec.length*.27f&&!Spec.twoWheeler&&!tuning.Type.c&&!tuning.rented&&!tuning.Job){
+                tuning.Build.Hurt(0,Mathf.Max(0,Mathf.Min(impact,deltaV)-15)/14);
+                if(tuning.EngineDead)tuning.roadVerified=false;
+            }
             if(local.z<0&&Mathf.Min(impact,deltaV)>10)tuning.lineLeak=Mathf.Clamp01(tuning.lineLeak+.35f);
             if(!Spec.twoWheeler&&Mathf.Abs(local.x)>Spec.track*.28f){
                 tuning.StrikeCorner(local,Mathf.Min(deltaV,impact));TuneSprings();
@@ -119,6 +123,7 @@ namespace JunkyardGarage
             visual.Root.gameObject.SetActive(false);
             Body.mass=Spec.mass+car.TubeMass;
             engineRoll=rollSpeed=gearTravel=gearVelocity=0;
+            nextEnginePuff=ventUntil=0;
             tuning=car;ResetClutch();cog=0;shiftLeft=0;EngineRpm=850;
             project=YardFleet.Create(car,transform,Spec);
             project.View(firstPersonVisuals);
@@ -351,6 +356,35 @@ namespace JunkyardGarage
             CurrentSteer = 0f;
         }
 
+        float nextEnginePuff,ventUntil;
+        void VentEngine(){
+            if(ventUntil==0)ventUntil=Time.time+12;
+            if(Time.time<nextEnginePuff||Time.time>=ventUntil)return;
+            nextEnginePuff=Time.time+.16f;
+            bool steam=tuning.Build.damage[8]>=1;
+            Vector3 outlet=transform.TransformPoint(new Vector3(.18f,.85f,Spec.length*.31f));
+            var cloud=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            cloud.name=steam?"Head gasket steam":"Engine failure smoke";
+            var collider=cloud.GetComponent<Collider>();
+            collider.enabled=false;Destroy(collider);
+            var renderer=cloud.GetComponent<Renderer>();
+            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.sharedMaterial=Mat.Transparent(steam?new Color(.82f,.9f,.96f,.36f):new Color(.12f,.13f,.15f,.48f));
+            cloud.transform.position=outlet;
+            cloud.transform.localScale=Vector3.one*.12f;
+            Destroy(cloud,1.55f);
+            StartCoroutine(DriftPuff(cloud.transform,outlet,Time.time));
+        }
+        static System.Collections.IEnumerator DriftPuff(Transform puff,Vector3 start,float born){
+            while(puff){
+                float age=Time.time-born;
+                float radius=.12f+.55f*Mathf.Sin(Mathf.Clamp01(age/1.55f)*Mathf.PI);
+                puff.localScale=Vector3.one*radius;
+                puff.position=start+new Vector3(age*(.24f+.15f*Mathf.Sin(born*7)),age*1.3f,-.16f*age);
+                yield return null;
+            }
+        }
+
         private void FixedUpdate()
         {
             if (Body == null || wheels == null)
@@ -404,6 +438,13 @@ namespace JunkyardGarage
             float driveFactor=TransmissionTorque(dt,topSpeed);
             if(tuning!=null&&!bike&&!tuning.Type.c)tuning.HeatStep(dt,EngineRpm,active?throttle:0,ForwardSpeed);
             shot=tuning==null?1:tuning.Inject(active&&nitrousHeld&&!ChangingGear,dt,throttle,ForwardSpeed,EngineRpm);
+            if(active&&tuning!=null&&!bike&&!tuning.Type.c){
+                tuning.EngineLoad(dt,EngineRpm,throttle,shot>1);
+            }
+            if(tuning!=null&&tuning.EngineDead){
+                EngineRpm=0;
+                VentEngine();
+            }else ventUntil=0;
             float reverseLimit=topSpeed*.45f;
             var ratios=Boxes[BoxIndex].ratios;
             topSpeed/=ratios[ratios.Length-1];

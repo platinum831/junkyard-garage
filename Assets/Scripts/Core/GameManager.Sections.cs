@@ -388,7 +388,11 @@ namespace JunkyardGarage
                     c.RoadLegal?"Passed":"Inspect",()=>Y.InspectTitle(c),!active&&!c.RoadLegal);
                 if(!c.RoadLegal)Note(ref y,"Uncertified sale pays 60%. Repair, pass F7 and F8, then inspect. Cosmetic paint faults are exempt.");
             }
-            Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},active||!c.Incomplete&&c.RoadLegal);
+            if(!c.Type.c&&!c.Type.m&&!c.rented){
+                Note(ref y,"Engine   /   "+c.Build.Status+"   /   "+Mathf.RoundToInt(c.Build.Output(5500)*100)+"% at 5500 rpm");
+                if(c.EngineDead)Note(ref y,"Remove the hood, pull the engine and lower it onto the stand. T opens the stand. B opens engine builds.");
+            }
+            Row(ref y,c.Name,active?"Return it to the bay before selling.":"F to exit, B to manage your garage.",active?"Return to bay":"Drive",()=>{Dispatch(active?null:c,!active);GUIUtility.ExitGUI();},active||!c.EngineDead&&!c.Incomplete&&c.RoadLegal);
             if(c.rented){
                 Row(ref y,"Rental until midnight","Park before returning. No resale or refund.","Return rental",()=>{Y.garage.Remove(c);RefreshTown();GUIUtility.ExitGUI();},!active&&payload!=c);
                 return;

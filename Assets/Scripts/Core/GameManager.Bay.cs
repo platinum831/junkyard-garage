@@ -203,7 +203,7 @@ namespace JunkyardGarage {
     bool CompatibleDonor(ProjectCar c)=>c!=onLift&&ExchangeReady(c)&&c.Type.c==onLift.Type.c&&c.Type.m==onLift.Type.m;
     List<ProjectCar> Donors()=>Y.garage.FindAll(CompatibleDonor);
     string MotorName(ProjectCar c)=>Catalog.engines[c.engine].n+"   #"+(c.motorOrigin==0?c.uid:c.motorOrigin);
-    string MotorState(ProjectCar c)=>!c.issues.Contains(4)?"No engine fault":c.done.Contains(4)?"Engine repaired":"Engine fault";
+    string MotorState(ProjectCar c)=>c.EngineDead?c.Build.Status:!c.issues.Contains(4)?"No engine fault":c.done.Contains(4)?"Engine repaired":"Engine fault";
     void ExchangeEngine(ProjectCar other){
         var a=onLift;
         if(!Y.garage.Contains(a)||!Y.garage.Contains(other)||!ExchangeReady(a)||!CompatibleDonor(other))return;
@@ -211,6 +211,10 @@ namespace JunkyardGarage {
         if(other.motorOrigin==0)other.motorOrigin=other.uid;
         a.leakTested=a.leakFailed=other.leakTested=other.leakFailed=0;
         a.meterChecks&=~(1<<4);other.meterChecks&=~(1<<4);
+        (a.engineBuild,other.engineBuild)=(other.engineBuild,a.engineBuild);
+        (a.bearingWear,other.bearingWear)=(other.bearingWear,a.bearingWear);
+        (a.coolantC,other.coolantC)=(other.coolantC,a.coolantC);
+        a.dynoLast=other.dynoLast=null;
         (a.shells,other.shells)=(other.shells,a.shells);
         (a.gauged,other.gauged)=(other.gauged,a.gauged);
         (a.runInStage,other.runInStage)=(other.runInStage,a.runInStage);
@@ -1242,7 +1246,7 @@ namespace JunkyardGarage {
     static readonly string[] FaultCodes={"P0562   System voltage low","P0300   Misfire detected","P0217   Engine overheated"};
     static readonly int[] CodeFaults={3,4,12};
     int ActiveCodes(){
-        int mask=0;
+        int mask=onLift.EngineDead?1<<4:0;
         foreach(int id in CodeFaults)if(StressFailure(id))mask|=1<<id;
         return mask;
     }
@@ -1328,6 +1332,7 @@ namespace JunkyardGarage {
     bool FaultPresent(int id)=>onLift.issues.Contains(id)&&!onLift.done.Contains(id);
     int Cylinders=>onLift.Type.m?2:onLift.engine>=2?8:4;
     string TestBlock(){
+        if(onLift.EngineDead)return "Engine failure. Inspect internals on the stand.";
         if(onLift.toolJob!=0||onLift.Off(17)||onLift.Off(20))return "Fit engine and battery and finish fasteners.";
         if(testMode==2&&onLift.Off(21))return "Install the radiator first.";
         if(testMode==1&&onLift.Off(29))return "Install the alternator first.";

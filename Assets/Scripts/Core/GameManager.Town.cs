@@ -749,7 +749,7 @@ namespace JunkyardGarage
             if(!engineAudio)return;
             var clip=truckIdle&&Car&&Spec.mass>2000?truckIdle:tone;
             if(engineAudio.clip!=clip){engineAudio.clip=clip;engineAudio.Play();}
-            engineAudio.volume=Mode==GameMode.Playing&&driving?.19f*Mix[1]:0;
+            engineAudio.volume=Mode==GameMode.Playing&&driving&&(haul>=0||Y?.Active?.EngineDead!=true)?.19f*Mix[1]:0;
             if(Car)engineAudio.pitch=(Spec.mass>2000&&truckIdle?1f:Spec.mass>2000?.62f:1)+Mathf.Min(2,Car.SpeedKmh/40);
         }
         int Place(){

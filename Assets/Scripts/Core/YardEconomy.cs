@@ -38,6 +38,69 @@ namespace JunkyardGarage
         public static YardCatalog Get => instance ?? (instance=JsonUtility.FromJson<YardCatalog>(Resources.Load<TextAsset>("YardCatalog").text));
     }
 
+    [Serializable] public sealed class EngineBuild
+    {
+        public static readonly string[] Groups={"Block","Crankshaft","Connecting rods","Pistons","Rings","Cylinder heads","Camshafts","Valve springs","Head gaskets","Oil system","Flywheel","Timing drive"};
+        public static readonly string[] Sport={"Honed","Balanced","H-beam","Hypereutectic","Low friction","Ported","Street","Beehive","MLS","High flow","Lightened","Adjustable"};
+        public static readonly string[] Race={"Sleeved","Stroker","Billet","Forged","Gap for boost","Big valve","Race","Dual","Fire ring","Dry sump","Ultralight","Gear drive"};
+        static readonly int[] Costs={460,235,145,180,55,260,120,65,45,90,110,65};
+        public int[] grade=new int[12];
+        public float[] damage=new float[12];
+        public int missing;
+        public int Failed {
+            get {
+                for(int i=0;i<Groups.Length;i++)if(damage[i]>=1)return i;
+                return -1;
+            }
+        }
+        public bool Absent(int i)=>(missing&(1<<i))!=0;
+        public bool Ready=>missing==0&&Failed<0;
+        public int Weakest {
+            get {int worst=0;for(int i=1;i<damage.Length;i++)if(damage[i]>damage[worst])worst=i;return worst;}
+        }
+        public static int Price(int i,int level)=>Costs[i]*(level==0?1:level==1?2:4);
+        public static string Label(int i,int level)=>level==0?"Stock":level==1?Sport[i]:Race[i];
+        public string Status=>missing!=0?"Parts missing":Failed>=0?"FAILED / "+Groups[Failed]:damage[Weakest]>0?Groups[Weakest]+" / "+Mathf.CeilToInt(100*damage[Weakest])+"% damage":"Healthy";
+        public float Output(float rpm){
+            if(!Ready)return 0;
+            float high=Mathf.InverseLerp(2000,6000,rpm);
+            float low=1-high;
+            float gain=grade[0]*.012f+grade[1]*(grade[1]==2?.055f:.018f)*low+
+                grade[3]*.024f+grade[4]*.008f+grade[5]*(high*.052f-.008f*low)+
+                grade[6]*(high*.072f-low*.032f)+grade[10]*(high*.022f-low*.008f)+grade[11]*.012f;
+            float loss=0;
+            foreach(float d in damage)loss+=d*.16f;
+            return (1+gain)*Mathf.Max(.35f,1-loss);
+        }
+        public void Hurt(int i,float amount){
+            if(amount<=0||!Ready)return;
+            damage[i]=Mathf.Clamp01(damage[i]+amount/(1+.85f*grade[i]));
+            if(damage[i]<1)return;
+            if(i==2){damage[0]=1;damage[1]=1;damage[3]=1;}
+            if(i==11){damage[7]=1;damage[3]=1;}
+            if(i==9)damage[1]=1;
+        }
+        public void Stress(float dt,float rpm,float throttle,float temp,float boost,float trim,float wear,bool nitrous,bool fresh){
+            if(!Ready||dt<=0)return;
+            float load=Mathf.Clamp01(Mathf.Abs(throttle))*Mathf.InverseLerp(1700,5400,rpm);
+            float hot=Mathf.InverseLerp(110,136,temp);
+            float lean=Mathf.Clamp01((boost*20-trim-5)/14);
+            float revs=Mathf.InverseLerp(6000,6500,rpm)*load;
+            float strain=load*(1+boost+(nitrous?.42f:0)+grade[1]*.05f);
+            Hurt(8,dt*hot*(.018f+.07f*load));
+            Hurt(5,dt*hot*load*.034f);
+            Hurt(4,dt*load*(lean+hot)*.021f);
+            Hurt(3,dt*load*lean*(.04f+boost*.08f));
+            Hurt(2,dt*Mathf.Max(0,strain-1.32f)*.13f);
+            Hurt(9,dt*load*Mathf.Max(0,wear-.72f)*.16f);
+            Hurt(1,dt*load*(wear*.003f+(fresh&&rpm>4000?.055f:0))/(1+grade[9]));
+            Hurt(7,dt*revs*(.009f+.009f*grade[6]));
+            Hurt(11,dt*revs*(.014f+.012f*grade[6]));
+            Hurt(6,dt*revs*.006f);
+            Hurt(10,dt*revs*.004f);
+        }
+    }
+
     [Serializable] public class ProjectCar
     {
         public List<int> towIssues=new List<int>(),towDone=new List<int>();
@@ -142,7 +205,7 @@ namespace JunkyardGarage
             }
         }
         public bool RunIn(float seconds,float speed,float rpm,bool gas,bool brake){
-            if(runInStage==0||Incomplete||seconds<=0)return false;
+            if(runInStage==0||EngineDead||Incomplete||seconds<=0)return false;
             bool ready=runInStage==1?Math.Abs(speed)<.4f&&!gas:
                 speed>1&&!brake&&rpm<4000&&(runInStage%2==0?gas:!gas);
             if(!ready)return false;
@@ -151,6 +214,19 @@ namespace JunkyardGarage
             runInTime=0;
             if(++runInStage>5)runInStage=0;
             return true;
+        }
+        public EngineBuild engineBuild;
+        public EngineBuild Build=>engineBuild??(engineBuild=new EngineBuild());
+        public bool EngineDead=>engineBuild!=null&&!engineBuild.Ready;
+        public void EngineLoad(float dt,float rpm,float throttle,bool nitrous){
+            if(!IgnitionLive||Litres<=0||rented||Job)return;
+            Build.Stress(dt,rpm,throttle,coolantC,BoostFactor(rpm)-1,FuelTrim(rpm),bearingWear,nitrous,runInStage!=0);
+            if(EngineDead)roadVerified=false;
+        }
+        public void NewLongBlock(){
+            engineBuild=new EngineBuild();bearingWear=0;coolantC=82;
+            gauged=0;shells=null;leakTested=leakFailed=0;meterChecks&=~(1<<4);
+            dynoLast=null;FreshEngine();
         }
         public int gauged;
         public int[] shells;
@@ -209,7 +285,7 @@ namespace JunkyardGarage
         public float[] dynoBase,dynoLast;
         public float PowerFactor(float rpm){
             float curve=1f+.08f*Mathf.InverseLerp(1800,3800,rpm)-.29f*Mathf.InverseLerp(4200,6500,rpm);
-            return curve*ThermalPower*ExhaustFactor(rpm)*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
+            return (engineBuild?.Output(rpm)??1f)*curve*ThermalPower*ExhaustFactor(rpm)*FuelFactor(rpm)*BoostFactor(rpm)*(runInStage==0?1f:.65f);
         }
         public void DynoPull(){
             var spec=VehicleCatalog.Get(YardFleet.Class(this));
@@ -276,7 +352,7 @@ namespace JunkyardGarage
         public bool nitrousKit;
         public float bottle;
         public float Inject(bool held,float dt,float throttle,float speed,float rpm){
-            if(!held||!nitrousKit||runInStage!=0||coolantC>=108||bottle<=0||
+            if(EngineDead||!held||!nitrousKit||runInStage!=0||coolantC>=108||bottle<=0||
                 dt<=0||throttle<.8f||speed<4||rpm<1800||rpm>6100)return 1;
             float used=Mathf.Min(dt,bottle);
             bottle-=used;
@@ -405,7 +481,7 @@ namespace JunkyardGarage
         public static readonly string[] Leads={"Ignition feed","Pump relay","Left headlight","Right headlight","Brake hydraulic line","Lift supply","Bucket return"};
         public bool Connected(int i)=>(disconnected&(1<<i))==0;
         public bool HydraulicsLive=>Connected(5)&&Connected(6)&&!HoseFailed;
-        public bool IgnitionLive=>Connected(0)&&Connected(1);
+        public bool IgnitionLive=>!EngineDead&&Connected(0)&&Connected(1);
         public void ToggleLine(int i){
             if(i>=0&&i<(Type.c?7:5))disconnected^=1<<i;
         }
@@ -490,7 +566,7 @@ namespace JunkyardGarage
         public List<int> issues=new List<int>(),done=new List<int>();
         public int warrantyOf;
         public bool Job => fee>0||warrantyOf>0;
-        public bool Full => done.Count==issues.Count;
+        public bool Full => !EngineDead&&done.Count==issues.Count;
         public YardCatalog.Item Type => YardCatalog.Get.cars[model];
         public bool Wish => (wishEngine>0 && engine>=wishEngine)||(wishPaint>=0 && paint==wishPaint);
         public string Name => plant>0?Machines[plant]:custom ? "Custom " + Type.n.Replace("Custom ","") : Type.n;
@@ -1176,7 +1252,7 @@ namespace JunkyardGarage
                 message="Upgrade sent to Parts Dock. M for map.";return true;
             }
             if(ticket.choice!=choice||ticket.model!=car.model||!ticket.Ready)return false;
-            if(kind==1){car.engine=choice;car.motorOrigin=0;today[8]++;Award(7);}
+            if(kind==1){car.engine=choice;car.motorOrigin=0;car.NewLongBlock();today[8]++;Award(7);}
             else car.kit[category]=choice;
             car.spent+=ticket.price;Freight.Remove(ticket);message="Installed "+ticket.Label;return true;
         }
@@ -1342,6 +1418,7 @@ namespace JunkyardGarage
         public int Price(ProjectCar c)
         {
             if(c.rented||c.warrantyOf>0)return 0;
+            if(c.EngineDead&&!c.Job)return Round(c.buy*.22f);
             if(c.personal)return Round(c.buy*.75f*(1-c.rust));
             if(c.plant!=0)return Round(3600*(1-c.rust)*(1-.25f*c.hoseWear));
             if(c.Job)return c.AgreedFee+c.tip+(c.Wish?c.bonus:0);

@@ -152,6 +152,7 @@ namespace JunkyardGarage
             int next=(DisplayIndex+1)%3;
             PlayerPrefs.SetInt("JG.fullscreen",next);PlayerPrefs.Save();SetDisplay(next);
         }
+        ProjectCar lastEngineFailure;
         private void Update()
         {
             if(GameKeys.editing){ReadKeyboard();return;}
@@ -228,6 +229,11 @@ namespace JunkyardGarage
             UpdateJob(dt);
 
             var motor=Y?.Active;
+            if(motor==null||!motor.EngineDead)lastEngineFailure=null;
+            else if(driving&&haul<0&&lastEngineFailure!=motor){
+                lastEngineFailure=motor;SaveProgress(false);
+                UI.ShowToast("Engine stopped / "+motor.Build.Status+". Return to My bays for a rebuild.",6);
+            }
             if(driving&&haul<0&&motor!=null&&motor.runInStage!=0&&Car.ControlEnabled){
                 bool gas=GameKeys.Held(KeyCode.W)||GameKeys.Held(KeyCode.UpArrow);
                 bool brake=GameKeys.Held(KeyCode.Space)||GameKeys.Held(KeyCode.S)||GameKeys.Held(KeyCode.DownArrow);
@@ -845,6 +851,7 @@ namespace JunkyardGarage
         {
             // Site trucks belong to West Works and are independent of the active project.
             if(haul<0&&!HasVehicle){UI.ShowToast(Data.yard?.garage?.Count>0?"Press B and choose My bays to drive a vehicle.":"Press B to find your first vehicle.",3);return;}
+            if(haul<0&&Data.yard?.Active?.EngineDead==true){UI.ShowToast("Engine failure. Return the vehicle to My bays.",3);return;}
             if(haul<0&&Data.yard?.Active?.Incomplete==true){UI.ShowToast("Finish reassembly in My bays first.",3);return;}
             driving = true;
             Data.wasDriving = true;
@@ -958,6 +965,9 @@ namespace JunkyardGarage
             bool nearCar = HasVehicle && !driving && GameBalance.FlatDistance(Player.transform.position, Car.transform.position) <= GameBalance.EnterCarRadius;
 
             if(!HasVehicle&&nearBay){PromptText="B   Buy a wreck or take a customer job";return;}
+            if(driving&&haul<0&&Y?.Active?.EngineDead==true){
+                PromptText="Engine failure   /   Coast to a stop. B   My bays > Return to bay";return;
+            }
             if(driving&&Y?.Active!=null&&Y.Active.runInStage!=0){
                 PromptText=Y.Active.RunInHint+"   /   "+Mathf.RoundToInt(Car.EngineRpm)+" rpm";
                 return;

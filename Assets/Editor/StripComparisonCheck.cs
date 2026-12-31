@@ -938,6 +938,42 @@ public static class StripComparisonCheck {
         game.OpenBusiness(1);
         jeep.rust=.4f;
         Call("EnterShop",jeep);
+        {
+            float cashBefore=game.Data.money;
+            int spentBefore=jeep.spent;
+            jeep.removed=1<<17;
+            Call("OpenStand");
+            Require(!(bool)Call("FitInternal",1,2),"Cannot replace installed crank");
+            var steps=(System.Collections.IList)Get("stages");
+            for(int g=0;g<12;g++)Require((int)Call("StripTo",g)>0,"Stand exposes engine set "+g);
+            jeep.motorDepth=steps.Count;
+            game.Data.money=0;
+            Require(!(bool)Call("StartBareBuild"),"Cannot buy an unaffordable core");
+            game.Data.money=20000;
+            Require((bool)Call("StartBareBuild")&&jeep.EngineDead&&(bool)Call("NeedsBenchPart"),"Bare build blocks partial assembly");
+            for(int g=0;g<12;g++)Require((bool)Call("FitInternal",g,2),"Race internals fit "+g);
+            Require(!jeep.EngineDead&&jeep.Build.Output(6200)>1.2f&&jeep.runInStage==1,"Complete build requires break-in");
+            Require(!(bool)Call("FitInternal",2,2),"No duplicate purchase");
+            var restoredMotor=SaveSystem.Load().yard.garage[0];
+            Require(restoredMotor.Build.grade[6]==2&&restoredMotor.motorDepth==steps.Count,"Stand build persists on disk");
+            jeep.Build.Hurt(2,4);
+            Require(jeep.EngineDead&&!jeep.IgnitionLive&&jeep.PowerFactor(3500)==0&&jeep.Build.damage[0]==1,"Rod through block stops engine");
+            Require((bool)Call("FitInternal",2,0)&&jeep.EngineDead,"Rod alone cannot fix broken block");
+            foreach(int g in new[]{0,1,3})Require((bool)Call("FitInternal",g,0),"Replace collision damage");
+            Require(!jeep.EngineDead,"Rebuilt bottom end");
+            Call("LeaveStand");
+            jeep.motorDepth=0;
+            var donorMotor=new ProjectCar{model=jeep.model,uid=9876,removed=1<<17};
+            donorMotor.Build.Hurt(0,2);
+            yard.garage.Add(donorMotor);
+            Call("ExchangeEngine",donorMotor);
+            Require(jeep.EngineDead&&!donorMotor.EngineDead&&donorMotor.Build.grade[6]==2,"Damage and modifications follow swapped engines");
+            Call("ExchangeEngine",donorMotor);
+            yard.garage.Remove(donorMotor);
+            jeep.removed=jeep.motorDepth=jeep.runInStage=0;
+            jeep.engineBuild=null;jeep.spent=spentBefore;game.Data.money=cashBefore;
+            Debug.Log("PASS engine stand catalog, bare build, damage, rebuild and reload");
+        }
         bool foundFilm=false;
         foreach(var m in ((Component)typeof(GameManager).GetField("lifted",flags).GetValue(game)).GetComponentsInChildren<MeshFilter>(true)){
             if(!m.sharedMesh||!m.sharedMesh.isReadable)continue;
@@ -1318,6 +1354,30 @@ public static class StripComparisonCheck {
         Require(c.runInStage==0&&Mathf.Abs(Drive(1)-1)<.001f,"Full torque restored");
         Debug.Log("PASS engine break-in");
         {
+            var legacyCar=JsonUtility.FromJson<ProjectCar>("{}");
+            Require(!legacyCar.EngineDead&&legacyCar.Build.Output(4500)==1,"Legacy engine defaults to healthy stock");
+            var stockMotor=new EngineBuild();
+            stockMotor.Stress(600,3000,.6f,90,0,0,0,false,false);
+            Require(stockMotor.Ready&&stockMotor.Output(3000)==1,"Cruising preserves healthy engine");
+            var abuse=new EngineBuild();
+            abuse.Stress(20,5700,1,92,.42f,6,0,true,false);
+            Require(abuse.damage[2]==1&&abuse.damage[0]==1,"Boost and nitrous can throw stock rods");
+            var leanMotor=new EngineBuild();
+            leanMotor.Stress(20,5700,1,92,.42f,-12,0,false,false);
+            Require(leanMotor.damage[3]==1,"Lean turbo tune destroys pistons");
+            var breakInMotor=new EngineBuild();
+            breakInMotor.Stress(20,5600,1,88,0,0,0,false,true);
+            Require(breakInMotor.damage[1]==1,"Full load during break-in damages crankshaft");
+            stockMotor.Stress(16,5500,1,140,0,0,0,false,false);
+            Require(stockMotor.Failed==8,"Hot gasket failure");
+            var raceMotor=new EngineBuild();
+            raceMotor.grade[8]=2;
+            raceMotor.Stress(16,5500,1,140,0,0,0,false,false);
+            Require(raceMotor.Ready,"Fire ring increases heat tolerance");
+            raceMotor.Hurt(11,1);
+            Require(raceMotor.damage[7]==1&&raceMotor.damage[3]==1,"Timing failure bends valves and damages pistons");
+        }
+        {
             var gas=new ProjectCar{nitrousKit=true,bottle=8};
             Require(gas.Inject(true,1,1,0,900)==1&&gas.bottle==8,"Stationary lock");
             Require(gas.Inject(true,1,1,15,3000)>1.34f&&gas.bottle==7,"Nitrous flow");
@@ -1517,6 +1577,14 @@ public static class StripComparisonCheck {
         saved.RestoreCorner(1);saved.ToggleLine(1);
         Require(saved.IgnitionLive&&saved.CornerBill(1)==0,"Repair after reload");
         Debug.Log("ORDERED 10 live driving, wear, damage, reload and repair");
+        game.Dispatch(saved,true);
+        saved.coolantC=140;saved.Build.damage[8]=.99999f;
+        for(int frame=0;frame<50&&!saved.EngineDead;frame++)yield return null;
+        Require(saved.EngineDead&&game.Car.EngineRpm==0&&!saved.IgnitionLive,"Overheated vehicle stalls in physics");
+        Require(GameObject.Find("Head gasket steam")!=null,"Visible gasket failure");
+        game.SaveProgress(false);
+        Require(SaveSystem.Load().yard.Active.EngineDead,"Failed engine remains disabled on disk");
+        Debug.Log("PASS engine stall, steam and persistent destruction");
 
     }
     static System.Collections.IEnumerator GuardedRun(){

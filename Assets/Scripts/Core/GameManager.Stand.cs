@@ -51,6 +51,7 @@ namespace JunkyardGarage {
         if(onLift.onHook){ShopNotice("Lower the engine onto the stand first.");return;}
         if(!onLift.Off(17)){ShopNotice("Remove the engine from the vehicle first.");return;}
         if(onLift.toolJob>0&&onLift.toolJob<=31){ShopNotice("Press F to finish the open assembly first.");return;}
+        buildSheet=false;confirmCore=false;
         Highlight(null);ghost=-1;RefreshParts();SetCursorLocked(false);
         shopEye=studio.transform.position;shopLook=studio.transform.rotation;
         stand=new GameObject("Engine service stand");stand.transform.position=cart.position;
@@ -70,6 +71,9 @@ namespace JunkyardGarage {
         int step=CurrentStep;
         int slot=HasStep?stages[step].slot:0;
         engineRoot.gameObject.SetActive(slot==0);
+        var build=onLift.Build;
+        var baseFinish=engineRoot.GetComponent<Renderer>().sharedMaterial;
+        var broken=Mat.Lit(new Color(.46f,.09f,.035f),.12f,.35f);
         foreach(var p in pistons)p.Value.SetActive(p.Key==slot);
         for(int i=0;i<stages.Count;i++){
             var part=internals[i];var data=stages[i];
@@ -78,7 +82,9 @@ namespace JunkyardGarage {
             var renderer=part.GetComponent<Renderer>();
             if(highlighter==null){highlighter=new MaterialPropertyBlock();highlighter.SetFloat("_Focus",1);}
             renderer.SetPropertyBlock(i==step?highlighter:null);
-            renderer.sharedMaterial=building&&i==step?outline:engineRoot.GetComponent<Renderer>().sharedMaterial;
+            int group=EngineGroup(data.mesh.name);
+            bool failed=group>=0&&build.damage[group]>=1;
+            renderer.sharedMaterial=failed?broken:building&&i==step?outline:baseFinish;
         }
         V normal=HasStep?stages[step].axis:V.up;
         spin=normal.z<-.5f?146:34;
@@ -118,7 +124,79 @@ namespace JunkyardGarage {
             }
         }
     }
+    bool buildSheet,confirmCore;
+    static int EngineGroup(string name){
+        if(name=="Crankshaft")return 1;
+        if(name.EndsWith("Connecting rod"))return 2;
+        if(name.EndsWith("Wrist pin"))return 3;
+        if(name.EndsWith("Ring pack"))return 4;
+        if(name.EndsWith("Cylinder head"))return 5;
+        if(name.EndsWith("Camshaft"))return 6;
+        if(name.EndsWith("Valves and springs"))return 7;
+        if(name.EndsWith("Head gasket"))return 8;
+        if(name=="Oil pickup")return 9;
+        if(name=="Flywheel")return 10;
+        if(name.EndsWith("Timing drive"))return 11;
+        return -1;
+    }
+    int StripTo(int group)=>group==0?stages.Count:stages.FindLastIndex(p=>EngineGroup(p.mesh.name)==group)+1;
+    bool NeedsBenchPart(){
+        if(!building||!HasStep)return false;
+        var b=onLift.Build;
+        int i=EngineGroup(stages[CurrentStep].mesh.name);
+        return b.Absent(0)||b.damage[0]>=1||(i>=0&&(b.Absent(i)||b.damage[i]>=1));
+    }
+    bool FitInternal(int i,int grade){
+        if(i<0||i>=EngineBuild.Groups.Length||grade<0||grade>2||onLift.rented||onLift.Job||onLift.toolJob!=0)return false;
+        int depth=StripTo(i);
+        var b=onLift.Build;
+        if(depth<=0||onLift.motorDepth<depth||(!b.Absent(i)&&b.grade[i]==grade&&b.damage[i]<=0))return false;
+        if(!Y.Pay(Data,EngineBuild.Price(i,grade),onLift))return false;
+        b.grade[i]=grade;b.damage[i]=0;b.missing&=~(1<<i);
+        if(i==0||i==1||i==2){onLift.gauged=0;onLift.shells=null;onLift.bearingWear=0;}
+        if(i<=5){onLift.FreshEngine();onLift.coolantC=82;}
+        onLift.dynoLast=null;onLift.roadVerified=false;
+        onLift.leakTested=onLift.leakFailed=0;onLift.meterChecks&=~(1<<4);
+        confirmCore=false;RefreshStand();SaveProgress(false);PlayShopSound();return true;
+    }
+    bool StartBareBuild(){
+        if(onLift.Job||onLift.rented||onLift.toolJob!=0||onLift.motorDepth!=stages.Count||!Y.Pay(Data,EngineBuild.Price(0,0),onLift))return false;
+        onLift.NewLongBlock();
+        onLift.Build.missing=(1<<EngineBuild.Groups.Length)-2;
+        confirmCore=false;building=true;RefreshStand();SaveProgress(false);return true;
+    }
+    void DrawEngineSheet(){
+        var b=onLift.Build;
+        Block(15,76,1410,807,Ink);
+        TextAt(38,88,584,"ENGINE BUILD   /   "+b.Status,21,b.Ready?Sea:Orange);
+        TextAt(630,88,760,"Torque vs. stock   /   2000 rpm  "+Mathf.RoundToInt(100*b.Output(2000))+"%     6000 rpm  "+Mathf.RoundToInt(100*b.Output(6000))+"%     Cash $"+Mathf.FloorToInt(Data.money),18);
+        TextAt(38,135,1360,"Component set        /        Damage        /        Access                 Factory                              Sport                                  Race",18,Fog);
+        for(int i=0;i<EngineBuild.Groups.Length;i++){
+            int y=181+46*i,depth=StripTo(i);
+            bool open=depth>0&&onLift.motorDepth>=depth&&onLift.toolJob==0&&!onLift.Job&&!onLift.rented;
+            TextAt(38,y,226,EngineBuild.Groups[i],18);
+            TextAt(266,y,105,b.Absent(i)?"Missing":b.damage[i]>=1?"Broken":Mathf.FloorToInt(b.damage[i]*100)+"%",17,b.Absent(i)||b.damage[i]>.5f?Orange:Sea);
+            TextAt(373,y,150,open?"Exposed":depth==0?"N/A":onLift.Job||onLift.rented?"Locked":"Strip to "+depth,17,Fog);
+            for(int level=0;level<3;level++){
+                int price=EngineBuild.Price(i,level);
+                bool current=!b.Absent(i)&&b.grade[i]==level;
+                bool keep=current&&b.damage[i]<=0;
+                string label=EngineBuild.Label(i,level)+(keep?"  / fitted":"  $"+price);
+                if(Btn(518+level*295,y,286,label,current,open&&!keep&&Data.money>=price)){
+                    FitInternal(i,level);GUIUtility.ExitGUI();
+                }
+            }
+        }
+        TextAt(38,742,1365,"Stroker adds low-end torque. Cams favor high rpm. Reinforce rods for boost, springs for revs and gaskets for heat.",17,Fog);
+        TextAt(38,778,1365,confirmCore?"Replace ALL internals with an empty stock block? Buy all 11 sets before assembly.":"Prices cover each complete set. Strip to the indicated step to change it. Q reverses the stand sequence.",18,confirmCore?Orange:Sea);
+        if(Btn(38,825,524,confirmCore?"Confirm new block / $460":"Start from bare block / $460",confirmCore,onLift.motorDepth==stages.Count&&!onLift.Job&&!onLift.rented&&onLift.toolJob==0&&Data.money>=460)){
+            if(confirmCore)StartBareBuild();else confirmCore=true;
+            GUIUtility.ExitGUI();
+        }
+        if(Btn(1050,825,340,"B   Return to stand",true)){buildSheet=confirmCore=false;GUIUtility.ExitGUI();}
+    }
     void StartMotorStep(){
+        if(NeedsBenchPart()){buildSheet=true;SetCursorLocked(false);return;}
         if(!HasStep)return;
         var p=stages[CurrentStep];
         if(building&&onLift.toolJob==0&&!onLift.BearingOK(Journal(p.mesh.name)))return;
@@ -131,6 +209,10 @@ namespace JunkyardGarage {
         RefreshStand();SaveProgress(false);PlayShopSound();
     }
     void StandInput(){
+        if(GameKeys.Down(KeyCode.B)||(buildSheet&&GameKeys.Down(KeyCode.Escape))){
+            buildSheet=!buildSheet;confirmCore=false;SetCursorLocked(false);return;
+        }
+        if(buildSheet)return;
         if(GameKeys.Down(KeyCode.Escape)||GameKeys.Down(KeyCode.T)){LeaveStand();return;}
         bool turn=Input.GetMouseButton(1);SetCursorLocked(turn);
         if(turn){
@@ -147,12 +229,21 @@ namespace JunkyardGarage {
         TextAt(492,17,550,building?"REASSEMBLY":"TEARDOWN",21,Sea);
         TextAt(1070,17,335,onLift.motorDepth+" / "+stages.Count+" removed",20);
         Block(0,70,1440f*onLift.motorDepth/stages.Count,4,Sea);
+        if(buildSheet){DrawEngineSheet();return;}
+        if(Btn(1010,94,394,"B   Engine builds / parts",true)){buildSheet=true;GUIUtility.ExitGUI();}
+        TextAt(1010,145,420,onLift.Build.Status,18,onLift.Build.Ready?Sea:Orange);
         string current=HasStep?stages[CurrentStep].mesh.name:building?"Assembled   /   T to return and install":"Bare block and pistons   /   Q to rebuild";
+        int partGroup=HasStep?EngineGroup(current):-1;
+        if(partGroup>=0){
+            var set=onLift.Build;
+            string condition=set.Absent(partGroup)?"Missing":set.damage[partGroup]>=1?"BROKEN":EngineBuild.Label(partGroup,set.grade[partGroup]);
+            TextAt(1010,187,410,EngineBuild.Groups[partGroup]+"  /  "+condition,18,NeedsBenchPart()?Orange:Sea);
+        }
         TextAt(28,819,866,current,21,Sea);
         TextAt(28,858,1040,"E   Work on part    /    Q   Reverse order    /    X   Roll 90 degrees    /    RMB   Orbit    /    T   Vehicle",17,Fog);
         int journal=HasStep&&building&&onLift.toolJob==0?Journal(current):-1;
         if(journal>=0)DrawBearing(journal);
-        if(HasStep&&onLift.BearingOK(journal)&&Btn(1024,836,386,onLift.toolJob!=0?"Resume fasteners":building?"Fit next part":"Work on next part",true)){
+        if(HasStep&&onLift.BearingOK(journal)&&Btn(1024,836,386,NeedsBenchPart()?"Replace required parts":onLift.toolJob!=0?"Resume fasteners":building?"Fit next part":"Work on next part",true)){
             StartMotorStep();GUIUtility.ExitGUI();
         }
     }
