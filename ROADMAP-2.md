@@ -58,6 +58,8 @@ Trace a fault, repair it to specification and verify the engine under load.
 
 ## 3. Performance and customization
 
+Phase 3 hands-on testing - Old Pickup baseline 306 Nm and 204 hp. With +2% fuel at 6000 rpm, the second pull measured 307 Nm and 208 hp. Turbo ordered at Dock 1. 63 mm dual exhaust ordered at Dock 2. Installation pending. Tested camber, caster and toe adjustments. Lab now shows dyno readiness and installed components.
+
 Measure a baseline, tune the drivetrain and compare repeat runs on a dyno.
 
 - **Playtest** · Engine dyno with horsepower and torque graphs — My bays → Lab → Run pull. Compare torque and horsepower against the grey baseline bars, then use Set baseline to keep a run.

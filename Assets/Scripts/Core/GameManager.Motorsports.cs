@@ -20,7 +20,7 @@ namespace JunkyardGarage {
     }
     int pipeDraft=1,routeDraft;
     void DrawDyno(ref float y,ProjectCar c){
-        Row(ref y,"ENGINE DYNO   /   Simulated crank output","Park and assemble the vehicle before testing.","Run pull",()=>c.DynoPull(),CanSwap(c)&&!c.EngineDead);
+        Row(ref y,"ENGINE DYNO   /   Simulated crank output",c.EngineDead?"Rebuild the engine before testing.":CanSwap(c)?"Ready for a pull. Grey bars mark the baseline.":Y.Active==c?"Return the vehicle to its bay.":c.Incomplete?"Finish assembly before testing.":"Repair the clutch before testing.","Run pull",()=>c.DynoPull(),CanSwap(c)&&!c.EngineDead);
         if(c.dynoLast!=null&&c.dynoLast.Length==12&&c.dynoBase!=null&&c.dynoBase.Length==12){
             for(int graph=0;graph<2;graph++){
                 float Value(float[] data,int i)=>data[i]*(graph==0?1:(1000+500*i)/7121f);

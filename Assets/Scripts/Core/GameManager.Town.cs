@@ -420,7 +420,17 @@ namespace JunkyardGarage
         void ModOrder(ref float y,ProjectCar car,int group,int option,int cost,string title,string description,bool available,System.Action fit){
             var ticket=Y.Accessory(car,3,group);
             bool pending=ticket!=null;
-            string button=!available?"Unavailable":pending?ticket.choice!=option?"Other pending":ticket.Ready?"Install":ticket.Location:cost==0?"Refit":"Order $"+cost;
+            bool installed=group switch {
+                1=>option==car.induction,
+                2=>option/10==car.pipeSize&&(car.pipeSize==0||option%10==car.pipeRoute),
+                3=>option==car.differential,
+                4=>car.cooling>=2,
+                6=>option==car.suspensionKit,
+                7=>option==car.transmission,
+                8=>option==car.clutch,
+                _=>false
+            };
+            string button=installed?"Installed":!available?"Unavailable":pending?ticket.choice!=option?"Other pending":ticket.Ready?"Install":ticket.Location:cost==0?"Refit":"Order $"+cost;
             Row(ref y,title,description,button,()=>{
                 if(Y.SupplyMod(Data,car,group,option,cost,title))fit();
                 RefreshTown();
